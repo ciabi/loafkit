@@ -18,7 +18,8 @@
 	let showNavbar = $state(true);
 	onMount(() => {
 		const updateGalleryNavbar = (event: Event) => {
-			if (page.url.pathname === '/') showNavbar = (event as CustomEvent<boolean>).detail;
+			if (page.url.pathname.startsWith('/gallery'))
+				showNavbar = (event as CustomEvent<boolean>).detail;
 		};
 		window.addEventListener('loaf-gallery-navbar-toggle', updateGalleryNavbar);
 		return () => window.removeEventListener('loaf-gallery-navbar-toggle', updateGalleryNavbar);
@@ -79,7 +80,6 @@
 				'--loaf-success': '#40d672',
 				'--loaf-warning': '#ffd63a',
 				'--loaf-error': '#f7374f',
-				'--loaf-nav-hover-bg': '#00000033',
 				'--loaf-nav-bg': '#f4f4f4',
 				'--loaf-nav-highlight': '#455fa8',
 				'--loaf-nav-active-highlight': '#ffffff'
@@ -100,7 +100,6 @@
 				'--loaf-success': '#16a34a',
 				'--loaf-warning': '#ca8a04',
 				'--loaf-error': '#dc2626',
-				'--loaf-nav-hover-bg': '#fed7aa33',
 				'--loaf-nav-bg': '#ffffff',
 				'--loaf-nav-highlight': '#2b63ff',
 				'--loaf-nav-active-highlight': '#000000'
@@ -121,7 +120,6 @@
 				'--loaf-success': '#40d672',
 				'--loaf-warning': '#ffd63a',
 				'--loaf-error': '#f7374f',
-				'--loaf-nav-hover-bg': '#00000033',
 				'--loaf-nav-bg': '#f4f4f4',
 				'--loaf-nav-highlight': '#000000',
 				'--loaf-nav-active-highlight': '#ffffff'
@@ -142,7 +140,6 @@
 				'--loaf-success': '#f4b860',
 				'--loaf-warning': '#ff914d',
 				'--loaf-error': '#e84a5f',
-				'--loaf-nav-hover-bg': '#d6453d33',
 				'--loaf-nav-bg': '#442626',
 				'--loaf-nav-highlight': '#EDB308',
 				'--loaf-nav-active-highlight': '#000000'
@@ -163,7 +160,6 @@
 				'--loaf-success': '#40d672',
 				'--loaf-warning': '#ffd63a',
 				'--loaf-error': '#f7374f',
-				'--loaf-nav-hover-bg': '#00000033',
 				'--loaf-nav-bg': '#000000',
 				'--loaf-nav-highlight': '#ffffff',
 				'--loaf-nav-active-highlight': '#ffffff'
@@ -171,10 +167,13 @@
 		}
 	]);
 
-	initializeFlavors({ defaultFlavor: 'rain', storageKey: 'flavor' });
+	if (!page.url.pathname.startsWith('/try-it-out/preview')) {
+		initializeFlavors({ defaultFlavor: 'rain', storageKey: 'flavor' });
+	}
 </script>
 
 <svelte:head>
+	<title>Loafkit UI</title>
 	<script>
 	</script>
 	<link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
@@ -186,6 +185,9 @@
 </svelte:head>
 
 <!-- acts as a "body" tag that we have more control over. Example: when a mobile user reaches end of scroll. then the page starts scrolling to make typing and scrolling easier -->
+{#if page.url.pathname.startsWith('/try-it-out/preview')}
+	{@render children()}
+{:else}
 <Basket>
 	<FlavorPicker
 		title="site flavors"
@@ -198,10 +200,28 @@
 		{@render children()}
 	</Loaf>
 
-	{#if showNavbar || page.url.pathname !== '/'}
+	{#if showNavbar || !page.url.pathname.startsWith('/gallery')}
 		<Navbar position="left-bottom">
-			<NavTab name="gallery" Icon={MacroIcon} path="/" active={page.url.pathname === '/'} />
-			<NavTab name="404" Icon={MacroIcon} path="/404" active={page.status === 404} />
+			<NavTab name="Home" Icon={MacroIcon} path="/" active={page.url.pathname === '/'} />
+			<NavTab
+				name="Docs"
+				Icon={MacroIcon}
+				path="/docs/introduction/"
+				active={page.url.pathname.startsWith('/docs/')}
+			/>
+			<NavTab
+				name="Try it out"
+				Icon={MacroIcon}
+				path="/try-it-out/"
+				active={page.url.pathname.startsWith('/try-it-out')}
+			/>
+			<NavTab
+				name="Gallery"
+				Icon={MacroIcon}
+				path="/gallery/"
+				active={page.url.pathname.startsWith('/gallery')}
+			/>
 		</Navbar>
 	{/if}
 </Basket>
+{/if}

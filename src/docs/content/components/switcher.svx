@@ -1,0 +1,57 @@
+---
+title: Switcher
+description: Arrange visible choice buttons with a highlight while your app owns selection semantics.
+order: 18
+section: forms-and-choices
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import Switcher from '$lib/components/inputs-and-buttons/Switcher.svelte';
+	let view = 'list';
+</script>
+
+# Switcher
+
+Switcher lays out child buttons and moves a highlight behind the first `button.active`. It does not generate options or choose a value. Use [Selector](/docs/components/selector/) for a dropdown, or [Toggle](/docs/components/toggle/) for a single boolean.
+
+## Switch the reading view
+
+<Switcher ariaLabel="Reading view" description="Change how saved projects are arranged." full>
+	<button type="button" class:active={view === 'list'} aria-pressed={view === 'list'} onclick={() => view = 'list'}>List</button>
+	<button type="button" class:active={view === 'cards'} aria-pressed={view === 'cards'} onclick={() => view = 'cards'}>Cards</button>
+</Switcher>
+<p role="status">Current view: {view}</p>
+
+```svelte
+<script>
+	import { Switcher } from '@ciabi/loafkit-ui';
+	let view = $state('list');
+</script>
+
+<Switcher ariaLabel="Reading view" description="Change how saved projects are arranged." full>
+	<button type="button" class:active={view === 'list'} aria-pressed={view === 'list'} onclick={() => view = 'list'}>List</button>
+	<button type="button" class:active={view === 'cards'} aria-pressed={view === 'cards'} onclick={() => view = 'cards'}>Cards</button>
+</Switcher>
+<p role="status">Current view: {view}</p>
+```
+
+## Props and composition
+
+| Prop | Type | Default / behavior |
+| --- | --- | --- |
+| children | Snippet | Optional; put choice buttons here |
+| full | boolean | `false`; full-width arrangement |
+| description | string | `''`; visible supporting text, automatically described by the group |
+| id, ariaLabel, ariaLabelledBy, ariaDescribedBy | string | Optional group attributes |
+| invalid | boolean | `false`; sets `data-invalid` |
+
+There is no selected prop, binding or callback. Set exactly one button's `active` class when you want a single selection; use `aria-pressed` separately to expose it. Without an active button the highlight is hidden. Resize, scroll and child class changes update its position.
+
+## Naming and keyboard
+
+`ariaLabel` or `ariaLabelledBy` gives the wrapper `role="group"`. With neither, it is an unlabelled div. Native child buttons use normal Tab and Enter/Space behavior. Switcher does not implement radio-group arrow keys or tab-panel relationships. Use native disabled buttons for unavailable choices.
+
+## Errors and overflow
+
+`invalid` is a visual state, not an ARIA error. Connect visible hints/errors with `ariaDescribedBy`; the built-in description ID is appended automatically. The group can scroll, but your button labels and surrounding layout still need testing at narrow widths. No arbitrary props are forwarded to the wrapper.

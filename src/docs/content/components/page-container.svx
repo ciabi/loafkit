@@ -1,0 +1,41 @@
+---
+title: PageContainer
+description: Give one page a main landmark, centered width and responsive padding.
+order: 7
+section: core-app-structure
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+</script>
+
+# PageContainer
+
+PageContainer supplies a main landmark and a centered vertical content layout. Use it inside [Loaf](/docs/components/loaf/), once per page. It is not the viewport shell and does not create readable typography by itself.
+
+## A readable page
+
+```svelte
+<script>
+	import { PageContainer, Card } from '@ciabi/loafkit-ui';
+</script>
+
+<PageContainer pageId="reading-list" maxWidth="48rem">
+	<div class="loaf-paragraph-text">
+		<h1>Reading list</h1>
+		<Card name="First project" description="Save something useful." />
+	</div>
+</PageContainer>
+```
+
+## Required props
+
+`pageId: string` sets the main element's ID. `maxWidth: string` sets its `--max-width` CSS variable (use a CSS length such as `48rem` or `100%`). `children: Snippet` supplies the page. All three are required; there are no default values, callbacks, bindings or arbitrary attributes.
+
+## Live layout
+
+The [gallery](/gallery/) uses PageContainer for its main landmark and centered width. This docs article uses its own main landmark and column layout. The standalone code above shows the component without inserting a second main into this article. For the complete app arrangement, follow [layout, styles and fonts](/docs/getting-started/layout/).
+
+## Layout and accessibility
+
+Children participate in a column with a 1.25rem gap. The centered container's width is the smaller of `maxWidth` plus twice `--loaf-padding-md`, or 100%. Padding is `--loaf-padding-md` on every side; it has no separate narrow-screen padding rule. The reset supplies border-box sizing. Put `loaf-paragraph-text` around the reading content, including headings and descriptions. Keep `pageId` unique and avoid nesting this component inside another main. It adds no heading, accessible label or keyboard behavior automatically.

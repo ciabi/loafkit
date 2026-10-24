@@ -1,0 +1,73 @@
+---
+title: SmallDialogView
+description: Compose a message or focused form with optional artwork, custom content and footer actions.
+order: 31
+section: overlays
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import SmallDialogView from '$lib/components/dialog/SmallDialog.svelte';
+	let visible = false;
+	let illustrated = false;
+</script>
+
+# SmallDialogView
+
+SmallDialogView is the public **component** alias of SmallDialog.svelte. `SmallDialog` is a configuration type for createDialog, not a component import. Use this view for a locally owned confirmation or small form; use [PickerDialogView](/docs/components/picker-dialog-view/) for a grid of choices.
+
+## Show a local message
+
+<button type="button" onclick={() => visible = true}>Preview saved message</button>
+<button type="button" onclick={() => illustrated = true}>Preview illustration and custom footer</button>
+{#if illustrated}
+	<SmallDialogView id="docs-illustrated-saved" title="Reading list ready" illustrationSrc="/favicon/favicon-96x96.png" onClose={() => illustrated = false}>
+		<p>Your project is saved in this preview.</p>
+		{#snippet iconContent()}<span>✓</span>{/snippet}
+		{#snippet footer(close)}<button type="button" onclick={close}>Back to reading</button>{/snippet}
+	</SmallDialogView>
+{/if}
+{#if visible}
+	<SmallDialogView id="docs-local-saved" title="Project saved" bodyText="You can come back to it later." bodySubText="This preview doesn't save data." leftAligned buttons={[{ text: 'Done', main: true }]} onClose={() => visible = false} />
+{/if}
+
+```svelte
+<script>
+	import { SmallDialogView } from '@ciabi/loafkit-ui';
+	let visible = $state(false);
+	let illustrated = $state(false);
+</script>
+
+<button type="button" onclick={() => visible = true}>Preview saved message</button>
+<button type="button" onclick={() => illustrated = true}>Preview illustration and custom footer</button>
+{#if illustrated}
+	<SmallDialogView id="docs-illustrated-saved" title="Reading list ready" illustrationSrc="/favicon/favicon-96x96.png" onClose={() => illustrated = false}>
+		<p>Your project is saved in this preview.</p>
+		{#snippet iconContent()}<span>✓</span>{/snippet}
+		{#snippet footer(close)}<button type="button" onclick={close}>Back to reading</button>{/snippet}
+	</SmallDialogView>
+{/if}
+{#if visible}
+	<SmallDialogView id="docs-local-saved" title="Project saved" bodyText="You can come back to it later." bodySubText="This preview doesn't save data." leftAligned buttons={[{ text: 'Done', main: true }]} onClose={() => visible = false} />
+{/if}
+```
+
+## Props and defaults
+
+Required: `id: string`. `title`, `bodyText`, `bodySubText` are strings defaulting to `''`. `dismissable` defaults true; `managed` and `leftAligned` default false. `class` defaults `''`. Optional `style: string`, `ariaLabel: string`, `onClose: () => void`, and bindable `close: () => void` behave as in [DialogContainer](/docs/components/dialog-container/). Mount to open; unmount in onClose. There is no open prop or rest-attribute forwarding.
+
+`buttons?: DialogButton[]` renders standard actions. See the [dialog API](/docs/foundations/dialog-api/) for every button field, timeout and async behavior.
+
+## Visual options and precedence
+
+Optional illustration props: `emoticon: Emotion`, `illustrationSrc: string`, `Illustration: Component`, `illustrationContent: Snippet`. Precedence is illustrationContent, Illustration, illustrationSrc, registered emoticon. Unknown emotion names produce no artwork. Direct illustration images have empty alt; explain meaning in visible text or supply accessible snippet content.
+
+Optional header props: `icon: SmallDialogIcons` (only `'warn-red'`), `iconSrc: string`, `Icon: Component`, `iconContent: Snippet`. Rendering precedence is iconContent, Icon, iconSrc. The legacy `icon` option changes warning color but supplies no built-in glyph; use a source/component/snippet when a visible icon is needed. The header icon wrapper is decorative.
+
+## Snippets and forms
+
+`children?: Snippet` replaces bodyText, while bodySubText still renders. `footer?: Snippet<[() => void]>` receives the close function and replaces buttons. `iconContent` and `illustrationContent` take no arguments. A footer can validate/save before closing; put complete form state and fields in the view's children. The existing [flavor editor workflow](/docs/components/dialogs/#compose-a-flavor-editor) and its runnable source show this composition rather than a second competing guide.
+
+## Naming and keyboard
+
+A nonempty title labels the native dialog via `dialog-${id}-title`. Without a title, pass ariaLabel. Escape and backdrop dismiss by default; native modal focus behavior applies. If `dismissable={false}`, include a reachable cancel/close action. Use leftAligned for form-like text; it changes alignment, not semantics. Standard buttons close after their action resolves; custom footer content owns its own closing rules.

@@ -1,0 +1,47 @@
+---
+title: FormField
+description: Use the existing convenience field wrapper and understand its required-value indicator.
+order: 21
+section: forms-and-choices
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import FormField from '$lib/components/misc/FormField.svelte';
+	import Input from '$lib/components/inputs-and-buttons/Input.svelte';
+	let value = '';
+</script>
+
+# FormField
+
+FormField is the older convenience wrapper for a label, hint, required indicator and child control. For new validation flows, [Field](/docs/components/field/) gives you explicit description IDs and error timing. FormField remains a public component.
+
+## Supply the same value to wrapper and input
+
+<FormField label="Project name" id="docs-form-field" hint="A short name for your list" long={false} required value={value}>
+	<Input placeholder="" id="docs-form-field" bind:value required />
+</FormField>
+
+```svelte
+<script>
+	import { FormField, Input } from '@ciabi/loafkit-ui';
+	let value = $state('');
+</script>
+
+<FormField label="Project name" id="docs-form-field" hint="A short name for your list"
+	long={false} required value={value}>
+	<Input placeholder="" id="docs-form-field" bind:value required />
+</FormField>
+```
+
+## Required props
+
+All props are required by its TypeScript interface: `label: string`, `id: string`, `hint: string`, `long: boolean`, `required: boolean`, `value: string`, and `children: Snippet`. None has a source default. Use empty strings for omitted label/hint and explicit false booleans. `value` is not bindable on FormField.
+
+## Behavior and composition
+
+A nonempty label renders FieldLabel linked to `id`. A nonempty hint renders FieldDescription. When `required` is true and `value.trim()` is empty, “required” appears immediately. `long` only gives the inner wrapper a 100px minimum height; it does not turn the child into a textarea. Pass `long` to Input separately if needed.
+
+## Accessibility and limitations
+
+The child must use the same `id` and its own `required` attribute. The wrapper does not forward values or validation attributes into children. Its hint has no generated ID, and the required message is not a live alert or automatically associated error. Use Field's separate pieces for accessible descriptions and submit-time errors. Keyboard behavior comes from the child control; no native form element is created.

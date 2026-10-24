@@ -9,6 +9,8 @@ export { default as Toggle } from './components/inputs-and-buttons/Toggle.svelte
 export { default as URLButton } from './components/inputs-and-buttons/URLButton.svelte';
 
 export { default as Card } from './components/misc/Card.svelte';
+export { default as Callout } from './components/misc/callout.svelte';
+export { default as SubNav } from './components/nav/sub-nav.svelte';
 export { default as Codeblock } from './components/misc/Codeblock.svelte';
 export { default as Contact } from './components/misc/Contact.svelte';
 export { default as Emoticon } from './components/misc/Emoticon.svelte';

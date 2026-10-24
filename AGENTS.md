@@ -2,10 +2,19 @@
 
 ## Component test page
 
-- After adding or changing a UI component, prop, variant, interaction, or responsive behavior, update `src/routes/+page.svelte` in the same change.
+- After adding or changing a UI component, prop, variant, interaction, or responsive behavior, update `src/routes/gallery/+page.svelte` in the same change.
 - Add a focused example that visibly exercises the new behavior so the test page remains a complete component gallery and manual regression page.
 - Edit the existing test page in place. Do not delete and recreate it.
 - Keep examples concise and reuse the test page's existing sections, styles, and components when practical.
+
+## Before implementing
+
+- Read the relevant code before editing. Find the closest existing implementation of similar behavior and follow its structure and conventions.
+- Before adding a component, helper, dependency, or CSS pattern, check whether the project already provides one. Prefer extending or composing existing pieces over creating a parallel solution.
+- Match nearby naming, file organization, component APIs, styling, and error handling. Use existing shared tokens and utilities where appropriate.
+- Keep exploration proportional: inspect the relevant implementation, its callers, and representative examples—not the entire repository.
+- If an existing pattern doesn't fit, explain the concrete mismatch before introducing a different approach.
+- In your completion summary, briefly name the existing files or patterns you followed, and explain any intentional departure.
 
 # Style Guide
 
@@ -24,8 +33,8 @@
 - Use camelCase for naming variables, functions, and classes
 - Use PascalCase for naming components
 - Use kebab-case for naming files
-- When creating components avoid hardcoding and make them as reusable as possible
-- Keep components as small as possible. If you need to add a lot of functionality, consider breaking it into smaller components
+- Design for the current use cases; reuse existing pieces and avoid speculative flexibility.
+- Keep components focused; split them when it creates a meaningful boundary, not merely to reduce file length.
   - If you start repeating yourself a lot, consider using components .\_.
 - Create seperate container components if its contents may vary a lot in size and form
   - For example Popovers could have anything in them so we use a Popover element with <slot></slot>.

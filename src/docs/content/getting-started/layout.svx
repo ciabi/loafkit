@@ -1,0 +1,89 @@
+---
+title: Layout, styles, and fonts
+description: Compose Basket, Loaf, Navbar, and reading containers without fighting their layout.
+order: 3
+section: getting-started
+---
+
+<script>
+	import Link from '$lib/components/misc/Link.svelte';
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import Callout from '$lib/components/misc/callout.svelte';
+</script>
+
+# Layout, styles, and fonts
+
+The app shell and reading content have different jobs. Basket owns the viewport, Loaf owns the scrollable content, and PageContainer gives a page its width and padding. Keep those boundaries and the responsive behavior mostly takes care of itself.
+
+## Choose the stylesheet imports
+
+The easiest option is the combined stylesheet:
+
+```js
+import '@ciabi/loafkit-ui/app.css';
+```
+
+It includes the library styles, reset, and fonts. The reset establishes the full-height page and base element behavior. The font stylesheet loads Bricolage Grotesque and Fira Mono from Google Fonts.
+
+If you already have a reset or need self-hosted fonts, import the pieces you want instead. Don't import both approaches together.
+
+```js
+import '@ciabi/loafkit-ui/styles.css';
+// Optional: use the library's reset and hosted fonts.
+import '@ciabi/loafkit-ui/reset.css';
+import '@ciabi/loafkit-ui/fonts.css';
+```
+
+Set `--loaf-text-font` and `--loaf-code-font` in your app CSS when using your own fonts. Without the font import the library tokens use system sans-serif and monospace fallbacks. If you omit the reset, your app must establish its own full-height root and box sizing for the viewport shell.
+
+## Keep the main Navbar beside Loaf
+
+Navbar is a direct child of Basket, alongside Loaf. Loaf detects a real sibling Navbar and reserves space for its position. A `left-bottom` Navbar sits on the left on a wide screen, then moves to the bottom below 600px. Don't add another margin to compensate for it.
+
+```svelte
+<script>
+	import { Basket, Loaf, Navbar, NavTab } from '@ciabi/loafkit-ui';
+</script>
+
+<Basket>
+	<Loaf>
+		<div class="loaf-paragraph-text">
+			<h1>Reading room</h1>
+			<p>Your saved projects go here.</p>
+		</div>
+	</Loaf>
+	<Navbar position="left-bottom">
+		<NavTab name="Saved" path="/" active />
+		<NavTab name="Settings" path="/settings/" />
+	</Navbar>
+</Basket>
+```
+
+In a real SvelteKit layout, derive `active` from the current route and render your layout's `children` inside Loaf. Use <Link url="/docs/components/sub-nav/">SubNav</Link> for navigation within one section. It stays in normal document flow and doesn't ask Loaf to reserve another edge.
+
+## Wrap readable content
+
+Apply `loaf-paragraph-text` to substantial reading content: headings, paragraphs and lists. Heading dividers apply to direct children. Short UI titles, descriptions and forms use their component styles; Card owns its title divider. The existing `paragraph-text` name remains supported by the same rules. Don't compensate with a compressed line-height or a second set of heading styles.
+
+```svelte
+<div class="loaf-paragraph-text">
+	<h1>Reading list</h1>
+	<p>Keep useful projects close.</p>
+	<ul>
+		<li>Save a project.</li>
+		<li>Come back when you have time.</li>
+	</ul>
+</div>
+```
+
+The shared readable line-height token is `--loaf-readable-line-height`, currently 1.8. This site uses it unchanged. Layout CSS can arrange columns and gaps without redefining the typography.
+
+<Callout title="A Card is not a paragraph wrapper" variant="tip">
+	Use plain reading containers for prose. Reach for Card when you need one distinct item or surface, and let its existing padding and child gaps do their work.
+</Callout>
+
+## Know where scrolling happens
+
+Loaf's inner `#loaf` element scrolls, not the window. Sticky section navigation needs to live inside that scroll container. For app-controlled scroll resets, target the content scroller rather than assuming `window.scrollTo` will move the page.
+
+Test at a narrow width with the bottom Navbar visible. The end of the content should still be reachable, and safe-area spacing should come from the shell. The <Link url="/gallery/">gallery</Link> includes the existing responsive Navbar positions and the real shell toggle for regression checks.

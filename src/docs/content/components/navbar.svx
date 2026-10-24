@@ -1,0 +1,131 @@
+---
+title: Navbar, NavTab and NavbarLogo
+description: Position the main app destinations at a viewport edge with the existing responsive shell.
+order: 8
+section: core-app-structure
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import Navbar from '$lib/components/nav/Navbar.svelte';
+	import NavTab from '$lib/components/nav/NavTab.svelte';
+	import NavbarLogo from '$lib/components/nav/NavbarLogo.svelte';
+</script>
+
+# Navbar, NavTab and NavbarLogo
+
+Navbar holds the app's primary destinations. Use [SubNav](/docs/components/sub-nav/) for a docs/settings section in normal flow. Put the real Navbar directly under Basket beside Loaf so the content reserves the correct space.
+
+## Preview a bar
+
+<Navbar test position="top">
+	<NavTab name="Introduction" path="/docs/introduction/" />
+	<NavTab name="Navbar" path="/docs/components/navbar/" active />
+</Navbar>
+
+```svelte
+<script>
+	import { Navbar, NavTab } from '@ciabi/loafkit-ui';
+</script>
+
+<Navbar test position="top">
+	<NavTab name="Introduction" path="/docs/introduction/" />
+	<NavTab name="Navbar" path="/docs/components/navbar/" active />
+</Navbar>
+```
+
+For the full Basket/Loaf placement code, use the [app layout example](/docs/getting-started/layout/#keep-the-main-navbar-beside-loaf).
+
+## Props and positions
+
+| Prop | Type | Default / behavior |
+| --- | --- | --- |
+| children | Snippet | Required; normally NavTab children |
+| position | `'top' \| 'bottom' \| 'left' \| 'right' \| 'left-top' \| 'left-bottom' \| 'right-top' \| 'right-bottom'` | `'bottom'` |
+| test | boolean | `false`; true removes fixed positioning and shell space reservation |
+| class | string | `''` |
+| style | string | Optional outer styles/tokens |
+
+`top`/`bottom` stay horizontal. `left`/`right` stay vertical. Combined positions use the named side above 600px, then the suffix edge at 600px and below. Top/bottom mobile bars include safe-area padding. The real shell and all positions can be exercised in the existing [gallery](/gallery/); the inline preview uses `test` to avoid a second fixed bar.
+
+## Current destination
+
+Navbar has no selected value or route detection. Pass `active` to each [NavTab](/docs/components/navbar/#navtab) based on your router. It renders a nav containing a tablist, with orientation based on the position's side prefix. That ARIA orientation does not change to horizontal when a combined position moves on mobile.
+
+## Keyboard and limitations
+
+Children retain native link Tab/Enter behavior. There is no roving focus, arrow-key tab navigation or automatic tab-panel relationship. Navbar doesn't accept a label prop or arbitrary attributes. Keep one primary bar; use labelled SubNav for additional navigation landmarks. The `test` mode is for isolated previews, not an alternative responsive navigation system.
+
+## NavTab
+
+NavTab is a destination link for [Navbar](/docs/components/navbar/). Use ordinary anchors in prose and [SubNav](/docs/components/sub-nav/) for section links. NavTab's `name` remains visible whether or not it has an icon.
+
+### Link to a destination
+
+<Navbar test position="top">
+	<NavTab name="Card" path="/docs/components/card/" layout="horizontal" />
+	<NavTab name="NavTab" path="/docs/components/nav-tab/" active />
+</Navbar>
+
+```svelte
+<script>
+	import { Navbar, NavTab } from '@ciabi/loafkit-ui';
+</script>
+
+<Navbar test position="top">
+	<NavTab name="Card" path="/docs/components/card/" layout="horizontal" />
+	<NavTab name="NavTab" path="/docs/components/nav-tab/" active />
+</Navbar>
+```
+
+### Props
+
+| Prop | Type | Default / behavior |
+| --- | --- | --- |
+| path, name | string | Both required: href and visible name |
+| Icon | Svelte Component | Optional; receives style and class |
+| layout | `'vertical' \| 'horizontal'` | Unset; only horizontal adds a layout class |
+| iconColor | string | Unset; falls back to currentColor |
+| active | boolean | `false`; visual selection and `aria-selected` |
+| class | string | `''` |
+| style, target, rel | string | Optional outer attributes |
+
+`Icon` is capitalized. Supply an app-owned icon component that accepts the passed styling, as explained under [icons](/docs/foundations/icons/). There are no children, click callback, binding or rest attributes.
+
+### Route state and overflow
+
+Your router determines `active`; NavTab does not compare the URL. When active, it scrolls its parent horizontally and/or vertically to center itself if the parent overflows. It does not navigate until the link is activated. Avoid setting several destinations active simultaneously.
+
+### Accessible behavior and limits
+
+The anchor uses `role="tab"` and `aria-selected`, with normal Tab/Enter link behavior. It does not create a tab panel or arrow-key navigation. Each instance currently renders the fixed `id="tab"`; do not target that ID for unique labels or DOM lookup. Use a descriptive `name`; icon meaning should be decorative and repeated in the name. For a new-window destination, pass `target="_blank"` and your desired `rel` explicitly.
+
+## NavbarLogo
+
+NavbarLogo renders a compact brand image. Use it for an app logo; [NavTab](/docs/components/navbar/#navtab) represents a named destination. NavbarLogo is a div with an image, not a link or selectable tab.
+
+### Supply your logo
+
+<NavbarLogo src="/favicon/favicon-96x96.png" alt="Loafkit" />
+
+```svelte
+<script>
+	import { NavbarLogo } from '@ciabi/loafkit-ui';
+</script>
+
+<NavbarLogo src="/favicon/favicon-96x96.png" alt="Loafkit" />
+```
+
+The image file belongs to your app. This site's favicon is used in the live preview.
+
+### API
+
+`src: string` is required. `alt?: string` defaults to `'logo'`; supply your app's actual name instead. The div receives `aria-label={alt}` and the image receives the same alt. No link, children, class/style props, events, binding or arbitrary attributes are supported.
+
+### Placement
+
+Its own styling gives the image a 50px square and hides the entire logo at 600px and below. It does not reserve shell space, decide which Navbar edge to use or change active route state. Keep important app identification available elsewhere on narrow screens. Avoid putting decorative content into an element expected to behave like a selectable NavTab.
+
+### Naming and navigation
+
+Use an empty alt only when the image is decorative and nearby text identifies the app. If you want a home link, wrap it in an app-owned anchor with an appropriate accessible name, or use NavTab. NavbarLogo itself is not focusable and adds no keyboard behavior.

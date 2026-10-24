@@ -1,0 +1,40 @@
+---
+title: URLButton
+description: Present an external destination with a name, shortened address and optional image.
+order: 27
+section: content
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import URLButton from '$lib/components/inputs-and-buttons/URLButton.svelte';
+</script>
+
+# URLButton
+
+URLButton gives an external link a name and a second line for its address. Use a normal anchor for inline prose, [Contact](/docs/components/contact/) for an icon-only contact destination, or [Card](/docs/components/card/) for a whole item surface.
+
+## Link to the source
+
+<URLButton url="https://github.com/ciabidev/loaf-web" urlshort="github.com/ciabidev/loaf-web" name="Loafkit source" />
+
+```svelte
+<script>
+	import { URLButton } from '@ciabi/loafkit-ui';
+</script>
+
+<URLButton url="https://github.com/ciabidev/loaf-web"
+	urlshort="github.com/ciabidev/loaf-web" name="Loafkit source" />
+```
+
+## API
+
+`url: string`, `urlshort: string` and `name: string` are required. `img?: string` adds an image with alt equal to `name`. These are the only props; there are no children, binding, callbacks, class/style props or rest attributes. `urlshort` is display text; URLButton does not shorten or validate `url` for you.
+
+## Image and interaction
+
+The optional image appears beside the name/address block. The external-link SVG is decorative. The whole component is an anchor with `target="_blank"`, so it opens a new tab/window and follows normal Tab/Enter link behavior. There is no target/rel override prop or built-in new-window announcement. Add surrounding wording when this behavior needs explanation.
+
+## Card composition limit
+
+Card can render this component when `url`, `urlshort` and `name` are all set, but Card itself also becomes a link when `url` is set. That combination produces nested anchors in the current source. Prefer a plain Card containing an explicit URLButton, or a whole-card link without `urlshort`; don't copy the nested-anchor combination into a new app.

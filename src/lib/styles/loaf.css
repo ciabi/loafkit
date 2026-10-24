@@ -10,7 +10,7 @@
 	--loaf-warning: #ffd63a;
 	--loaf-error: #f7374f;
 	--loaf-nav-bg: #f4f4f4;
-	--loaf-nav-hover-bg: #00000033;
+	--loaf-nav-hover-bg: #0000001a;
 	--loaf-nav-highlight: #455fa8;
 	--loaf-nav-active-highlight: #ffffff;
 
@@ -107,7 +107,7 @@
 	--loaf-button-hover-filter: brightness(93%);
 	--loaf-button-press-filter: brightness(80%);
 	--loaf-shadow-color: rgb(20 24 32 / 0.12);
-	
+
 	--loaf-shadow-inner: inset 0 2px 4px 0 rgba(var(--loaf-shadow-color), 0.05);
 	--loaf-code-bg: color-mix(in srgb, var(--loaf-surface-secondary) 18%, black);
 }
@@ -121,7 +121,6 @@
 	--loaf-button-press-filter: brightness(120%);
 	--loaf-shadow-color: rgb(0 0 0 / 0.32);
 	/* organic low elevation (e.g. card) */
-
 
 	--loaf-shadow-inner: inset 0 2px 4px 0 rgba(var(--loaf-shadow-color), 0.05);
 	--loaf-code-bg: color-mix(in srgb, var(--loaf-surface-secondary) 60%, black);
@@ -173,39 +172,41 @@ img {
 	flex-shrink: 0;
 }
 
-.paragraph-text {
+.paragraph-text,
+.loaf-paragraph-text {
 	line-height: var(--loaf-readable-line-height);
 	font-size: 1rem;
 }
 
-.paragraph-text {
+.paragraph-text,
+.loaf-paragraph-text {
 	font-weight: 500;
 }
 
-.paragraph-text ul {
+:is(.paragraph-text, .loaf-paragraph-text) ul {
 	padding-inline-start: 1.875rem;
 }
 
-.paragraph-text li {
+:is(.paragraph-text, .loaf-paragraph-text) li {
 	padding-left: 0.1875rem;
 }
 
-.paragraph-text h1,
-.paragraph-text h2,
-.paragraph-text h3 {
+:is(.paragraph-text, .loaf-paragraph-text) > h1,
+:is(.paragraph-text, .loaf-paragraph-text) > h2,
+:is(.paragraph-text, .loaf-paragraph-text) > h3 {
 	letter-spacing: 0;
 	border-bottom: 0.0938rem solid;
 	border-color: #0000003a;
-	margin-block-end: -0.3rem;
+	margin-block-end: 0;
 }
 
-[data-flavor-type='dark'] .paragraph-text h1,
-[data-flavor-type='dark'] .paragraph-text h2,
-[data-flavor-type='dark'] .paragraph-text h3 {
+[data-flavor-type='dark'] :is(.paragraph-text, .loaf-paragraph-text) > h1,
+[data-flavor-type='dark'] :is(.paragraph-text, .loaf-paragraph-text) > h2,
+[data-flavor-type='dark'] :is(.paragraph-text, .loaf-paragraph-text) > h3 {
 	border-color: #ffffff3a;
 }
 
-.paragraph-text img {
+:is(.paragraph-text, .loaf-paragraph-text) img {
 	border-radius: var(--loaf-radius-md);
 	margin-top: 1rem;
 }
@@ -396,4 +397,54 @@ svg {
 
 code {
 	background-color: var(--loaf-code-bg);
+}
+
+/* Inline code stays compact; Codeblock/pre code keeps its own layout. */
+:not(pre) > code {
+	padding: 0.0625rem 0.25rem;
+}
+
+:root table {
+	width: 100%;
+	border: 0;
+	border-collapse: separate;
+	border-spacing: 0;
+	border-radius: var(--loaf-radius-sm);
+	background: var(--loaf-surface);
+	color: var(--loaf-text);
+	overflow: hidden;
+}
+
+:root th,
+:root td {
+	padding: 0.625rem 0.75rem;
+	border: 0;
+	text-align: start;
+}
+
+:root tr th:first-child {
+	text-align: start;
+}
+
+:root thead {
+	background: color-mix(in srgb, var(--loaf-accent) 9%, var(--loaf-surface));
+}
+
+:root thead th {
+	font-weight: 700;
+	border-block-end: 0.0625rem solid color-mix(in srgb, var(--loaf-text) 14%, transparent);
+}
+
+:root tbody tr:nth-child(even) {
+	background: color-mix(in srgb, var(--loaf-text) 3%, transparent);
+}
+
+:root tbody tr + tr td {
+	border-block-start: 0.0625rem solid color-mix(in srgb, var(--loaf-text) 9%, transparent);
+}
+
+:root caption {
+	padding-block-end: 0.5rem;
+	font-weight: 700;
+	text-align: start;
 }

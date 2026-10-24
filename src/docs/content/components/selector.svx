@@ -1,0 +1,61 @@
+---
+title: Selector
+description: Choose one named value from a compact dropdown with explicit selection state.
+order: 16
+section: forms-and-choices
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import Selector from '$lib/components/inputs-and-buttons/Selector.svelte';
+	let selected = '';
+	const options = [{ value: 'later', text: 'Read later' }, { value: 'now', text: 'Reading now' }];
+</script>
+
+# Selector
+
+Use Selector for a short list of named choices. Use [Switcher](/docs/components/switcher/) when every choice should stay visible, or a native select when you need full native form and keyboard behavior.
+
+## Choose a reading status
+
+<Selector id="docs-status" title="Reading status" ariaLabel="Reading status" {options} bind:selected />
+<p role="status">Selected: {selected || 'nothing yet'}</p>
+<Selector title="Unavailable status" {options} selected="later" locked full={false} />
+
+```svelte
+<script>
+	import { Selector } from '@ciabi/loafkit-ui';
+	let selected = $state('');
+	const options = [
+		{ value: 'later', text: 'Read later' },
+		{ value: 'now', text: 'Reading now' }
+	];
+</script>
+
+<Selector id="docs-status" title="Reading status" ariaLabel="Reading status" {options} bind:selected />
+<p role="status">Selected: {selected || 'nothing yet'}</p>
+<Selector title="Unavailable status" {options} selected="later" locked full={false} />
+```
+
+## Props and selection
+
+| Prop | Type | Default / behavior |
+| --- | --- | --- |
+| options | Array of `{ value: string; text: string }` | `[]`; unique values required |
+| selected | string, bindable | `''`; unmatched values display “Select...” |
+| onSelect | `(value: string) => void` | Optional; called after a user selects |
+| title | string | `''`; visible heading in trigger |
+| locked | boolean | `false`; disables trigger |
+| full | boolean | `true`; fill available width |
+| id, ariaLabel, ariaDescribedBy | string | Optional; applied to trigger |
+| invalid | boolean | `false`; visual invalid treatment |
+
+Changing `selected` from your app updates the label without calling `onSelect`. There are no children, arbitrary attributes, `name`, or native submitted value. Add a hidden input in your own form if needed.
+
+## Validation and naming
+
+Associate a [FieldLabel](/docs/components/field/#fieldlabel) with the trigger's `id`, or supply `ariaLabel`. Use `ariaDescribedBy` for hint/error IDs. `invalid` sets `data-invalid`, not `aria-invalid`; supply a visible error and don't assume an assistive technology announcement.
+
+## Keyboard and menu limits
+
+The trigger and choices are native buttons: Tab reaches them and Enter/Space activates them. The menu exposes listbox/option roles and selection, but does not implement arrow navigation, typeahead, Escape dismissal, outside-click dismissal, or automatic focus transfer. Choosing an option closes it; clicking the trigger toggles it. It opens above when space below is insufficient and recalculates on scroll/resize. These limits matter when choosing it for a form.

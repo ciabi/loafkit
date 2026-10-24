@@ -1,0 +1,67 @@
+---
+title: DialogContainer
+description: Build a custom modal on the native dialog wrapper with a bound close function.
+order: 35
+section: overlays
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import DialogContainer from '$lib/components/dialog/DialogContainer.svelte';
+	let visible = false;
+	let close = () => {};
+</script>
+
+# DialogContainer
+
+DialogContainer is the low-level modal wrapper. Prefer [SmallDialogView](/docs/components/small-dialog-view/) for a ready-made message/form body or [PickerDialogView](/docs/components/picker-dialog-view/) for choices. Container is useful when your entire body layout differs.
+
+## Open a custom modal
+
+<button type="button" onclick={() => visible = true}>Open reading help</button>
+{#if visible}
+	<DialogContainer id="docs-custom-help" labelledBy="docs-help-title" bind:close onClose={() => visible = false}>
+		<div class="dialog-body">
+			<h2 id="docs-help-title">Reading help</h2><p>Save a project URL, then add a note.</p>
+			<button type="button" onclick={() => close()}>Done</button>
+		</div>
+	</DialogContainer>
+{/if}
+
+```svelte
+<script>
+	import { DialogContainer } from '@ciabi/loafkit-ui';
+	let visible = $state(false);
+	let close = $state(() => {});
+</script>
+
+<button type="button" onclick={() => visible = true}>Open reading help</button>
+{#if visible}
+	<DialogContainer id="docs-custom-help" labelledBy="docs-help-title" bind:close onClose={() => visible = false}>
+		<div class="dialog-body">
+			<h2 id="docs-help-title">Reading help</h2><p>Save a project URL, then add a note.</p>
+			<button type="button" onclick={() => close()}>Done</button>
+		</div>
+	</DialogContainer>
+{/if}
+```
+
+## Props and binding
+
+| Prop | Type | Default / behavior |
+| --- | --- | --- |
+| id | string | Required; native dialog ID is `dialog-${id}` |
+| children | Snippet | Required body |
+| dismissable | boolean | `true`; Escape/backdrop may close |
+| managed | boolean | `false`; shared-holder styling; leave false for local views |
+| onClose | `() => void` | Optional; after animated native close |
+| close | `() => void`, bindable | Initial no-op; replaced with the component's close function |
+| labelledBy, ariaLabel | string | Optional native dialog naming |
+| class | string | `''` |
+| style | string | Optional native dialog style |
+
+`close` is a function binding, not an open boolean. Mounting calls showModal; remove the component after onClose so a later opening mounts a fresh instance. Calls while already closing are ignored. Closing waits 150ms before native close and callback; unmounting clears the timer and closes the native element.
+
+## Focus and dismissal
+
+Native modal behavior supplies focus containment and background inertness. Give it a labelled heading or ariaLabel. Escape is intercepted and only closes when dismissable; backdrop activation follows the same setting. With dismissal disabled, provide an explicit close/cancel action. Container does not insert a close button, body wrapper or title. The existing `dialog-body` class on your content opts into its surface, padding, entrance/exit animation and reduced-motion rules. Test focus return to the opener in your app, especially when the opener unmounts.

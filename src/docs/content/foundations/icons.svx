@@ -1,0 +1,23 @@
+---
+title: Icons and artwork
+description: Supply app-owned icon components, image URLs and snippets through the supported public APIs.
+order: 43
+section: customization
+canonical: foundations/app-artwork
+---
+
+# Icons and artwork
+
+The complete reference now lives in [App artwork](/docs/foundations/app-artwork/).
+
+## Make a small component
+
+See [App artwork](/docs/foundations/app-artwork/#make-a-small-component).
+
+## Choose the receiving API
+
+See [App artwork](/docs/foundations/app-artwork/#choose-the-receiving-api).
+
+## Inventory and accessibility boundaries
+
+See [App artwork](/docs/foundations/app-artwork/#inventory-and-accessibility-boundaries).

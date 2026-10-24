@@ -1,0 +1,27 @@
+---
+title: NavbarLogo
+description: Render the existing compact brand image without assuming it is a home link.
+order: 9
+section: core-app-structure
+canonical: components/navbar
+---
+
+# NavbarLogo
+
+NavbarLogo is documented with the [Navbar family](/docs/components/navbar/#navbarlogo). The original reference URL remains available here.
+
+## Supply your logo
+
+See [NavbarLogo: supply your logo](/docs/components/navbar/#supply-your-logo).
+
+## API
+
+See [NavbarLogo: api](/docs/components/navbar/#api).
+
+## Placement
+
+See [NavbarLogo: placement](/docs/components/navbar/#placement).
+
+## Naming and navigation
+
+See [NavbarLogo: naming and navigation](/docs/components/navbar/#naming-and-navigation).

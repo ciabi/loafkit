@@ -1,0 +1,27 @@
+---
+title: FieldDescription
+description: Write persistent field guidance and connect it explicitly to the relevant control.
+order: 15
+section: forms-and-choices
+canonical: components/field
+---
+
+# FieldDescription
+
+FieldDescription is documented with the complete [Field family](/docs/components/field/#fielddescription). The original reference URL remains available here.
+
+## Explain the name limit
+
+See [FieldDescription: explain the name limit](/docs/components/field/#explain-the-name-limit).
+
+## API
+
+See [FieldDescription: api](/docs/components/field/#fielddescription-api).
+
+## Associate the hint
+
+See [FieldDescription: associate the hint](/docs/components/field/#associate-the-hint).
+
+## Keep instructions available
+
+See [FieldDescription: keep instructions available](/docs/components/field/#keep-instructions-available).

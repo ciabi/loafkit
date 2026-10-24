@@ -1,0 +1,27 @@
+---
+title: NavTab
+description: Add one named destination to Navbar and control its active and icon presentation.
+order: 10
+section: core-app-structure
+canonical: components/navbar
+---
+
+# NavTab
+
+NavTab is documented with the [Navbar family](/docs/components/navbar/#navtab). The original reference URL remains available here.
+
+## Link to a destination
+
+See [NavTab: link to a destination](/docs/components/navbar/#link-to-a-destination).
+
+## Props
+
+See [NavTab: props](/docs/components/navbar/#props).
+
+## Route state and overflow
+
+See [NavTab: route state and overflow](/docs/components/navbar/#route-state-and-overflow).
+
+## Accessible behavior and limits
+
+See [NavTab: accessible behavior and limits](/docs/components/navbar/#accessible-behavior-and-limits).

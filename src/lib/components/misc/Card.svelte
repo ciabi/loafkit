@@ -134,7 +134,7 @@
 
 	.card.ghost {
 		background: transparent;
-		border: 0.125rem dashed var(--loaf-card-stroke);
+		border: 0.125rem dashed color-mix(in srgb, var(--loaf-text) 28%, transparent);
 	}
 
 	.card.interactive {
@@ -171,6 +171,12 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
+	}
+
+	.card-text > h2 {
+		margin: 0;
+		padding-bottom: 0.25rem;
+		border-bottom: 0.0938rem solid var(--loaf-border-color);
 	}
 
 	.card-description {

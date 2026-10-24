@@ -1,0 +1,103 @@
+---
+title: Installation and app setup
+description: Install the published package, import styles once, and give overlays a shared home.
+order: 2
+section: getting-started
+---
+
+<script>
+	import Link from '$lib/components/misc/Link.svelte';
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import Callout from '$lib/components/misc/callout.svelte';
+</script>
+
+# Installation and app setup
+
+Requirements: Svelte 5 and a compatible Node.js version. This repository supports Node 22.12+ in the 22 line, or Node 24+. Start with a working SvelteKit app. This is library setup, not an installer for the future Loafkit starter.
+
+## Install one package
+
+Run this in your app folder:
+
+```bash
+npm install @ciabi/loafkit-ui
+```
+
+The compatibility name is `@ciabi/loaf-web`. If you're keeping that name, use it consistently in imports and stylesheet paths instead. Don't mix the two packages: a dialog created through one installation won't share the other's store.
+
+## Add the app shell
+
+Put this in `src/routes/+layout.svelte`. Styles load once here. Basket and Loaf create the viewport shell, DialogHolder renders store-driven dialogs, and FlavorPicker provides the global picker and its trigger.
+
+```svelte
+<script lang="ts">
+	import '@ciabi/loafkit-ui/app.css';
+	import {
+		Basket, Loaf, DialogHolder, FlavorPicker,
+		registerFlavor, initializeFlavors
+	} from '@ciabi/loafkit-ui';
+	import type { Snippet } from 'svelte';
+	import { onMount } from 'svelte';
+
+	let { children }: { children: Snippet } = $props();
+
+	registerFlavor({
+		name: 'reading room',
+		description: 'a quiet place for saved projects',
+		iconPath: '/favicon.png',
+		isDark: false,
+		cssVariables: {
+			'--loaf-surface': '#fffaf0',
+			'--loaf-surface-secondary': '#eee6d6',
+			'--loaf-text': '#29251f',
+			'--loaf-text-on-accent': '#ffffff',
+			'--loaf-accent': '#3b7054',
+			'--loaf-accent-secondary': '#3b7054'
+		}
+	});
+	onMount(() => {
+		initializeFlavors({ defaultFlavor: 'reading room', storageKey: 'reading-room-flavor' });
+	});
+</script>
+
+<Basket>
+	<DialogHolder />
+	<FlavorPicker title="App flavors" description="Make yourself comfortable" />
+	<Loaf>{@render children()}</Loaf>
+</Basket>
+```
+
+Registration itself is safe without a browser. Initialize in onMount so the selected palette is applied to the browser DOM; an SSR-only call cannot apply CSS to the later browser document. `initializeFlavors` checks for storage before reading it, and applying a flavor checks for `document`. Register the default before initializing, otherwise an unknown default name throws. Keep per-user selection out of shared server stores.
+
+<Callout title="Keep shared UI shared" variant="tip">
+	Put one DialogHolder and one FlavorPicker in the root layout, not in every page. Changing routes should not create another set of overlay hosts.
+</Callout>
+
+## Make your first page
+
+Put this in `src/routes/+page.svelte`:
+
+```svelte
+<script>
+	import { Card, PageContainer } from '@ciabi/loafkit-ui';
+</script>
+
+<PageContainer pageId="reading-list" maxWidth="48rem">
+	<div class="loaf-paragraph-text">
+		<h1>Read later</h1>
+		<Card name="My first saved project" description="A place to start.">
+			<a href="https://github.com/ciabidev/loaf-web">Visit the project</a>
+		</Card>
+	</div>
+</PageContainer>
+```
+
+PageContainer supplies a centered width, padding, and vertical spacing. The readable-text class belongs on the container around the heading and Card, not just on individual paragraphs. Older releases use the same typography under `paragraph-text`; this source also provides the `loaf-paragraph-text` alias.
+
+## Check the result
+
+Run your app's normal development command, usually `npm run dev`. You should see the card and the flavor picker trigger. Open the picker, then refresh: the selected registered flavor should be restored when browser storage is available.
+
+If the page is unstyled, check the `app.css` import. If it has no usable height, check the root styles and Basket/Loaf arrangement. If a dialog doesn't appear, check that you mounted DialogHolder from the same package as `createDialog`.
+
+Continue with <Link url="/docs/getting-started/layout/">layout, styles, and fonts</Link> before adding your own main navigation.

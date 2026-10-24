@@ -1,0 +1,74 @@
+---
+title: Dialog state and configuration
+description: Use the exact public dialog helpers, configuration types, button actions and picker items.
+order: 33
+section: overlays
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import { createDialog } from '$lib/state/dialogs';
+	let picked = '';
+</script>
+
+# Dialog state and configuration
+
+The [dialog guide](/docs/components/dialogs/) connects confirmation and flavor editing. This reference covers shared state and configuration objects; component-specific snippets and props live under [SmallDialogView](/docs/components/small-dialog-view/) and [PickerDialogView](/docs/components/picker-dialog-view/).
+
+## Public imports and state
+
+```ts
+import { createDialog, killDialog } from '@ciabi/loafkit-ui';
+import type {
+	DialogInfo, SmallDialog, PickerDialog, DialogButton,
+	DialogPickerItem, SmallDialogIcons
+} from '@ciabi/loafkit-ui';
+
+const message: SmallDialog = {
+	id: 'saved', type: 'small', title: 'Project saved',
+	buttons: [{ text: 'Done', main: true }]
+};
+// Call in a browser event handler with DialogHolder mounted once.
+createDialog(message);
+```
+
+`createDialog(newDialog: DialogInfo): void` sets the one current dialog; it replaces rather than queues. `killDialog(id?: string): void` clears the current dialog only when IDs match, or unconditionally if no ID is supplied. It removes immediately without onClose/close animation. Neither returns a result promise. The internal dialog store is not a root export.
+
+## Configuration types
+
+`DialogInfo = SmallDialog | PickerDialog`. Both require `id: string` and the `type` discriminant. Shared optional fields: `dismissable: boolean`, `onClose: () => void`, `class: string`, `style: string`, `ariaLabel: string`, `children: Snippet`. Dismissable defaults true at the view; other shared optional values are unset. Give every dialog a meaningful title or ariaLabel.
+
+`SmallDialog` requires `type: 'small'` and accepts optional `title`, `bodyText`, `bodySubText` strings; `emoticon: Emotion`; `icon: SmallDialogIcons`; `iconSrc`, `illustrationSrc` strings; `Icon`, `Illustration` components; `iconContent`, `illustrationContent` snippets; `buttons: DialogButton[]`; `footer: Snippet<[() => void]>`; `leftAligned: boolean`. The only SmallDialogIcons value is `'warn-red'`, a legacy color treatment rather than a built-in glyph. See the view reference for rendering precedence and empty-string defaults.
+
+`PickerDialog` requires `type: 'picker'` and accepts optional `title`, `description`, `iconSrc` strings; `Icon: Component`; `iconContent: Snippet`; `items: DialogPickerItem[]`; `buttons: DialogButton[]`; `onSelect: (item: DialogPickerItem) => void`; `itemContent: Snippet<[DialogPickerItem, number]>`; `footer: Snippet<[() => void]>`. Its view defaults title/description to its selection prompt. Function/snippet fields are in-memory values, not JSON or persisted configuration.
+
+## Button type and action lifecycle
+
+| DialogButton field | Type | Behavior |
+| --- | --- | --- |
+| text | string, required | Visible action label |
+| color | `'red'` | Danger treatment for native button branch |
+| main | boolean | Persistent active/primary treatment |
+| timeout | number | Milliseconds; button countdown before activation |
+| action | `() => unknown \| Promise<unknown>` | Native button waits before closing |
+| link | string | Renders an anchor instead |
+| class, style | string | Outer action customization |
+
+All fields except text are optional/unset. Non-link actions await action then close; a rejection prevents that subsequent close and needs app-owned error handling. No automatic loading lock prevents repeat clicks while pending. Timeout uses rounded seconds and one-second ticks; it disables the native button until the countdown finishes. It is a UI delay, not an authorization mechanism.
+
+Link actions invoke action then close without awaiting it. The link navigates normally; timeout and red styling are not applied in this branch. A custom footer replaces the button row and receives close so validation can decide whether to dismiss.
+
+<button type="button" onclick={() => createDialog({ id: 'docs-delayed-action', type: 'small', title: 'Remove the demo bookmark?', bodyText: 'This only previews the confirmation.', buttons: [{ text: 'Cancel' }, { text: 'Remove bookmark', color: 'red', timeout: 2000 }] })}>Preview delayed danger action</button>
+
+## Picker item type
+
+Every DialogPickerItem field is optional: `type: 'photo' | 'video' | 'gif'` (defaults photo), `text: string`, `url: string`, `thumb: string`, `iconSrc: string`, `Icon: Component`. Icon wins over iconSrc; otherwise a type emoji appears. With url, the image uses thumb or url; without url, a text placeholder appears. Video/gif types still display an image and marker, not playable media. Loading shows a skeleton; no broken-image recovery UI is supplied.
+
+<button type="button" onclick={() => createDialog({ id: 'docs-media-options', type: 'picker', title: 'Choose a bookmark format', items: [{ type: 'photo', text: 'Article', url: '/favicon/favicon-96x96.png' }, { type: 'video', text: 'Video notes' }, { type: 'gif', text: 'Motion study' }], onSelect: (item) => picked = item.text ?? '', buttons: [{ text: 'Done' }] })}>Preview item kinds</button>
+<p role="status">Chosen format: {picked || 'none'}</p>
+
+Items are keyed by object identity; don't repeat the same object instance. onSelect receives the clicked object but doesn't close or set a selected visual. `itemContent(item, number)` replaces item internals with a one-based number, retaining the surrounding button and its accessible name. Never put interactive controls inside that snippet.
+
+## Naming and cleanup
+
+DialogHolder runs onClose on normal dismissal, then clears only the closing ID, even if onClose throws or opens another dialog. Replacing or killing a dialog bypasses onClose. Don't use shared module state for per-request server dialogs; open from browser interactions. Direct component views expose bindable close/managed props that are not fields of the store configuration types.

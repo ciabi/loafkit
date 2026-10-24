@@ -1,0 +1,43 @@
+---
+title: Basket
+description: Give the app its full-height outer shell and place global overlays beside the content.
+order: 5
+section: core-app-structure
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import Link from '$lib/components/misc/Link.svelte';
+</script>
+
+# Basket
+
+Basket is the outer app shell. It owns the viewport-sized flex column and navigation background. Use one around [Loaf](/docs/components/loaf/) and the main [Navbar](/docs/components/navbar/), rather than around individual cards.
+
+## Compose the shell
+
+```svelte
+<script>
+	import '@ciabi/loafkit-ui/app.css';
+	import { Basket, Loaf, Navbar, NavTab } from '@ciabi/loafkit-ui';
+</script>
+
+<Basket>
+	<Loaf>
+		<div class="loaf-paragraph-text"><h1>Saved projects</h1><p>Your list starts here.</p></div>
+	</Loaf>
+	<Navbar position="left-bottom"><NavTab name="Saved" path="/" active /></Navbar>
+</Basket>
+```
+
+## API and placement
+
+`children: Snippet` is its only prop and is required. It renders `div#basket`. It has no class/style props, bindings, callbacks or attribute spread. Put DialogHolder and FlavorPicker here once if your app uses them, as shown in [installation](/docs/getting-started/installation/).
+
+## Live shell
+
+This site's actual outer shell is the live example: the main Navbar is a sibling of Loaf. [Open the gallery](/gallery/) for its existing real-shell position controls. Nesting another Basket here would duplicate fixed IDs and interfere with the viewport shell, so this reference deliberately uses the actual page shell instead.
+
+## Height, scrolling and access
+
+Basket uses `height: 100%` and hides vertical overflow; its parent must have a real height. The reset supplies the full-height html/body defaults. Without it, provide equivalent app root sizing. Scrolling belongs to Loaf. Basket's short entrance fade is removed for reduced motion. It is a plain div with no landmark or keyboard behavior; use PageContainer for the main landmark and keep one shell per app.

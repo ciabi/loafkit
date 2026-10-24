@@ -1,0 +1,39 @@
+---
+title: Profile
+description: Show a profile image and page-level name using the existing fixed profile composition.
+order: 28
+section: content
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import Profile from '$lib/components/misc/Profile.svelte';
+</script>
+
+# Profile
+
+Profile renders a profile image followed by an h1 name. Use it for a profile page introduction, not as a small avatar inside every list item. For a decorative emotion or illustration, use [Emoticon](/docs/components/emoticon/).
+
+## Show a profile
+
+<Profile name="Reading room" src="/favicon/favicon-96x96.png" />
+
+```svelte
+<script>
+	import { Profile } from '@ciabi/loafkit-ui';
+</script>
+
+<Profile name="Reading room" src="/favicon/favicon-96x96.png" />
+```
+
+## Required API
+
+`name: string` and `src: string` are both required. `name` appears in the heading and as the image's alt text. There are no defaults, size variants, children, class/style props, callbacks, bindings or attribute forwarding.
+
+## Structure and layout
+
+The component renders a `.pfp` div containing the image, then an `h1.bio-title`. It has no single outer wrapper to arrange as a unit; use your own surrounding container where needed. The image URL is app-owned. No fallback image or loading/error UI is provided.
+
+## Heading and accessibility
+
+Plan the page hierarchy around its h1; the live reference preview intentionally demonstrates that fixed heading behavior. There is no prop to choose another heading level or separate alt text. If you need a compact avatar, a different heading level, or independently described artwork, compose native image/text elements in your app instead of inventing Profile props. The component has no interactive or keyboard behavior.

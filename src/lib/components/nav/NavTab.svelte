@@ -96,6 +96,11 @@
 		white-space: nowrap;
 	}
 
+	.navbar-tab:not(.active) > .tab-title,
+	.navbar-tab:not(.active) > :global(.icon) {
+		opacity: 0.75;
+	}
+
 	.navbar-tab {
 		transition: transform 250ms cubic-bezier(0.33, 1, 0.68, 1);
 		display: flex;
@@ -109,7 +114,6 @@
 		text-align: center;
 		color: var(--loaf-nav-highlight);
 		font-size: var(--loaf-navbar-font-size);
-		opacity: 0.75;
 		text-decoration: none;
 		touch-action: manipulation;
 		overflow-x: hidden;
@@ -154,7 +158,6 @@
 		--active-icon-color: var(--loaf-nav-active-highlight);
 		animation: 0.3s afterClick cubic-bezier(0.33, 1, 0.68, 1);
 		background: var(--loaf-accent-secondary);
-		opacity: 1;
 		cursor: default;
 		color: var(--loaf-nav-active-highlight);
 		--icon-color: var(--loaf-nav-active-highlight);

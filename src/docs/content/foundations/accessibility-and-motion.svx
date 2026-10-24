@@ -1,0 +1,57 @@
+---
+title: Accessibility and motion
+description: Understand the keyboard behavior, naming responsibilities, responsive shell and motion limits.
+order: 44
+section: customization
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+</script>
+
+# Accessibility and motion
+
+Use the semantics the source actually provides, then supply the names and state your app owns. Loafkit doesn't automatically make every custom control equivalent to a native form widget.
+
+## Name controls and expose state
+
+Pair Input with [FieldLabel](/docs/components/field/#fieldlabel); connect hints/errors with ariaDescribedBy. Toggle needs a stable title or ariaLabel and receives its enabled state from your app. Switcher requires you to add active classes and aria-pressed to its child buttons. Selector uses invalid only as a data attribute, so its visual error needs visible explanatory text.
+
+Prefer meaningful visible labels over icon-only actions. Contact's icon must supply its link name. Emoticon's alt and Callout's text carry meaning independently of color. Mark app-owned decorative icons aria-hidden; not every component icon wrapper does this automatically.
+
+## Keyboard behavior by control
+
+| Component | Actual behavior / limitation |
+| --- | --- |
+| Input | Native input/textarea keyboard behavior for chosen type |
+| Toggle, Switcher children | Native button Tab, Enter and Space; no automatic radio-group navigation |
+| Selector | Trigger/options are buttons; no arrow keys, typeahead, Escape or outside-click dismissal |
+| Carousel | Native item/scroll buttons; no announced selected state or keyboard selection model |
+| Navbar/NavTab | Links with tab roles; no roving focus, arrow-key tabs or tab panels |
+| SubNav | Native links and details/summary disclosure |
+| Popover/FlavorPicker | Closed contents inert; no automatic focus move/trap/return or Escape dismissal |
+| Dialog views | Native showModal focus containment; Escape/backdrop only when dismissable |
+
+These are selection criteria, not promised future behavior. Use native controls when their built-in keyboard/form support is required. See each reference for exact API names rather than applying arbitrary native attributes to components that don't forward them.
+
+## Responsive layout and touch
+
+The shell changes combined Navbar positions at 600px, reserves top/bottom safe areas on mobile, and scrolls inside Loaf. Pure side positions remain side positions. Shared button styles give coarse pointers at least a 2.75rem height; Contact supplies a minimum width too. Hover effects are generally gated by hover capability. Test labels, overflow, zoom and the last reachable content with your real app structure. Safe-area CSS tokens read browser environment insets; the app still owns viewport metadata.
+
+## Motion controls and limits
+
+Basket's fade, Loaf's entrance translation/blur and the dialog body's open/close animations are disabled under prefers-reduced-motion. Dialog closing still follows its 150ms lifecycle delay. Loaf exposes inherited entrance CSS variables documented in its [reference](/docs/components/loaf/). The source does **not** globally remove all motion: button press transforms, Popover scale/opacity, Selector scale transitions and Carousel/NavTab smooth scrolling can still run. There is no public global reduced-motion switch.
+
+```css
+/* App policy: scope any extra motion overrides to your own page wrapper. */
+@media (prefers-reduced-motion: reduce) {
+	.reading-room button { transition: none; }
+	.reading-room button:active { transform: none; }
+}
+```
+
+This app CSS example only handles those buttons. It doesn't claim to disable internal JavaScript smooth scrolling or modal transitions. Avoid overriding internal component selectors as a supported API; test the components whose motion matters to your users.
+
+## Practical checks
+
+Tab through the reading-list form, open/close a modal and verify focus returns to a useful place, then test the picker without a pointer. Check text/accent contrast in light and dark palettes and retain visible error/status text if artwork fails. The [gallery](/gallery/) helps compare states; it supplements the individual reference examples rather than replacing them.

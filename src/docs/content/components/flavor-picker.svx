@@ -1,0 +1,52 @@
+---
+title: FlavorPicker
+description: Mount the global registered-flavor picker once and control its shared visibility.
+order: 38
+section: customization
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import { openFlavorPicker, flavorPickerVisible } from '$lib/state/flavor-picker-visibility';
+</script>
+
+# FlavorPicker
+
+FlavorPicker combines a trigger, Popover and Carousel for registered palettes. Mount one near the app root. The [flavors guide](/docs/foundations/flavors/) owns registration, persistence and custom palette workflows.
+
+## Try the existing picker
+
+<button type="button" onclick={openFlavorPicker}>Choose a site flavor</button>
+<button type="button" onclick={() => flavorPickerVisible.set(false)}>Close the flavor picker</button>
+<p role="status">Picker: {$flavorPickerVisible ? 'open' : 'closed'}</p>
+
+This uses the site's existing root instance; a second picker would duplicate fixed IDs and share its visibility state.
+
+```svelte
+<script>
+	import { FlavorPicker, openFlavorPicker, flavorPickerVisible } from '@ciabi/loafkit-ui';
+</script>
+
+<!-- Mount once in the root layout after registering flavors; see the installation guide. -->
+<FlavorPicker />
+<button type="button" onclick={openFlavorPicker}>Choose a site flavor</button>
+<button type="button" onclick={() => flavorPickerVisible.set(false)}>Close the flavor picker</button>
+<p role="status">Picker: {$flavorPickerVisible ? 'open' : 'closed'}</p>
+```
+
+## Props and state
+
+| Prop | Type | Default / behavior |
+| --- | --- | --- |
+| title | string | `'flavors'` |
+| description | string | `'pick your favorite'` |
+| ButtonIcon | Svelte Component | Optional trigger artwork; wins over buttonIconSrc |
+| buttonIconSrc | string | Optional image; otherwise built-in ice cream icon |
+| class | string | `''`; on outer wrapper |
+| style | string | Optional outer styles |
+
+`flavorPickerVisible` is a public writable boolean store, initially false. `openFlavorPicker(): void` opens only if closed; it does not toggle. The built-in trigger does toggle. There is no bindable component prop, selection callback or children snippet. The trigger's accessible name is fixed to “choose a flavor”.
+
+## Selection and accessibility
+
+Each registered FlavorDefinition becomes a Carousel item using its name, description and iconPath. Selection calls `flavor.set(item.title)`; persistence requires initialization with a storage key. An empty registry gives no choices. The picker has no automatic Escape/outside-click dismissal or focus management; use the trigger or visibility store to close it. Its Popover hides and makes content inert while closed. See [Popover](/docs/components/popover/) and [Carousel](/docs/components/carousel/) for their keyboard limits.

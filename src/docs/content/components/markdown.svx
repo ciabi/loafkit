@@ -1,0 +1,41 @@
+---
+title: Markdown
+description: Render a runtime Markdown string with sanitized HTML and highlighted code fences.
+order: 25
+section: content
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import Markdown from '$lib/components/misc/Markdown.svelte';
+	const source = '## Reading notes\n\nKeep **useful projects** close.\n\n- Save a URL\n- Add a short note';
+</script>
+
+# Markdown
+
+Markdown renders a string at runtime. Use it for saved notes or app-owned Markdown content. It is different from this site's build-time mdsvex pages: it does not compile Svelte components or live examples inside the string.
+
+## Render reading notes
+
+<Markdown {source} />
+
+```svelte
+<script>
+	import { Markdown } from '@ciabi/loafkit-ui';
+	const source = '## Reading notes\n\nKeep **useful projects** close.\n\n- Save a URL\n- Add a short note';
+</script>
+
+<Markdown {source} />
+```
+
+## API and updates
+
+`source` is the only prop, destructured in JavaScript without a default or declared TypeScript type. Supply a Markdown string; falsy values render as empty content. Changes re-tokenize the source. No binding, events, snippets, class/style props or arbitrary attributes are supported.
+
+## Rendered content
+
+Marked lexes the string into tokens. Top-level code tokens use [Codeblock](/docs/components/codeblock/) with the fence language or plaintext. Other tokens are parsed to HTML and sanitized with isomorphic DOMPurify before insertion. The wrapper already includes `paragraph-text`; keep surrounding reading content in your app's readable-text container too.
+
+## Boundaries and accessibility
+
+Raw HTML is sanitized, not treated as Svelte. Don't expect component imports, callbacks, automatic heading anchors, a table of contents or router integration. Heading levels and link/image text come from the Markdown you provide: use a sensible hierarchy, meaningful link text and image alt text. The component does not announce source changes as a live region or manage focus. Sanitation isn't an application policy for which destinations or content you want to allow; validate those separately where your app requires it.

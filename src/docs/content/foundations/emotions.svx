@@ -1,0 +1,31 @@
+---
+title: Emotions
+description: Bring app-owned images or Svelte artwork into Emoticon and dialogs.
+order: 41
+section: customization
+canonical: foundations/app-artwork
+---
+
+# Emotions
+
+The complete reference now lives in [App artwork](/docs/foundations/app-artwork/).
+
+## Register app-owned artwork
+
+See [App artwork](/docs/foundations/app-artwork/#register-app-owned-artwork).
+
+## Match the moment
+
+See [App artwork](/docs/foundations/app-artwork/#match-the-moment).
+
+## Use a direct asset or component
+
+See [App artwork](/docs/foundations/app-artwork/#use-a-direct-asset-or-component).
+
+## Keep the message accessible
+
+See [App artwork](/docs/foundations/app-artwork/#keep-the-message-accessible).
+
+## Registry API
+
+See [App artwork](/docs/foundations/app-artwork/#registry-api).

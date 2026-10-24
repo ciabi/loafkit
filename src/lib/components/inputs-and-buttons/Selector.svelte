@@ -117,7 +117,7 @@
 			bind:this={optionsMenu}
 			class={opensUpward ? 'options-menu options-menu--open-up' : 'options-menu'}
 			role="listbox"
-			transition:scale={{ duration: 160, start: 0.96, opacity: 0 }}
+			transition:scale={{ duration: 160, start: 0.96, opacity: 1 }}
 		>
 			{#each options as option (option.value)}
 				<li role="none">

@@ -1,0 +1,112 @@
+---
+title: Card
+description: Build a saved-project surface with the existing title, description, padding, and interaction APIs.
+order: 22
+section: content
+---
+
+<script>
+	import Link from '$lib/components/misc/Link.svelte';
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import Card from '$lib/components/misc/Card.svelte';
+	let saved = false;
+</script>
+
+# Card
+
+Card gives one item a surface. It already handles padding, a title and description area, optional media, and children. Use it for a saved project or a compact panel, not around every paragraph in a guide.
+
+## Compose a saved project
+
+The title prop is `name`, not `title`. `description` is a separate line in the card's own text area. Children render afterward with the existing content gap.
+
+<Card name="Loafkit UI" description="A Svelte 5 library worth coming back to." variant="bordered">
+	<button type="button" class:button--primary={!saved} aria-pressed={saved} onclick={() => saved = !saved}>{saved ? 'Saved in this demo' : 'Save project'}</button>
+</Card>
+
+```svelte
+<script>
+	import { Card } from '@ciabi/loafkit-ui';
+	let saved = $state(false);
+</script>
+
+<Card name="Loafkit UI" description="A Svelte 5 library worth coming back to." variant="bordered">
+		<button type="button" class:button--primary={!saved} aria-pressed={saved} onclick={() => saved = !saved}>
+			{saved ? 'Saved in this demo' : 'Save project'}
+		</button>
+</Card>
+```
+
+## Choose the surface
+
+- `flat` is the default: a filled surface with no border or shadow.
+- `bordered` adds a stronger solid border.
+- `elevated` adds a thin border and the shared Card shadow.
+- `ghost` is transparent with a dashed outline.
+
+The gallery has all four side by side. Change the global flavor there to see the shared surface and border tokens update, rather than maintaining separate light/dark variants.
+
+<Card variant="flat" name="Flat shelf" description="A quiet filled surface." />
+<Card variant="bordered" name="Bordered shelf" description="A stronger outline." />
+<Card variant="elevated" name="Elevated shelf" description="Shared shadow and a thin border." />
+<Card variant="ghost" name="Ghost shelf" description="Transparent with a dashed outline." />
+<Card variant="bordered" name="Save this project" description="Activate this whole-card button." onclick={() => saved = !saved} />
+<p role="status">Project {saved ? 'saved' : 'not saved'} in this demo.</p>
+
+```svelte
+<script>
+	import { Card } from '@ciabi/loafkit-ui';
+	let saved = $state(false);
+</script>
+
+<Card variant="flat" name="Flat shelf" description="A quiet filled surface." />
+<Card variant="bordered" name="Bordered shelf" description="A stronger outline." />
+<Card variant="elevated" name="Elevated shelf" description="Shared shadow and a thin border." />
+<Card variant="ghost" name="Ghost shelf" description="Transparent with a dashed outline." />
+<Card variant="bordered" name="Save this project" description="Activate this whole-card button." onclick={() => saved = !saved} />
+<p role="status">Project {saved ? 'saved' : 'not saved'} in this demo.</p>
+```
+
+## Make the whole card interactive
+
+Passing `url` makes the outer element an anchor. Passing `onclick` makes it a button, and takes precedence over `url` when both are supplied. Leave both out for a plain container with interactive children.
+
+```svelte
+<Card
+	name="Read the source"
+	description="Open the Loafkit UI repository."
+	url="https://github.com/ciabidev/loaf-web"
+	variant="elevated"
+/>
+```
+
+Don't put another link or button inside an interactive Card. If a card needs a save button and a separate project link, keep the outer Card noninteractive and put those controls in its children. A whole-card action should have a meaningful `name` because the component uses it as the accessible label.
+
+## Work with media and padding
+
+`banner` adds a background image area above the content. Treat it as decorative: it is a CSS background and has no alt prop. For meaningful artwork, render an image with `alt` in the children instead.
+
+`pad` defaults to true and supplies the existing 0.75rem by 1rem content padding. Set `pad={false}` only when your custom composition owns the entire inner layout, such as an edge-to-edge media card. Don't remove padding and then rebuild the normal Card spacing with page-specific overrides.
+
+`tiny` adds a small metadata line. The combination of `url`, `urlshort`, and `name` renders the existing URLButton, but because `url` also makes the outer Card an anchor, that combination currently produces nested anchors. Avoid it: put an explicit [URLButton](/docs/components/url-button/) inside a noninteractive Card instead. `img` is only passed to that URL presentation; it isn't a general body image prop.
+
+## Customize one card
+
+Card accepts `class` and `style` on its outer element. Scoped token changes are useful when one item should use a different shared surface.
+
+```svelte
+<Card
+	name="Pinned project"
+	style="--loaf-card: var(--loaf-surface-secondary); max-width: 28rem"
+>
+	<p>This still uses Card's own structure and padding.</p>
+</Card>
+```
+
+For a short advisory message use <Link url="/docs/components/callout/">Callout</Link>, which wraps this same Card instead of recreating it. For normal reading content, use the <Link url="/docs/getting-started/layout/#wrap-readable-content">readable-text container</Link>.
+
+## Public API
+
+All props are optional. `variant: 'flat' | 'bordered' | 'elevated' | 'ghost'` defaults to `'flat'`; `pad: boolean` defaults true; `class: string` defaults `''`. Optional strings are `url`, `urlshort`, `name`, `description`, `img`, `banner`, `tiny`, `style`. `children?: Snippet` supplies body content. `onclick?: (event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) => void` chooses a native button and receives its click event. Other optional props default undefined. No bindings, disabled prop or arbitrary attributes are supported.
+
+The title uses an h2; there is no heading-level prop. A plain Card is a div with no keyboard behavior. Interactive Cards use native button Enter/Space or anchor Enter behavior and use name as aria-label. Card has no pending or selected state; put those states in its child controls when required. `class` and `style` affect the outer element, not each inner region.

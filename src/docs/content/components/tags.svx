@@ -1,0 +1,45 @@
+---
+title: Tags
+description: Render noninteractive category labels and choose readable per-tag colors.
+order: 24
+section: content
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import Tags from '$lib/components/misc/Tags.svelte';
+</script>
+
+# Tags
+
+Tags displays a row of category labels. These are spans, not filters, links or removable chips. Use native buttons or links when a category should perform an action.
+
+## Categorize a saved project
+
+<Tags tags={[{ name: 'Svelte' }, { name: 'Ready for review', color: '#234d3b', textColor: '#ffffff' }]} />
+
+```svelte
+<script lang="ts">
+	import { Tags } from '@ciabi/loafkit-ui';
+	import type { Tag } from '@ciabi/loafkit-ui';
+	const tags: Tag[] = [
+		{ name: 'Svelte' },
+		{ name: 'Ready for review', color: '#234d3b', textColor: '#ffffff' }
+	];
+</script>
+<Tags {tags} />
+```
+
+## Props and Tag type
+
+`tags: Tag[]` is required. An empty array renders an empty container. Tag requires `name: string`; optional string fields are `description`, `link`, `iconPath`, `color`, `textColor`. Only **name, color and textColor** are currently rendered. The other fields are accepted by the shared type but have no visible or interactive effect here.
+
+There are no callbacks, binding, children, class/style props or arbitrary attributes. The list is keyed by each tag object, so avoid repeating the same object instance in one array.
+
+## Colors and state
+
+`color` sets `--tag-background`, defaulting to `var(--loaf-surface)`. `textColor` sets `--tag-text`; the component's CSS supplies its fallback. Set both colors together when overriding them, and check contrast in light/dark flavors. Tags has no active, disabled or selected states.
+
+## Accessibility
+
+Text carries the category meaning; do not rely on color alone. Tags does not create a semantic list, accessible group name or focusable elements. Add a visible “Categories” label or semantic surrounding structure where the context isn't clear. Passing `link` won't turn a tag into a link.

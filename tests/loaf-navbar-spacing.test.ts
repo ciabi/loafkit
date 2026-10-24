@@ -19,7 +19,7 @@ describe('Loaf navbar spacing', () => {
 		expect(layout).toMatch(/:has\(> \.navbar\[data-position\^='right'\]:not\(\.test\)\)/);
 		expect(layout).toMatch(/var\(--loaf-mobile-navbar-top-safe-height\)/);
 		expect(layout).toMatch(/var\(--loaf-mobile-navbar-bottom-safe-height\)/);
-		const gallery = readFileSync(resolve(process.cwd(), 'src/routes/+page.svelte'), 'utf8');
+		const gallery = readFileSync(resolve(process.cwd(), 'src/routes/gallery/+page.svelte'), 'utf8');
 		expect(gallery).toContain('loaf-gallery-navbar-toggle');
 	});
 });

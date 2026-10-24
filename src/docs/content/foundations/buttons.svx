@@ -1,0 +1,93 @@
+---
+title: Foundations and buttons
+description: Use native buttons, shared tokens, and ordinary links with the existing library styles.
+order: 20
+section: forms-and-choices
+---
+
+<script>
+	import Link from '$lib/components/misc/Link.svelte';
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	let saved = false;
+</script>
+
+# Foundations and buttons
+
+Loafkit UI doesn't export a Button component. The stylesheet styles native `button` elements, and the `button` class gives a link the same treatment. Use the element that matches the action: buttons change something, links go somewhere.
+
+## Try a reading-list action
+
+<button type="button" class:button--success={saved} class:button--primary={!saved} aria-pressed={saved} onclick={() => saved = !saved}>
+	{saved ? 'Saved to your reading list' : 'Save this guide'}
+</button>
+
+This example only holds state while the page is open. It doesn't pretend to save to a backend.
+
+```svelte
+<script>
+	let saved = $state(false);
+</script>
+
+<button
+	type="button"
+	class:button--success={saved}
+	class:button--primary={!saved}
+	aria-pressed={saved}
+	onclick={() => saved = !saved}
+>
+	{saved ? 'Saved to your reading list' : 'Save this guide'}
+</button>
+```
+
+Give buttons inside a form an explicit `type`. Use `submit` for the main form action and `button` for things like opening a dialog. Without it, a button can submit a form when you didn't mean to.
+
+## Pick a treatment
+
+The existing classes are `button--primary`, `button--success`, `button--danger`, and `button--elevated`. The default button uses the secondary surface. They all share radius, focus, hover, and press behavior.
+
+<div class="actions">
+	<button type="button">Default</button>
+	<button type="button" class="button--primary">Primary</button>
+	<button type="button" class="button--success">Success</button>
+	<button type="button" class="button--danger">Danger</button>
+	<button type="button" class="button--elevated">Elevated</button>
+</div>
+
+```svelte
+<div class="actions">
+	<button type="button">Default</button>
+	<button type="button" class="button--primary">Primary</button>
+	<button type="button" class="button--success">Success</button>
+	<button type="button" class="button--danger">Danger</button>
+	<button type="button" class="button--elevated">Elevated</button>
+</div>
+```
+
+For submit, link and disabled behavior:
+
+```svelte
+<button type="submit" class="button--primary">Save project</button>
+<button type="button" class="button--danger">Remove project</button>
+<a class="button" href="/docs/components/card/">Read the Card guide</a>
+<button type="button" disabled>Nothing to save yet</button>
+```
+
+The `.active` class is a persistent selection treatment, not the pressed `:active` state. Use an accessible state such as `aria-pressed` alongside a toggle button's visual state. For a real disabled action use the native `disabled` attribute, not only a CSS class. A disabled-looking anchor still needs behavior and accessibility decisions in your app.
+
+## Work with the tokens
+
+The library uses CSS custom properties. Components follow surface, text, accent, border, radius, and shadow tokens rather than hard-coded docs colors.
+
+- `--loaf-surface` and `--loaf-surface-secondary` form the main surfaces.
+- `--loaf-text` and `--loaf-text-on-accent` provide text colors.
+- `--loaf-accent`, `--loaf-success`, `--loaf-warning`, and `--loaf-error` carry intent.
+- `--loaf-radius-md` and `--loaf-radius-lg` keep corners consistent.
+- `--loaf-button-hover-filter` and `--loaf-button-press-filter` adapt interactions to light or dark flavors.
+
+Use a <Link url="/docs/foundations/flavors/">flavor</Link> when the whole app needs a new palette. For one component, pass its supported `style` prop and scope a shared token there rather than creating a parallel set of surface classes.
+
+## Keep the meaning visible
+
+Don't rely on color alone. Say “Remove project”, not just “Danger”. Keep a visible label or provide an accessible name for icon-only actions. Check keyboard focus in light and dark flavors, especially if you change accent colors.
+
+The <Link url="/docs/components/input/">Input guide</Link> shows a complete field and validation action. The <Link url="/docs/components/dialogs/">dialog guide</Link> adds a confirmation flow using the same native buttons.

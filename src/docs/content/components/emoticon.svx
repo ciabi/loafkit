@@ -1,0 +1,27 @@
+---
+title: Emoticon
+description: Render registered artwork, a direct image or a Svelte visual with explicit accessible text.
+order: 42
+section: customization
+canonical: foundations/app-artwork
+---
+
+# Emoticon
+
+The complete reference now lives in [App artwork](/docs/foundations/app-artwork/).
+
+## Compare source and size
+
+See [App artwork](/docs/foundations/app-artwork/#compare-source-and-size).
+
+## Props and source rules
+
+See [App artwork](/docs/foundations/app-artwork/#props-and-source-rules).
+
+## Accessible meaning
+
+See [App artwork](/docs/foundations/app-artwork/#accessible-meaning).
+
+## App-owned assets
+
+See [App artwork](/docs/foundations/app-artwork/#app-owned-assets).

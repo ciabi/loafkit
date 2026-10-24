@@ -1,0 +1,42 @@
+---
+title: Codeblock
+description: Display literal source with syntax highlighting and a clipboard action.
+order: 26
+section: content
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+</script>
+
+# Codeblock
+
+Codeblock displays literal source and an icon-only copy button. Use [Markdown](/docs/components/markdown/) for runtime Markdown containing prose and fences. Codeblock does not execute the supplied code.
+
+## Display a small setup step
+
+<Codeblock code="npm install @ciabi/loafkit-ui" language="bash" title="Install Loafkit" />
+
+```svelte
+<script>
+	import { Codeblock } from '@ciabi/loafkit-ui';
+</script>
+
+<Codeblock code="npm install @ciabi/loafkit-ui" language="bash" title="Install Loafkit" />
+```
+
+For multiline code, put the exact source in a string variable and pass `code={source}`. It is a prop, not child content.
+
+## API and highlighting
+
+`code?: string` defaults to `''`. `language?: string` defaults to `'plaintext'`. `title?: string` defaults to `'code'` and labels the visible header. No snippets, binding, callbacks, class/style or native attribute spread are supported.
+
+The internal highlighter uses Shiki's `dark-plus` theme, preloads plaintext/JavaScript/TypeScript/HTML/CSS and loads other bundled languages on demand. Use a recognized language name such as `svelte` or `bash`; an unsupported name produces a visible highlighting error with source fallback. The highlighting theme is not a public prop and doesn't follow the page flavor. A plain pre/code appears while highlighting is pending.
+
+## Copy behavior
+
+The native button copies the raw `code` string. After success, the icon changes to a check, its accessible name and native title read “Copied!”, and a live status announces “Code copied” for two seconds; then they return to “Copy code”. It needs browser clipboard access, normally a secure context and a user activation. Failure is logged to the console; there is no visible error prop or callback. Tab and Enter/Space activate copying.
+
+## Layout and accessibility
+
+Long lines scroll horizontally within the block. The title is visible text rather than a document heading or programmatic label for the code. Preserve necessary explanation around the block and don't depend on syntax color to convey meaning. The code fences throughout this documentation use this same component through the existing mdsvex fence renderer.

@@ -1,0 +1,57 @@
+---
+title: Toggle
+description: Control a boolean setting with a labelled switch and an app-owned update callback.
+order: 17
+section: forms-and-choices
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import Toggle from '$lib/components/inputs-and-buttons/Toggle.svelte';
+	let enabled = false;
+</script>
+
+# Toggle
+
+Toggle represents an on/off setting. It displays the value you pass; your callback changes the state. For mutually exclusive text choices, use [Switcher](/docs/components/switcher/) instead.
+
+## Turn build notifications on
+
+<Toggle title="Build notifications" {enabled} onClick={() => enabled = !enabled} />
+<p role="status">Build notifications are {enabled ? 'on' : 'off'} in this demo.</p>
+<Toggle title="Managed by your workspace" enabled locked full />
+<Toggle ariaLabel="Compact build notifications switch" {enabled} onClick={() => enabled = !enabled} />
+
+```svelte
+<script>
+	import { Toggle } from '@ciabi/loafkit-ui';
+	let enabled = $state(false);
+</script>
+
+<Toggle title="Build notifications" {enabled} onClick={() => enabled = !enabled} />
+<p role="status">Build notifications are {enabled ? 'on' : 'off'} in this demo.</p>
+<Toggle title="Managed by your workspace" enabled locked full />
+<Toggle ariaLabel="Compact build notifications switch" {enabled} onClick={() => enabled = !enabled} />
+```
+
+## Props and callback
+
+| Prop | Type | Default / behavior |
+| --- | --- | --- |
+| enabled | boolean | `false`; controlled, **not bindable** |
+| title | string | `''`; no title gives a transparent compact presentation |
+| locked | boolean | `false`; native disabled button |
+| full | boolean | `false`; full-width presentation |
+| id, ariaLabel, ariaDescribedBy | string | Optional native button attributes |
+| ariaInvalid | boolean | Optional native `aria-invalid` |
+| onClick | `(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) => void \| Promise<void>` | Async no-op by default |
+
+The callback is named `onClick`, with a capital C. Toggle neither flips `enabled` nor waits to show a pending state. If saving asynchronously, let your app decide optimistic updates, locking, and error recovery. No form value or `name` is supplied.
+
+## Naming and keyboard
+
+The button has `role="switch"` and `aria-checked={enabled}`. Keep a stable label as state changes. A title supplies visible text; without it, provide `ariaLabel`. Tab focuses the switch and Enter/Space activates it; locked switches leave the tab sequence.
+
+## Validation and hints
+
+Use `ariaDescribedBy` to connect an explanation and `ariaInvalid` for an invalid state. Render the actual error yourself inside [Field](/docs/components/field/). Toggle does not implement validation rules, children, arbitrary native attributes, or persistence.

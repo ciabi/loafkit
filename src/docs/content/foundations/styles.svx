@@ -1,0 +1,62 @@
+---
+title: Typography and utilities
+description: Use the exported stylesheets, readable text container and existing layout utilities.
+order: 39
+section: customization
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+</script>
+
+# Typography and utilities
+
+Loafkit's styles are global CSS. Import them once at app setup, then use the existing classes for readable content and small layout needs. Components don't require a utility framework.
+
+## Stylesheet entry points
+
+| Public import | Includes / responsibility |
+| --- | --- |
+| `@ciabi/loafkit-ui/styles.css` | Tokens, text utilities, native buttons, shared focus styles |
+| `@ciabi/loafkit-ui/reset.css` | Full-height html/body, box sizing, element defaults, scrollbars |
+| `@ciabi/loafkit-ui/fonts.css` | Google Fonts Bricolage Grotesque and Fira Mono; font tokens |
+| `@ciabi/loafkit-ui/app.css` | Imports all three above |
+
+Choose app.css or the individual pieces. The reset hides body overflow and assumes the [Basket/Loaf shell](/docs/getting-started/layout/); don't add it casually to an existing document-scrolling site. If you omit it, provide your own box sizing, root sizing and base colors. Fonts require an external network request; for self-hosting, omit fonts.css and set `--loaf-text-font`/`--loaf-code-font` yourself.
+
+## Reading content
+
+<div class="loaf-paragraph-text">
+	<p class="giantahhparagraph">Keep useful projects close.</p>
+	<p>Normal reading text keeps the shared line height. <span class="gray">This is secondary context.</span></p>
+	<p class="subtext">Last updated in this demo just now.</p>
+</div>
+
+```svelte
+<div class="loaf-paragraph-text">
+	<p class="giantahhparagraph">Keep useful projects close.</p>
+	<p>Normal reading text keeps the shared line height. <span class="gray">This is secondary context.</span></p>
+	<p class="subtext">Last updated in this demo just now.</p>
+</div>
+```
+
+`loaf-paragraph-text` and `paragraph-text` are aliases. They apply 1rem text, weight 500 and `--loaf-readable-line-height` (1.8), plus list indentation, direct-child h1–h3 heading borders and image treatment. Put the class around substantial reading content. Short UI titles, descriptions and forms use their component styles; Card supplies its own title divider. `subtext` uses muted small text (0.7813rem, weight 500, line-height 1.4, pre-line whitespace); `gray` changes color only; `giantahhparagraph` uses 1.1875rem muted text. These names are the actual existing classes.
+
+## Layout and visibility utilities
+
+| Class | Behavior / use |
+| --- | --- |
+| two-column | Flex row with 1rem gap; column with 0.5rem gap at 600px and below |
+| two-column direct child img | 50% width/height, then full-width auto-height on narrow screens |
+| full-width on img | 100% width and auto height |
+| actions | Flex row, 0.9375rem gap; column and 0.625rem gap at 37.5rem and below |
+| divider | Muted 1px-style divider, 70% width and vertical margins |
+| hidden | `display: none !important`; removed from layout and accessibility tree |
+| contact-container | Column arrangement with small text and centered direct subtext |
+| icon | Shared object-fit/flex-shrink treatment; not an icon loader |
+
+There is no visually-hidden/screen-reader-only utility. Don't use hidden for an accessible label that must remain available. The stylesheet also contains `.paragraph-text.about` rules for existing about-page sections; those are narrow legacy layout selectors, not a configurable page system.
+
+## Buttons and tokens
+
+Native buttons and `.button` anchors share global styling; [buttons](/docs/foundations/buttons/) lists every treatment and disabled/active behavior. `.disabled` and `.button--disabled` only change appearance; native disabled is what prevents an action. Use [tokens](/docs/foundations/tokens/) to adjust shared colors, radius and spacing. Utility classes create no state, persistence, events or keyboard behavior by themselves.

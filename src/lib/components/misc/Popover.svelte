@@ -6,6 +6,8 @@
 		id,
 		title,
 		description,
+		dismissable = true,
+		onDismiss,
 		class: className = '',
 		style,
 		children
@@ -14,13 +16,63 @@
 		id: string;
 		title?: string;
 		description?: string;
+		dismissable?: boolean;
+		onDismiss?: (reason: 'escape' | 'outside') => void;
 		class?: string;
 		style?: string;
 		children: Snippet;
 	} = $props();
+
+	let popover: HTMLDivElement;
+
+	$effect(() => {
+		if (!expanded || !dismissable || !popover) return;
+
+		const doc = popover.ownerDocument;
+		const popoverId = `${id}-popover`;
+		const getTrigger = () =>
+			[...doc.querySelectorAll<HTMLElement>('[aria-controls]')].find((element) =>
+				element.getAttribute('aria-controls')?.split(/\s+/).includes(popoverId)
+			);
+		const isTriggerTarget = (target: EventTarget | null) => {
+			if (!target || typeof (target as Node).nodeType !== 'number') return false;
+			return Boolean(getTrigger()?.contains(target as Node));
+		};
+		const handlePointerDown = (event: PointerEvent) => {
+			if (!popover.contains(event.target as Node) && !isTriggerTarget(event.target)) {
+				onDismiss?.('outside');
+			}
+		};
+		const handleKeydown = (event: KeyboardEvent) => {
+			if (event.key !== 'Escape' || event.defaultPrevented) return;
+
+			const active = doc.activeElement;
+			const activePopover = active?.closest<HTMLElement>('.popover-container.expanded');
+			const trigger = getTrigger();
+			if (
+				(activePopover && activePopover !== popover) ||
+				(active && !popover.contains(active) && !trigger?.contains(active))
+			) {
+				return;
+			}
+
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			onDismiss?.('escape');
+			trigger?.focus({ preventScroll: true });
+		};
+
+		doc.addEventListener('pointerdown', handlePointerDown, true);
+		doc.addEventListener('keydown', handleKeydown);
+		return () => {
+			doc.removeEventListener('pointerdown', handlePointerDown, true);
+			doc.removeEventListener('keydown', handleKeydown);
+		};
+	});
 </script>
 
 <div
+	bind:this={popover}
 	id={id + '-popover'}
 	class="popover-container {className}"
 	{style}
@@ -47,8 +99,12 @@
 		gap: calc(var(--loaf-padding-md) / 2);
 	}
 
+	.popover-header h3 {
+		margin: 0;
+	}
+
 	.popover-container {
-		padding: var(--loaf-padding-md);
+		padding: var(--loaf-padding-md) var(--loaf-popup-padding);
 		background: var(--loaf-popover-bg);
 		border-radius: calc(var(--loaf-radius-md) * 2);
 		border: var(--loaf-button-stroke) solid 0.0625rem;
@@ -72,7 +128,7 @@
 
 		pointer-events: all;
 		max-width: 100%;
-		max-height: 100% !important;
+		max-height: 100%;
 	}
 
 	.popover-container.expanded {

@@ -1,0 +1,27 @@
+---
+title: FieldLabel
+description: Name one control with a native label or provide visible text for a labelled group.
+order: 14
+section: forms-and-choices
+canonical: components/field
+---
+
+# FieldLabel
+
+FieldLabel is documented with the complete [Field family](/docs/components/field/#fieldlabel). The original reference URL remains available here.
+
+## Label a control
+
+See [FieldLabel: label a control](/docs/components/field/#label-a-control).
+
+## API
+
+See [FieldLabel: api](/docs/components/field/#fieldlabel-api).
+
+## Label a group
+
+See [FieldLabel: label a group](/docs/components/field/#label-a-group).
+
+## Limitations
+
+See [FieldLabel: limitations](/docs/components/field/#limitations).

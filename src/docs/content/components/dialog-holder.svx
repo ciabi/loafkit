@@ -1,0 +1,46 @@
+---
+title: DialogHolder
+description: Mount the single host that turns createDialog calls into visible message or picker dialogs.
+order: 34
+section: overlays
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import { createDialog } from '$lib/state/dialogs';
+</script>
+
+# DialogHolder
+
+DialogHolder renders the current store-driven dialog and shared backdrop. Mount it once near the app root. Use direct [SmallDialogView](/docs/components/small-dialog-view/) or [PickerDialogView](/docs/components/picker-dialog-view/) for locally owned snippet/state compositions instead.
+
+## Open a managed message
+
+<button type="button" onclick={() => createDialog({ id: 'docs-holder-message', type: 'small', title: 'Project saved', bodyText: 'Your local reading list is ready.', buttons: [{ text: 'Done', main: true }] })}>Show saved message</button>
+
+```svelte
+<script>
+	import { DialogHolder, createDialog } from '@ciabi/loafkit-ui';
+</script>
+
+<!-- Mount this once in the app layout, rather than in each page. -->
+<DialogHolder />
+<button type="button" onclick={() => createDialog({
+	id: 'docs-holder-message', type: 'small', title: 'Project saved',
+	bodyText: 'Your local reading list is ready.', buttons: [{ text: 'Done', main: true }]
+})}>Show saved message</button>
+```
+
+The live action uses the site's existing holder, not a duplicate instance.
+
+## API and lifecycle
+
+DialogHolder has no props, children, bindings or callbacks. `createDialog(info: DialogInfo)` replaces the single current dialog. `type: 'small'` chooses SmallDialogView; `type: 'picker'` chooses PickerDialogView. The holder keys rendering by dialog ID and supplies managed backdrop styling. Use unique IDs for distinct dialogs.
+
+## Closing and replacement
+
+Normal close calls the configuration's `onClose`, then removes that same ID in a finally block. If your onClose opens another dialog, the old ID won't remove the replacement. `killDialog(id?)` directly clears the store; it doesn't run the animated close path or onClose. Replacing an active dialog likewise isn't a queue and doesn't call its onClose automatically.
+
+## Accessibility and setup
+
+The views use a native modal dialog for focus containment and Escape behavior when dismissable. Always supply a title or ariaLabel. The holder itself adds no semantic label. It must come from the same package instance as createDialog; two installations do not share state. See the [dialog API](/docs/foundations/dialog-api/) for exact configuration types and the [workflow guide](/docs/components/dialogs/) for connected examples.

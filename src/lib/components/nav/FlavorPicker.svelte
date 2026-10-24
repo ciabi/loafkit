@@ -32,7 +32,13 @@
 
 <div id="flavor-picker" class={className} {style}>
 	<FlavorPickerButton Icon={ButtonIcon} iconSrc={buttonIconSrc} />
-	<Popover expanded={$flavorPickerVisible} id="flavor-picker" {title} {description}>
+	<Popover
+		expanded={$flavorPickerVisible}
+		id="flavor-picker"
+		{title}
+		{description}
+		onDismiss={() => flavorPickerVisible.set(false)}
+	>
 		<Carousel
 			onSelect={(item) => {
 				flavor.set(item.title);

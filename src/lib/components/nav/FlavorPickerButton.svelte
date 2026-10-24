@@ -9,6 +9,8 @@
 	id="flavor-picker-button"
 	type="button"
 	aria-label="choose a flavor"
+	aria-controls="flavor-picker-popover"
+	aria-expanded={$flavorPickerVisible}
 	onclick={() => ($flavorPickerVisible = !$flavorPickerVisible)}
 >
 	<div class="icon-holder">

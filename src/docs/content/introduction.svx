@@ -1,0 +1,75 @@
+---
+title: Introduction
+description: What Loafkit UI is, what the future starter is, and where to begin.
+order: 1
+section: getting-started
+---
+
+<script>
+	import Link from '$lib/components/misc/Link.svelte';
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import Callout from '$lib/components/misc/callout.svelte';
+</script>
+
+# Welcome to Loafkit
+
+Loafkit UI is a Svelte 5 component library for apps that should feel comfortable to use. It gives you cards, inputs, dialogs, navigation, and shared styles. You bring the app, the content, and your own colors.
+
+These docs are a workshop, not just a prop list. We'll put together pieces of a small reading-list app, then make a custom flavor for it. You can also jump straight to a component and use it in something completely different.
+
+## Two names, different jobs
+
+**Loafkit UI** is available now as `@ciabi/loafkit-ui`. It works in a Svelte 5 app, including SvelteKit. `@ciabi/loaf-web` is the compatibility package for the previous name. Use one package, not both: their registries and stores should come from the same installation.
+
+**Loafkit** is the planned SvelteKit starter built using Loafkit UI. It isn't a separate starter you can install yet. There are no starter-specific setup steps to follow right now.
+
+<Callout title="You don't need to wait" variant="tip">
+	Start with a normal SvelteKit app and the published UI library. The guides here don't depend on the future starter.
+</Callout>
+
+## Choose your next step
+
+1. <Link url="/docs/getting-started/installation/">Install the library and set up your app</Link>.
+2. <Link url="/docs/getting-started/layout/">Understand the layout and styles</Link>, especially the scrolling app shell and readable-text container.
+3. Build a <Link url="/docs/components/card/">Card</Link> with an <Link url="/docs/components/input/">Input field</Link>.
+4. Give the app its own <Link url="/docs/foundations/flavors/">flavor</Link> and open a <Link url="/docs/components/dialogs/">dialog</Link> to create another.
+
+If you prefer to poke at things first, the <Link url="/gallery/">component gallery</Link> has the full set of examples, including keyboard controls, validation, and responsive Navbar previews.
+
+## A few conventions
+
+Components use Svelte 5 children and snippets. Native buttons get their styling from the stylesheet, so there is no `Button` component to import. Styling and component behavior are separate: import the stylesheet once at the app root, then import only the components you use.
+
+```svelte
+<script>
+	import { Card } from '@ciabi/loafkit-ui';
+</script>
+
+<div class="loaf-paragraph-text">
+	<Card name="Read later" description="A small place for interesting projects.">
+		<a href="https://github.com/ciabidev/loaf-web">Explore the source</a>
+	</Card>
+</div>
+```
+
+The named classes and exports in these guides come from this repository. Callout and SubNav are additions in this documentation change, so use a release that includes them before copying those imports into a published-package app.
+
+## Coming from another component kit
+
+Start with the shell once: Basket is the viewport wrapper, Loaf is its content scroller, and Navbar is the primary navigation beside it. PageContainer handles one page's width and main landmark. DialogHolder and FlavorPicker also belong near the root; rendering a new instance for each example duplicates their fixed IDs. See [app setup](/docs/getting-started/installation/#add-the-app-shell).
+
+The stylesheet supplies native button styles and shared `--loaf-*` tokens. A **flavor** is a named palette of those tokens; an **emotion** is registered app-owned artwork. Neither means the library includes your app's palettes or illustrations. Use readable-text classes for substantial prose, while component titles and forms keep their own styles.
+
+State APIs vary by component: Input's `value` and Selector's `selected` are bindable; Toggle takes `enabled` and an `onClick` callback; Switcher arranges buttons whose active state you own. Shared dialogs use `createDialog`, while local views mount conditionally and expose a close function. Check each reference instead of assuming one `open`, `value` or `onChange` convention everywhere.
+
+Native buttons and links keep their usual activation keys, and modal views use native `dialog`. Custom choices have different limits: Selector lacks native select keyboard behavior, Switcher doesn't supply radio-group arrow keys, and Popover doesn't manage focus or dismissal. The [component chooser](/docs/foundations/component-chooser/) and each reference's limitations help you choose a native element when those behaviors are essential.
+
+## Keep the reference close
+
+Every public component has a named reference, with tightly coupled pieces collected on their family page. Start with the [component chooser](/docs/foundations/component-chooser/) when you're deciding between siblings. References cover imports, props, state, live examples and actual limitations; the existing guides keep the connected workflows.
+
+For shared features, see [typography and utilities](/docs/foundations/styles/), [design tokens](/docs/foundations/tokens/), [icons and artwork](/docs/foundations/icons/), [dialog configuration](/docs/foundations/dialog-api/) and [accessibility and motion](/docs/foundations/accessibility-and-motion/).
+
+The sidebar groups app structure, forms and choices, content, overlays, and customization using frontmatter order. The table of contents comes from the headings on each page. Click a heading to get a link to that section, or use the edit link at the bottom if something needs fixing.
+
+Source is available on <Link url="https://github.com/ciabidev/loaf-web">GitHub</Link>. If the docs and your installed version disagree, check which release you're using before changing your app.

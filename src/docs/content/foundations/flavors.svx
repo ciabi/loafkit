@@ -1,0 +1,99 @@
+---
+title: Flavors and customization
+description: Register a palette, switch the global flavor, and understand what gets persisted.
+order: 37
+section: customization
+---
+
+<script>
+	import Link from '$lib/components/misc/Link.svelte';
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import { openFlavorPicker } from '$lib/state/flavor-picker-visibility';
+</script>
+
+# Flavors and customization
+
+A flavor is a named set of CSS variables with a light or dark mode. Components use those variables, so changing the flavor updates buttons, cards, navigation, fields, and dialogs together. This is the same global system used by the picker on this site.
+
+## Register your palette
+
+Register flavors once at app setup, before initializing the default. Names are keys: registering the same name replaces that definition. Empty names and definitions without variables throw an error.
+
+```ts
+import { registerFlavor, initializeFlavors } from '@ciabi/loafkit-ui';
+
+registerFlavor({
+	name: 'reading room',
+	description: 'quiet green accents',
+	iconPath: '/favicon.png',
+	isDark: false,
+	cssVariables: {
+		'--loaf-surface': '#fffaf0',
+		'--loaf-surface-secondary': '#eee6d6',
+		'--loaf-text': '#29251f',
+		'--loaf-text-on-accent': '#ffffff',
+		'--loaf-accent': '#3b7054',
+		'--loaf-accent-secondary': '#3b7054',
+		'--loaf-nav-bg': '#eee6d6',
+		'--loaf-nav-highlight': '#29251f',
+		'--loaf-nav-active-highlight': '#ffffff'
+	}
+});
+initializeFlavors({ defaultFlavor: 'reading room', storageKey: 'app-flavor' });
+```
+
+`description` and `iconPath` are required fields in the exported FlavorDefinition type. Point the icon at an image your app supplies, such as its favicon. `isDark` tells shared styles which light/dark treatment to use. It doesn't automatically generate a palette, so choose readable text and surface colors yourself.
+
+## Change the selection
+
+The exported `flavor` store is the usual way to select a registered flavor. It applies the variables, updates `flavorType`, and writes the name to storage if you configured a storage key.
+
+```ts
+import { flavor, openFlavorPicker } from '@ciabi/loafkit-ui';
+
+flavor.set('reading room');
+// Or let the person choose from the app's registered flavors.
+openFlavorPicker();
+```
+
+<button type="button" onclick={openFlavorPicker}>Open the site's flavor picker</button>
+
+`applyFlavor(name)` is lower level: it applies DOM variables and returns a boolean, but doesn't set the selection store or persist it. Prefer `flavor.set(name)` for normal app selection. `getFlavor(name)` and `listFlavors()` return copies of the definitions, so edit a copy and register it instead of mutating a value you read.
+
+## Make a flavor of your own
+
+Use [Try it out](/try-it-out/) to edit a local draft, compare preview pages, and generate matching setup steps. The draft stays separate from your saved site flavor.
+
+## Persistence is a separate decision
+
+Initialization restores a saved **name** only when that flavor is registered. It doesn't serialize custom flavor definitions. A runtime editor can keep custom definitions in memory, so they disappear on refresh. On the next load an unregistered saved name falls back to the configured default.
+
+For a real flavor editor, save validated definitions in your app's own storage and register them before calling `initializeFlavors`. Treat user-provided values as CSS values, not arbitrary markup, and restrict editable keys and values to what your app actually supports.
+
+`unregisterFlavor(name)` removes a definition, but it doesn't choose a replacement or automatically clear already applied DOM variables. Select a known replacement first when removing the current flavor.
+
+## Registry and state API
+
+All names below are root exports from `@ciabi/loafkit-ui`. No palettes are automatically registered for consumers; CSS provides the initial light palette independently.
+
+| Symbol | Type / behavior |
+| --- | --- |
+| registerFlavor | `(definition: FlavorDefinition) => void`; insert/replace by exact name |
+| registerFlavors | `(definitions: FlavorDefinition[]) => void`; sequential registration |
+| getFlavor | `(name: string) => FlavorDefinition \| undefined`; copy including cssVariables |
+| listFlavors | `() => FlavorDefinition[]`; copies in insertion order |
+| unregisterFlavor | `(name: string) => boolean`; whether a definition was removed |
+| applyFlavor | `(name: string) => boolean`; false for unknown name or no document |
+| flavor | Writable string store; initially `''` |
+| flavorType | Writable `'light' \| 'dark'` store; initially `'light'` |
+| initializeFlavors | `(options?: { defaultFlavor?: string; storageKey?: string }) => void`; default `{}` |
+
+`FlavorDefinition` requires `name`, `description`, `iconPath` (strings), `isDark` (boolean), and `cssVariables: Record<string, string>`. There is no automatic palette completion or contrast correction. Empty/whitespace names and empty variable maps throw. Names remain exact keys; batch registration isn't transactional.
+
+Applying a flavor removes previously registry-applied variables absent in the next definition, writes its variables on document.documentElement, and sets data-flavor/data-flavor-type. CSS defaults fill missing values. Replacing a currently DOM-applied name re-applies it. Direct applyFlavor doesn't update either selection store or storage. Changing flavorType alone doesn't apply a palette or change DOM attributes; let flavor selection derive the mode.
+
+## Initialization and server rendering
+
+Register first, then initialize once in browser app setup. Unknown default names throw even before storage is checked. A valid saved name wins over the default; an invalid saved name is ignored. Without either a valid saved name or a default, no new selection is made. Omitting storageKey disables persistence; blocked storage is caught and in-memory switching still works. There is no system-color-scheme detection, cross-tab storage listener or stored definition serialization.
+
+Registration can run without document; DOM application cannot. Module-level registries/stores are shared state in a server process. Don't set per-request/user theme selections in shared SSR state. Initialize the browser after mounting so the selected flavor reaches the actual DOM; the source does not hydrate a server-only apply call or inject a pre-paint theme script. For palettes and layout tokens see [tokens](/docs/foundations/tokens/); for trigger visibility see [FlavorPicker](/docs/components/flavor-picker/).
