@@ -1,12 +1,11 @@
 {
 	"name": "rain",
-	"description": "☀️ blue theme",
+	"description": "blue theme",
 	"iconPath": "/flavor_icons/rain.png",
 	"isDark": false,
 	"cssVariables": {
 		"--loaf-surface": "#ffffff",
 		"--loaf-text": "#282828",
-		"--loaf-text-on-accent": "#ffffff",
 		"--loaf-accent": "#4273fa",
 		"--loaf-accent-secondary": "#455fa8",
 		"--loaf-surface-secondary": "#eaeef5",

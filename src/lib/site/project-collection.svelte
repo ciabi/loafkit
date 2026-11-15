@@ -1,21 +1,56 @@
 <script lang="ts">
+	import FolderAddIcon from '@iconify-svelte/hugeicons/folder-add';
 	import Card from '../components/misc/Card.svelte';
 	import Tags from '../components/misc/Tags.svelte';
 	import Field from '../components/misc/field.svelte';
 	import FieldLabel from '../components/misc/field-label.svelte';
 	import Input from '../components/inputs-and-buttons/Input.svelte';
 	import DialogContainer from '../components/dialog/DialogContainer.svelte';
-	let projects = $state(['Sunday reading club', 'Little library']);
+
+	let { compact = false } = $props<{ compact?: boolean }>();
+const visibilityOptions = [
+		{ value: 'Personal', label: 'Personal' },
+		{ value: 'Shared', label: 'Shared' }
+	];
+	let projects = $state([
+		{
+			name: 'my personal website',
+			desc: 'at wheat.kitchen. under constructiuon',
+			visibility: 'personal'
+		},
+		{
+			name: 'loafkit',
+			desc: "the ciabi project you're looking at rn",
+			visibility: 'shared'
+		}
+	]);
+
 	let visible = $state(false);
 	let name = $state('');
+	let desc = $state('');
+	let visibility = $state<'Personal' | 'Shared'>('Personal');
 	let submitted = $state(false);
 	let close = $state<() => void>(() => {});
-	const invalid = $derived(submitted && (!name.trim() || projects.includes(name.trim())));
+	import Selector from '$components/inputs-and-buttons/Selector.svelte';
+	const nameInvalid = $derived(
+		submitted &&
+			(!name.trim() || projects.some((p) => p.name.toLowerCase() === name.trim().toLowerCase()))
+	);
+	const descInvalid = $derived(submitted && !desc.trim());
+
 	function create(event: SubmitEvent) {
 		event.preventDefault();
 		submitted = true;
-		if (!name.trim() || projects.includes(name.trim())) return;
-		projects = [...projects, name.trim()];
+		if (nameInvalid || descInvalid) return;
+
+		projects = [
+			...projects,
+			{
+				name: name.trim(),
+				desc: desc.trim(),
+				visibility
+			}
+		];
 		close();
 	}
 </script>
@@ -23,65 +58,104 @@
 <div class="project-collection">
 	<div class="project-collection__heading">
 		<div>
-			<h2>Your little corner</h2>
-			<p>Good ideas grow better together.</p>
+			<h2>your projects</h2>
+			<p>good ideas grow better with ciabi</p>
 		</div>
 		<button
-			class="button--primary"
+			class="loaf-primary"
 			onclick={() => {
 				name = '';
+				desc = '';
+				visibility = 'Personal';
 				submitted = false;
 				visible = true;
-			}}>New project</button
+			}}
 		>
+			<FolderAddIcon width="1.25rem" height="1.25rem" aria-hidden="true" />
+			new project
+		</button>
 	</div>
-	{#each projects as project, index (project)}<Card variant={index % 2 ? 'ghost' : 'flat'}
-			><div class="project-collection__row">
-				<div>
-					<h3>{project}</h3>
-					<p>
-						{index === 0
-							? 'A shared shelf for the weekend.'
-							: 'A new place to collect good things.'}
-					</p>
+
+	<div class="project-collection__grid">
+		{#each projects as project (project.name)}
+			<Card variant="flat">
+				<div class="project-collection__row">
+					<div>
+						<h3>{project.name}</h3>
+						<p>{project.desc}</p>
+					</div>
+					<Tags tags={[{ name: project.visibility }]} />
 				</div>
-				<Tags tags={[{ name: index === 0 ? 'Shared' : 'Personal' }]} />
-			</div></Card
-		>{/each}
-	<p role="status">{projects.length} projects in your collection</p>
+			</Card>
+		{/each}
+	</div>
 </div>
+
 {#if visible}
 	<DialogContainer
 		id="create-project"
-		labelledBy="create-project-title"
+		aria-labelledby="create-project-title"
 		bind:close
 		onClose={() => (visible = false)}
 	>
 		<form class="dialog-body project-collection__dialog" onsubmit={create} novalidate>
-			<h2 id="create-project-title">Start something small</h2>
-			<p>Give your new collection a name.</p>
-			<Field
-				><FieldLabel htmlFor="new-project-name">Project name</FieldLabel><Input
+			<h2 id="create-project-title">add your latest project...</h2>
+
+			<Field>
+				<FieldLabel htmlFor="new-project-name">project name</FieldLabel>
+				<Input
 					placeholder=""
 					id="new-project-name"
 					bind:value={name}
 					required
 					maxLength={60}
-					ariaInvalid={invalid}
-					ariaDescribedBy={invalid ? 'project-name-error' : undefined}
-				/>{#if invalid}<p id="project-name-error" class="field__error" role="alert">
-						Choose a name you haven't used yet.
-					</p>{/if}</Field
-			>
+					aria-invalid={nameInvalid}
+					aria-describedby={nameInvalid ? 'project-name-error' : undefined}
+				/>
+				{#if nameInvalid}
+					<p id="project-name-error" class="field__error" role="alert">
+						choose a name you haven't used yet.
+					</p>
+				{/if}
+			</Field>
+
+
+			<Field>
+				<FieldLabel htmlFor="new-project-visibility">visibility</FieldLabel>
+				<Selector
+					id="new-project-visibility"
+					options={visibilityOptions}
+					bind:selected={visibility}
+				/>
+			</Field>
+
+			<Field>
+				<FieldLabel htmlFor="new-project-desc">project desc</FieldLabel>
+				<Input
+					placeholder=""
+					id="new-project-desc"
+					bind:value={desc}
+					required
+					multiline
+					maxLength={60}
+					aria-invalid={descInvalid}
+					aria-describedby={descInvalid ? 'project-desc-error' : undefined}
+				/>
+				{#if descInvalid}
+					<p id="project-desc-error" class="field__error" role="alert">
+						please enter a project description.
+					</p>
+				{/if}
+			</Field>
+
 			<div class="project-collection__actions">
-				<button type="button" onclick={close}>Cancel</button><button
-					class="button--primary"
-					type="submit">Create project</button
-				>
+				<button type="button" onclick={close}>cancel</button>
+				<button class="loaf-primary" type="submit">create project</button>
 			</div>
 		</form>
 	</DialogContainer>
 {/if}
+
 
 <style>
 	.project-collection {
@@ -121,10 +195,29 @@
 		gap: 1rem;
 		align-items: stretch;
 	}
+	.project-collection__select {
+		padding: 0.5rem;
+		border-radius: 0.375rem;
+		border: 1px solid var(--loaf-border, #ccc);
+		background: transparent;
+		color: inherit;
+		font: inherit;
+	}
 	.project-collection__actions {
 		display: flex;
 		justify-content: flex-end;
 		gap: 0.5rem;
 		flex-wrap: wrap;
 	}
+	.project-collection__grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+		gap: 0.75rem;
+	}
+	.project-collection__row {
+		align-items: flex-start;
+		flex-direction: column;
+		min-height: 8rem;
+	}
+
 </style>

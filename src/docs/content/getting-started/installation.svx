@@ -1,6 +1,6 @@
 ---
 title: Installation and app setup
-description: Install the published package, import styles once, and give overlays a shared home.
+description: install the published package, import styles once, and give overlays a shared home.
 order: 2
 section: getting-started
 ---
@@ -11,29 +11,29 @@ section: getting-started
 	import Callout from '$lib/components/misc/callout.svelte';
 </script>
 
-# Installation and app setup
+# installation and app setup
 
-Requirements: Svelte 5 and a compatible Node.js version. This repository supports Node 22.12+ in the 22 line, or Node 24+. Start with a working SvelteKit app. This is library setup, not an installer for the future Loafkit starter.
+requirements: svelte 5 and a compatible node.js version. this repository supports node 22.12+ in the 22 line, or node 24+. start with a working sveltekit app. this is library setup, not an installer for the future loafkit starter.
 
-## Install one package
+## install one package
 
-Run this in your app folder:
+run this in your app folder:
 
 ```bash
 npm install @ciabi/loafkit-ui
 ```
 
-The compatibility name is `@ciabi/loaf-web`. If you're keeping that name, use it consistently in imports and stylesheet paths instead. Don't mix the two packages: a dialog created through one installation won't share the other's store.
+the compatibility name is `@ciabi/loaf-web`. if you're keeping that name, use it consistently in imports and stylesheet paths instead. don't mix the two packages: each installation owns its own current dialog.
 
-## Add the app shell
+## add the app shell
 
-Put this in `src/routes/+layout.svelte`. Styles load once here. Basket and Loaf create the viewport shell, DialogHolder renders store-driven dialogs, and FlavorPicker provides the global picker and its trigger.
+put this in `src/routes/+layout.svelte`. styles load once here. Basket and Loaf create the viewport shell, and FlavorPicker provides the global picker and its trigger. createdialog mounts its own view when called in the browser.
 
 ```svelte
 <script lang="ts">
 	import '@ciabi/loafkit-ui/app.css';
 	import {
-		Basket, Loaf, DialogHolder, FlavorPicker,
+		Basket, Loaf, FlavorPicker,
 		registerFlavor, initializeFlavors
 	} from '@ciabi/loafkit-ui';
 	import type { Snippet } from 'svelte';
@@ -44,13 +44,12 @@ Put this in `src/routes/+layout.svelte`. Styles load once here. Basket and Loaf 
 	registerFlavor({
 		name: 'reading room',
 		description: 'a quiet place for saved projects',
-		iconPath: '/favicon.png',
+		iconSrc: '/favicon.png',
 		isDark: false,
 		cssVariables: {
 			'--loaf-surface': '#fffaf0',
 			'--loaf-surface-secondary': '#eee6d6',
 			'--loaf-text': '#29251f',
-			'--loaf-text-on-accent': '#ffffff',
 			'--loaf-accent': '#3b7054',
 			'--loaf-accent-secondary': '#3b7054'
 		}
@@ -61,21 +60,20 @@ Put this in `src/routes/+layout.svelte`. Styles load once here. Basket and Loaf 
 </script>
 
 <Basket>
-	<DialogHolder />
-	<FlavorPicker title="App flavors" description="Make yourself comfortable" />
+	<FlavorPicker title="app flavors" description="Make yourself comfortable" />
 	<Loaf>{@render children()}</Loaf>
 </Basket>
 ```
 
-Registration itself is safe without a browser. Initialize in onMount so the selected palette is applied to the browser DOM; an SSR-only call cannot apply CSS to the later browser document. `initializeFlavors` checks for storage before reading it, and applying a flavor checks for `document`. Register the default before initializing, otherwise an unknown default name throws. Keep per-user selection out of shared server stores.
+registration itself is safe without a browser. initialize in onmount so the selected palette is applied to the browser dom; an ssr-only call cannot apply css to the later browser document. `initializeFlavors` checks for storage before reading it, and applying a flavor checks for `document`. register the default before initializing, otherwise an unknown default name throws. keep per-user selection out of shared server stores.
 
-<Callout title="Keep shared UI shared" variant="tip">
-	Put one DialogHolder and one FlavorPicker in the root layout, not in every page. Changing routes should not create another set of overlay hosts.
+<Callout title="keep shared ui shared" variant="tip">
+	put one FlavorPicker in the root layout. createdialog needs no holder; existing DialogHolder components are deprecated and render nothing.
 </Callout>
 
-## Make your first page
+## make your first page
 
-Put this in `src/routes/+page.svelte`:
+put this in `src/routes/+page.svelte`:
 
 ```svelte
 <script>
@@ -84,20 +82,20 @@ Put this in `src/routes/+page.svelte`:
 
 <PageContainer pageId="reading-list" maxWidth="48rem">
 	<div class="loaf-paragraph-text">
-		<h1>Read later</h1>
-		<Card name="My first saved project" description="A place to start.">
-			<a href="https://github.com/ciabidev/loaf-web">Visit the project</a>
+		<h1>read later</h1>
+		<Card title="my first saved project" description="A place to start.">
+			<a href="https://github.com/ciabi/loafkit">visit the project</a>
 		</Card>
 	</div>
 </PageContainer>
 ```
 
-PageContainer supplies a centered width, padding, and vertical spacing. The readable-text class belongs on the container around the heading and Card, not just on individual paragraphs. Older releases use the same typography under `paragraph-text`; this source also provides the `loaf-paragraph-text` alias.
+PageContainer supplies a centered width, padding, and vertical spacing. the readable-text class belongs on the container around the heading and Card, not just on individual paragraphs.
 
-## Check the result
+## check the result
 
-Run your app's normal development command, usually `npm run dev`. You should see the card and the flavor picker trigger. Open the picker, then refresh: the selected registered flavor should be restored when browser storage is available.
+run your app's normal development command, usually `npm run dev`. you should see the card and the flavor picker trigger. open the picker, then refresh: the selected registered flavor should be restored when browser storage is available.
 
-If the page is unstyled, check the `app.css` import. If it has no usable height, check the root styles and Basket/Loaf arrangement. If a dialog doesn't appear, check that you mounted DialogHolder from the same package as `createDialog`.
+if the page is unstyled, check the `app.css` import. if it has no usable height, check the root styles and Basket/Loaf arrangement. if a dialog doesn't appear, call `createDialog` in a browser event or onmount, and check that its target is connected to the document.
 
-Continue with <Link url="/docs/getting-started/layout/">layout, styles, and fonts</Link> before adding your own main navigation.
+continue with <Link href="/docs/getting-started/layout/">layout, styles, and fonts</Link> before adding your own main navigation.

@@ -1,0 +1,38 @@
+---
+title: Steps
+description: Show a sequence with focused, list or horizontal presentation.
+order: 26
+section: content
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+</script>
+
+# Steps
+
+Each step has a stable `id`, a `title` and a `children` snippet. Numbers follow array order, starting at 1. `currentStep` is the current item's ID and defaults to the first item. The component presents your sequence; your application owns navigation and validation.
+
+## Prepare a walk
+
+```svelte
+<script lang="ts">
+	import { Steps, Input } from '@ciabi/loafkit-ui';
+	let currentStep = $state('plan');
+	let tripName = $state('Weekend walk');
+</script>
+
+{#snippet plan()}<Input placeholder="Trip name" aria-label="Trip name" bind:value={tripName} />{/snippet}
+{#snippet ready()}<p>{tripName} is ready. Check the forecast before leaving.</p>{/snippet}
+
+<Steps variant="focused" showStepButtons {currentStep} aria-label="Walk preparation" steps={[
+	{ id: 'plan', title: 'Plan the walk', children: plan },
+	{ id: 'ready', title: 'Ready to go', children: ready }
+]} />
+```
+
+## Variants and state
+
+`variant` accepts `list` (default), `focused` and `horizontal`. The list has numbered circles and an aligned connecting rail. Horizontal Cards wrap to fit the container. Focused mode hides other panels with native `hidden`, keeping their children mounted so local draft state survives a return. Hidden controls don't receive focus; native form validation still applies to mounted inputs, so put step-specific forms inside their panels or coordinate validation in your app.
+
+Optional item flags `completed` and `disabled` add readable status text. They don't disable snippet controls or prevent application navigation. `aria-current="step"` identifies the current item. Set `showStepButtons` to add step-selection buttons in focused mode; `currentStep` remains the source of truth, and callers can bind it to their own state. An unknown `currentStep` shows no focused panel. The root ordered list accepts native attributes plus `class` and `style`.

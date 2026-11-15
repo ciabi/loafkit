@@ -1,0 +1,46 @@
+---
+title: Public prop naming migration
+description: update component props to the consistent semantic api introduced in this release.
+order: 46
+section: customization
+---
+
+# public prop naming migration
+
+this release coordinates breaking public prop renames across components and examples. update the prop names where you use them; the old names are not retained as aliases.
+
+| previous prop | current prop | applies to |
+| --- | --- | --- |
+| `Card.name` | `Card.title` | visible card heading and interactive card accessible name |
+| `Toggle.title`, `Selector.title` | `label` | visible control name |
+| `NavTab.name`, `URLButton.name` | `label` | visible action or destination name |
+| `Selector` option `text`, `DialogButton.text`, `DialogPickerItem.text` | `label` | visible option or action name |
+| `Toggle.enabled` | `checked` | current switch value; stays controlled and is not bindable |
+| `Toggle.locked`, `Selector.locked` | `disabled` | prevent interaction |
+| `Toggle.full`, `Selector.full`, `Switcher.full` | `fullWidth` | fill available width |
+| `Input.long` | `multiline` | render a textarea |
+| `Input.min_width` | `minWidth` | minimum wrapper width |
+| `FormField.long` | `minHeight` | boolean; `true` applies a fixed 100px minimum height to the inner wrapper, `false` disables it. it does not create a textarea. |
+| `Card.pad` | `padded` | keep or remove Card's internal padding |
+| `Card.tiny` | `subtitle` | small metadata line |
+| `Card.url`, `URLButton.url`, `Link.url`, `NavTab.path`, `DialogButton.link`, `Tag.link` | `href` | anchor destination |
+| `Card.urlshort`, `URLButton.urlshort` | `displayUrl` | visible address text; it does not change the destination |
+| `CarouselItemType.image` | `imageSrc` | optional image source; rows without art omit the image element |
+| `FlavorDefinition.iconPath`, `Tag.iconPath` | `iconSrc` | icon image source |
+| `DialogPickerItem.url`, `thumb` | `imageSrc`, `thumbnailSrc` | media image and thumbnail sources |
+| `Card.img`, `URLButton.img` | `imageSrc` | URLButton image source |
+| `Card.banner` | `bannerSrc` | decorative Card background image source |
+| `ChatMessage.avatar` | `avatarSrc` | decorative author image url |
+| `ariaLabel`, `ariaDescribedBy`, `ariaLabelledBy`, `labelledBy`, `ariaInvalid` | `aria-label`, `aria-describedby`, `aria-labelledby`, `aria-invalid` | native aria attributes; pass them to the control or dialog that receives the name, description or invalid state |
+| `Toggle.onClick` | `onclick` | native button click handler; receives the click event |
+| `dismissable` | `dismissible` | dialog and Popover option controlling escape/backdrop or outside dismissal |
+| `Selector.onSelect` | `onValueChange` | selected string value after a user selection |
+| `Checklist.onchange` | `onValueChange` | selected item id array after a change |
+
+## keep these meanings
+
+`Toggle.checked` is the on/off state; `disabled` controls whether it can be changed. these are different properties. `Selector.selected` remains bindable and `onValueChange` only reports user selection. native `name` continues to identify a form field, native `title` keeps tooltip meaning, and `href`/`src` retain their html roles. `Profile.name`, `ChatMessage.author`, `Checklist.legend`, item `label` and item `description` still describe their own data or content roles.
+
+visible labels and headings remain distinct from rich `children` and plain-text content. `Card.description`, `ChatMessage.text`, dialog `bodyText` and picker `description` retain their existing content meanings. the rename doesn't change defaults, binding behavior, callbacks' payloads (except the names shown above), or the native element each component renders.
+
+all native `aria-*` attributes are applied to the control or dialog root itself, not a nearby layout wrapper. controls that already have an associated visible label should not also receive a competing `aria-label` unless the override is intentional.

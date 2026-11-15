@@ -7,7 +7,7 @@
 		style="color: red; min-width: 0.9375rem; min-height: 0.9375rem; max-width: 0.9375rem; max-height: 0.9375rem;"
 	/>
 
-	<div class="subtext lovenote">made with love by the ciabi development team (me 😢)</div>
+	<div class="loaf-subtext lovenote">made with love by the ciabi development team (me 😢)</div>
 </div>
 
 <style>

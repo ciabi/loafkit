@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	let { children, class: className = '' }: { children: Snippet; class?: string } = $props();
+	let { children, class: className = '', style }: { children: Snippet; class?: string; style?: string } = $props();
 </script>
 
-<div class="field {className}">
+	<div class="field {className}" {style}>
 	{@render children()}
 </div>
 

@@ -1,6 +1,6 @@
 ---
 title: Selector
-description: Choose one named value from a compact dropdown with explicit selection state.
+description: choose one named value from a compact dropdown with explicit selection state.
 order: 16
 section: forms-and-choices
 ---
@@ -9,53 +9,53 @@ section: forms-and-choices
 	import Codeblock from '$lib/components/misc/Codeblock.svelte';
 	import Selector from '$lib/components/inputs-and-buttons/Selector.svelte';
 	let selected = '';
-	const options = [{ value: 'later', text: 'Read later' }, { value: 'now', text: 'Reading now' }];
+	const options = [{ value: 'later', label: 'Read later' }, { value: 'now', label: 'Reading now' }];
 </script>
 
 # Selector
 
-Use Selector for a short list of named choices. Use [Switcher](/docs/components/switcher/) when every choice should stay visible, or a native select when you need full native form and keyboard behavior.
+use Selector for a short list of named choices. use [Switcher](/docs/components/switcher/) when every choice should stay visible. Selector supports arrow navigation, home/end, enter/space, escape and outside-pointer dismissal; use a native select when you need typeahead or native form submission.
 
-## Choose a reading status
+## choose a reading status
 
-<Selector id="docs-status" title="Reading status" ariaLabel="Reading status" {options} bind:selected />
-<p role="status">Selected: {selected || 'nothing yet'}</p>
-<Selector title="Unavailable status" {options} selected="later" locked full={false} />
+<Selector id="docs-status" label="reading status" aria-label="reading status" {options} bind:selected />
+<p role="status">selected: {selected || 'nothing yet'}</p>
+<Selector label="unavailable status" {options} selected="later" disabled fullwidth={false} />
 
 ```svelte
 <script>
 	import { Selector } from '@ciabi/loafkit-ui';
 	let selected = $state('');
 	const options = [
-		{ value: 'later', text: 'Read later' },
-		{ value: 'now', text: 'Reading now' }
+		{ value: 'later', label: 'Read later' },
+		{ value: 'now', label: 'Reading now' }
 	];
 </script>
 
-<Selector id="docs-status" title="Reading status" ariaLabel="Reading status" {options} bind:selected />
+<Selector id="docs-status" label="Reading status" aria-label="reading status" {options} bind:selected />
 <p role="status">Selected: {selected || 'nothing yet'}</p>
-<Selector title="Unavailable status" {options} selected="later" locked full={false} />
+<Selector label="Unavailable status" {options} selected="later" disabled fullWidth={false} />
 ```
 
-## Props and selection
+## props and selection
 
-| Prop | Type | Default / behavior |
+| prop | type | default / behavior |
 | --- | --- | --- |
-| options | Array of `{ value: string; text: string }` | `[]`; unique values required |
-| selected | string, bindable | `''`; unmatched values display “Select...” |
-| onSelect | `(value: string) => void` | Optional; called after a user selects |
-| title | string | `''`; visible heading in trigger |
-| locked | boolean | `false`; disables trigger |
-| full | boolean | `true`; fill available width |
-| id, ariaLabel, ariaDescribedBy | string | Optional; applied to trigger |
+| options | array of `{ value: string; label: string }` | `[]`; unique values required |
+| selected | string, bindable | `''`; unmatched values display “select...” |
+| onvaluechange | `(value: string) => void` | optional; called after a user selects |
+| label | string | `''`; visible heading in trigger |
+| disabled | boolean | `false`; disables trigger |
+| fullwidth | boolean | `true`; fill available width |
+| id, `aria-label`, `aria-describedby` | native trigger attributes | optional |
 | invalid | boolean | `false`; visual invalid treatment |
 
-Changing `selected` from your app updates the label without calling `onSelect`. There are no children, arbitrary attributes, `name`, or native submitted value. Add a hidden input in your own form if needed.
+changing `selected` from your app updates the label without calling `onValueChange`. there are no children, arbitrary attributes, native `name`, or submitted value. add a hidden input in your own form if needed.
 
-## Validation and naming
+## validation and naming
 
-Associate a [FieldLabel](/docs/components/field/#fieldlabel) with the trigger's `id`, or supply `ariaLabel`. Use `ariaDescribedBy` for hint/error IDs. `invalid` sets `data-invalid`, not `aria-invalid`; supply a visible error and don't assume an assistive technology announcement.
+associate a [FieldLabel](/docs/components/field/#fieldlabel) with the trigger's `id`, or supply `aria-label`. use `aria-describedby` for hint/error ids. `invalid` sets `data-invalid`, not `aria-invalid`; supply a visible error and don't assume an assistive technology announcement.
 
-## Keyboard and menu limits
+## keyboard and dismissal
 
-The trigger and choices are native buttons: Tab reaches them and Enter/Space activates them. The menu exposes listbox/option roles and selection, but does not implement arrow navigation, typeahead, Escape dismissal, outside-click dismissal, or automatic focus transfer. Choosing an option closes it; clicking the trigger toggles it. It opens above when space below is insufficient and recalculates on scroll/resize. These limits matter when choosing it for a form.
+enter/space or an arrow key opens the list and focuses a choice. arrowup/arrowdown move focus without changing the selection; home/end reach the first/last choice. enter/space commits. escape cancels and restores trigger focus. choosing a value also returns focus to the trigger. tab and outside pointer presses dismiss without stealing focus. the list chooses the side with enough room, or the side with more room when neither fits, and limits its height to the available space inside the viewport and scrolling/clipping ancestors. it recalculates on scroll and resize. try both edges in the constrained scrolling example in the [gallery](/gallery/). typeahead and native form submission are not implemented.

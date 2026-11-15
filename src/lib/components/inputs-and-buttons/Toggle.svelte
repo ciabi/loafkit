@@ -1,50 +1,55 @@
 <script lang="ts">
 	interface Props {
-		enabled?: boolean;
-		title?: string;
-		locked?: boolean;
-		full?: boolean;
+		checked?: boolean;
+		label?: string;
+		disabled?: boolean;
+		fullWidth?: boolean;
 		id?: string;
-		ariaLabel?: string;
-		ariaDescribedBy?: string;
-		ariaInvalid?: boolean;
-		onClick?: (
+		'aria-label'?: string;
+		'aria-describedby'?: string;
+		'aria-invalid'?: boolean;
+		class?: string;
+		style?: string;
+		onclick?: (
 			event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }
 		) => void | Promise<void>;
 	}
 
 	let {
-		enabled = false,
-		title = '',
-		locked = false,
-		full = false,
+		checked = false,
+		label = '',
+		disabled = false,
+		fullWidth = false,
 		id,
-		ariaLabel,
-		ariaDescribedBy,
-		ariaInvalid,
-		onClick = async () => {}
+		'aria-label': ariaLabel,
+		'aria-describedby': ariaDescribedBy,
+		'aria-invalid': ariaInvalid,
+		class: className = '',
+		style,
+		onclick = async () => {}
 	}: Props = $props();
 </script>
 
 <button
 	{id}
 	type="button"
-	class="button toggle-container"
-	class:transparent={!title}
+	class="loaf-button toggle-container {className}"
+	{style}
+	class:transparent={!label}
 	role="switch"
-	aria-checked={enabled}
+	aria-checked={checked}
 	aria-label={ariaLabel}
 	aria-describedby={ariaDescribedBy}
 	aria-invalid={ariaInvalid}
-	disabled={locked}
-	onclick={onClick}
-	class:full
-	class:locked
+	disabled={disabled}
+	{onclick}
+	class:full={fullWidth}
+	class:locked={disabled}
 >
-	{#if title}
-		<h4 class="toggle-title">{title}</h4>
+	{#if label}
+		<h4 class="toggle-title">{label}</h4>
 	{/if}
-	<div class="toggle" class:enabled>
+	<div class="toggle" class:enabled={checked}>
 		<div class="toggle-switcher"></div>
 	</div>
 </button>
@@ -54,7 +59,7 @@
 		display: flex;
 		flex-direction: row;
 		align-items: center;
-		gap: var(--loaf-padding-md);
+		gap: var(--loaf-spacing-md);
 		justify-content: space-between;
 		text-align: start;
 		padding: calc(var(--loaf-switcher-padding) * 2) 16px;

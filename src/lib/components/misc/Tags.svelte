@@ -3,11 +3,13 @@
 
 	interface Props {
 		tags: Tag[];
+		class?: string;
+		style?: string;
 	}
-	let { tags }: Props = $props();
+	let { tags, class: className = '', style }: Props = $props();
 </script>
 
-<div class="tags-container">
+<div class="tags-container {className}" {style}>
 	{#each tags as tag (tag)}
 		<span
 			class="tag"
@@ -36,17 +38,14 @@
 		border-radius: var(--loaf-radius-md);
 		background: var(--tag-background);
 		border: var(--loaf-button-stroke) solid 0.0625rem;
-		box-shadow: var(--loaf-shadow-md);
 		font-size: 0.875rem;
 		/* Keep the inherited theme color as a fallback for older browsers. */
 		color: var(--loaf-text);
-		color: var(--tag-text, contrast-color(var(--tag-background)));
-		transition: transform 0.2s ease;
+		color: var(--tag-text, var(--loaf-text));
 	}
-
-	@media (hover: hover) {
-		.tag:hover {
-			transform: translateY(-2px);
+	@supports (color: oklch(from white clamp(0, sign(0.7 - l), 1) 0 0 / 1)) {
+		.tag {
+			color: var(--tag-text, oklch(from var(--tag-background) clamp(0, sign(0.7 - l), 1) 0 0 / 1));
 		}
 	}
 </style>

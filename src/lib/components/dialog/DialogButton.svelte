@@ -23,7 +23,7 @@
 	import type { DialogButton as DialogButtonDefinition } from '../../types/dialog.js';
 
 	// Props
-	let { button, closeFunc }: { button: DialogButtonDefinition; closeFunc: () => void } = $props();
+	let { button, closeFunc, active = true }: { button: DialogButtonDefinition; closeFunc: () => void; active?: boolean } = $props();
 
 	// State for timeout functionality
 	let disabled = $state(false);
@@ -32,6 +32,7 @@
 	// Handle button timeout countdown
 	$effect(() => {
 		const timeout = button.timeout;
+		if (!active) return;
 		if (!timeout) {
 			disabled = false;
 			seconds = 0;
@@ -53,24 +54,24 @@
 	});
 </script>
 
-{#if button.link}
+{#if button.href}
 	<a
-		class="button button--link {button.class ?? ''}"
-		class:active={button.main}
-		href={button.link}
+		class="loaf-button link {button.class ?? ''}"
+		class:loaf-active={button.main}
+		href={button.href}
 		style={button.style}
 		onclick={() => {
 			button.action?.();
 			closeFunc();
 		}}
 	>
-		{button.text}
+		{button.label}
 	</a>
 {:else}
 	<button
 		type="button"
-		class="button {button.color === 'red' ? 'button--danger' : ''} {button.class ?? ''}"
-		class:active={button.main}
+		class="loaf-button {button.color === 'red' ? 'loaf-danger' : ''} {button.class ?? ''}"
+		class:loaf-active={button.main}
 		style={button.style}
 		{disabled}
 		onclick={async () => {
@@ -78,7 +79,7 @@
 			closeFunc();
 		}}
 	>
-		{button.text}{seconds ? ` (${seconds})` : ''}
+		{button.label}{seconds ? ` (${seconds})` : ''}
 	</button>
 {/if}
 

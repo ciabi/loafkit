@@ -8,51 +8,51 @@
 		variant?: CardVariant;
 		onclick?: (event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) => void;
 		children?: Snippet;
-		url?: string;
-		urlshort?: string;
-		name?: string;
+		href?: string;
+		displayUrl?: string;
+		title?: string;
 		description?: string;
-		img?: string;
-		banner?: string;
-		tiny?: string;
-		pad?: boolean;
+		imageSrc?: string;
+		bannerSrc?: string;
+		subtitle?: string;
+		padded?: boolean;
 		class?: string;
 		style?: string;
 	}
 
 	let {
 		variant = 'flat',
-		pad = true,
+		padded = true,
 		onclick,
 		children,
-		url,
-		urlshort,
-		name,
+		href,
+		displayUrl,
+		title,
 		description,
-		img,
-		banner,
-		tiny,
+		imageSrc,
+		bannerSrc,
+		subtitle,
 		class: className = '',
 		style
 	}: Props = $props();
 </script>
 
 {#snippet cardContents()}
-	{#if banner}
+	{#if bannerSrc}
 		<div class="banner-container">
-			<div class="banner" style:background-image={`url(${banner})`}></div>
+			<div class="banner" style:background-image={`url(${bannerSrc})`}></div>
 		</div>
 	{/if}
 
-	<div class="card-content" class:pad>
-		{#if url && urlshort && name}
-			<URLButton {url} {urlshort} {name} {img} />
+	<div class="card-content" class:pad={padded}>
+		{#if href && displayUrl && title}
+			<URLButton {href} {displayUrl} label={title} {imageSrc} />
 		{/if}
 
-		{#if name || tiny || description}
+		{#if title || subtitle || description}
 			<div class="card-text">
-				{#if name}<h2>{name}</h2>{/if}
-				{#if tiny}<div class="subtext tiny">{tiny}</div>{/if}
+				{#if title}<h2>{title}</h2>{/if}
+				{#if subtitle}<div class="loaf-subtext tiny">{subtitle}</div>{/if}
 				{#if description}<div class="card-description">{description}</div>{/if}
 			</div>
 		{/if}
@@ -68,13 +68,13 @@
 		type="button"
 		class="card {variant} interactive {className}"
 		{style}
-		aria-label={name}
+		aria-label={title}
 		{onclick}
 	>
 		{@render cardContents()}
 	</button>
-{:else if url}
-	<a class="card {variant} interactive {className}" {style} href={url} aria-label={name}>
+{:else if href}
+	<a class="card {variant} interactive {className}" {style} {href} aria-label={title}>
 		{@render cardContents()}
 	</a>
 {:else}
@@ -116,18 +116,18 @@
 	}
 
 	.card.flat {
-		background: var(--loaf-card);
+		background: var(--loaf-card-background);
 		border: none;
 		box-shadow: none;
 	}
 
 	.card.bordered {
-		background: var(--loaf-card);
+		background: var(--loaf-card-background);
 		border: 0.1875rem solid var(--loaf-card-stroke);
 	}
 
 	.card.elevated {
-		background: var(--loaf-card);
+		background: var(--loaf-card-background);
 		border: 0.0625rem solid var(--loaf-card-stroke);
 		box-shadow: var(--loaf-card-box-shadow);
 	}
@@ -157,11 +157,6 @@
 		.card.interactive.elevated:hover {
 			box-shadow: var(--loaf-shadow-lg);
 		}
-	}
-	.card-content {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
 	}
 
 	.card-content.pad {

@@ -1,0 +1,37 @@
+---
+title: Checklist
+description: Native checkboxes for ingredients, habits and small lists.
+order: 25
+section: forms-and-choices
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+</script>
+
+# Checklist
+
+Use `bind:value` for the selected item IDs. Items stay consumer owned; checking an item produces a new array and calls `onchange(value)` if supplied. Each item needs a unique stable `id` and a `label`.
+
+## Pack for a walk
+
+```svelte
+<script lang="ts">
+	import { Checklist } from '@ciabi/loafkit-ui';
+	let packed = $state(['water']);
+</script>
+
+{#snippet waterDetail()}<span>Enough for an afternoon outside.</span>{/snippet}
+<Checklist legend="Pack for the walk" name="packing" bind:value={packed} summary
+	items={[
+		{ id: 'water', label: 'Water bottle', content: waterDetail },
+		{ id: 'snack', label: 'Something to eat', description: 'For the way back' },
+		{ id: 'map', label: 'Offline map', disabled: true }
+	]} />
+```
+
+## Form and content
+
+The root is a fieldset. `legend` supplies its visible group label; native fieldset attributes including `disabled`, `form`, `aria-describedby`, `class` and `style` reach that root. `name` applies to each checkbox and its submitted value is the item ID. Unchecked and disabled items aren't submitted. `required` on an item requires that particular checkbox, rather than “at least one” in the group.
+
+`description` and the optional `content` snippet appear below the label. Keep snippet content noninteractive because it lives inside the checkbox label. The native input handles label activation and Space. `summary` defaults to false and counts selected IDs that exist in `items`, including disabled items. Removing an item doesn't modify your value array. Two instances have independent state unless you bind them to the same value.

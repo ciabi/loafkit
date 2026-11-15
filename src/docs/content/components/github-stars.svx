@@ -1,0 +1,27 @@
+---
+title: GitHub stars
+description: Link to a repository with an optional real star count.
+order: 27
+section: content
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+</script>
+
+# GitHub stars
+
+`GitHubStars` links to the repository on GitHub, where someone can sign in and star it. Clicking the link doesn't star a repository inside your app.
+
+```svelte
+<script>
+	import { GitHubStars } from '@ciabi/loafkit-ui';
+</script>
+<GitHubStars repository="ciabi/loafkit" />
+```
+
+## Counts and native attributes
+
+`repository` must be `owner/repository`, using GitHub's letters, digits, underscores, dots and hyphens. Invalid values render a configuration message instead of a broken link. Optional `count` accepts a nonnegative safe integer from your own repository data. Leave it undefined or null while loading or when unavailable; the link stays usable without a count. The component makes no API requests, creates no timers and invents no count. Fetch and cache public repository data in your application when needed.
+
+Native anchor attributes, events, `class` and `style` reach the link. It uses Loafkit's existing button styling and Hugeicons GitHub mark. For a new tab, set `target="_blank" rel="noreferrer"`.

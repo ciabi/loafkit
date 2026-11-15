@@ -33,6 +33,22 @@ describe('visible documentation headings', () => {
 });
 
 describe('documentation content', () => {
+	it('imports the renderer used by every fenced example and keeps category links valid', () => {
+		for (const doc of documents) {
+			const source = readFileSync(`src/docs/content/${doc.slug}.svx`, 'utf8');
+			if (/^```/m.test(source)) {
+				expect(source, doc.slug).toMatch(/import Codeblock from ['"]\$lib\/components\/misc\/Codeblock\.svelte['"]/);
+			}
+			if (doc.canonical) expect(documents.some((item) => item.slug === doc.canonical)).toBe(true);
+		}
+		const sections = Object.fromEntries(sectionLinks.map((section) => [section.label, section.children?.map((item) => item.href)]));
+		expect(sections.Content).toContain('/docs/components/github-stars/');
+		expect(sections['Core App Structure']).toContain('/docs/components/on-this-page/');
+		expect(sections['Forms And Choices']).toEqual(expect.arrayContaining(['/docs/components/checklist/', '/docs/components/pricing-cards/']));
+		expect(sections.Navigation).toBeUndefined();
+		expect(sections.Inputs).toBeUndefined();
+	});
+
 	it('indexes guides and references from frontmatter without dropping the original URLs', () => {
 		expect(documents.length).toBeGreaterThan(11);
 		expect(documents.map((doc) => doc.order)).toEqual(
@@ -114,10 +130,10 @@ describe('documentation content', () => {
 		const layout = readFileSync('src/routes/+layout.svelte', 'utf8');
 		expect(layout.match(/<Navbar /g)).toHaveLength(1);
 		expect(layout).toContain('position="left-bottom"');
-		expect(layout).toContain('name="Home"');
-		expect(layout).toContain('name="Docs"');
-		expect(layout).toContain('path="/docs/introduction/"');
-		expect(layout).toContain('name="Gallery"');
+		expect(layout).toContain('label="Home"');
+		expect(layout).toContain('label="Docs"');
+		expect(layout).toContain('href="/docs/introduction/"');
+		expect(layout).toContain('label="Gallery"');
 		expect(layout).toContain("page.url.pathname.startsWith('/docs/')");
 	});
 });

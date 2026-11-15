@@ -6,11 +6,11 @@
 	"license": "MIT",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/ciabidev/loaf-web.git"
+		"url": "git+https://github.com/ciabi/loafkit.git"
 	},
-	"homepage": "https://github.com/ciabidev/loaf-web#readme",
+	"homepage": "https://github.com/ciabi/loafkit#readme",
 	"bugs": {
-		"url": "https://github.com/ciabidev/loaf-web/issues"
+		"url": "https://github.com/ciabi/loafkit/issues"
 	},
 	"engines": {
 		"node": "^22.12.0 || >=24.0.0"
@@ -95,6 +95,7 @@
 		"esbuild": "0.25.4"
 	},
 	"dependencies": {
+		"@iconify-svelte/hugeicons": "https://gitlab.com/iconify-icons/svelte/-/archive/7899feb39859410aa38921a418d7cb461a8ffe9a/svelte-7899feb39859410aa38921a418d7cb461a8ffe9a.tar.gz",
 		"dompurify": "^3.4.15",
 		"isomorphic-dompurify": "^3.19.0",
 		"marked": "^16.4.2",

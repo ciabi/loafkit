@@ -9,27 +9,29 @@
 	import RecipeKitchen from '$lib/site/recipe-kitchen.svelte';
 	import StudioShop from '$lib/site/studio-shop.svelte';
 	import TeamChat from '$lib/site/team-chat.svelte';
-	import MediaBrowser from '$lib/site/media-browser.svelte';
+	import AnimeManga from '$lib/site/animemanga.svelte';
 	import BookTracker from '$lib/site/book-tracker.svelte';
-	import AccountSettings from '$lib/site/account-settings.svelte';
 	import ProjectCollection from '$lib/site/project-collection.svelte';
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
 	import Selector from '$lib/components/inputs-and-buttons/Selector.svelte';
 	import { emotionDefinitions } from '$lib/state/emotion-registry';
 	import { page } from '$app/state';
-	let mood = $state('happy');
+	import GithubStars from '$components/nav/GithubStars.svelte';
+	import FlavorPicker from '$components/nav/FlavorPicker.svelte';
+
+	let mood = $state('confused');
+	let homeFlavorChoice = $state('');
 </script>
 
 <svelte:head>
-	<title>Loafkit | A cozy workshop for the web</title>
+	<title>loafkit | a cozy workshop for the web</title>
 	<meta
 		name="description"
-		content="Svelte 5 components with room for your own personality. Explore Loafkit UI, mix a flavor, and bring it into your app."
+		content="svelte 5 components with room for personality. explore loafkit ui, mix a flavor, and bring it into your app."
 	/>
-	<meta property="og:title" content="Loafkit | A cozy workshop for the web" />
+	<meta property="og:title" content="loafkit | the web in a cozy bread basket" />
 	<meta
 		property="og:description"
-		content="Useful Svelte 5 building blocks with room for your own colors."
+		content="useful svelte 5 building blocks with room for your own colors."
 	/>
 	<meta property="og:type" content="website" />
 	<meta property="og:image" content={page.url.origin + '/favicon/favicon-96x96.png'} />
@@ -42,85 +44,104 @@
 	<div class="home">
 		<header class="home__hero">
 			<div class="home__intro">
-				<h1>A cozy workshop<br />for the web</h1>
-				<p>
-					Useful building blocks. A little personality. Loafkit UI gives your Svelte 5 app room to
-					feel like yours.
-				</p>
+				<h1>the web in a cozy bread basket</h1>
+				<p>loafkit gives your svelte 5 app room to feel like yours</p>
 				<div class="home__actions">
-					<a class="button button--primary" href="/try-it-out/">Try it out</a><a
-						class="button"
-						href="/docs/getting-started/installation/">Install Loafkit UI</a
-					><a class="home__text-link" href="/docs/">Browse the docs</a><a
-						class="home__text-link"
-						href="https://github.com/ciabidev/loaf-web">Star on GitHub</a
-					>
+					<a class="loaf-button loaf-primary" href="/try-it-out/">try it out</a>
+					<a class="loaf-button" href="/docs/getting-started/installation/">docs & installation</a>
+					<GithubStars repository="ciabi/loafkit"></GithubStars>
 				</div>
 			</div>
 			<div class="home__welcome">
-				<Emoticon emotion="happy" alt="A happy welcome from Loafkit" size="large" /><span
-					>Come on in. Make something.</span
-				>
+				<Emoticon emotion="hello" alt="a happy welcome from loafkit" size="large" />
+				<span>welcome!</span>
 			</div>
 		</header>
-		<div class="home__install">
-			<h3>Start with Loafkit UI</h3>
-			<Codeblock title="Install Loafkit UI" language="shell" code="npm install @ciabi/loafkit-ui" />
-			<p>The component library is available now. The separate Loafkit starter is still planned.</p>
-			<a href="/docs/getting-started/installation/">Installation and app setup</a>
-		</div>
-		<section class="home__showcase" aria-label="Interactive Loafkit examples">
-			<Card class="home__conversation" variant="elevated"><AiConversation compact /></Card>
-			<Card class="home__artwork" variant="flat"
-				><div class="home__mood">
-					<div>
-						<h2>A face for the moment</h2>
-						<p>Keep the message human.</p>
+
+		<p class="home__demo-note">
+			everything here is simulated for ui examples, nothing real happens
+		</p>
+
+		<section class="home__showcase" aria-label="interactive loafkit examples">
+			<div class="home__showcase-column">
+				<Card class="home__conversation" variant="elevated" style="background: transparent">
+					<AiConversation compact />
+				</Card>
+
+				<Card class="home__artwork" variant="elevated" style="background: transparent">
+					<div class="home__mood">
+						<div>
+							<h2>how are you feeling today?</h2>
+						</div>
+						<Emoticon emotion={mood} alt={mood} size="small" />
+						<Selector
+							id="home-emotion"
+							label="emotion"
+							aria-label="choose an emotion"
+							selected={mood}
+							options={$emotionDefinitions.map((item) => ({
+								value: item.name,
+								label: item.name.toLowerCase()
+							}))}
+							onValueChange={(value) => (mood = value)}
+						/>
 					</div>
-					<Emoticon emotion={mood} alt={mood} size="small" />
-					<Selector
-						id="home-emotion"
-						title="Emotion"
-						ariaLabel="Choose an emotion"
-						selected={mood}
-						options={$emotionDefinitions.map((item) => ({ value: item.name, text: item.name }))}
-						onSelect={(value) => (mood = value)}
+				</Card>
+
+				<Card variant="bordered">
+					<FlavorPicker
+						pickerOnly
+						title="flavor picker"
+						description="themes are what we call flavors"
+						selected={homeFlavorChoice}
 					/>
-					<p role="status">{mood}</p>
-				</div></Card
-			>
-			<Card class="home__settings" variant="flat"><AccountSettings /></Card>
-			<Card class="home__projects" variant="elevated"><ProjectCollection /></Card>
-			<Card class="home__tasks" variant="elevated"><TaskBoard compact /></Card>
-			<Card class="home__habits" variant="flat"><HabitGrid /></Card>
-			<Card class="home__downloader" variant="flat"><MediaDownloader compact /></Card>
-			<Card class="home__recipes" variant="elevated"><RecipeKitchen /></Card>
-			<Card class="home__shop" variant="elevated"><StudioShop /></Card>
-			<Card class="home__chat" variant="flat"><TeamChat /></Card>
-			<Card class="home__media" variant="flat"><MediaBrowser /></Card>
-			<Card class="home__books" variant="elevated"><BookTracker /></Card>
-		</section>
-		<section class="home__start">
-			<div>
-				<h2>Your app, your flavor.</h2>
-				<p>
-					Colors flow through the whole library: fields, cards, navigation, and dialogs. Mix your
-					own in Try it out and take the matching setup steps with you.
-				</p>
-				<div class="home__actions">
-					<a class="button button--primary" href="/try-it-out/">Make a flavor</a><a
-						class="button"
-						href="/gallery/">Compare the full set</a
-					>
-				</div>
+				</Card>
+
+				<Card class="home__projects" variant="elevated" style="background: transparent">
+					<ProjectCollection compact />
+				</Card>
+
+				<Card class="home__tasks" variant="elevated" style="background: transparent">
+					<TaskBoard compact />
+				</Card>
+
+				<Card class="home__habits" variant="elevated" style="background: transparent">
+					<HabitGrid compact />
+				</Card>
+			</div>
+
+			<div class="home__showcase-column">
+				<Card class="home__downloader" variant="elevated" style="background: transparent">
+					<MediaDownloader compact />
+				</Card>
+
+				<Card class="home__recipes" variant="elevated" style="background: transparent">
+					<RecipeKitchen compact />
+				</Card>
+
+				<Card class="home__shop" variant="elevated" style="background: transparent">
+					<StudioShop compact />
+				</Card>
+
+				<Card class="home__chat" variant="elevated" style="background: transparent">
+					<TeamChat compact />
+				</Card>
+
+				<Card class="home__media" variant="elevated" style="background: transparent">
+					<AnimeManga compact />
+				</Card>
+
+				<Card class="home__books" variant="elevated" style="background: transparent">
+					<BookTracker compact />
+				</Card>
 			</div>
 		</section>
+
 		<footer class="home__footer">
-			<a href="https://github.com/ciabidev/loaf-web">Source on GitHub</a><a href="/docs/"
-				>Documentation</a
-			><a href="/sitemap.xml">Sitemap</a><span
-				>Made with love by <a href="https://ciabi.dev">ciabi</a></span
-			>
+			<a href="https://github.com/ciabi/loafkit">source on github</a>
+			<a href="/gallery/">component gallery</a>
+			<a href="/sitemap.xml">sitemap</a>
+			<span>made with love by <a href="https://ciabi.dev">ciabi</a></span>
 		</footer>
 	</div>
 </PageContainer>
@@ -172,41 +193,29 @@
 	.home__welcome span {
 		font-size: 0.85rem;
 	}
+	.home__demo-note {
+		font-size: 0.85rem;
+		line-height: 1.6;
+		margin-block: 0 1rem;
+	}
 	.home__showcase {
 		display: grid;
-		grid-template-columns: repeat(12, minmax(0, 1fr));
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 1rem;
 		align-items: start;
 	}
-	.home__showcase > :global(.card) > :global(.card-content.pad) {
+	.home__showcase-column {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		min-width: 0;
+	}
+	.home__showcase-column > :global(.card) > :global(.card-content.pad) {
 		padding: 1.125rem;
 	}
-	.home__showcase > :global(.card) {
+	.home__showcase-column > :global(.card) {
+		min-width: 0;
 		overflow: visible;
-	}
-	:global(.card.home__conversation) {
-		grid-column: span 9;
-	}
-	:global(.card.home__artwork) {
-		grid-column: span 3;
-	}
-	:global(.card.home__settings) {
-		grid-column: span 5;
-	}
-	:global(.card.home__projects) {
-		grid-column: span 7;
-	}
-	:global(.card.home__tasks),
-	:global(.card.home__downloader),
-	:global(.card.home__shop),
-	:global(.card.home__books) {
-		grid-column: span 7;
-	}
-	:global(.card.home__habits),
-	:global(.card.home__recipes),
-	:global(.card.home__chat),
-	:global(.card.home__media) {
-		grid-column: span 5;
 	}
 	.home__mood {
 		display: flex;
@@ -226,51 +235,19 @@
 		font-size: 0.9rem;
 		line-height: 1.6;
 	}
-	.home__start {
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: 4rem;
-		padding-block: 4rem;
-	}
-	.home__start h2 {
-		font-size: clamp(1.75rem, 3vw, 2.5rem);
-		line-height: 1.2;
-		margin: 0 0 1rem;
-	}
-	.home__start p {
-		line-height: 1.7;
-		max-width: 55ch;
-	}
-	.home__install {
-		margin-bottom: 2rem;
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		justify-content: center;
-		gap: 1rem;
-	}
-	.home__install h3,
-	.home__install p {
-		margin: 0;
-	}
 	.home__footer {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 1.5rem;
 		border-top: 1px solid var(--loaf-border-color);
-		padding-top: 1.5rem;
+		padding-block: 1.5rem;
+		margin-top: 2rem;
 		font-size: 0.9rem;
 	}
 	@media (max-width: 65rem) {
 		.home__welcome :global(.emotion) {
 			width: 10rem;
 			height: 10rem;
-		}
-		:global(.card.home__conversation) {
-			grid-column: span 8;
-		}
-		:global(.card.home__artwork) {
-			grid-column: span 4;
 		}
 	}
 	@media (max-width: 46rem) {
@@ -282,18 +259,15 @@
 		.home__welcome {
 			display: none;
 		}
+		.home__demo-note {
+			font-size: 0.85rem;
+			line-height: 1.6;
+			margin-block: 0 1rem;
+		}
 		.home__showcase {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 		}
-		.home__showcase :global(.card) {
-			grid-column: 1;
-		}
-		.home__start {
-			grid-template-columns: 1fr;
-			gap: 2rem;
-			padding-block: 2.5rem;
-		}
-		.home__showcase > :global(.card) > :global(.card-content.pad) {
+		.home__showcase-column > :global(.card) > :global(.card-content.pad) {
 			padding: 1.25rem;
 		}
 	}

@@ -1,6 +1,6 @@
 ---
 title: DialogHolder
-description: Mount the single host that turns createDialog calls into visible message or picker dialogs.
+description: deprecated compatibility component. createdialog mounts its own view.
 order: 34
 section: overlays
 ---
@@ -12,35 +12,31 @@ section: overlays
 
 # DialogHolder
 
-DialogHolder renders the current store-driven dialog and shared backdrop. Mount it once near the app root. Use direct [SmallDialogView](/docs/components/small-dialog-view/) or [PickerDialogView](/docs/components/picker-dialog-view/) for locally owned snippet/state compositions instead.
+DialogHolder is deprecated. it stays exported as an empty compatibility component, so existing layouts still work without duplicate dialogs or backdrops. you can remove its import and markup from your app.
 
-## Open a managed message
+## open a message
 
-<button type="button" onclick={() => createDialog({ id: 'docs-holder-message', type: 'small', title: 'Project saved', bodyText: 'Your local reading list is ready.', buttons: [{ text: 'Done', main: true }] })}>Show saved message</button>
+createdialog automatically mounts the existing SmallDialogView or PickerDialogView with its native backdrop. no holder or provider is needed.
+
+<button type="button" onclick={() => createDialog({ id: 'docs-holder-message', type: 'small', title: 'project saved', bodyText: 'your local reading list is ready.', buttons: [{ label: 'done', main: true }] })}>show saved message</button>
 
 ```svelte
 <script>
-	import { DialogHolder, createDialog } from '@ciabi/loafkit-ui';
+	import { createDialog } from '@ciabi/loafkit-ui';
 </script>
 
-<!-- Mount this once in the app layout, rather than in each page. -->
-<DialogHolder />
 <button type="button" onclick={() => createDialog({
-	id: 'docs-holder-message', type: 'small', title: 'Project saved',
-	bodyText: 'Your local reading list is ready.', buttons: [{ text: 'Done', main: true }]
-})}>Show saved message</button>
+	id: 'saved', type: 'small', title: 'Project saved',
+buttons: [{ label: 'done', main: true }]
+})}>show saved message</button>
 ```
 
-The live action uses the site's existing holder, not a duplicate instance.
+## compatibility and lifecycle
 
-## API and lifecycle
+DialogHolder has no props, children, bindings or callbacks and renders nothing. createdialog owns one current instance per package installation. opening another replaces it immediately, including with the same id. killdialog removes the matching id, or the current instance when called without an id. kill and replacement bypass animation and onclose.
 
-DialogHolder has no props, children, bindings or callbacks. `createDialog(info: DialogInfo)` replaces the single current dialog. `type: 'small'` chooses SmallDialogView; `type: 'picker'` chooses PickerDialogView. The holder keys rendering by dialog ID and supplies managed backdrop styling. Use unique IDs for distinct dialogs.
+normal dismissal uses the existing container animation, unmounts the closing instance, then calls its onclose once. cleanup remains complete if the callback throws or opens another dialog. old actions cannot remove a newer instance.
 
-## Closing and replacement
+the default host is document.body. pass `createDialog(config, { target: themeElement })` for a connected local css scope. this does not inherit the caller's svelte context: use direct [SmallDialogView](/docs/components/small-dialog-view/) or [PickerDialogView](/docs/components/picker-dialog-view/) composition when snippets or callbacks depend on ancestor context. native dialogs in an iframe stay within its document.
 
-Normal close calls the configuration's `onClose`, then removes that same ID in a finally block. If your onClose opens another dialog, the old ID won't remove the replacement. `killDialog(id?)` directly clears the store; it doesn't run the animated close path or onClose. Replacing an active dialog likewise isn't a queue and doesn't call its onClose automatically.
-
-## Accessibility and setup
-
-The views use a native modal dialog for focus containment and Escape behavior when dismissable. Always supply a title or ariaLabel. The holder itself adds no semantic label. It must come from the same package instance as createDialog; two installations do not share state. See the [dialog API](/docs/foundations/dialog-api/) for exact configuration types and the [workflow guide](/docs/components/dialogs/) for connected examples.
+imports are ssr-safe; createdialog itself is browser-only and throws without a document. give each view a title or `aria-label`. see the [dialog api](/docs/foundations/dialog-api/) and [workflow guide](/docs/components/dialogs/).

@@ -23,7 +23,7 @@
 <button
 	class="picker-item"
 	type="button"
-	aria-label={item.text ?? `${itemType} ${number}`}
+	aria-label={item.label ?? `${itemType} ${number}`}
 	onclick={() => {
 		if (onSelect) {
 			onSelect(item);
@@ -47,24 +47,24 @@
 			{/if}
 		</div>
 
-		{#if item.url}
+		{#if item.imageSrc}
 			<img
 				class="picker-image"
-				src={item.thumb ?? item.url}
+				src={item.thumbnailSrc ?? item.imageSrc}
 				class:loading={!imageLoaded}
 				class:video-thumbnail={['video', 'gif'].includes(itemType)}
 				onload={loaded}
 				alt="{itemType} {number}"
 			/>
 		{:else}
-			<div class="picker-placeholder">{item.text ?? `option ${number}`}</div>
+			<div class="picker-placeholder">{item.label ?? `option ${number}`}</div>
 		{/if}
-		{#if item.text}
+		{#if item.label}
 			<div class="picker-text absolute">
-				{item.text}
+				{item.label}
 			</div>
 		{/if}
-		{#if item.url && !imageLoaded}
+		{#if item.imageSrc && !imageLoaded}
 			<div class="skeleton"></div>
 		{/if}
 	{/if}
@@ -109,7 +109,7 @@
 		height: 100%;
 		position: absolute;
 		z-index: 1;
-		background: var(--loaf-button-default);
+		background: var(--loaf-button-default-background);
 		border-radius: inherit;
 	}
 

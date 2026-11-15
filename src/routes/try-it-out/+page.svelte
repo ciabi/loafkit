@@ -4,19 +4,32 @@
 	import Field from '$lib/components/misc/field.svelte';
 	import FieldLabel from '$lib/components/misc/field-label.svelte';
 	import Input from '$lib/components/inputs-and-buttons/Input.svelte';
-	import Selector from '$lib/components/inputs-and-buttons/Selector.svelte';
+	import FlavorPicker from '$components/nav/FlavorPicker.svelte';
+	import ColorPicker from '$lib/components/inputs-and-buttons/ColorPicker.svelte';
 	import Toggle from '$lib/components/inputs-and-buttons/Toggle.svelte';
-	import { examplePages } from '$lib/site/example-pages';
+	import Navbar from '$lib/components/nav/Navbar.svelte';
+	import NavTab from '$lib/components/nav/NavTab.svelte';
+	import { examplePages, resolveExample } from '$lib/site/example-pages';
+	import AiIcon from '@iconify-svelte/hugeicons/ai-chat-02';
+	import DownloadIcon from '@iconify-svelte/hugeicons/download-01';
+	import TaskIcon from '@iconify-svelte/hugeicons/task-01';
+	import HabitIcon from '@iconify-svelte/hugeicons/calendar-03';
+	import RecipeIcon from '@iconify-svelte/hugeicons/cooking-pot';
+	import ShopIcon from '@iconify-svelte/hugeicons/store-01';
+	import ChatIcon from '@iconify-svelte/hugeicons/message-01';
+	import MediaIcon from '@iconify-svelte/hugeicons/book-open-01';
+	import ProjectsIcon from '@iconify-svelte/hugeicons/folder-01';
 	import DialogContainer from '$lib/components/dialog/DialogContainer.svelte';
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
 	import { flavorDefinitions } from '$lib/state/flavor-registry';
-	import { themeSetup } from '$lib/site/theme-setup';
+	import Steps from '$lib/components/misc/Steps.svelte';
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
 	import type { FlavorDefinition } from '$lib/types/flavor-definition';
+	type SetupInstruction = { title: string; text: string; language: string; code: string };
 	const colors = [
 		['--loaf-surface', 'Page'],
 		['--loaf-surface-secondary', 'Secondary surface'],
 		['--loaf-text', 'Text'],
-		['--loaf-text-on-accent', 'Text on accent'],
+
 		['--loaf-accent', 'Accent'],
 		['--loaf-accent-secondary', 'Secondary accent'],
 		['--loaf-success', 'Success'],
@@ -26,26 +39,43 @@
 		['--loaf-nav-highlight', 'Navbar highlight'],
 		['--loaf-nav-active-highlight', 'Active navbar text']
 	];
-	let base = $state('rain');
+	const defaultBase = 'skypiea';
+	let base = $state(defaultBase);
 	let draft = $state<FlavorDefinition>({
 		name: 'My flavor',
 		description: 'A little space of my own',
-		iconPath: '/favicon.png',
+		iconSrc: '/favicon.png',
 		isDark: false,
 		cssVariables: {}
 	});
 	let preview = $state('conversation');
 	let frame: HTMLIFrameElement;
 	let ready = $state(false);
+	let hydrated = $state(false);
+	const storageKey = 'loafkit-workshop-v1';
+	let previewHeight = $state(640);
 	let mode = $state<'existing' | 'new' | null>(null);
 	let navbar = $state(true);
-	let step = $state(0);
+	let setupCurrentStep = $state('0');
+	const step = $derived(Number(setupCurrentStep));
 	let close = $state<() => void>(() => {});
-	const steps = $derived(themeSetup(draft, mode === 'new', mode === 'new' && navbar));
-	const valid = $derived(
-		!!draft.name.trim() &&
-			colors.every(([key]) => /^#[\da-f]{6}$/i.test(draft.cssVariables[key] ?? ''))
-	);
+	const previewIcons = [AiIcon, DownloadIcon, TaskIcon, HabitIcon, RecipeIcon, ShopIcon, ChatIcon, MediaIcon, ProjectsIcon];
+	const steps: SetupInstruction[] = $derived.by(() => {
+		if (!mode) return [];
+		const name = JSON.stringify(draft.name).replace(/</g, '\\u003c');
+		const literal = JSON.stringify(draft, null, '\t').replace(/</g, '\\u003c');
+		const theme = `import { registerFlavor, initializeFlavors, flavor } from '@ciabi/loafkit-ui';\n\nexport function initializeTheme() {\n\tregisterFlavor(${literal.replace(/\n/g, '\n\t')});\n\tinitializeFlavors({ defaultFlavor: ${name}, storageKey: 'app-flavor' });\n}\n\n// Later, select this registered flavor from a control:\nexport function selectTheme() {\n\tflavor.set(${name});\n}`;
+		const includeNavbar = mode === 'new' && navbar;
+		const layout = `<script lang="ts">\n\timport { onMount, type Snippet } from 'svelte';\n\timport '@ciabi/loafkit-ui/app.css';\n\timport { Basket, Loaf${includeNavbar ? ', Navbar, NavTab' : ''} } from '@ciabi/loafkit-ui';\n\timport { initializeTheme } from '$lib/theme';\n\tlet { children }: { children: Snippet } = $props();\n\tonMount(initializeTheme);\n</scr` + `ipt>\n\n<Basket>\n\t<Loaf>{@render children()}</Loaf>${includeNavbar ? '\n\t<Navbar position="left-bottom">\n\t\t<NavTab label="Home" href="/" active />\n\t</Navbar>' : ''}\n</Basket>`;
+		return [
+			...(mode === 'new' ? [{ title: 'Create a SvelteKit app', text: 'Run the Svelte CLI, choose a minimal TypeScript app, then enter its directory. These steps guide you; no files have been created.', language: 'bash', code: 'npx sv create my-loaf-app\ncd my-loaf-app\nnpm install' }] : []),
+			{ title: 'Install Loafkit UI', text: mode === 'new' ? 'Run this in your new Svelte 5 project.' : 'Run this in your Svelte 5 project. Keep your existing app structure when adding a theme.', language: 'bash', code: 'npm install @ciabi/loafkit-ui' },
+			{ title: 'Register your flavor', text: 'Create src/lib/theme.ts. This definition is the current preview draft. Put your own image at iconSrc if you use a flavor picker.', language: 'typescript', code: theme },
+			{ title: mode === 'new' ? 'Add the app shell' : 'Initialize in your layout', text: mode === 'new' ? 'Create src/routes/+layout.svelte. app.css includes the reset, library styles and fonts.' : 'Merge this into src/routes/+layout.svelte. Import global CSS once, then initialize on mount. Keep your existing shell if you already have one.', language: 'svelte', code: layout },
+			{ title: 'Run and select your theme', text: 'The registered draft is the default on first visit. A valid saved app-flavor selection wins on later visits. Call selectTheme from a control to select this flavor explicitly.', language: 'svelte', code: `<script lang="ts">\n\timport { selectTheme } from '$lib/theme';\n</scr` + `ipt>\n\n<h1>Make yourself at home</h1>\n<button onclick={selectTheme}>Use {${name}}</button>\n\n<!-- Start the development server with npm run dev. -->` }
+		];
+	});
+	const valid = $derived(!!draft.name.trim());
 	function chooseBase(name: string) {
 		const definition = $flavorDefinitions.find((item) => item.name === name);
 		if (!definition) return;
@@ -57,11 +87,55 @@
 			cssVariables: { ...definition.cssVariables }
 		};
 	}
+	function notifyPreviewParent() {
+		frame?.contentWindow?.postMessage({ type: 'loafkit-preview-parent-ready' }, location.origin);
+	}
+	function selectWorkflow(event: MouseEvent) {
+		const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('.workshop__workflow a[role="tab"]');
+		if (!link) return;
+		event.preventDefault();
+		preview = resolveExample(link.hash.slice(1));
+	}
+	chooseBase(defaultBase);
 	onMount(() => {
-		chooseBase('rain');
+		try {
+			const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+			if (saved?.version === 1) {
+				if ($flavorDefinitions.some((item) => item.name === saved.base)) chooseBase(saved.base);
+				preview = resolveExample(saved.preview);
+				const value = saved.draft;
+				if (
+					value &&
+					typeof value.name === 'string' &&
+					typeof value.description === 'string' &&
+					typeof value.iconSrc === 'string' &&
+					typeof value.isDark === 'boolean' &&
+					colors.every(([key]) => typeof value.cssVariables?.[key] === 'string')
+				) {
+					draft = {
+						name: value.name.slice(0, 60),
+						description: value.description.slice(0, 160),
+						iconSrc: value.iconSrc,
+						isDark: value.isDark,
+						cssVariables: Object.fromEntries(colors.map(([key]) => [key, value.cssVariables[key]]))
+					};
+				}
+				if (typeof saved.navbar === 'boolean') navbar = saved.navbar;
+			}
+		} catch {
+			/* Storage may be unavailable or contain an invalid draft. */
+		}
+		hydrated = true;
 		const requested = new URL(location.href).searchParams.get('example');
-		if (examplePages.some((item) => item.id === requested)) preview = requested!;
+		if (requested) preview = resolveExample(requested);
 		const receive = (event: MessageEvent) => {
+			if (
+				event.origin === location.origin &&
+				event.source === frame?.contentWindow &&
+				event.data?.type === 'loafkit-preview-height' &&
+				Number.isFinite(event.data.height)
+			)
+				previewHeight = Math.max(320, event.data.height);
 			if (
 				event.origin === location.origin &&
 				event.source === frame?.contentWindow &&
@@ -73,33 +147,44 @@
 		return () => window.removeEventListener('message', receive);
 	});
 	$effect(() => {
+		if (!hydrated) return;
+		try {
+			localStorage.setItem(
+				storageKey,
+				JSON.stringify({ version: 1, base, draft, preview, navbar })
+			);
+		} catch {
+			/* Keep the workshop usable without storage. */
+		}
+	});
+	$effect(() => {
 		const payload = JSON.parse(JSON.stringify({ type: 'loafkit-preview', draft, preview }));
-		if (ready && valid) frame?.contentWindow?.postMessage(payload, location.origin);
+		if (ready) frame?.contentWindow?.postMessage(payload, location.origin);
 	});
 </script>
 
 <svelte:head
-	><title>Try it out | Loafkit UI</title><meta
+	><title>try it out | loafkit ui</title><meta
 		name="description"
 		content="Make a Loafkit flavor, try it across real components, and follow setup steps generated from your palette."
 	/></svelte:head
 >
-<PageContainer pageId="try-it-out" maxWidth="90rem">
+<PageContainer pageId="try-it-out" maxWidth="120rem">
 	<div class="workshop">
 		<div class="workshop__layout">
-			<details class="workshop__settings" open>
-				<summary>Flavor settings</summary>
+			<div class="workshop__settings" >
 				<div class="workshop__fields">
-					<Selector
-						id="draft-base"
-						title="Base flavor"
-						ariaLabel="Start from a flavor"
+					
+					<FlavorPicker
+						pickerOnly
+						title="choose a base flavor"
+						description="this will be the flavor that you build off of"
 						selected={base}
-						options={$flavorDefinitions.map((item) => ({ value: item.name, text: item.name }))}
-						onSelect={chooseBase}
+						onSelect={(definition) => chooseBase(definition.name)}
 					/>
+
 					<Field
-						><FieldLabel htmlFor="draft-name">Flavor name</FieldLabel><Input
+						><FieldLabel htmlFor="draft-name">flavor name</FieldLabel><Input
 							placeholder=""
 							id="draft-name"
 							bind:value={draft.name}
@@ -108,7 +193,7 @@
 						/></Field
 					>
 					<Field
-						><FieldLabel htmlFor="draft-description">Description</FieldLabel><Input
+						><FieldLabel htmlFor="draft-description">description</FieldLabel><Input
 							placeholder=""
 							id="draft-description"
 							bind:value={draft.description}
@@ -116,73 +201,82 @@
 						/></Field
 					>
 					<Field
-						><FieldLabel htmlFor="draft-icon">App icon path</FieldLabel><Input
+						><FieldLabel htmlFor="draft-icon">app icon path</FieldLabel><Input
 							placeholder=""
 							id="draft-icon"
-							bind:value={draft.iconPath}
+							bind:value={draft.iconSrc}
 						/></Field
 					>
 					<Toggle
-						title="Dark treatment"
-						enabled={draft.isDark}
-						onClick={() => {
+						label="Dark treatment"
+						checked={draft.isDark}
+						onclick={() => {
 							draft.isDark = !draft.isDark;
 						}}
-						full
+						fullWidth
 					/>
 					<fieldset class="workshop__colors">
-						<legend>Palette</legend>{#each colors as [key, label] (key)}<label
+						<legend>palette</legend>{#each colors as [key, label] (key)}<Field
 								class="workshop__color"
-								><span>{label}</span><input
-									type="color"
+								><FieldLabel htmlFor={`draft-${key.slice(2)}`}>{label}</FieldLabel><ColorPicker
+									id={`draft-${key.slice(2)}`}
 									aria-label={label}
 									bind:value={draft.cssVariables[key]}
-								/></label
+								/></Field
 							>{/each}
 					</fieldset>
 					<p class="workshop__hint">
-						Local draft only. Your saved site flavor stays as it is. Check text and button contrast
+						local draft only. your saved site flavor stays as it is. check text and button contrast
 						before using your palette.
 					</p>
 				</div>
-			</details>
-			<section class="workshop__main" aria-label="Live flavor preview">
+			</div>
+			<section class="workshop__main" aria-label="live flavor preview">
 				<div class="workshop__actions">
 					<button
-						class="button--primary"
+						class="loaf-primary"
 						disabled={!valid}
 						onclick={() => {
-							step = 0;
+							setupCurrentStep = '0';
 							mode = 'existing';
-						}}>Use this theme in your project</button
+						}}>use this theme in your project</button
 					><button
 						disabled={!valid}
 						onclick={() => {
-							step = 0;
+							setupCurrentStep = '0';
 							mode = 'new';
-						}}>Create a new project with this theme</button
+						}}>create a new project with this theme</button
 					>
 				</div>
-				<div class="workshop__toolbar">
-					<Selector
-						id="preview-page"
-						title="Try a workflow"
-						ariaLabel="Preview page"
-						selected={preview}
-						options={examplePages.map((item) => ({ value: item.id, text: item.name }))}
-						onSelect={(value) => (preview = value)}
-					/>
+				<div class="workshop__preview-shell">
+				<div class="workshop__workflow" style={`--loaf-nav-bg: ${draft.cssVariables['--loaf-nav-bg']}; --loaf-nav-highlight: ${draft.cssVariables['--loaf-nav-highlight']}; --loaf-nav-active-highlight: ${draft.cssVariables['--loaf-nav-active-highlight']}; --loaf-accent: ${draft.cssVariables['--loaf-accent']}; --loaf-accent-secondary: ${draft.cssVariables['--loaf-accent-secondary']};`} onclick={selectWorkflow}>
+						<Navbar
+							test
+							position="top"
+							style="border-radius: var(--loaf-radius-lg) var(--loaf-radius-lg) 0 0;"
+						>
+							{#each examplePages as example, index (example.id)}
+								<NavTab
+									label={example.name}
+									href={`#${example.id}`}
+									Icon={previewIcons[index]}
+									active={preview === example.id}
+								/>
+							{/each}
+						</Navbar>
+					</div>
+					<iframe
+						class="workshop__preview"
+						class:workshop__preview--tracker={preview === 'media'}
+						style:--preview-height={`${preview === 'conversation' ? 640 : previewHeight}px`}
+						title="interactive loafkit flavor preview"
+						src="/try-it-out/preview/"
+						bind:this={frame}
+						onload={notifyPreviewParent}
+					></iframe>
 				</div>
-				<iframe
-					class="workshop__preview"
-					title="Interactive Loafkit flavor preview"
-					src="/try-it-out/preview/"
-					bind:this={frame}
-				></iframe>
 
-				{#if !valid}<p role="status">
-						Give your flavor a name and use a six-digit hex color for each palette entry.
-					</p>{/if}
+				{#if !valid}<p role="status">give your flavor a name.</p>{/if}
 			</section>
 		</div>
 	</div>
@@ -190,7 +284,7 @@
 {#if mode}
 	<DialogContainer
 		id="theme-setup"
-		labelledBy="theme-setup-title"
+		aria-labelledby="theme-setup-title"
 		bind:close
 		onClose={() => (mode = null)}
 	>
@@ -199,57 +293,56 @@
 				<h2 id="theme-setup-title">
 					{mode === 'new' ? 'Create a project with your theme' : 'Use your theme'}
 				</h2>
-				<button aria-label="Close setup" onclick={close}>Close</button>
+				<button aria-label="close setup" onclick={close}>close</button>
 			</header>
 			{#if mode === 'new'}<Toggle
-					title="Include a navbar?"
-					enabled={navbar}
-					onClick={() => {
+					label="Include a navbar?"
+					checked={navbar}
+					onclick={() => {
 						navbar = !navbar;
 					}}
-					full
+					fullWidth
 				/>{/if}
-			<nav class="setup__steps" aria-label="Setup steps">
-				{#each steps as item, index (item.title)}<button
-						class:active={step === index}
-						aria-current={step === index ? 'step' : undefined}
-						onclick={() => (step = index)}>{index + 1}. {item.title}</button
-					>{/each}
-			</nav>
-			<div class="setup__content" aria-live="polite">
-				<h3>{steps[step].title}</h3>
-				<p>{steps[step].text}</p>
-				<Codeblock
-					code={steps[step].code}
-					language={steps[step].language}
-					title={steps[step].title}
-				/>
-			</div>
+			<Steps
+				variant="focused"
+				showStepButtons
+				bind:currentStep={setupCurrentStep}
+				aria-label="theme setup steps"
+				steps={steps.map((item, index) => ({
+					id: String(index),
+					title: item.title,
+					children: itemContent
+				}))}
+			/>
+			<p>{steps[step].text}</p>
+			<Codeblock code={steps[step].code} language={steps[step].language} title={steps[step].title} />
 			<footer class="setup__footer">
 				<span>Step {step + 1} of {steps.length}</span>
 				<div>
-					<button disabled={step === 0} onclick={() => (step -= 1)}>Back</button
-					>{#if step < steps.length - 1}<button class="button--primary" onclick={() => (step += 1)}
-							>Next</button
-						>{:else}<button class="button--primary" onclick={close}>Done</button>{/if}
+					<button disabled={step === 0} onclick={() => (setupCurrentStep = String(step - 1))}>back</button
+					>{#if step < steps.length - 1}<button class="loaf-primary" onclick={() => (setupCurrentStep = String(step + 1))}
+							>next</button
+						>{:else}<button class="loaf-primary" onclick={close}>done</button>{/if}
 				</div>
 			</footer>
 		</div>
 	</DialogContainer>
 {/if}
+{#snippet itemContent()}{/snippet}
 
 <style>
 	.workshop {
 		height: 100%;
 		min-height: 0;
 	}
+	
 	p {
 		margin: 0;
 		line-height: 1.6;
 	}
 	.workshop__layout {
 		display: grid;
-		grid-template-columns: 17rem minmax(0, 1fr);
+		grid-template-columns: 30rem minmax(0, 1fr);
 		gap: 2rem;
 		align-items: stretch;
 		height: 100%;
@@ -257,19 +350,31 @@
 	}
 	.workshop__settings {
 		min-height: 0;
-		overflow-y: auto;
+		overflow: hidden;
+		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
-		padding: 1.25rem;
+		padding: 0.75rem 0.75rem;
 		background: var(--loaf-surface-secondary);
 		border-radius: var(--loaf-radius-lg);
+	}
+	.workshop__settings::details-content {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		min-height: 0;
+		overflow: hidden;
 	}
 	.workshop__fields {
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
-		margin-top: 1rem;
+		min-height: 0;
+		flex: 1;
+		overflow-y: auto;
+		padding: 0.5rem;
+		overscroll-behavior: contain;
 		min-width: 0;
 	}
 	.workshop__fields :global(.input-wrapper) {
@@ -283,6 +388,7 @@
 	}
 	summary {
 		cursor: pointer;
+		margin-inline: 0.5rem;
 		font-weight: 600;
 	}
 	.workshop__colors {
@@ -290,27 +396,19 @@
 		padding: 0;
 		margin: 0;
 		min-width: 0;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+
+		gap: 0.25rem;
 	}
 	legend {
+		grid-column: 1 / -1;
 		font-weight: 600;
 		margin-bottom: 0.5rem;
 	}
-	.workshop__color {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.4rem 0;
-		font-size: 0.875rem;
-	}
-	.workshop__color input {
-		width: 2.5rem;
-		height: 2rem;
-		padding: 0.125rem;
-		cursor: pointer;
-		border: 1px solid var(--loaf-border-color);
-		border-radius: var(--loaf-radius-sm);
-		background: var(--loaf-surface);
+	:global(.workshop__color) {
+		min-width: 0;
+		padding-block: 0.125rem;
 	}
 	.workshop__hint {
 		font-size: 0.8rem;
@@ -322,24 +420,26 @@
 		flex-direction: column;
 		gap: 0.75rem;
 	}
-	.workshop__toolbar {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 0.75rem;
-		flex-wrap: wrap;
-		flex-shrink: 0;
-	}
 	.workshop__preview {
 		display: block;
 		width: 100%;
 		height: 0;
 		flex: 1;
 		min-height: 0;
-		border: 1px solid var(--loaf-border-color);
-		border-radius: var(--loaf-radius-lg);
+		border: 0;
+		border-radius: 0 0 var(--loaf-radius-lg) var(--loaf-radius-lg);
 		background: var(--loaf-surface);
 		box-shadow: var(--loaf-shadow-md);
+	}
+	.workshop__preview-shell {
+		min-width: 0;
+		min-height: 0;
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+	}
+	.workshop__workflow {
+		flex: 0 0 auto;
 	}
 	.workshop__actions {
 		display: flex;
@@ -351,9 +451,9 @@
 		width: min(62rem, calc(100vw - 2rem));
 		max-height: 90dvh;
 		gap: 1rem;
+		overflow: scroll;
 		align-items: stretch;
 		min-width: 0;
-		font-size: 0.9rem;
 	}
 	.setup__header,
 	.setup__footer {
@@ -363,33 +463,14 @@
 		justify-content: space-between;
 		gap: 1rem;
 	}
-	.setup__header h2 {
-		margin: 0;
-		font-size: 1.25rem;
-		line-height: 1.3;
-	}
-	.setup__steps {
-		min-width: 0;
-		max-width: 100%;
-		display: flex;
-		gap: 0.5rem;
-		overflow: auto;
-		flex-shrink: 0;
-		padding: 0.2rem;
-	}
-	.setup__steps button {
-		white-space: nowrap;
-		font-size: 0.8rem;
-	}
-	.setup__steps .active {
-		background: var(--loaf-accent);
-		color: var(--loaf-text-on-accent);
-	}
+
 	.setup__content {
 		width: 100%;
 		min-width: 0;
 		min-height: 0;
 		overflow: auto;
+		padding: 0.75rem;
+		box-sizing: border-box;
 		overscroll-behavior: contain;
 		display: flex;
 		flex-direction: column;
@@ -403,17 +484,12 @@
 		display: flex;
 		gap: 0.5rem;
 	}
-	@media (max-width: 60rem) {
-		.workshop__layout {
-			grid-template-columns: 14rem minmax(0, 1fr);
-			gap: 1rem;
-		}
-	}
+	
 	:global(#try-it-out) {
 		height: 100%;
 		min-height: 0;
 	}
-	@media (max-width: 45rem) {
+	@media (max-width: 65rem) {
 		:global(#try-it-out) {
 			height: auto;
 		}
@@ -421,7 +497,7 @@
 			height: auto;
 		}
 		.workshop__settings {
-			overflow: visible;
+			max-height: 34rem;
 		}
 		.workshop__layout {
 			grid-template-columns: 1fr;
@@ -431,13 +507,18 @@
 			grid-row: 1;
 		}
 		.workshop__preview {
-			height: 65dvh;
+			height: calc(var(--preview-height, 640px) + 2px);
 			flex: none;
 		}
+		.workshop__preview--tracker {
+			height: min(calc(var(--preview-height, 640px) + 2px), 65dvh);
+		}
 		.workshop__colors {
-			display: grid;
-			grid-template-columns: 1fr 1fr;
-			column-gap: 1rem;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	
+		 .workshop__colors {
+			grid-template-columns: minmax(0, 1fr);
 		}
 		.setup__header {
 			align-items: start;

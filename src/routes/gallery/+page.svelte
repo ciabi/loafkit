@@ -1,4 +1,216 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import ChevronLeft from '$components/icons/arrow-left.svelte';
+	import FormField from '$components/misc/FormField.svelte';
+	import DialogContainer from '$components/dialog/DialogContainer.svelte';
+	let containerVisible = $state(false);
+	let closeContainer = $state<() => void>(() => {});
+	let loafScroller = $state<HTMLElement | null>(null);
+	let galleryContent = $state<HTMLDivElement>();
+	let tocOpen = $state(false);
+	function readingViewport() {
+		const bounds = loafScroller?.getBoundingClientRect();
+		let top = Math.max(0, bounds?.top ?? 0);
+		const bottom = Math.min(window.innerHeight, bounds?.bottom ?? window.innerHeight);
+		const bar = document.querySelector<HTMLElement>('.gallery-jump');
+		if (bar && getComputedStyle(bar).position === 'sticky') {
+			const rect = bar.getBoundingClientRect();
+			if (rect.top <= top + 1) top = Math.max(top, rect.bottom);
+		}
+		return { top, bottom };
+	}
+	onMount(() => {
+		loafScroller = document.getElementById('loaf');
+	});
+	function jumpToComponent(id: string) {
+		if (!id) return;
+		tocOpen = false;
+		const target = document.getElementById(id);
+		target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+		target?.setAttribute('tabindex', '-1');
+		target?.focus({ preventScroll: true });
+		history.replaceState(history.state, '', `#${id}`);
+	}
+	const galleryHeadings = [
+		{
+			id: 'buttons',
+			text: 'Buttons and links'
+		},
+		{
+			id: 'links',
+			text: 'URLButton, Contact, Link + GitHubStars',
+			depth: 3
+		},
+		{
+			id: 'inputs',
+			text: 'Inputs and choices'
+		},
+		{
+			id: 'input',
+			text: 'Input and Field',
+			depth: 3
+		},
+		{
+			id: 'markdown-input',
+			text: 'Long Input + live Markdown',
+			depth: 3
+		},
+		{
+			id: 'switcher',
+			text: 'Switcher',
+			depth: 3
+		},
+		{
+			id: 'selector',
+			text: 'Selector',
+			depth: 3
+		},
+		{
+			id: 'toggle',
+			text: 'Toggle',
+			depth: 3
+		},
+		{
+			id: 'ranges',
+			text: 'Sliders and colors'
+		},
+		{
+			id: 'slider',
+			text: 'Slider',
+			depth: 3
+		},
+		{
+			id: 'color-picker',
+			text: 'ColorPicker',
+			depth: 3
+		},
+		{
+			id: 'checklist-and-steps',
+			text: 'Checklists and steps'
+		},
+		{
+			id: 'steps',
+			text: 'Steps',
+			depth: 3
+		},
+		{
+			id: 'checklist',
+			text: 'Checklist',
+			depth: 3
+		},
+		{
+			id: 'cards',
+			text: 'Cards and surfaces'
+		},
+		{
+			id: 'pricing',
+			text: 'PricingCards'
+		},
+		{
+			id: 'section-navigation',
+			text: 'Callout'
+		},
+		{
+			id: 'dialogs',
+			text: 'Dialogs and Popover'
+		},
+		{
+			id: 'dialog-views',
+			text: 'SmallDialogView and PickerDialogView',
+			depth: 3
+		},
+		{
+			id: 'popover',
+			text: 'Popover',
+			depth: 3
+		},
+		{
+			id: 'content',
+			text: 'Content and code'
+		},
+		{
+			id: 'tags',
+			text: 'Tags',
+			depth: 3
+		},
+		{
+			id: 'emoticon',
+			text: 'Emoticon and Profile',
+			depth: 3
+		},
+		{ id: 'displayed-chat-message', text: 'ChatMessage', depth: 3 },
+		{
+			id: 'markdown',
+			text: 'Markdown',
+			depth: 3
+		},
+		{
+			id: 'codegroup',
+			text: 'Codegroup',
+			depth: 3
+		},
+		{
+			id: 'codeblock',
+			text: 'Codeblock',
+			depth: 3
+		},
+		{
+			id: 'navigation',
+			text: 'Navigation and flavors'
+		},
+		{
+			id: 'navbar',
+			text: 'Navbar, NavbarLogo and NavTab',
+			depth: 3
+		},
+		{
+			id: 'on-this-page',
+			text: 'OnThisPage',
+			depth: 3
+		},
+		{
+			id: 'subnav',
+			text: 'SubNav',
+			depth: 3
+		},
+		{
+			id: 'carousel',
+			text: 'Carousel',
+			depth: 3
+		},
+		{
+			id: 'flavor-picker',
+			text: 'FlavorPicker',
+			depth: 3
+		},
+		{
+			id: 'tracker-composition',
+			text: 'Tracker composition'
+		},
+		{
+			id: 'workflows',
+			text: 'Composed workflows'
+		}
+	];
+	const galleryGroups = galleryHeadings
+		.filter((heading) => heading.depth !== 3)
+		.map((heading) => ({ label: heading.text, href: `#${heading.id}` }));
+
+	import Checklist from '$components/inputs-and-buttons/Checklist.svelte';
+	import Steps from '$components/misc/Steps.svelte';
+	import GitHubStars from '$components/nav/GithubStars.svelte';
+	import OnThisPage from '$components/nav/OnThisPage.svelte';
+	let galleryScroller = $state<HTMLElement>();
+	let packed = $state(['water']);
+	let packingStep = $state('pack');
+	let tripName = $state('Weekend walk');
+	let sliderValue = $state(50);
+	let galleryColor = $state('#7654CD');
+	let selectorClipSelection = $state('choice-0');
+	let inlineFlavorSelection = $state('');
+	import AnimeManga from '$lib/site/animemanga.svelte';
+	import DownloadIcon from '@iconify-svelte/hugeicons/download-01';
+	import GalleryIcon from '@iconify-svelte/hugeicons/grid-view';
 	import { page } from '$app/state';
 	import GridIcon from '$components/icons/grid.svelte';
 	import Link from '$components/misc/Link.svelte';
@@ -7,22 +219,28 @@
 	import SearchIcon from '$components/icons/search.svelte';
 
 	import Carousel from '$components/inputs-and-buttons/Carousel.svelte';
+	import FlavorPicker from '$components/nav/FlavorPicker.svelte';
 	import Input from '$components/inputs-and-buttons/Input.svelte';
+	import PricingCards from '$components/inputs-and-buttons/PricingCards.svelte';
 	import Selector from '$components/inputs-and-buttons/Selector.svelte';
 	import Switcher from '$components/inputs-and-buttons/Switcher.svelte';
 	import Toggle from '$components/inputs-and-buttons/Toggle.svelte';
 	import URLButton from '$components/inputs-and-buttons/URLButton.svelte';
 	import Card from '$components/misc/Card.svelte';
 	import Callout from '$components/misc/callout.svelte';
-	import SubNav from '$components/nav/sub-nav.svelte';
+	import SubNav from '$components/nav/SubNav.svelte';
 	import Codeblock from '$components/misc/Codeblock.svelte';
-	import AiConversation from '$lib/site/ai-conversation.svelte';
-	import TaskBoard from '$lib/site/task-board.svelte';
+	import Codegroup from '$components/misc/Codegroup.svelte';
+	import ExampleView from '$lib/site/example-view.svelte';
+	import { examplePages } from '$lib/site/example-pages';
+	let regressionExample = $state('tasks');
 	import Contact from '$components/misc/Contact.svelte';
 	import Emoticon from '$components/misc/Emoticon.svelte';
 	import Field from '$components/misc/field.svelte';
 	import FieldLabel from '$components/misc/field-label.svelte';
 	import FieldDescription from '$components/misc/field-description.svelte';
+	import ChatMessage from '$components/misc/ChatMessage.svelte';
+	import TeamChat from '$lib/site/team-chat.svelte';
 	import Markdown from '$components/misc/Markdown.svelte';
 	import PageContainer from '$components/misc/PageContainer.svelte';
 	import Popover from '$components/misc/Popover.svelte';
@@ -37,6 +255,8 @@
 	import { flavorDefinitions, getFlavor, registerFlavor } from '$lib/state/flavor-registry';
 	import { flavor } from '$lib/state/flavors';
 	import { emotionDefinitions, registerEmotion } from '$lib/state/emotion-registry';
+	import Slider from '$components/inputs-and-buttons/Slider.svelte';
+	import ColorPicker from '$components/inputs-and-buttons/ColorPicker.svelte';
 	type CardVariant = 'flat' | 'bordered' | 'elevated' | 'ghost';
 
 	const cardVariants: Array<{ variant: CardVariant; description: string }> = [
@@ -62,7 +282,7 @@
 		$flavorDefinitions.map((definition) => ({
 			title: definition.name,
 			description: definition.description,
-			image: definition.iconPath
+			imageSrc: definition.iconSrc
 		}))
 	);
 
@@ -103,6 +323,7 @@
 	let flavorModeInvalid = $derived(flavorSubmitted && !flavorMode);
 	let galleryEmotionAdded = $state(false);
 	let cardClicks = $state(0);
+	let pricingActionMessage = $state('Choose an option to preview a consumer action.');
 	let episodePlaying = $state(false);
 	let selectedPickerItem = $state('None');
 	let galleryNavbarVisible = $state(true);
@@ -116,9 +337,10 @@
 	const markdownExample =
 		'## markdown example\nthis component renders **formatted text**, links, and lists.\n- one\n- two\n- three\n\nspacing stays consistent after a list, too.';
 	let alternateCode = $state(false);
+	let downloadComplete = $state(false);
 	const codeExample =
 		'<script>\n\tconst project = { name: "A <cozy> room", note: \'Read & save\' };\n</' +
-		'script>\n\n<Card name={project.name} variant="elevated">\n\t{project.note}\n</Card>';
+		'script>\n\n<Card title={project.name} variant="elevated">\n\t{project.note}\n</Card>';
 
 	const openSmallDialog = () => {
 		createDialog({
@@ -128,8 +350,19 @@
 			bodySubText: 'a small muted note below the message.',
 			bodyText: 'dialogs can have a title, body text, an emoticon, and one or more actions.',
 			emoticon: 'happy',
-			buttons: [{ text: 'continue', main: true, action: () => {} }]
+			buttons: [{ label: 'continue', main: true, action: () => {} }]
 		});
+	};
+
+	let dialogThemeTarget: HTMLDivElement;
+	const openThemedDialog = () => {
+		createDialog({
+			id: 'component-gallery-themed-dialog',
+			type: 'small',
+			title: 'local flavor',
+			bodyText: 'this dialog inherits the accent from its host.',
+			buttons: [{ label: 'done', main: true }]
+		}, { target: dialogThemeTarget });
 	};
 
 	const openPickerDialog = () => {
@@ -144,13 +377,13 @@
 				.slice(0, 4)
 				.map((definition, index) => ({
 					type: 'photo',
-					url: definition.src,
-					text: definition.name,
+					imageSrc: definition.src,
+					label: definition.name,
 					Icon: index === 0 ? SearchIcon : undefined
 				})),
-			buttons: [{ text: 'done', main: true, action: () => {} }],
+			buttons: [{ label: 'done', main: true, action: () => {} }],
 			onSelect: (item) => {
-				selectedPickerItem = item.text ?? item.url ?? 'unnamed item';
+				selectedPickerItem = item.label ?? item.imageSrc ?? 'unnamed item';
 			}
 		});
 	};
@@ -163,7 +396,7 @@
 			bodyText: 'pass image paths or Svelte components for dialog visuals.',
 			iconSrc: '/favicon/favicon.svg',
 			illustrationSrc: '/flavor_icons/rain.png',
-			buttons: [{ text: 'got it', main: true }]
+			buttons: [{ label: 'got it', main: true }]
 		});
 	};
 
@@ -202,7 +435,7 @@
 		registerFlavor({
 			name,
 			description: flavorDescription.trim() || `custom ${flavorMode} flavor`,
-			iconPath: flavorIconPath.trim() || '/favicon/favicon-96x96.png',
+			iconSrc: flavorIconPath.trim() || '/favicon/favicon-96x96.png',
 			isDark: flavorMode === 'dark',
 			cssVariables: Object.fromEntries(
 				flavorColorKeys.map((key) => [key, flavorColors[key].trim()])
@@ -219,7 +452,7 @@
 </script>
 
 <svelte:head>
-	<title>Component gallery | Loafkit UI</title>
+	<title>component gallery | loafkit ui</title>
 	<meta
 		name="description"
 		content="Try the Loafkit UI components, flavors, dialogs, and responsive navigation."
@@ -236,731 +469,1207 @@
 	<link rel="canonical" href={page.url.origin + '/gallery/'} />
 </svelte:head>
 
+{#snippet contents()}
+	
+{/snippet}
+
 <div class="loaf-paragraph-text">
-	<PageContainer pageId="component-gallery" maxWidth="68rem">
-		<section class="gallery-section loaf-paragraph-text paragraph-text" id="section-navigation">
-			<h2>callouts and section navigation</h2>
-			<div class="card-grid">
-				{#each ['info', 'tip', 'warning', 'danger'] as variant (variant)}
-					<Callout variant={variant as 'info' | 'tip' | 'warning' | 'danger'} title={variant}>
-						<span>Each message keeps the page text color and uses the matching flavor accent.</span>
-					</Callout>
-				{/each}
-			</div>
-			<Callout variant="warning">
-				Without a custom title or icon, the variant supplies a clear label and symbol.
-			</Callout>
-			<SubNav
-				label="Gallery section example"
-				currentPath="/gallery/"
-				items={[
-					{
-						label: 'Getting started',
-						collapsible: true,
-						open: true,
-						children: [{ label: 'Gallery overview', href: '/gallery/' }]
-					},
-					{
-						label: 'Try the controls',
-						collapsible: true,
-						open: true,
-						children: [
-							{ label: 'Inputs', href: '#inputs' },
-							{
-								label: 'More examples',
-								children: [{ label: 'Callouts', href: '#section-navigation' }]
-							}
-						]
-					}
-				]}
-			/>
-			<p>
-				Section headers align with the navigation edge. The current page stays nested inside its
-				section; disclosure icons follow the open state.
-			</p>
-			<p>
-				<a href="/docs/introduction/">Try the guide's floating contents panel</a> at mobile or intermediate
-				widths. The closed chevron should overlap the reading edge without reducing article width. Open
-				“On this page” at the start, middle, and end of the guide: the compact panel and its chevron
-				should stay together. The accent pill spans the first through last visible h2/h3 entries, or
-				stays on the current section during a long gap. Check one and multiple visible headings, clicked
-				sections, and the first/last entries. Rows only highlight on hover or focus. Drag the track,
-				try Arrow/Page/Home/End keys, then resize and enable reduced motion; the pill should keep matching
-				the headings without moving the panel.
-			</p>
-		</section>
-		<header class="hero paragraph-text">
+	<PageContainer pageId="component-gallery" maxWidth="84rem">
+		<header class="hero loaf-paragraph-text">
 			<div>
-				<h1>Loafkit UI component gallery</h1>
+				<h1>loafkit ui component gallery</h1>
 				<p>the web in a cozy bread basket</p>
 			</div>
-			<Tags tags={[{ name: 'Svelte 5' }, { name: 'responsive' }, { name: 'interactive' }]} />
+			<Tags tags={[{ name: 'svelte 5' }, { name: 'responsive' }, { name: 'interactive' }]} />
 		</header>
-
-		<section class="gallery-section" id="cards">
-			<div class="section-heading paragraph-text">
-				<h2>cards</h2>
-				<p>variants, interactions, and custom slotted content.</p>
-			</div>
-			<p class="subtext">
-				Card owns its heading divider and the gap to its tiny metadata, even outside prose.
-			</p>
-			<div class="card-grid">
-				{#each [{ name: 'Rain', surface: '#ffffff', text: '#282828' }, { name: 'Mocha Blue', surface: '#1e1e2e', text: '#cdd6f4' }] as sample (sample.name)}
-					<div
-						style={`padding: 1rem; border-radius: var(--loaf-radius-lg); background: ${sample.surface}; --loaf-text: ${sample.text}`}
-					>
-						<Card variant="ghost"
-							><strong>{sample.name}: Ghost Card</strong>
-							<p>A quiet outline remains visible on this flavor's page surface.</p></Card
-						>
+		<div class="gallery-layout">
+			<aside class="gallery-index">
+				<strong>component groups</strong>
+				<SubNav
+					items={galleryGroups}
+					currentPath={page.url.hash}
+					label="Gallery component groups"
+				/>
+			</aside>
+			<nav class="gallery-jump" aria-label="gallery jump navigation">
+				
+				<Selector id="gallery-jump" label="Jump to component" onValueChange = {(value) => jumpToComponent(value)} options={galleryHeadings.map(heading =>({
+					value: heading.id,
+					label: heading.text
+				}))}></Selector>
+			</nav>
+			<div class="gallery-examples" bind:this={galleryContent}>
+				<section class="gallery-section" id="buttons">
+					<div class="section-heading loaf-paragraph-text">
+						<h2>buttons and links</h2>
 					</div>
-				{/each}
-			</div>
-			<div class="card-grid">
-				{#each cardVariants as card (card.variant)}
-					<Card
-						variant={card.variant}
-						name={`${card.variant[0].toUpperCase()}${card.variant.slice(1)} card`}
-						description={card.description}
-						tiny="click me"
-						onclick={() => (cardClicks += 1)}
-						banner="/"
-					>
-						<span class="subtext">clicked {cardClicks} times</span>
-					</Card>
-				{/each}
-			</div>
-			<div class="section-heading paragraph-text">
-				<h3>flavor settings table</h3>
-				<p>rows use subtle horizontal separators and flavor-aware shading without column rules.</p>
-			</div>
-			<table>
-				<caption>Example registered flavors</caption>
-				<thead>
-					<tr><th scope="col">Flavor</th><th scope="col">Mode</th><th scope="col">Accent</th></tr>
-				</thead>
-				<tbody>
-					<tr><td>Rain</td><td>Light</td><td>Blue</td></tr>
-					<tr><td>Mocha Blue</td><td>Dark</td><td>Blue</td></tr>
-					<tr><td>Desert oasis</td><td>Light</td><td>Green</td></tr>
-				</tbody>
-			</table>
-			<p class="subtext">
-				interactive cards keep their colors while pressed. tap or click one to test it.
-			</p>
-			<Card
-				name="styled card"
-				description="class and style can tailor the outer surface."
-				style="--loaf-card: var(--loaf-surface-secondary); max-width: 18rem"
-			/>
-			<div class="paragraph-text">
-				<h3>make cards your own</h3>
-				<p>put whatever you want inside a card: images, videos, or even more cards.</p>
-			</div>
-			<Card variant="bordered" pad={false} onclick={() => (episodePlaying = !episodePlaying)}>
-				<div class="episode-card">
-					<img
-						class="episode-card__artwork"
-						src="/illustrations/wallpapersden.com_one-piece-4k-elbaf-arc-keyart_3840x2400.jpg"
-						alt="The Straw Hat Pirates in Elbaph"
-					/>
-					<div class="episode-card__shade"></div>
-					<div class="episode-card__content">
-						<div class="episode-card__eyebrow">
-							<span>One Piece</span>
-							<span aria-hidden="true">•</span>
-							<span>Elbaph Arc</span>
+					<div class="component-row">
+						<button>default</button>
+						<button class="loaf-primary">primary</button>
+						<button class="loaf-success">success</button>
+						<button class="loaf-warning">warning</button>
+						<button class="loaf-warning" style="--loaf-text-on-warning: var(--loaf-text)">warning · text override</button>
+						<button class="loaf-danger">danger</button>
+						<div class="contrast-demo">
+							<button class="loaf-primary">blue accent · hover to green</button>
+							<button class="loaf-success" style="--loaf-success: #166534">green status</button>
 						</div>
-						<h4>The Long-Sought Elbaph! The Big Reunion Banquet</h4>
-						<p class="episode-card__meta">
-							Episode 1156&nbsp; • &nbsp;Season 22, Episode 1&nbsp; • &nbsp;23 min&nbsp; • &nbsp;Apr
-							5, 2026
-						</p>
-						<p class="episode-card__summary">
-							The Straw Hats and Giant Warrior Pirates celebrate their reunion as they finally set
-							sail for Elbaph—but by morning, the Sunny and six crewmates have vanished.
-						</p>
-						<span class="episode-card__action">
-							<PlayIcon aria-hidden="true" />
-							{episodePlaying ? 'Playing episode' : 'Watch episode'}
-						</span>
+						<p class="loaf-subtext">automatic text switches at oklch lightness 0.7. this is a readability heuristic, not a wcag contrast guarantee; check your palette.</p>
+						<button class="loaf-primary" style="--loaf-accent: #000">local black accent · automatic text</button>
+						<button class="loaf-primary" style="--loaf-accent: #fff">local white accent · automatic text</button>
+						<button class="loaf-primary" style="--loaf-accent: #fff; --loaf-text-on-accent: rebeccapurple">white accent · explicit override</button>
+						<button class="loaf-elevated">elevated</button>
+						<button disabled>disabled</button>
 					</div>
-				</div>
-			</Card>
-
-			<Card
-				variant="elevated"
-				name="link card with a banner"
-				url="https://github.com/ciabidev/loaf-web"
-				urlshort="github.com/ciabidev/loaf-web"
-				description="cards can still show a url and project metadata."
-				img="/favicon/favicon-96x96.png"
-				banner="/illustrations/wallpapersden.com_one-piece-4k-elbaf-arc-keyart_3840x2400.jpg"
-			>
-				<div class="actions">
-					<button class="button button--primary">primary action</button>
-					<button>secondary action</button>
-				</div>
-			</Card>
-		</section>
-
-		<section class="gallery-section" id="buttons">
-			<div class="section-heading paragraph-text">
-				<h2>buttons and links</h2>
-			</div>
-			<div class="component-row">
-				<button>default</button>
-				<button class="button--primary">primary</button>
-				<button class="button--success">success</button>
-				<button class="button--danger">danger</button>
-				<button class="button--elevated">elevated</button>
-				<button disabled>disabled</button>
-			</div>
-			<div class="effect-samples">
-				<div class="effect-samples__item effect-samples__item--border">border only</div>
-				<div class="effect-samples__item effect-samples__item--shadow">shadow only</div>
-				<div class="effect-samples__item effect-samples__item--both">border and shadow</div>
-			</div>
-			<div style="display: flex; gap: 1rem; align-items: center;">
-				<URLButton
-					url="https://github.com/ciabidev/loaf-web"
-					urlshort="github.com/ciabidev/loaf-web"
-					name="Loafkit UI"
-					img="/favicon/favicon-96x96.png"
-				/>
-				<Contact Icon={LinkIcon} href="https://github.com/ciabidev/loaf-web" />
-			</div>
-			<p class="subtext inline-link-example">
-				inline links should sit naturally in a sentence, like <Link
-					url="https://github.com/ciabidev/loaf-web">the Loafkit UI repository</Link
-				>.
-			</p>
-		</section>
-
-		<section class="gallery-section" id="inputs">
-			<div class="section-heading paragraph-text">
-				<h2>inputs and controls</h2>
-				<p>text entry, segmented controls, and toggle states.</p>
-			</div>
-			<div class="stack">
-				<p class="subtext">selectors support clicks, Enter/Space, arrow keys, and Escape.</p>
-				<Field>
-					<FieldLabel htmlFor="gallery-text-input">text input</FieldLabel>
-					<Input
-						id="gallery-text-input"
-						name="gallery-search"
-						autocomplete="off"
-						required
-						ariaDescribedBy={textInputInvalid
-							? 'gallery-text-input-description gallery-text-input-error'
-							: 'gallery-text-input-description'}
-						ariaInvalid={textInputInvalid}
-						style="max-width: 28rem"
-						placeholder="type something"
-						Icon={SearchIcon}
-						bind:value={textInput}
-					/>
-					<FieldDescription id="gallery-text-input-description">
-						{textInput
-							? `current value: ${textInput}`
-							: 'enter a value to see the description update.'}
-					</FieldDescription>
-					{#if textInputInvalid}
-						<p class="field__error" id="gallery-text-input-error" role="alert">
-							this field is required.
-						</p>
-					{/if}
-					<button type="button" onclick={() => (fieldSubmitted = true)}>validate controls</button>
-				</Field>
-
-				<Input placeholder="enter markdown here" long bind:value={longInput} />
-				<h3 class="paragraph-text">see live markdown rendering below!</h3>
-				<Markdown source={longInput} />
-				<Field>
-					<FieldLabel id="gallery-switcher-label">reading mode</FieldLabel>
-					<Switcher
-						id="gallery-switcher"
-						ariaLabelledBy="gallery-switcher-label"
-						ariaDescribedBy={switcherInvalid
-							? 'gallery-switcher-description gallery-switcher-error'
-							: 'gallery-switcher-description'}
-						invalid={switcherInvalid}
-					>
-						<button
-							class:active={activeSegment === 0}
-							aria-pressed={activeSegment === 0}
-							onclick={() => (activeSegment = 0)}>compact</button
-						>
-						<button
-							class:active={activeSegment === 1}
-							aria-pressed={activeSegment === 1}
-							onclick={() => (activeSegment = 1)}>comfortable</button
-						>
-						<button
-							class:active={activeSegment === 2}
-							aria-pressed={activeSegment === 2}
-							onclick={() => (activeSegment = 2)}>spacious</button
-						>
-					</Switcher>
-					<FieldDescription id="gallery-switcher-description">
-						choose the layout for your reading list.
-					</FieldDescription>
-					{#if switcherInvalid}
-						<p class="field__error" id="gallery-switcher-error" role="alert">
-							choose a reading mode.
-						</p>
-					{/if}
-				</Field>
-
-				<Switcher full description="full-width segmented control">
-					<button class:active={fullActiveSegment === 0} onclick={() => (fullActiveSegment = 0)}
-						>alpha</button
-					>
-					<button class:active={fullActiveSegment === 1} onclick={() => (fullActiveSegment = 1)}
-						>beta</button
-					>
-					<button class:active={fullActiveSegment === 2} onclick={() => (fullActiveSegment = 2)}
-						>gamma</button
-					>
-				</Switcher>
-
-				<Field>
-					<FieldLabel htmlFor="gallery-selector">preferred option</FieldLabel>
-					<p class="subtext">
-						Open this menu: options stay visible from the first frame while the scale animation
-						runs.
+					<div class="effect-samples">
+						<div class="effect-samples__item effect-samples__item--border">border only</div>
+						<div class="effect-samples__item effect-samples__item--shadow">shadow only</div>
+						<div class="effect-samples__item effect-samples__item--both">border and shadow</div>
+					</div>
+					<h3 id="links">urlbutton, contact, link and githubstars</h3>
+					<GitHubStars repository="ciabi/loafkit" />
+					<div class="component-row">
+						<URLButton
+							href="https://github.com/ciabi/loafkit"
+							displayUrl="github.com/ciabi/loafkit"
+							label="Loafkit source · automatic image"
+						/>
+						<URLButton
+							href="https://github.com/ciabi/loafkit"
+							displayUrl="github.com/ciabi/loafkit"
+							label="Loafkit UI"
+							imageSrc="/favicon/favicon-96x96.png"
+						/>
+						<Contact Icon={LinkIcon} href="https://github.com/ciabi/loafkit" />
+					</div>
+					<p class="loaf-subtext inline-link-example">
+						explore <Link href="https://github.com/ciabi/loafkit">the loafkit ui repository</Link
+						>, or <Link href="#contrast-recovery" title="view the local contrast examples">check local contrast</Link>.
 					</p>
-					<Selector
-						id="gallery-selector"
-						ariaDescribedBy={selectorInvalid
-							? 'gallery-selector-description gallery-selector-error'
-							: 'gallery-selector-description'}
-						invalid={selectorInvalid}
-						options={[
-							{ value: 'first', text: 'first option' },
-							{ value: 'second', text: 'second option' },
-							{ value: 'third', text: 'third option' }
-						]}
-						bind:selected={selectedOption}
-					/>
-					<FieldDescription id="gallery-selector-description">
-						choose an option before continuing.
-					</FieldDescription>
-					{#if selectorInvalid}
-						<p class="field__error" id="gallery-selector-error" role="alert">choose an option.</p>
-					{/if}
-				</Field>
-				<Selector
-					title="compact selector"
-					full={false}
-					options={[
-						{ value: 'first', text: 'first option' },
-						{ value: 'second', text: 'second option' },
-						{ value: 'third', text: 'third option' }
-					]}
-					bind:selected={selectedOption}
-				/>
-				<div class="component-row">
-					<Field>
-						<FieldLabel htmlFor="gallery-toggle">enable backups</FieldLabel>
+				</section>
+
+				<section class="gallery-section" id="contrast-recovery">
+					<div class="section-heading loaf-paragraph-text">
+						<h2>local contrast</h2>
+						<p>selected controls use white on blue and black on yellow. explicit text colors still win.</p>
+					</div>
+					<div class="component-row">
+						{#each [{ name: 'blue', color: '#2277d3' }, { name: 'yellow', color: '#ffd166' }] as sample}
+							<div class="stack" data-contrast-sample={sample.name} style={`--loaf-accent: ${sample.color}; --loaf-text-on-accent: initial;`}>
+								<h3>{sample.name}</h3>
+								<Tags tags={[{ name: 'automatic', color: sample.color }, { name: 'explicit red', color: sample.color, textColor: '#b91c1c' }]} />
+								<Codegroup entries={[{ label: 'selected code tab', code: 'const example = true;', language: 'typescript' }]} />
+								<Checklist legend="selected checklist item" items={[{ id: 'contrast', label: 'selected' }]} value={['contrast']} />
+								<SubNav label={`${sample.name} contrast navigation`} items={[{ label: 'current page', href: '/gallery/' }]} currentPath="/gallery/" />
+								<Switcher aria-label={`${sample.name} selected segment`}>
+									<button type="button" class="loaf-active">selected</button>
+								</Switcher>
+							</div>
+						{/each}
+					</div>
+				</section>
+
+				<section class="gallery-section" id="inputs">
+					<div class="section-heading loaf-paragraph-text">
+						<h2>inputs and controls</h2>
+						<p>text entry, segmented controls, and toggle states.</p>
+					</div>
+					<div class="stack">
+						<p class="loaf-subtext">
+							selectors: open → arrows/home/end → enter/space to select; escape cancels, tab or
+							outside press dismisses. selection returns focus to the trigger.
+						</p>
+						<h3 id="input">input and field · icon, required and validation</h3>
+						<Field>
+							<FieldLabel htmlFor="gallery-text-input">text input</FieldLabel>
+							<Input
+								id="gallery-text-input"
+								name="gallery-search"
+								autocomplete="off"
+								required
+								aria-describedby={textInputInvalid
+									? 'gallery-text-input-description gallery-text-input-error'
+									: 'gallery-text-input-description'}
+								aria-invalid={textInputInvalid}
+								style="max-width: 28rem"
+								placeholder="type something"
+								Icon={SearchIcon}
+								bind:value={textInput}
+							/>
+							<FieldDescription id="gallery-text-input-description">
+								{textInput
+									? `current value: ${textInput}`
+									: 'enter a value to see the description update.'}
+							</FieldDescription>
+							{#if textInputInvalid}
+								<p class="field__error" id="gallery-text-input-error" role="alert">
+									this field is required.
+								</p>
+							{/if}
+							<button type="button" onclick={() => (fieldSubmitted = true)}
+								>validate controls</button
+							>
+						</Field>
+
+						<div style="display: flex; gap: 0.75rem; align-items: center; max-width: 28rem">
+							<Input
+								aria-label="flexible gallery input"
+								placeholder="shrinks beside an action"
+							/><button>action</button>
+						</div>
+						<h3 id="markdown-input">input · long form with live markdown</h3>
+						<Input
+							aria-label="live markdown source"
+							placeholder="enter markdown here"
+							multiline
+							bind:value={longInput}
+						/>
+						<p>live markdown preview — edit the text above.</p>
+						<Markdown source={longInput} />
+						<Input aria-label="disabled text input" placeholder="disabled input" disabled />
+						<h3 id="switcher">switcher · compact, full width and validation</h3>
+						<Field>
+							<FieldLabel id="gallery-switcher-label">reading mode</FieldLabel>
+							<Switcher
+								id="gallery-switcher"
+								aria-labelledby="gallery-switcher-label"
+								aria-describedby={switcherInvalid
+									? 'gallery-switcher-description gallery-switcher-error'
+									: 'gallery-switcher-description'}
+								invalid={switcherInvalid}
+							>
+								<button
+									class:loaf-active={activeSegment === 0}
+									aria-pressed={activeSegment === 0}
+									onclick={() => (activeSegment = 0)}>compact</button
+								>
+								<button
+									class:loaf-active={activeSegment === 1}
+									aria-pressed={activeSegment === 1}
+									onclick={() => (activeSegment = 1)}>comfortable</button
+								>
+								<button
+									class:loaf-active={activeSegment === 2}
+									aria-pressed={activeSegment === 2}
+									onclick={() => (activeSegment = 2)}>spacious</button
+								>
+							</Switcher>
+							<FieldDescription id="gallery-switcher-description">
+								choose the layout for your reading list.
+							</FieldDescription>
+							{#if switcherInvalid}
+								<p class="field__error" id="gallery-switcher-error" role="alert">
+									choose a reading mode.
+								</p>
+							{/if}
+						</Field>
+
+						<Switcher fullWidth description="full-width segmented control">
+							<button class:loaf-active={fullActiveSegment === 0} onclick={() => (fullActiveSegment = 0)}
+								>alpha</button
+							>
+							<button class:loaf-active={fullActiveSegment === 1} onclick={() => (fullActiveSegment = 1)}
+								>beta</button
+							>
+							<button class:loaf-active={fullActiveSegment === 2} onclick={() => (fullActiveSegment = 2)}
+								>gamma</button
+							>
+						</Switcher>
+
+						<h3 id="selector">selector · full, compact and clipped menus</h3>
+						<Field>
+							<FieldLabel htmlFor="gallery-selector">preferred option</FieldLabel>
+
+							<Selector
+								id="gallery-selector"
+								aria-describedby={selectorInvalid
+									? 'gallery-selector-description gallery-selector-error'
+									: 'gallery-selector-description'}
+								invalid={selectorInvalid}
+								options={[
+									{ value: 'first', label: 'first option' },
+									{ value: 'second', label: 'second option' },
+									{ value: 'third', label: 'third option' }
+								]}
+								bind:selected={selectedOption}
+							/>
+							<FieldDescription id="gallery-selector-description">
+								choose an option before continuing.
+							</FieldDescription>
+							{#if selectorInvalid}
+								<p class="field__error" id="gallery-selector-error" role="alert">
+									choose an option.
+								</p>
+							{/if}
+						</Field>
+						<Selector
+							label="compact selector"
+							fullWidth={false}
+							options={[
+								{ value: 'first', label: 'first option' },
+								{ value: 'second', label: 'second option' },
+								{ value: 'third', label: 'third option' }
+							]}
+							bind:selected={selectedOption}
+						/>
+						<div class="selector-clipping-demo">
+							<p>scroll inside the box and open either menu near its clipping edge.</p>
+							<div class="selector-clipping-demo__scroller">
+								<Selector
+									label="Near the top"
+									aria-label="selection near the top of a clipped list"
+									selected={selectorClipSelection}
+									options={Array.from({ length: 7 }, (_, index) => ({
+										value: `choice-${index}`,
+										label: `Choice ${index + 1}`
+									}))}
+									onValueChange={(value) => (selectorClipSelection = value)}
+								/>
+								<div class="selector-clipping-demo__space">scroll to the second menu.</div>
+								<Selector
+									label="Near the bottom"
+									aria-label="selection near the bottom of a clipped list"
+									selected={selectorClipSelection}
+									options={Array.from({ length: 7 }, (_, index) => ({
+										value: `choice-${index}`,
+										label: `Choice ${index + 1}`
+									}))}
+									onValueChange={(value) => (selectorClipSelection = value)}
+								/>
+							</div>
+						</div>
+						<h3 id="toggle">toggle · bare, labeled, locked and full width</h3>
+						<div class="component-row">
+							<Field>
+								<FieldLabel htmlFor="gallery-toggle">enable backups</FieldLabel>
+								<Toggle
+									id="gallery-toggle"
+									checked={toggleEnabled}
+									aria-describedby={toggleInvalid
+										? 'gallery-toggle-description gallery-toggle-error'
+										: 'gallery-toggle-description'}
+									aria-invalid={toggleInvalid}
+									onclick={() => {
+										toggleEnabled = !toggleEnabled;
+									}}
+								/>
+								<FieldDescription id="gallery-toggle-description">
+									turn on backups to use the locked toggle.
+								</FieldDescription>
+								{#if toggleInvalid}
+									<p class="field__error" id="gallery-toggle-error" role="alert">
+										backups must be enabled.
+									</p>
+								{/if}
+							</Field>
+							<Toggle
+								label="labeled toggle"
+								checked={toggleEnabled}
+								onclick={() => {
+									toggleEnabled = !toggleEnabled;
+								}}
+							/>
+							<Toggle
+								label="disabled toggle"
+								checked={lockedToggle}
+								disabled
+								onclick={() => {
+									lockedToggle = !lockedToggle;
+								}}
+							/>
+						</div>
 						<Toggle
-							id="gallery-toggle"
-							enabled={toggleEnabled}
-							ariaDescribedBy={toggleInvalid
-								? 'gallery-toggle-description gallery-toggle-error'
-								: 'gallery-toggle-description'}
-							ariaInvalid={toggleInvalid}
-							onClick={() => {
+							label="full-width toggle"
+							checked={toggleEnabled}
+							fullWidth
+							onclick={() => {
 								toggleEnabled = !toggleEnabled;
 							}}
 						/>
-						<FieldDescription id="gallery-toggle-description">
-							turn on backups to use the locked toggle.
-						</FieldDescription>
-						{#if toggleInvalid}
-							<p class="field__error" id="gallery-toggle-error" role="alert">
-								backups must be enabled.
-							</p>
-						{/if}
-					</Field>
-					<Toggle
-						title="labeled toggle"
-						enabled={toggleEnabled}
-						onClick={() => {
-							toggleEnabled = !toggleEnabled;
-						}}
-					/>
-					<Toggle
-						title="locked toggle"
-						enabled={lockedToggle}
-						locked
-						onClick={() => {
-							lockedToggle = !lockedToggle;
-						}}
-					/>
-				</div>
-				<Toggle
-					title="full-width toggle"
-					enabled={toggleEnabled}
-					full
-					onClick={() => {
-						toggleEnabled = !toggleEnabled;
-					}}
-				/>
-			</div>
-		</section>
+					</div>
+				</section>
 
-		<section class="gallery-section">
-			<div class="section-heading paragraph-text">
-				<h2>dialogs and popovers</h2>
-				<p>
-					overlay entry points, phone-friendly picker options, and inline expanded/collapsed states.
-				</p>
-			</div>
-			<div class="component-row">
-				<button onclick={openSmallDialog}>open small dialog</button>
-				<button onclick={openPickerDialog}>open picker dialog</button>
-				<button onclick={openCustomAssetsDialog}>custom dialog images</button>
-				<button onclick={() => (composedDialogVisible = true)}>custom dialog content</button>
-				<button onclick={() => (customPickerVisible = true)}>custom picker items</button>
-				<button
-					type="button"
-					aria-expanded={popoverVisible}
-					aria-controls="gallery-popover-popover"
-					onclick={() => (popoverVisible = !popoverVisible)}
-				>
-					{popoverVisible ? 'close popover' : 'open popover'}
-				</button>
-			</div>
-			{#if composedDialogVisible}
-				<SmallDialogView
-					id="gallery-composed-dialog"
-					title="your own content"
-					Icon={SearchIcon}
-					buttons={[{ text: 'done', main: true }]}
-					class="gallery-composed-dialog"
-					style="--loaf-popup-bg: var(--loaf-surface-secondary)"
-					onClose={() => (composedDialogVisible = false)}
-					bind:close={closeComposedDialog}
-				>
-					<p>this input is a direct child of the dialog.</p>
-					<Input id="gallery-dialog-input" placeholder="type something" bind:value={dialogInput} />
-					<button type="button" onclick={closeComposedDialog}>close from inside</button>
-				</SmallDialogView>
-			{/if}
-			{#if customPickerVisible}
-				<PickerDialogView
-					id="gallery-custom-picker"
-					title="custom options"
-					description="picker items can render your markup."
-					items={[{ text: 'first' }, { text: 'second' }]}
-					buttons={[{ text: 'done', main: true }]}
-					onSelect={(item) => (selectedPickerItem = item.text ?? 'unnamed item')}
-					onClose={() => (customPickerVisible = false)}
-					bind:close={closeCustomPicker}
-				>
-					<p class="subtext">this text is a direct child above the picker items.</p>
-					<button type="button" onclick={closeCustomPicker}>close picker from inside</button>
-					{#snippet itemContent(item)}<span class="gallery-picker-choice">{item.text}</span
-						>{/snippet}
-				</PickerDialogView>
-			{/if}
-			<p class="subtext">last picker selection: {selectedPickerItem}</p>
-			<p class="subtext">
-				Overlay titles stay undecorated inside prose; compare the title/description gaps. Popover
-				side padding matches dialogs.
-			</p>
-			<div class="popover-stage paragraph-text">
-				<Popover
-					id="gallery-popover"
-					expanded={popoverVisible}
-					onDismiss={() => (popoverVisible = false)}
-					title="popover"
-					description="popovers can hold whatever content you give them."
-					style="max-width: 20rem"
-				>
-					<button class="button--primary">popover action</button>
-				</Popover>
-			</div>
-		</section>
-
-		<section class="gallery-section" id="content">
-			<div class="section-heading paragraph-text">
-				<h2>content</h2>
-				<p>tags, rich text, code, images, and a carousel that keeps its active item in view.</p>
-			</div>
-			<Tags
-				tags={[
-					{ name: 'default' },
-					{ name: 'light pastel', color: '#f9e2af' },
-					{ name: 'dark plum', color: '#31243d' },
-					{ name: 'accent', color: 'var(--loaf-accent)' },
-					{ name: 'custom text', color: '#89b4fa', textColor: '#1e1e2e' }
-				]}
-			/>
-			<p class="subtext">tag labels pick a readable text color from their background.</p>
-
-			<p class="subtext">these named emotions come from the app's image registration.</p>
-			<button type="button" onclick={addGalleryEmotion} disabled={galleryEmotionAdded}>
-				{galleryEmotionAdded ? 'component emotion added' : 'register a component emotion'}
-			</button>
-			<div class="emotion-row">
-				<Emoticon emotion="happy" size="small" />
-				<Emoticon emotion="confused" size="small" />
-				<Emoticon emotion="unamused" size="small" />
-				<Emoticon src="/favicon/favicon-96x96.png" alt="custom icon" size="small" />
-				{#if galleryEmotionAdded}
-					<Emoticon emotion="gallery search" alt="search icon" size="small" />
-				{/if}
-			</div>
-
-			<Profile name="Loaf" src="/favicon/favicon-96x96.png" />
-
-			<Markdown source={markdownExample} />
-
-			<p class="subtext">
-				The icon-only copy action shows a checkmark and announces success for two seconds.
-			</p>
-			<button onclick={() => (alternateCode = !alternateCode)}>Switch code source</button>
-			<Codeblock
-				title="card-example.svelte"
-				language="svelte"
-				code={alternateCode ? '<p>Current source: a different example.</p>' : codeExample}
-			/>
-			<p class="subtext">
-				Long code in a bounded flex scroller: scroll to the final line and sideways; copy stays
-				available.
-			</p>
-			<!-- Keyboard users need to scroll this bounded region. -->
-			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-			<div
-				class="gallery-code-scroll"
-				tabindex="0"
-				role="region"
-				aria-label="Scrollable code regression example"
-			>
-				<Codeblock
-					title="long-code.ts"
-					language="typescript"
-					code={Array.from(
-						{ length: 40 },
-						(_, index) =>
-							`const example${index + 1} = '${'A long value for horizontal scrolling. '.repeat(5)}';`
-					).join('\n')}
-				/>
-			</div>
-
-			<h3>Local workflow interactions</h3>
-			<p class="subtext">
-				Stream, stop, reset, or change reduced motion. Drag task Cards between columns, or use the
-				move buttons with touch and keyboard.
-			</p>
-			<Card variant="flat"><AiConversation compact /></Card>
-			<Card variant="flat"><TaskBoard /></Card>
-			<p class="subtext">on touch screens, swipe through flavors; each card snaps into place.</p>
-			<Carousel id="gallery-carousel" items={flavorItems} />
-		</section>
-
-		<section class="gallery-section" id="navigation">
-			<div class="section-heading paragraph-text">
-				<h2>navigation</h2>
-			</div>
-			<button type="button" onclick={openGalleryFlavorForm} disabled={flavorFormVisible}>
-				add a flavor to the picker
-			</button>
-
-			{#if flavorFormVisible}
-				<SmallDialogView
-					id="gallery-flavor-form"
-					title="create a flavor"
-					class="gallery-flavor-dialog"
-					leftAligned
-					bind:close={closeFlavorDialog}
-					onClose={() => (flavorFormVisible = false)}
-				>
-					<form
-						id="gallery-flavor-editor"
-						class="flavor-form"
-						onsubmit={addGalleryFlavor}
-						novalidate
-					>
-						<FieldDescription>
-							start with the current flavor's colors, then make each one your own. custom flavors in
-							this gallery last until refresh.
-						</FieldDescription>
-						<Field>
-							<FieldLabel htmlFor="gallery-flavor-name">name</FieldLabel>
-							<Input
-								id="gallery-flavor-name"
-								bind:value={flavorName}
-								placeholder="your flavor name"
-								ariaInvalid={flavorNameInvalid}
-								ariaDescribedBy={flavorNameInvalid
-									? 'gallery-flavor-name-help gallery-flavor-name-error'
-									: 'gallery-flavor-name-help'}
-							/>
-							<FieldDescription id="gallery-flavor-name-help">
-								this name appears in the flavor picker.
-							</FieldDescription>
-							{#if flavorNameInvalid}
-								<p class="field__error" id="gallery-flavor-name-error" role="alert">
-									{flavorName.trim() ? 'choose a name that is not already used.' : 'enter a name.'}
-								</p>
-							{/if}
-						</Field>
-						<Field>
-							<FieldLabel htmlFor="gallery-flavor-mode">appearance</FieldLabel>
-							<Selector
-								id="gallery-flavor-mode"
-								options={[
-									{ value: 'light', text: 'light' },
-									{ value: 'dark', text: 'dark' }
-								]}
-								bind:selected={flavorMode}
-								invalid={flavorModeInvalid}
-								ariaDescribedBy={flavorModeInvalid
-									? 'gallery-flavor-mode-help gallery-flavor-mode-error'
-									: 'gallery-flavor-mode-help'}
-							/>
-							<FieldDescription id="gallery-flavor-mode-help">
-								sets whether the flavor uses light or dark controls.
-							</FieldDescription>
-							{#if flavorModeInvalid}
-								<p class="field__error" id="gallery-flavor-mode-error" role="alert">
-									choose light or dark.
-								</p>
-							{/if}
-						</Field>
-						<Field>
-							<FieldLabel htmlFor="gallery-flavor-description">description (optional)</FieldLabel>
-							<Input
-								id="gallery-flavor-description"
-								bind:value={flavorDescription}
-								placeholder="a short note about your flavor"
-							/>
-						</Field>
-						<Field>
-							<FieldLabel htmlFor="gallery-flavor-icon">icon path (optional)</FieldLabel>
-							<Input
-								id="gallery-flavor-icon"
-								bind:value={flavorIconPath}
-								placeholder="/icons/my-flavor.png"
-								ariaDescribedBy="gallery-flavor-icon-help"
-							/>
-							<FieldDescription id="gallery-flavor-icon-help">
-								uses the gallery logo when blank.
-							</FieldDescription>
-						</Field>
-						<fieldset class="flavor-form__colors">
-							<legend>color variables</legend>
-							<FieldDescription id="gallery-flavor-hex-help">
-								enter a hex color for every variable: #RRGGBB or #RRGGBBAA.
-							</FieldDescription>
-							<div class="flavor-form__color-grid">
-								{#each flavorColorKeys as key (key)}
-									{@const colorInvalid = flavorSubmitted && !isHexColor(flavorColors[key] ?? '')}
-									{@const fieldId = `gallery-flavor-${key.slice(7)}`}
-									<Field>
-										<FieldLabel htmlFor={fieldId}>
-											{key.slice(7).replaceAll('-', ' ')}
-										</FieldLabel>
-										<div class="flavor-form__color-control">
-											<Input
-												id={fieldId}
-												bind:value={flavorColors[key]}
-												min_width="0"
-												placeholder="#RRGGBB"
-												ariaInvalid={colorInvalid}
-												ariaDescribedBy={colorInvalid
-													? `gallery-flavor-hex-help ${fieldId}-error`
-													: 'gallery-flavor-hex-help'}
-											/>
-											<span
-												class="flavor-form__swatch"
-												style:background-color={isHexColor(flavorColors[key] ?? '')
-													? flavorColors[key].trim()
-													: 'transparent'}
-												aria-hidden="true"
-											></span>
-										</div>
-										{#if colorInvalid}
-											<p class="field__error" id={`${fieldId}-error`} role="alert">
-												enter a valid hex color.
-											</p>
-										{/if}
-									</Field>
-								{/each}
-							</div>
-						</fieldset>
-						<div class="actions flavor-form__actions">
-							<button type="button" onclick={closeFlavorDialog}>cancel</button>
-							<button type="submit" class="button--primary">add flavor</button>
-						</div>
-					</form>
-				</SmallDialogView>
-			{/if}
-			<div class="nav-previews">
-				<label
-					><input type="checkbox" bind:checked={galleryNavbarVisible} /> show app navbar (actual Basket/Loaf
-					layout)</label
-				>
-				<div class="scrollable-nav-preview">
-					<p>
-						hover the inactive tabs: text and icons are muted, while the background stays at full
-						opacity. compare with the active gallery tab.
+				<section class="gallery-section" id="ranges">
+					<h2>sliders and colors</h2>
+					<h3 id="slider">slider · bulky ticks, default ticks and continuous</h3>
+					<p id="gallery-slider-help">
+						check both ends at 0% and 100%, including thumb hover and press, without horizontal
+						scrolling. on touch, tap an empty track spot and confirm the value updates before dragging.
 					</p>
-					<Navbar test position="bottom" style="border-radius: var(--loaf-radius-md);">
-						<NavTab name="gallery" Icon={GridIcon} path="/gallery/" active />
-						<NavTab name="test route" Icon={LinkIcon} iconColor="#d6453d" path="/test2" />
-						<NavTab name="a very long test route" Icon={LinkIcon} path="/docs/introduction/" />
-					</Navbar>
-				</div>
-				<Navbar test position="left" style="border-radius: var(--loaf-radius-md);">
-					<NavbarLogo src="/icons/biology.jpg" alt="Ciabi logo" />
-					<NavTab name="gallery" Icon={GridIcon} path="/gallery/" active />
-					<NavTab name="test route" Icon={LinkIcon} path="/test2" />
-					<NavTab name="a very long test route" Icon={LinkIcon} path="/docs/introduction/" />
-				</Navbar>
-			</div>
 
-			<div class="section-heading paragraph-text">
-				<h3>responsive side positions</h3>
-				<p>resize below 600px to see each side navbar move to its named edge.</p>
-				<p>Toggle the app navbar above to compare the real full-height layout without a navbar.</p>
-			</div>
-			<div class="responsive-nav-grid">
-				{#each responsiveNavbarPositions as position (position)}
-					<div class="responsive-nav-example">
-						<code>{position}</code>
-						<div class="responsive-nav-preview">
-							<Navbar test {position}>
-								<NavTab name="gallery" Icon={GridIcon} path="/gallery/" active />
-								<NavTab name="test route" Icon={LinkIcon} path="/test2" />
+					<label for="gallery-slider">Volume: {Math.round(sliderValue)}%</label>
+					<Slider
+						id="gallery-slider"
+						aria-describedby="gallery-slider-help"
+						bind:value={sliderValue}
+						min={0}
+						max={100}
+						step={25}
+						variant="bulky"
+						ticks={[
+							{ value: 0, label: 'minimum' },
+							{ value: 25 },
+							{ value: 50, label: 'halfway' },
+							{ value: 75 },
+							{ value: 100, label: 'maximum' }
+						]}
+					/>
+					<Slider
+						id="gallery-slider-2"
+						aria-label="volume with ticks"
+						aria-describedby="gallery-slider-help"
+						min={0}
+						max={100}
+						step={25}
+						ticks={[
+							{ value: 0, label: 'minimum' },
+							{ value: 25 },
+							{ value: 50, label: 'halfway' },
+							{ value: 75 },
+							{ value: 100, label: 'maximum' }
+						]}
+					/>
+					<Slider
+						id="gallery-slider-3"
+						aria-label="volume continuous"
+						aria-describedby="gallery-slider-help"
+						min={0}
+						max={100}
+					/>
+					<Slider
+						id="gallery-slider-labeled"
+						label="Brightness"
+						showInput
+						min={0}
+						max={100}
+						step={5}
+						bind:value={sliderValue}
+					/>
+					<Slider
+						id="gallery-slider-labeled-bulky"
+						label="Brightness · bulky"
+						showInput
+						variant="bulky"
+						min={0}
+						max={100}
+						step={5}
+						bind:value={sliderValue}
+					/>
+					<h3 id="color-picker">
+						colorpicker · visual, hex, hsb / hsv, hsl, rgb, cmyk, lab and disabled
+					</h3>
+					<Field>
+						<FieldLabel htmlFor="gallery-color">project accent</FieldLabel>
+						
+						<ColorPicker
+							id="gallery-color"
+							aria-label="project accent"
+							aria-describedby="gallery-color-help"
+							bind:value={galleryColor}
+							required
+							name="projectAccent"
+						/>
+					</Field>
+					<p role="status">current accent: <code>{galleryColor}</code></p>
+					<p>
+						<a href="/try-it-out/?example=tasks">try a saved palette on the task board</a>: edit a
+						color, switch workflows, then reload to check your draft.
+					</p>
+					<ColorPicker
+						id="gallery-color-disabled"
+						aria-label="unavailable accent"
+						value="#A84C32"
+						disabled
+					/>
+				</section>
+
+				<section class="gallery-section" id="checklist-and-steps">
+					<h2>checklists and steps</h2>
+					<p>
+						one walk plan compares all three steps variants with shared input, selector and
+						checklist state.
+					</p>
+					<h3 id="steps">steps · focused, list and horizontal</h3>
+					{#snippet packingDetail()}<Card
+							title="water bottle"
+							description="Refill before leaving."
+							variant="elevated"
+						></Card>{/snippet}
+					{#snippet planTrip()}<Input
+							placeholder="trip name"
+							aria-label="trip name"
+							bind:value={tripName}
+						/>
+						<p>your trip name stays here when you change steps.</p>{/snippet}
+					{#snippet packTrip()}
+						<Checklist
+							legend="Pack for the walk"
+							name="packing"
+							bind:value={packed}
+							summary
+							items={[
+								{ id: 'water', label: 'water bottle', content: packingDetail },
+								{
+									id: 'snack',
+									label: 'something to eat',
+									description: 'a small snack for the way back'
+								},
+								{
+									id: 'map',
+									label: 'offline map',
+									disabled: true,
+									description: 'download available when connected'
+								}
+							]}
+						/>
+					{/snippet}
+					{#snippet readyTrip()}<p>
+							{tripName}: {packed.length} things packed. Check the forecast before leaving.
+						</p>{/snippet}
+					<label for="packing-step">current step</label>
+					<Selector
+						id="packing-step"
+						bind:selected={packingStep}
+						options={[
+							{ value: 'plan', label: 'plan' },
+							{ value: 'pack', label: 'pack' },
+							{ value: 'ready', label: 'ready' }
+						]}
+					/>
+					{#each ['focused', 'list', 'horizontal'] as variant}
+						<h3>{variant}</h3>
+						<Steps
+							steps={[
+								{ id: 'plan', title: 'Plan the walk', children: planTrip },
+								{ id: 'pack', title: 'Pack a few things', children: packTrip },
+								{ id: 'ready', title: 'Ready to go', children: readyTrip }
+							]}
+							currentStep={packingStep}
+							variant={variant as 'focused' | 'list' | 'horizontal'}
+							showStepButtons={variant === 'focused'}
+							aria-label={`${variant} walk preparation`}
+						/>
+					{/each}
+					<h3 id="checklist">checklist · independent instance</h3>
+					<Checklist
+						legend="A separate checklist"
+						items={[{ id: 'water', label: 'refill the bottle' }]}
+					/>
+				</section>
+
+				<section class="gallery-section" id="cards">
+					<div class="section-heading loaf-paragraph-text">
+						<h2>cards</h2>
+						<p>variants, interactions, and custom slotted content.</p>
+					</div>
+
+					<div class="card-grid">
+						{#each [{ name: 'rain', surface: '#ffffff', text: '#282828' }, { name: 'catppuccin mocha blue', surface: '#1e1e2e', text: '#cdd6f4' }] as sample (sample.name)}
+							<div
+								style={`padding: 1rem; border-radius: var(--loaf-radius-lg); background: ${sample.surface}; --loaf-text: ${sample.text}`}
+							>
+								<Card variant="ghost"
+									><strong>{sample.name}: Ghost Card</strong>
+									<p>weekend reading list.</p></Card
+								>
+							</div>
+						{/each}
+					</div>
+					<div class="card-grid">
+						{#each cardVariants as card (card.variant)}
+							<Card
+								variant={card.variant}
+								title={`${card.variant[0].toUpperCase()}${card.variant.slice(1)} card`}
+								description={card.description}
+								subtitle="click me"
+								onclick={() => (cardClicks += 1)}
+								bannerSrc="/"
+							>
+								<span class="loaf-subtext">clicked {cardClicks} times</span>
+							</Card>
+						{/each}
+					</div>
+					<div class="section-heading loaf-paragraph-text">
+						<h3>flavor settings table</h3>
+					</div>
+					<table>
+						<caption>example registered flavors</caption>
+						<thead>
+							<tr
+								><th scope="col">flavor</th><th scope="col">mode</th><th scope="col">accent</th></tr
+							>
+						</thead>
+						<tbody>
+							<tr><td>rain</td><td>light</td><td>blue</td></tr>
+							<tr><td>catppuccin mocha blue</td><td>dark</td><td>blue</td></tr>
+							<tr><td>desert oasis</td><td>light</td><td>green</td></tr>
+						</tbody>
+					</table>
+
+					<Card
+						title="styled card"
+						description="A small project workspace."
+						style="--loaf-card-background: var(--loaf-surface-secondary); max-width: 18rem"
+					/>
+					<Card variant="elevated" style="background: transparent; max-width: 28rem">
+						<p>weekend plans</p>
+						<Card variant="elevated"
+							><p>choose your next read.</p>
+							<button>secondary action</button></Card
+						>
+					</Card>
+					<div class="loaf-paragraph-text">
+						<h3>make cards your own</h3>
+						<p>put whatever you want inside a card: images, videos, or even more cards.</p>
+					</div>
+					<Card variant="bordered" padded={false} onclick={() => (episodePlaying = !episodePlaying)}>
+						<div class="episode-card">
+							<img
+								class="episode-card__artwork"
+								src="/illustrations/wallpapersden.com_one-piece-4k-elbaf-arc-keyart_3840x2400.jpg"
+								alt="the straw hat pirates in elbaph"
+							/>
+							<div class="episode-card__shade"></div>
+							<div class="episode-card__content">
+								<div class="episode-card__eyebrow">
+									<span>one piece</span>
+									<span aria-hidden="true">•</span>
+									<span>elbaph arc</span>
+								</div>
+								<h4>the long-sought elbaph! the big reunion banquet</h4>
+								<p class="episode-card__meta">
+									episode 1156&nbsp; • &nbsp;season 22, episode 1&nbsp; • &nbsp;23 min&nbsp; •
+									&nbsp;apr 5, 2026
+								</p>
+								<p class="episode-card__summary">
+									the straw hats and giant warrior pirates celebrate their reunion as they finally
+									set sail for elbaph—but by morning, the sunny and six crewmates have vanished.
+								</p>
+								<span class="episode-card__action">
+									<PlayIcon aria-hidden="true" />
+									{episodePlaying ? 'Playing episode' : 'Watch episode'}
+								</span>
+							</div>
+						</div>
+					</Card>
+
+					<Card
+						variant="elevated"
+						title="link card with a bannersrc"
+						href="https://github.com/ciabi/loafkit"
+						displayUrl="github.com/ciabi/loafkit"
+						description="Source and project details."
+						imageSrc="/favicon/favicon-96x96.png"
+						bannerSrc="/illustrations/wallpapersden.com_one-piece-4k-elbaf-arc-keyart_3840x2400.jpg"
+					>
+						<div class="loaf-actions">
+							<button class="loaf-button loaf-primary">primary action</button>
+							<button>secondary action</button>
+						</div>
+					</Card>
+
+					<div class="section-heading loaf-paragraph-text">
+						<h3>native dividers</h3>
+						<p>use an hr directly, with optional medium or large thickness classes.</p>
+					</div>
+					<hr />
+					<hr class="loaf-medium" />
+					<hr class="loaf-large" />
+				</section>
+
+				<section class="gallery-section" id="pricing">
+					<h2>pricingcards</h2>
+					<div class="section-heading loaf-paragraph-text">
+						<h3>pricing cards</h3>
+						<p>checkmarked plan features, optional content, and consumer supplied actions.</p>
+					</div>
+					{#snippet pricingDetails()}
+						<p class="loaf-subtext">includes a 14 day trial for new workspaces.</p>
+					{/snippet}
+					{#snippet pricingActions()}
+						<button
+							type="button"
+							class="loaf-primary"
+							onclick={() => (pricingActionMessage = 'starter selected for preview.')}
+							>choose starter</button
+						>
+						<button
+							type="button"
+							onclick={() => (pricingActionMessage = 'starter comparison opened for preview.')}
+							>compare plans</button
+						>
+					{/snippet}
+					{#snippet teamPricingActions()}
+						<button
+							type="button"
+							class="loaf-primary"
+							onclick={() => (pricingActionMessage = 'team details requested for preview.')}
+							>contact sales</button
+						>
+					{/snippet}
+					<div class="pricing-gallery-example">
+						<PricingCards
+							plans={[
+								{
+									id: 'starter',
+									name: 'starter',
+									description: 'for a small project getting organized.',
+									price: '$8',
+									billing: 'per workspace / month',
+									features: [
+										{ name: '5 projects' },
+										{ name: 'shared task lists', description: 'keep a small team in sync.' }
+									],
+									content: pricingDetails,
+									actions: pricingActions
+								},
+								{
+									id: 'team',
+									name: 'team',
+									description: 'more room for a growing studio.',
+									price: '$18',
+									billing: 'per workspace / month',
+									features: [
+										{ name: 'unlimited projects' },
+										{ name: 'team permissions', description: 'give each person the right access.' }
+									],
+									actions: teamPricingActions
+								}
+							]}
+						/>
+					</div>
+					<p class="loaf-subtext" aria-live="polite">{pricingActionMessage}</p>
+				</section>
+
+				<section class="gallery-section loaf-paragraph-text" id="section-navigation">
+					<h2>callout · info, tip, warning and danger</h2>
+					<div class="card-grid">
+						{#each ['info', 'tip', 'warning', 'danger'] as variant (variant)}
+							<Callout variant={variant as 'info' | 'tip' | 'warning' | 'danger'} title={variant}>
+								<span
+									>each message keeps the page text color and uses the matching flavor accent.</span
+								>
+							</Callout>
+						{/each}
+					</div>
+					<Callout variant="warning">
+						without a custom title or icon, the variant supplies a clear label and symbol.
+					</Callout>
+				</section>
+
+				<section class="gallery-section" id="dialogs">
+					<div class="section-heading loaf-paragraph-text">
+						<h2>dialogs and popovers</h2>
+						<p>open a dialog or try the popover.</p>
+					</div>
+					<h3 id="dialog-views">
+						smalldialogview and pickerdialogview · automatic, composed and custom artwork
+					</h3>
+					<div class="component-row">
+						<button onclick={openSmallDialog}>open small dialog</button>
+						<button onclick={openPickerDialog}>open picker dialog</button>
+						<div bind:this={dialogThemeTarget} style="--loaf-accent: #2277d3">
+							<button onclick={openThemedDialog}>open in local flavor</button>
+						</div>
+						<button onclick={openCustomAssetsDialog}>custom dialog images</button>
+						<button onclick={() => (composedDialogVisible = true)}>custom dialog content</button>
+						<button onclick={() => (customPickerVisible = true)}>custom picker items</button>
+						
+						<button
+							type="button"
+							aria-expanded={popoverVisible}
+							aria-controls="gallery-popover-popover"
+							onclick={() => (popoverVisible = !popoverVisible)}
+						>
+							{popoverVisible ? 'close popover' : 'open popover'}
+						</button>
+					</div>
+					{#if containerVisible}
+						<DialogContainer
+							id="gallery-container"
+							aria-label="workspace form"
+							bind:close={closeContainer}
+							onClose={() => (containerVisible = false)}
+						>
+							<Card variant="elevated">
+								<h3>formfield · label, hint and required state</h3>
+								<FormField
+									id="gallery-legacy-field"
+									label="Workspace name"
+									hint="Shared with the composed dialog preview."
+									minHeight={false}
+									required
+									value={dialogInput}
+								>
+									<Input
+										id="gallery-legacy-field"
+										placeholder="my workspace"
+										bind:value={dialogInput}
+									/>
+								</FormField>
+								<button onclick={closeContainer}>close workspace form</button>
+							</Card>
+						</DialogContainer>
+					{/if}
+					<SmallDialogView
+						id="gallery-composed-dialog"
+						title="your own content"
+						Icon={SearchIcon}
+						buttons={[{ label: 'save', main: true, timeout: 2000 }]}
+						class="gallery-composed-dialog"
+						bind:open={composedDialogVisible}
+					>
+						<div class="custom-dialog">
+						<Input
+							id="gallery-dialog-input"
+							placeholder="type something"
+							bind:value={dialogInput}
+						/>
+						<Card variant="bordered"
+							><h3>workspace preview</h3>
+							<p>{dialogInput || 'My workspace'}</p>
+							<button class="loaf-elevated">invite someone</button></Card
+						>
+						</div>
+					</SmallDialogView>
+					<PickerDialogView
+						id="gallery-custom-picker"
+						title="custom options"
+						description="Choose an option."
+						items={[{ label: 'first' }, { label: 'second' }]}
+						buttons={[{ label: 'done', main: true }]}
+						onSelect={(item) => (selectedPickerItem = item.label ?? 'unnamed item')}
+						bind:open={customPickerVisible}
+					/>
+					
+					<p class="l">last picker selection: <Tags tags={[{name: selectedPickerItem, color: 'var(--loaf-accent)'}]} /></p>
+
+					<h3 id="popover">popover · actions and dismissal</h3>
+					<div class="popover-stage loaf-paragraph-text">
+						<Popover
+							id="gallery-popover"
+							expanded={popoverVisible}
+							onDismiss={() => (popoverVisible = false)}
+							title="popover"
+							description="quick actions for this workspace."
+							style="max-width: 20rem"
+						>
+							<button class="loaf-primary">popover action</button>
+						</Popover>
+					</div>
+				</section>
+
+				<section class="gallery-section" id="content">
+					<div class="section-heading loaf-paragraph-text">
+						<h2>content</h2>
+						<p>tags, markdown, code, images and carousel.</p>
+					</div>
+					<h3 id="tags">tags · default and custom colors</h3>
+					<Tags
+						class="gallery-customized"
+						style="--gallery-customization: tags"
+						tags={[
+							{ name: 'default' },
+							{ name: 'light pastel', color: '#f9e2af' },
+							{ name: 'dark plum', color: '#31243d' },
+							{ name: 'accent', color: 'var(--loaf-accent)' },
+							{ name: 'custom text', color: '#89b4fa', textColor: '#1e1e2e' }
+						]}
+					/>
+
+					<h3 id="emoticon">emoticon and profile · registered images and component artwork</h3>
+					<button type="button" onclick={addGalleryEmotion} disabled={galleryEmotionAdded}>
+						{galleryEmotionAdded ? 'component emotion added' : 'register a component emotion'}
+					</button>
+					<div class="emotion-row">
+						<Emoticon emotion="happy" size="small" />
+						<Emoticon emotion="confused" size="medium" />
+						<Emoticon emotion="unamused" size="large" />
+						<Emoticon src="/favicon/favicon-96x96.png" alt="custom icon" size="small" />
+						{#if galleryEmotionAdded}
+							<Emoticon emotion="gallery search" alt="search icon" size="small" />
+						{/if}
+					</div>
+
+					<Profile name="Loaf" src="/favicon/favicon-96x96.png" />
+
+					<h3 id="displayed-chat-message">chatmessage · content, avatars and app-owned actions</h3>
+					<ChatMessage author="Sin" text="Is the **invite link** ready?" />
+					<ChatMessage author="wheat" avatarSrc="/favicon/favicon-96x96.png"
+						timestamp="10:44" datetime="2026-11-06T10:44:00-05:00"
+						class="gallery-chat-message" style="max-width: 100%;" aria-label="invite reply">
+						<p>yes. the community link is ready to share.</p>
+						{#snippet actions()}<a href="https://ciabi.dev/egghead">open invite</a>{/snippet}
+					</ChatMessage>
+					<TeamChat />
+					<h3 id="markdown">markdown · formatted text, links and lists</h3>
+					<Markdown source={markdownExample} />
+
+					<button onclick={() => (alternateCode = !alternateCode)}>switch code source</button>
+					<h3 id="codegroup">codegroup · independent tab groups</h3>
+					<Codegroup
+						aria-label="install loafkit"
+						entries={[
+							{ label: 'npm', code: 'npm install @ciabi/loafkit-ui', language: 'bash' },
+							{ label: 'pnpm', code: 'pnpm add @ciabi/loafkit-ui', language: 'bash' },
+							{
+								label: 'component',
+								filename: 'welcome.svelte',
+								code: '<p>welcome to loafkit.</p>',
+								language: 'svelte'
+							}
+						]}
+					/>
+					<p class="loaf-subtext">
+						use left/right, home and end to select a tab. copy uses only that tab's source.
+					</p>
+					<Codegroup
+						aria-label="run the development server"
+						entries={[
+							{ label: 'npm', code: 'npm run dev', language: 'bash' },
+							{ label: 'pnpm', code: 'pnpm dev', language: 'bash' }
+						]}
+					/>
+					<h3 id="codeblock">codeblock · dynamic source, copy and bounded scrolling</h3>
+					<Codeblock
+						class="gallery-customized"
+						style="--gallery-customization: code"
+						title="card-example.svelte"
+						language="svelte"
+						code={alternateCode ? '<p>current source: a different example.</p>' : codeExample}
+					/>
+				
+					<h3>native progress and icon actions</h3>
+					
+					<button type="button" onclick={() => (downloadComplete = !downloadComplete)}>
+						<DownloadIcon width="1.25rem" height="1.25rem" aria-hidden="true" />
+						{downloadComplete ? 'Restart download preview' : 'Complete download preview'}
+					</button>
+					<label for="gallery-progress">Download preview: {downloadComplete ? 100 : 40}%</label>
+					<progress id="gallery-progress" value={downloadComplete ? 100 : 40} max="100"></progress>
+					<label for="gallery-progress-pending">preparing download (unknown total)</label>
+					<progress id="gallery-progress-pending"></progress>
+					<!-- Keyboard users need to scroll this bounded region. -->
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+					<div
+						class="gallery-code-scroll"
+						tabindex="0"
+						role="region"
+						aria-label="scrollable code example"
+					>
+						<Codeblock
+							title="long-code.ts"
+							language="typescript"
+							code={Array.from(
+								{ length: 40 },
+								(_, index) =>
+									`const example${index + 1} = '${'A long value for horizontal scrolling. '.repeat(5)}';`
+							).join('\n')}
+						/>
+					</div>
+				</section>
+
+				<section class="gallery-section" id="navigation">
+					<div class="section-heading loaf-paragraph-text">
+						<h2>navigation</h2>
+					</div>
+
+					<h3 id="navbar">navbar, navbarlogo and navtab · positions and overflow</h3>
+					<div class="nav-previews">
+						<label
+							><input type="checkbox" bind:checked={galleryNavbarVisible} /> show app navbar (actual
+							basket/loaf layout)</label
+						>
+						<div class="scrollable-nav-preview">
+							<Navbar test position="bottom" style="border-radius: var(--loaf-radius-md);">
+								<NavTab label="gallery" Icon={GalleryIcon} href="/gallery/" active />
+								<NavTab label="test route" Icon={LinkIcon} iconColor="#d6453d" href="/test2" />
+								<NavTab label="a very long test route" Icon={LinkIcon} href="/docs/introduction/" />
 							</Navbar>
 						</div>
+						<Navbar test position="left" style="border-radius: var(--loaf-radius-md);">
+							<NavbarLogo src="/icons/biology.jpg" alt="ciabi logo" />
+							<NavTab label="gallery" Icon={GridIcon} href="/gallery/" active />
+							<NavTab label="test route" Icon={LinkIcon} href="/test2" />
+							<NavTab label="a very long test route" Icon={LinkIcon} href="/docs/introduction/" />
+						</Navbar>
 					</div>
-				{/each}
-			</div>
 
-			<div class="section-heading paragraph-text">
-				<h3>overflowing tabs</h3>
-				<p>tabs still scroll to the active item, but the browser scrollbar stays hidden.</p>
+					<div class="section-heading loaf-paragraph-text">
+						<h3>responsive side positions</h3>
+						<p>resize below 600px to see each side navbar move to its named edge.</p>
+						<p>
+							toggle the app navbar above to compare the real full-height layout without a navbar.
+						</p>
+					</div>
+					<div class="responsive-nav-grid">
+						{#each responsiveNavbarPositions as position (position)}
+							<div class="responsive-nav-example">
+								<code>{position}</code>
+								<div class="responsive-nav-preview">
+									<Navbar test {position}>
+										<NavTab label="gallery" Icon={GridIcon} href="/gallery/" active />
+										<NavTab label="test route" Icon={LinkIcon} href="/test2" />
+									</Navbar>
+								</div>
+							</div>
+						{/each}
+					</div>
+
+					<div class="section-heading loaf-paragraph-text">
+						<h3>overflowing tabs</h3>
+						<p>click a partly clipped tab to bring it into view inside the navigation bar.</p>
+					</div>
+					<div class="scrollable-nav-preview">
+						<Navbar test position="bottom" style="border-radius: var(--loaf-radius-md);">
+							<NavTab label="first" Icon={GridIcon} href="/gallery/#cards" />
+							<NavTab label="second" Icon={LinkIcon} href="/gallery/#buttons" />
+							<NavTab label="active tab" Icon={GridIcon} href="/gallery/#inputs" active />
+							<NavTab label="fourth" Icon={LinkIcon} href="/gallery/#content" />
+							<NavTab label="fifth" Icon={GridIcon} href="/gallery/#navigation" />
+						</Navbar>
+					</div>
+					<h3 id="on-this-page">onthispage · independent scroll region</h3>
+					<div class="gallery-reading">
+						<OnThisPage
+							title="walk notes"
+							scrollContainer={galleryScroller}
+							headings={[
+								{ id: 'gallery-walk-plan', text: 'Plan the route' },
+								{ id: 'gallery-walk-pack', text: 'Pack for the weather' },
+								{ id: 'gallery-walk-return', text: 'Leave time to return' }
+							]}
+						/>
+						<div class="gallery-reading__content" bind:this={galleryScroller}>
+							<h3 id="gallery-walk-plan">plan the route</h3>
+							<p>choose a route with a comfortable place to stop.</p>
+							<h3 id="gallery-walk-pack">pack for the weather</h3>
+							<p>bring water and a layer for the way back.</p>
+							<h3 id="gallery-walk-return">leave time to return</h3>
+							<p>check the sunset and tell someone your plan.</p>
+						</div>
+					</div>
+
+					<h3 id="subnav">subnav · nested and collapsible groups</h3>
+					<SubNav
+						label="Gallery section example"
+						currentPath="/gallery/"
+						items={[
+							{
+								label: 'getting started',
+								collapsible: true,
+								open: true,
+								children: [{ label: 'gallery overview', href: '/gallery/' }]
+							},
+							{
+								label: 'try the controls',
+								collapsible: true,
+								open: true,
+								children: [
+									{ label: 'inputs', href: '#inputs' },
+									{
+										label: 'more examples',
+										children: [{ label: 'callouts', href: '#section-navigation' }]
+									}
+								]
+							}
+						]}
+					/>
+
+					<p><a href="/docs/introduction/">open the guide</a> to try its contents navigation.</p>
+					<h3 id="carousel">carousel</h3>
+				
+					<Carousel id="gallery-carousel" items={flavorItems} />
+
+					<h3 id="flavor-picker">flavorpicker</h3>
+				
+					<FlavorPicker
+						pickerOnly
+						flavors={$flavorDefinitions.slice(0, 2)}
+						title="choose a local preview"
+						description="This inline picker reports a choice without changing the site theme."
+						selected={inlineFlavorSelection || $flavor}
+						onSelect={(definition) => (inlineFlavorSelection = definition.name)}
+					/>
+				</section>
+
+				<section class="gallery-section" id="tracker-composition" aria-label="tracker composition">
+					<h2>anime &amp; manga tracker</h2>
+					<div style="max-width: 24rem;"><AnimeManga compact /></div>
+				</section>
+
+				<section class="gallery-section" id="workflows">
+					<h2>composed workflows</h2>
+					<h3>example workflows</h3>
+					<p class="loaf-subtext">choose a workflow to try. changes are local simulations.</p>
+					<Selector
+						label="Composition"
+						aria-label="regression composition"
+						options={examplePages.map((item) => ({ value: item.id, label: item.name }))}
+						bind:selected={regressionExample}
+					/>
+					<div class="gallery-composition">
+						{#key regressionExample}<ExampleView example={regressionExample} />{/key}
+					</div>
+				</section>
 			</div>
-			<div class="scrollable-nav-preview">
-				<Navbar test position="bottom" style="border-radius: var(--loaf-radius-md);">
-					<NavTab name="first" Icon={GridIcon} path="/gallery/#cards" />
-					<NavTab name="second" Icon={LinkIcon} path="/gallery/#buttons" />
-					<NavTab name="active tab" Icon={GridIcon} path="/gallery/#inputs" active />
-					<NavTab name="fourth" Icon={LinkIcon} path="/gallery/#content" />
-					<NavTab name="fifth" Icon={GridIcon} path="/gallery/#navigation" />
-				</Navbar>
-			</div>
-		</section>
+			<aside class="gallery-toc">{@render contents()}</aside>
+		</div>
 	</PageContainer>
 </div>
 
+
+
 <style>
+	.custom-dialog {
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+	}
+	:global(#loaf:has(#component-gallery)) {
+		scroll-padding-block: 1rem;
+	}
+	.gallery-layout {
+		display: grid;
+		grid-template-columns: 13rem minmax(0, 1fr) 12rem;
+		gap: 2rem;
+		align-items: start;
+	}
+	.gallery-index,
+	.gallery-toc {
+		position: sticky;
+		top: 1rem;
+		max-height: calc(100dvh - 3rem);
+		overflow-y: auto;
+	}
+	.gallery-index {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+	.gallery-side-toc {
+		display: none;
+	}
+	@media (max-width: 1200px) {
+		.gallery-layout {
+			grid-template-columns: 13rem minmax(0, 1fr);
+		}
+		.gallery-toc {
+			display: none;
+		}
+		.gallery-side-toc {
+			display: block;
+			position: fixed;
+			right: var(--loaf-safe-area-right);
+			top: calc(40% - 3rem);
+			z-index: 4;
+		}
+		.gallery-side-toc > button {
+			margin-top: 3rem;
+			min-width: 2.75rem;
+			min-height: 2.75rem;
+			border-radius: var(--loaf-radius-md) 0 0 var(--loaf-radius-md);
+		}
+		:global(.popover-container.gallery-toc-panel) {
+			position: absolute;
+			right: calc(100% + 0.25rem);
+			top: 0;
+			width: min(17rem, calc(100vw - 9rem));
+			max-width: none;
+			max-height: min(24rem, 48dvh);
+			overflow-y: auto;
+			overscroll-behavior: contain;
+		}
+	}
+	.gallery-examples {
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+	}
+	.gallery-jump {
+		display: none;
+	}
+	.gallery-section h3 {
+		scroll-margin-block-start: 1rem;
+	}
+	@media (max-width: 850px) {
+		.gallery-layout {
+			display: block;
+		}
+		.gallery-index {
+			display: none;
+		}
+		.gallery-jump {
+			display: flex;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 0.5rem;
+			position: sticky;
+			top: 0;
+			z-index: 5;
+			padding-block: 0.75rem;
+			padding-inline-end: 3rem;
+			background: var(--loaf-surface);
+			border-bottom: 1px solid var(--loaf-border-color);
+		}
+		.gallery-jump select {
+			flex: 1;
+			min-width: 0;
+			max-width: 100%;
+		}
+		:global(#loaf:has(#component-gallery)) {
+			scroll-padding-block-start: 7rem;
+		}
+	}
+	@media (max-width: 600px) {
+		:global(.popover-container.gallery-toc-panel) {
+			width: min(17rem, calc(100vw - 5rem));
+		}
+	}
+	.selector-clipping-demo {
+		max-width: 28rem;
+	}
+	.selector-clipping-demo__scroller {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 15rem;
+		height: 14rem;
+		padding: 0.75rem;
+		overflow-y: auto;
+		border: 1px solid var(--loaf-border-color);
+		border-radius: var(--loaf-radius-md);
+	}
+	.selector-clipping-demo__space {
+		font-size: 0.8rem;
+		color: var(--loaf-text);
+	}
+	.gallery-reading {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		gap: 1rem;
+	}
+	.gallery-reading__content {
+		height: 15rem;
+		overflow: auto;
+	}
+	.gallery-reading__content > p {
+		min-height: 12rem;
+	}
+	.checklist-detail {
+		display: block;
+	}
+	.gallery-composition {
+		padding: 1rem;
+		border: 1px solid var(--loaf-border-color);
+		border-radius: var(--loaf-radius-md);
+		min-width: 0;
+	}
+	.pricing-gallery-example {
+		max-width: 100%;
+		min-width: 0;
+	}
 	.gallery-code-scroll {
 		display: flex;
 		flex-direction: column;
@@ -968,20 +1677,11 @@
 		min-width: 0;
 		overflow: auto;
 	}
-	:global(dialog.dialog-container.gallery-flavor-dialog) {
-		overflow-y: auto;
-		justify-content: safe center;
-	}
 
 	:global(.gallery-flavor-dialog .small-dialog) {
 		width: min(54rem, calc(100vw - 5rem));
 		max-width: 54rem;
-		max-height: none;
-	}
-
-	:global(.gallery-flavor-dialog .dialog-inner-container) {
-		width: 100%;
-		overflow: visible;
+		max-height: 85dvh;
 	}
 
 	.flavor-form,
@@ -1044,6 +1744,7 @@
 		gap: 1rem;
 		padding-block: 0.5rem 1.5rem;
 		border-bottom: 0.0625rem solid var(--loaf-button-stroke);
+		scroll-margin-block-start: 1rem;
 	}
 
 	.section-heading {
@@ -1186,7 +1887,7 @@
 	.effect-samples__item {
 		padding: 1rem;
 		border-radius: var(--loaf-radius-md);
-		background: var(--loaf-button-default);
+		background: var(--loaf-button-default-background);
 	}
 
 	.effect-samples__item--border,
@@ -1213,13 +1914,14 @@
 		width: 100%;
 		height: 100%;
 		background: var(--loaf-accent-secondary);
-		color: var(--loaf-text-on-accent);
+		color: var(--loaf-text);
+	}
+	@supports (color: oklch(from white clamp(0, sign(0.7 - l), 1) 0 0 / 1)) {
+		.gallery-picker-choice { color: oklch(from var(--loaf-accent-secondary) clamp(0, sign(0.7 - l), 1) 0 0 / 1); }
 	}
 
-	.emotion-row :global(.emotion) {
-		width: clamp(4rem, 15vw, 8rem);
-		height: clamp(4rem, 15vw, 8rem);
-	}
+	.contrast-demo { --loaf-accent: #2277d3; }
+	.contrast-demo:hover .loaf-primary { --loaf-accent: #166534; }
 
 	.nav-previews {
 		align-items: stretch;

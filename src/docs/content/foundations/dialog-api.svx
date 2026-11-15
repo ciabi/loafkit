@@ -1,6 +1,6 @@
 ---
 title: Dialog state and configuration
-description: Use the exact public dialog helpers, configuration types, button actions and picker items.
+description: use the exact public dialog helpers, configuration types, button actions and picker items.
 order: 33
 section: overlays
 ---
@@ -11,64 +11,68 @@ section: overlays
 	let picked = '';
 </script>
 
-# Dialog state and configuration
+# dialog state and configuration
 
-The [dialog guide](/docs/components/dialogs/) connects confirmation and flavor editing. This reference covers shared state and configuration objects; component-specific snippets and props live under [SmallDialogView](/docs/components/small-dialog-view/) and [PickerDialogView](/docs/components/picker-dialog-view/).
+the [dialog guide](/docs/components/dialogs/) connects confirmation and flavor editing. this reference covers shared state and configuration objects; component-specific snippets and props live under [SmallDialogView](/docs/components/small-dialog-view/) and [PickerDialogView](/docs/components/picker-dialog-view/).
 
-## Public imports and state
+`createDialog` and the directly rendered dialog views are both supported. the helper mounts the existing views for you with svelte mount/unmount; direct views use your component's own open state instead. see [which api should i use?](/docs/components/dialogs/#which-api-should-i-use) for the trade-offs.
+
+## public imports and state
 
 ```ts
 import { createDialog, killDialog } from '@ciabi/loafkit-ui';
 import type {
 	DialogInfo, SmallDialog, PickerDialog, DialogButton,
-	DialogPickerItem, SmallDialogIcons
+	DialogPickerItem, SmallDialogIcons, DialogMountOptions
 } from '@ciabi/loafkit-ui';
 
 const message: SmallDialog = {
 	id: 'saved', type: 'small', title: 'Project saved',
-	buttons: [{ text: 'Done', main: true }]
+	buttons: [{ label: 'done', main: true }]
 };
-// Call in a browser event handler with DialogHolder mounted once.
+// Call in a browser event handler. No holder needed.
 createDialog(message);
 ```
 
-`createDialog(newDialog: DialogInfo): void` sets the one current dialog; it replaces rather than queues. `killDialog(id?: string): void` clears the current dialog only when IDs match, or unconditionally if no ID is supplied. It removes immediately without onClose/close animation. Neither returns a result promise. The internal dialog store is not a root export.
+`createDialog(newDialog: DialogInfo, options?: DialogMountOptions): void` mounts the one current dialog; it replaces rather than queues, including when ids match. `killDialog(id?: string): void` clears the current dialog only when ids match, or unconditionally if no id is supplied. it removes immediately without onclose/close animation. neither returns a result promise. `DialogMountOptions` is `{ target?: HTMLElement }`; the default is document.body. imports are ssr-safe, but calling createdialog without a document throws an explicit browser-only error. DialogHolder remains a deprecated empty compatibility component.
 
-## Configuration types
+## configuration types
 
-`DialogInfo = SmallDialog | PickerDialog`. Both require `id: string` and the `type` discriminant. Shared optional fields: `dismissable: boolean`, `onClose: () => void`, `class: string`, `style: string`, `ariaLabel: string`, `children: Snippet`. Dismissable defaults true at the view; other shared optional values are unset. Give every dialog a meaningful title or ariaLabel.
+`DialogInfo = SmallDialog | PickerDialog`. both require `id: string` and the `type` discriminant. shared optional fields: `dismissible: boolean`, `onClose: () => void`, `class: string`, `style: string`, `aria-label`: string`, `children: snippet`. Dismissible defaults true at the view; other shared optional values are unset. Give every dialog a meaningful title or `aria-label`.
 
-`SmallDialog` requires `type: 'small'` and accepts optional `title`, `bodyText`, `bodySubText` strings; `emoticon: Emotion`; `icon: SmallDialogIcons`; `iconSrc`, `illustrationSrc` strings; `Icon`, `Illustration` components; `iconContent`, `illustrationContent` snippets; `buttons: DialogButton[]`; `footer: Snippet<[() => void]>`; `leftAligned: boolean`. The only SmallDialogIcons value is `'warn-red'`, a legacy color treatment rather than a built-in glyph. See the view reference for rendering precedence and empty-string defaults.
+`SmallDialog` requires `type: 'small'` and accepts optional `title`, `bodyText`, `bodySubText` strings; `emoticon: Emotion`; `icon: SmallDialogIcons`; `iconSrc`, `illustrationSrc` strings; `Icon`, `Illustration` components; `iconContent`, `illustrationContent` snippets; `buttons: DialogButton[]`; `footer: Snippet<[() => void]>`; `leftAligned: boolean`. the only smalldialogicons value is `'warn-red'`, a legacy color treatment rather than a built-in glyph. see the view reference for rendering precedence and empty-string defaults.
 
-`PickerDialog` requires `type: 'picker'` and accepts optional `title`, `description`, `iconSrc` strings; `Icon: Component`; `iconContent: Snippet`; `items: DialogPickerItem[]`; `buttons: DialogButton[]`; `onSelect: (item: DialogPickerItem) => void`; `itemContent: Snippet<[DialogPickerItem, number]>`; `footer: Snippet<[() => void]>`. Its view defaults title/description to its selection prompt. Function/snippet fields are in-memory values, not JSON or persisted configuration.
+`PickerDialog` requires `type: 'picker'` and accepts optional `title`, `description`, `iconSrc` strings; `Icon: Component`; `iconContent: Snippet`; `items: DialogPickerItem[]`; `buttons: DialogButton[]`; `onSelect: (item: DialogPickerItem) => void`; `itemcontent: snippet<[DialogPickerItem, number]>`; `footer: snippet<[() => void]>`. its view defaults title/description to its selection prompt. function/snippet fields are in-memory values, not json or persisted configuration.
 
-## Button type and action lifecycle
+## button type and action lifecycle
 
-| DialogButton field | Type | Behavior |
+| dialogbutton field | type | behavior |
 | --- | --- | --- |
-| text | string, required | Visible action label |
-| color | `'red'` | Danger treatment for native button branch |
-| main | boolean | Persistent active/primary treatment |
-| timeout | number | Milliseconds; button countdown before activation |
-| action | `() => unknown \| Promise<unknown>` | Native button waits before closing |
-| link | string | Renders an anchor instead |
-| class, style | string | Outer action customization |
+| text | string, required | visible action label |
+| color | `'red'` | danger treatment for native button branch |
+| main | boolean | persistent active/primary treatment |
+| timeout | number | milliseconds; button countdown before activation |
+| action | `() => unknown \| promise<unknown>` | native button waits before closing |
+| href | string | renders an anchor instead |
+| class, style | string | outer action customization |
 
-All fields except text are optional/unset. Non-link actions await action then close; a rejection prevents that subsequent close and needs app-owned error handling. No automatic loading lock prevents repeat clicks while pending. Timeout uses rounded seconds and one-second ticks; it disables the native button until the countdown finishes. It is a UI delay, not an authorization mechanism.
+all fields except text are optional/unset. non-link actions await action then close; a rejection prevents that subsequent close and needs app-owned error handling. no automatic loading lock prevents repeat clicks while pending. timeout uses rounded seconds and one-second ticks; it disables the native button until the countdown finishes. it is a ui delay, not an authorization mechanism.
 
-Link actions invoke action then close without awaiting it. The link navigates normally; timeout and red styling are not applied in this branch. A custom footer replaces the button row and receives close so validation can decide whether to dismiss.
+Link actions invoke action then close without awaiting it. the link navigates normally; timeout and red styling are not applied in this branch. a custom footer replaces the button row and receives close so validation can decide whether to dismiss.
 
-<button type="button" onclick={() => createDialog({ id: 'docs-delayed-action', type: 'small', title: 'Remove the demo bookmark?', bodyText: 'This only previews the confirmation.', buttons: [{ text: 'Cancel' }, { text: 'Remove bookmark', color: 'red', timeout: 2000 }] })}>Preview delayed danger action</button>
+<button type="button" onclick={() => createDialog({ id: 'docs-delayed-action', type: 'small', title: 'remove the demo bookmark?', bodyText: 'this only previews the confirmation.', buttons: [{ label: 'cancel' }, { label: 'remove bookmark', color: 'red', timeout: 2000 }] })}>preview delayed danger action</button>
 
-## Picker item type
+## picker item type
 
-Every DialogPickerItem field is optional: `type: 'photo' | 'video' | 'gif'` (defaults photo), `text: string`, `url: string`, `thumb: string`, `iconSrc: string`, `Icon: Component`. Icon wins over iconSrc; otherwise a type emoji appears. With url, the image uses thumb or url; without url, a text placeholder appears. Video/gif types still display an image and marker, not playable media. Loading shows a skeleton; no broken-image recovery UI is supplied.
+every dialogpickeritem field is optional: `type: 'photo' | 'video' | 'gif'` (defaults photo), `label: string`, `imageSrc: string`, `thumbnailSrc: string`, `iconSrc: string`, `Icon: Component`. icon wins over iconsrc; otherwise a type emoji appears. with `imageSrc`, the image uses `thumbnailSrc` or `imageSrc`; without `imageSrc`, the label or item number appears. video/gif types still display an image and marker, not playable media. loading shows a skeleton; no broken-image recovery ui is supplied.
 
-<button type="button" onclick={() => createDialog({ id: 'docs-media-options', type: 'picker', title: 'Choose a bookmark format', items: [{ type: 'photo', text: 'Article', url: '/favicon/favicon-96x96.png' }, { type: 'video', text: 'Video notes' }, { type: 'gif', text: 'Motion study' }], onSelect: (item) => picked = item.text ?? '', buttons: [{ text: 'Done' }] })}>Preview item kinds</button>
-<p role="status">Chosen format: {picked || 'none'}</p>
+<button type="button" onclick={() => createDialog({ id: 'docs-media-options', type: 'picker', title: 'choose a bookmark format', items: [{ type: 'photo', label: 'article', imagesrc: '/favicon/favicon-96x96.png' }, { type: 'video', label: 'video notes' }, { type: 'gif', label: 'motion study' }], onSelect: (item) => picked = item.label ?? '', buttons: [{ label: 'done' }] })}>preview item kinds</button>
+<p role="status">chosen format: {picked || 'none'}</p>
 
-Items are keyed by object identity; don't repeat the same object instance. onSelect receives the clicked object but doesn't close or set a selected visual. `itemContent(item, number)` replaces item internals with a one-based number, retaining the surrounding button and its accessible name. Never put interactive controls inside that snippet.
+items are keyed by object identity; don't repeat the same object instance. onselect receives the clicked object but doesn't close or set a selected visual. `itemContent(item, number)` replaces item internals with a one-based number, retaining the surrounding button and its accessible name. never put interactive controls inside that snippet.
 
-## Naming and cleanup
+## naming and cleanup
 
-DialogHolder runs onClose on normal dismissal, then clears only the closing ID, even if onClose throws or opens another dialog. Replacing or killing a dialog bypasses onClose. Don't use shared module state for per-request server dialogs; open from browser interactions. Direct component views expose bindable close/managed props that are not fields of the store configuration types.
+normal dismissal animates through DialogContainer, then unmounts that instance and invokes onclose exactly once. cleanup happens before consumer code, so throwing or opening another dialog (even with the same id) leaves no old view behind. stale asynchronous actions cannot remove a newer instance. replacing or killing a dialog bypasses onclose. don't use shared module state for per-request server dialogs; open from browser interactions. direct component views expose bindable open and close plus managed; these are not configuration fields. open defaults true for mount-to-open compatibility. for a mounted view use bind:open with a false-initialized variable: true opens/reopens; all close routes set false at exit start, and optional onclose runs after the 150ms native close. reopening during exit cancels that close/callback. standard action countdowns restart each opening and stop on close; consumer form values remain mounted.
+
+use `createDialog(message, { target: themeElement })` to inherit a connected element's css variables. this does not inherit caller svelte context; use direct view composition for callbacks or snippets that need ancestor context. an iframe's native dialog stays within that document.

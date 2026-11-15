@@ -1,21 +1,55 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
+	import CopyIcon from '@iconify-svelte/hugeicons/copy-01';
+	import CheckIcon from '@iconify-svelte/hugeicons/tick-02';
 	import { highlightCode } from '../../state/shiki.js';
 
 	let {
 		code = '',
 		language = 'plaintext',
-		title = 'code'
-	}: { code?: string; language?: string; title?: string } = $props();
+		title = 'code',
+		class: className = '',
+		style
+	}: { code?: string; language?: string; title?: string; class?: string; style?: string } = $props();
 
 	let copyText = $state('Copy code');
 	let highlighted = $state('');
+	let copyTimer: ReturnType<typeof setTimeout> | undefined;
+	onDestroy(() => clearTimeout(copyTimer));
 
 	async function copyCode() {
+		clearTimeout(copyTimer);
 		try {
-			await navigator.clipboard.writeText(code);
+			if (navigator.clipboard?.writeText) {
+				await navigator.clipboard.writeText(code);
+			} else {
+				// HTTP previews may lack Clipboard API access. Keep this in the click activation.
+				const selection = window.getSelection();
+				const ranges = selection
+					? Array.from({ length: selection.rangeCount }, (_, index) => selection.getRangeAt(index))
+					: [];
+				const focused = document.activeElement;
+				const textarea = document.createElement('textarea');
+				textarea.value = code;
+				textarea.readOnly = true;
+				textarea.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+				document.body.append(textarea);
+				try {
+					textarea.select();
+					textarea.setSelectionRange(0, textarea.value.length);
+					if (!document.execCommand('copy')) throw new Error('Clipboard copy unavailable');
+				} finally {
+					textarea.remove();
+					if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
+					selection?.removeAllRanges();
+					for (const range of ranges) selection?.addRange(range);
+				}
+			}
 			copyText = 'Copied!';
-			setTimeout(() => (copyText = 'Copy code'), 2000);
+			clearTimeout(copyTimer);
+			copyTimer = setTimeout(() => (copyText = 'Copy code'), 2000);
 		} catch (err) {
+			copyText = 'Copy failed. Select and copy the code manually.';
 			console.error('Failed to copy: ', err);
 		}
 	}
@@ -38,29 +72,27 @@
 	});
 </script>
 
-<div class="block-wrapper">
+<div class="block-wrapper {className}" {style}>
 	<div class="header">
 		<div class="code-title">{title}</div>
 		<button
-			class="copy-btn"
+			class="copy-btn loaf-elevated"
 			type="button"
 			aria-label={copyText}
 			title={copyText}
 			onclick={copyCode}
 		>
-			{#if copyText === 'Copied!'}
-				<svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-					<path d="m5 12 4 4L19 6" />
-				</svg>
-			{:else}
-				<svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-					<rect x="8" y="8" width="12" height="12" rx="2" />
-					<path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
-				</svg>
-			{/if}
-			<span class="copy-status" role="status">{copyText === 'Copied!' ? 'Code copied' : ''}</span>
+			<span class="copy-icon" class:copied={copyText === 'copied!'} aria-hidden="true">
+				<CheckIcon width="1.25rem" height="1.25rem" aria-hidden="true" />
+				<CopyIcon width="1.25rem" height="1.25rem" aria-hidden="true" />
+			</span>
+			<span>copy</span>
+			<span class="copy-status" role="status">{copyText === 'copy code' ? '' : copyText}</span>
 		</button>
 	</div>
+	{#if copyText.startsWith('Copy failed')}
+		<p role="alert">{copyText}</p>
+	{/if}
 	<div class="block-container">
 		{#if highlighted}
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -- Shiki escapes source code and returns highlighted markup. -->
@@ -85,7 +117,9 @@
 	}
 	pre code {
 		background: transparent;
+
 	}
+
 	.block-wrapper {
 		flex-shrink: 0;
 		min-width: 0;
@@ -94,7 +128,7 @@
 		overflow: hidden;
 		background: var(--loaf-surface-secondary);
 		border: 1px solid var(--loaf-border-color);
-		padding: var(--loaf-padding-xs);
+		padding: var(--loaf-spacing-xs);
 		border-radius: var(--loaf-radius-md);
 		display: flex;
 		flex-direction: column;
@@ -105,35 +139,46 @@
 		flex-direction: row;
 		justify-content: space-between;
 		align-items: center;
-		padding: var(--loaf-padding-xs) var(--loaf-padding-md);
+		padding: var(--loaf-spacing-xs) var(--loaf-spacing-md);
 		font-size: 14px;
 		color: var(--loaf-text);
 		background: var(--loaf-surface-secondary);
 	}
 
 	.copy-btn {
-		min-width: 2.75rem;
-		min-height: 2.5rem;
-		padding: 0.125rem;
-		color: var(--loaf-text);
-		background: var(--loaf-button-default);
-		border: 1px solid var(--loaf-button-stroke);
-		border-radius: var(--loaf-radius-xs);
-		transition: background-color 0.2s;
-		display: flex;
-		align-items: center;
-		justify-content: center;
+		min-width: 4.5rem;
+		min-height: 2rem;
+		padding: 0.125rem 0.5rem;
+		font-size: 0.8rem;
 		z-index: 2;
 	}
-
-	.copy-btn svg {
-		width: 1.5rem;
-		height: 1.5rem;
-		flex: none;
-		stroke: currentColor;
-		stroke-width: 1.75;
-		stroke-linecap: round;
-		stroke-linejoin: round;
+	.copy-icon {
+		display: grid;
+		width: 1.25rem;
+		height: 1.25rem;
+	}
+	.copy-icon :global(svg) {
+		grid-area: 1 / 1;
+		transition:
+			opacity 160ms ease,
+			transform 160ms ease;
+	}
+	.copy-icon :global(svg:first-child) {
+		opacity: 0;
+		transform: scale(0.65);
+	}
+	.copy-icon.copied :global(svg:first-child) {
+		opacity: 1;
+		transform: scale(1);
+	}
+	.copy-icon.copied :global(svg:last-child) {
+		opacity: 0;
+		transform: scale(0.65);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.copy-icon :global(svg) {
+			transition: none;
+		}
 	}
 
 	.copy-status {
@@ -151,12 +196,6 @@
 	@media (pointer: coarse) {
 		.copy-btn {
 			min-height: 2.75rem;
-		}
-	}
-
-	@media (hover: hover) {
-		.copy-btn:hover {
-			filter: brightness(1.25);
 		}
 	}
 

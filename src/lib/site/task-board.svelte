@@ -15,7 +15,7 @@
 	]);
 	let name = $state('');
 	let filter = $state('all');
-	let status = $state('Changes stay in this example.');
+	let status = $state('');
 	let draggedId = $state<number | null>(null);
 	let dropColumn = $state<number | null>(null);
 	const stages = ['To do', 'In progress', 'Done'];
@@ -34,7 +34,7 @@
 		status = `${task.name}: ${stages[task.stage]}`;
 		if (restoreFocus)
 			tick().then(() =>
-				board.querySelector<HTMLButtonElement>(`[data-task-id="${id}"] button`)?.focus()
+				board.querySelector<HTMLElement>(`[data-task-id="${id}"] summary`)?.focus()
 			);
 	}
 	function dragEnd() {
@@ -44,15 +44,14 @@
 	}
 </script>
 
-<section class="workflow" aria-label="Development task board" bind:this={board}>
+<section class="workflow" aria-label="development task board" bind:this={board}>
 	<div class="workflow__heading">
 		<div>
-			<h2>Ship the small things</h2>
+			<h2>project tasks</h2>
 			<p class="workflow__meta">
 				Release 0.3 · {tasks.filter((task) => task.stage === 2).length}/{tasks.length} done
 			</p>
 		</div>
-		<Tags tags={[{ name: 'Local board' }]} />
 	</div>
 	{#if !compact}<form
 			class="task-board__new"
@@ -64,7 +63,7 @@
 					{
 						id: Math.max(...tasks.map((task) => task.id)) + 1,
 						name: name.trim(),
-						label: 'UI',
+						label: 'ui',
 						stage: 0
 					}
 				];
@@ -73,29 +72,30 @@
 			}}
 		>
 			<Input
-				min_width="0"
+				minWidth="0"
 				id="task-name"
-				ariaLabel="New task name"
-				placeholder="A small task…"
+				aria-label="new task name"
+				placeholder="a small task…"
 				bind:value={name}
 				maxLength={80}
-			/><button disabled={!name.trim()}>Add task</button>
+			/><button disabled={!name.trim()}>add task</button>
 		</form>
 		<Selector
 			id="task-filter"
-			title="Focus"
-			ariaLabel="Filter board"
+			label="Focus"
+			aria-label="filter board"
 			selected={filter}
 			options={[
-				{ value: 'all', text: 'All tasks' },
-				{ value: 'Interaction', text: 'Interaction' },
-				{ value: 'Accessibility', text: 'Accessibility' },
-				{ value: 'UI', text: 'UI' },
-				{ value: 'Docs', text: 'Docs' }
+				{ value: 'all', label: 'all tasks' },
+				{ value: 'Interaction', label: 'interaction' },
+				{ value: 'Accessibility', label: 'accessibility' },
+				{ value: 'UI', label: 'ui' },
+				{ value: 'Docs', label: 'docs' }
 			]}
-			onSelect={(value) => (filter = value)}
+			onValueChange={(value) => (filter = value)}
 		/>{/if}
-	<div class="task-board">
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+	<div class="task-board" tabindex="0" role="region" aria-label="task columns">
 		{#each stages as stage, column (stage)}<section
 				class="task-board__column"
 				aria-label={`${stage} column`}
@@ -144,26 +144,35 @@
 								><div class="task-board__contents">
 									<p>{task.name}</p>
 									<Tags tags={[{ name: task.label }]} />
-									<div class="workflow__actions">
-										{#if column > 0}<button
-												aria-label={`Move ${task.name} back`}
-												onclick={() => move(task.id, column - 1)}>Back</button
-											>{/if}{#if column < 2}<button
-												aria-label={`Move ${task.name} to ${stages[column + 1]}`}
-												onclick={() => move(task.id, column + 1)}
-												>{column === 0 ? 'Start' : 'Finish'}</button
-											>{/if}
-									</div>
+									<p class="workflow__meta">
+										{task.id === 1
+											? 'Mina · shortcuts'
+											: task.id === 2
+												? 'Jules · phone review'
+												: task.id === 3
+													? 'Sam · release'
+													: 'Mina · search'}
+									</p>
+									<details class="task-board__move">
+										<summary>move task</summary>
+										<div class="workflow__actions">
+											{#if column > 0}<button
+													aria-label={`Move ${task.name} back`}
+													onclick={() => move(task.id, column - 1)}>back</button
+												>{/if}{#if column < 2}<button
+													aria-label={`Move ${task.name} to ${stages[column + 1]}`}
+													onclick={() => move(task.id, column + 1)}
+													>{column === 0 ? 'Start' : 'Finish'}</button
+												>{/if}
+										</div>
+									</details>
 								</div></Card
 							>
 						</li>{/each}
 				</ul>
-				<p class="task-board__drop-hint">
-					{dropColumn === column ? `Drop in ${stage}` : 'Drag here or use task buttons'}
-				</p>
+				{#if dropColumn === column}<p class="task-board__drop-hint">Drop in {stage}</p>{/if}
 			</section>{/each}
 	</div>
-	<p class="workflow__status" role="status">{status}</p>
 </section>
 
 <style>
@@ -208,7 +217,21 @@
 		gap: 0.625rem;
 	}
 	.task-board__task {
+		-webkit-user-drag: element;
 		cursor: grab;
+	}
+	.task-board__task :global(.card) {
+		background: var(--loaf-surface);
+	}
+	.task-board__move {
+		font-size: 0.8rem;
+	}
+	.task-board__move summary {
+		cursor: pointer;
+		width: fit-content;
+	}
+	.task-board__move[open] .workflow__actions {
+		padding-top: 0.5rem;
 	}
 	.task-board__task--dragging {
 		opacity: 0.5;
@@ -231,7 +254,9 @@
 	}
 	@media (max-width: 38rem) {
 		.task-board {
-			grid-template-columns: 1fr;
+			grid-template-columns: repeat(3, minmax(15rem, 1fr));
+			overflow-x: auto;
+			padding-bottom: 0.75rem;
 		}
 	}
 </style>

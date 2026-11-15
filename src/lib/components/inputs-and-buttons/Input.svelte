@@ -5,20 +5,26 @@
 		value = $bindable(''),
 		Icon = null,
 		width = '100%',
-		min_width = '100%',
+		minWidth = '0',
 		id = null,
 		type = 'text',
-		long = false,
+		multiline = false,
 		name = undefined,
 		autocomplete = undefined,
 		disabled = false,
 		required = false,
 		inputMode = undefined,
+		min = undefined,
+		max = undefined,
+		step = undefined,
+		spellcheck = undefined,
 		minLength = undefined,
 		maxLength = undefined,
-		ariaLabel = undefined,
-		ariaDescribedBy = undefined,
-		ariaInvalid = undefined,
+		'aria-label': ariaLabel = undefined,
+		'aria-describedby': ariaDescribedBy = undefined,
+		'aria-invalid': ariaInvalid = undefined,
+		onValueInput = undefined,
+		onValueBlur = undefined,
 		class: className = '',
 		style = undefined
 	} = $props();
@@ -27,21 +33,27 @@
 <div
 	class="input-wrapper {className}"
 	class:focused={isFocused}
-	style="--width: {width}; --min-width: {min_width}; {style ?? ''}"
+	style="--width: {width}; --min-width: {minWidth}; {style ?? ''}"
 >
 	{#if Icon}
 		<div class="icon">
 			<Icon />
 		</div>
 	{/if}
-	{#if long}
+	{#if multiline}
 		<textarea
 			bind:value
 			class="input"
-			class:long
-			oninput={() => (isFocused = true)}
+			class:long={multiline}
+			oninput={(event) => {
+				isFocused = true;
+				onValueInput?.(event);
+			}}
 			onfocus={() => (isFocused = true)}
-			onblur={() => (isFocused = false)}
+			onblur={(event) => {
+				isFocused = false;
+				onValueBlur?.(event);
+			}}
 			{placeholder}
 			{id}
 			{name}
@@ -60,9 +72,15 @@
 		<input
 			bind:value
 			class="input"
-			oninput={() => (isFocused = true)}
+			oninput={(event) => {
+				isFocused = true;
+				onValueInput?.(event);
+			}}
 			onfocus={() => (isFocused = true)}
-			onblur={() => (isFocused = false)}
+			onblur={(event) => {
+				isFocused = false;
+				onValueBlur?.(event);
+			}}
 			{placeholder}
 			{id}
 			{type}
@@ -71,6 +89,10 @@
 			{disabled}
 			{required}
 			inputmode={inputMode}
+			min={min}
+			max={max}
+			step={step}
+			spellcheck={spellcheck}
 			minlength={minLength}
 			maxlength={maxLength}
 			aria-label={ariaLabel}
@@ -79,6 +101,7 @@
 		/>
 	{/if}
 </div>
+
 <style>
 	.input-wrapper {
 		border: var(--loaf-border-color) 0.125rem solid;
@@ -91,11 +114,9 @@
 		display: flex;
 		flex-direction: row;
 		gap: 0.3125rem;
-		padding: 0.8125rem 0.9375rem;
+		padding: 0.625rem 0.9375rem;
 		align-items: center;
-		transition:
-			border-color 300ms cubic-bezier(1, 0, 0, 1),
-			box-shadow 300ms cubic-bezier(1, 0, 0, 1);
+		transition: border-color 300ms cubic-bezier(1, 0, 0, 1), box-shadow 300ms cubic-bezier(1, 0, 0, 1);
 	}
 
 	.input-wrapper:has(textarea) {
@@ -112,6 +133,7 @@
 	}
 
 	.input {
+		min-width: 0;
 		font-size: 0.875rem;
 		width: 100%;
 		border: none;

@@ -30,7 +30,7 @@
 
 <Card
 	variant="bordered"
-	class="callout loaf-paragraph-text paragraph-text"
+	class="callout loaf-paragraph-text"
 	style={`--callout-color: ${colors[variant]}; background: color-mix(in srgb, ${colors[variant]} ${tint}, var(--loaf-surface)); color: var(--loaf-text); border-inline-start-color: ${colors[variant]}; border-inline-start-width: ${variant === 'warning' || variant === 'danger' ? '0.4375rem' : '0.375rem'}`}
 >
 	<div class="callout__title">

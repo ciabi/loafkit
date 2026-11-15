@@ -11,10 +11,25 @@
 
 - Read the relevant code before editing. Find the closest existing implementation of similar behavior and follow its structure and conventions.
 - Before adding a component, helper, dependency, or CSS pattern, check whether the project already provides one. Prefer extending or composing existing pieces over creating a parallel solution.
+- Follow the public prop naming conventions in `COMPONENTS.md`; preserve native HTML semantics and domain-specific names.
 - Match nearby naming, file organization, component APIs, styling, and error handling. Use existing shared tokens and utilities where appropriate.
 - Keep exploration proportional: inspect the relevant implementation, its callers, and representative examples—not the entire repository.
 - If an existing pattern doesn't fit, explain the concrete mismatch before introducing a different approach.
 - In your completion summary, briefly name the existing files or patterns you followed, and explain any intentional departure.
+
+## UI decision framework
+
+- Start with the user's task and the approved design direction in `DESIGN.md`, including its inspirations. Preserve intentional hierarchy, density, personality, and delight; simplicity is not a requirement to make everything visually minimal.
+- Find the closest working Loafkit composition and check the actual component APIs. Reuse components for the behavior they provide, not just their appearance. Existing patterns support the design direction rather than limit it; explain the concrete reason when a different approach fits better.
+- Respect styling ownership: built-in Loaf styles own native defaults, components own their internal appearance and spacing, and compositions own layout between them. Start with defaults and add only what is missing. Necessary gaps, alignment, wrapping, and container padding are legitimate composition styles; duplicating existing styling is not. Remove redundant structure or styles before adding compensating overrides.
+- Give visible elements a useful purpose, whether functional or expressive. Consolidate elements that display or control the same information when doing so remains clear—for example, an editable value can also be its readout. Prefer a better composition over merely shrinking padding or controls.
+- Provide accessible names and sufficient visible cues for controls. Use surrounding context where it clearly identifies their purpose; add labels, instructions, and feedback to resolve actual uncertainty rather than narrate obvious interactions. An accessible name alone does not guarantee enough context for sighted users. Preserve keyboard behavior, focus visibility, and usable targets when making layouts compact.
+- Explicit task requirements, component contracts, and accessibility requirements remain binding. This framework guides judgment; it does not replace them or authorize unrelated redesigns.
+
+### Design review
+
+- For repeated UI patterns, review one representative rendered composition before extending it across variants. Check that it follows the intended design direction, uses existing components appropriately, avoids duplicated information and styling, and lets the user complete the task clearly and efficiently.
+- Review the result as a whole, not just a checklist of included controls. Passing functional tests or importing the right component does not establish good composition. Keep verification proportional to the change; do not turn this review into a full-site audit.
 
 # Style Guide
 

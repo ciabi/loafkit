@@ -1,0 +1,47 @@
+---
+title: ChatMessage
+description: A displayed message with an avatar, Markdown and app-owned actions.
+order: 27
+section: content
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import ChatMessage from '$lib/components/misc/ChatMessage.svelte';
+</script>
+
+# ChatMessage
+
+ChatMessage displays one message article. Your app owns the conversation, sending and reaction state.
+
+## Share an invite
+
+<ChatMessage author="wheat" timestamp="10:44" text="The **community invite** is ready.">
+	{#snippet actions()}<a href="https://ciabi.dev/egghead">Open invite</a>{/snippet}
+</ChatMessage>
+
+```svelte
+<script>
+	import { ChatMessage } from '@ciabi/loafkit-ui';
+</script>
+
+<ChatMessage author="wheat" timestamp="10:44" text="The **community invite** is ready.">
+	{#snippet actions()}<a href="https://ciabi.dev/egghead">Open invite</a>{/snippet}
+</ChatMessage>
+```
+
+## Props and content
+
+| Prop | Purpose |
+| --- | --- |
+| `author` | Required author name. The avatar falls back to its first character. |
+| `avatarSrc` | Optional image URL. Decorative because the author is already visible. |
+| `timestamp` | Optional display label, such as `10:44` or `Just now`. |
+| `datetime` | Machine-readable date/time. With a timestamp, renders a semantic `time`; otherwise the label uses a span. |
+| `text` | Markdown string, empty by default. Uses the existing sanitized [Markdown](/docs/components/markdown/) renderer. |
+| `children` | Optional custom content snippet, replacing `text`. |
+| `actions` | Optional snippet below the content. Your app supplies accessible controls and owns their state. |
+
+The root article forwards native attributes, events, `class` and `style`. For example, `style="max-width: 100%;"` lets a message use its container's width. Supply a valid `datetime` when you know the actual date; relative labels don't invent one. Snippet content is Svelte content supplied by your app and doesn't pass through the Markdown sanitizer.
+
+See the [Gallery](/gallery/#displayed-chat-message) for image avatars, custom content and a working Team chat conversation.

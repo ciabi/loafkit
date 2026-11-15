@@ -1,6 +1,6 @@
 ---
 title: Dialogs
-description: Open a shared message dialog or compose a real form using the existing dialog views.
+description: open a shared message dialog or compose a real form using the existing dialog views.
 order: 30
 section: overlays
 ---
@@ -16,8 +16,8 @@ section: overlays
 			id: 'docs-save-project', type: 'small', title: 'Save this project?',
 			bodyText: 'Add it to this page’s demo reading list.', emoticon: 'happy',
 			buttons: [
-				{ text: 'Cancel' },
-				{ text: 'Save project', main: true, action: () => { saved = true; } }
+				{ label: 'Cancel' },
+				{ label: 'Save project', main: true, action: () => { saved = true; } }
 			]
 		});
 	}
@@ -25,14 +25,28 @@ section: overlays
 
 # Dialogs
 
-Use a small dialog when someone needs a short message and a clear decision. Use a picker for choosing from items. For a form with its own validation and layout, compose SmallDialogView directly instead of squeezing everything into a body string.
+use a small dialog when someone needs a short message and a clear decision. use a picker for choosing from items. for a form with its own validation and layout, compose SmallDialogView directly instead of squeezing everything into a body string.
 
-## Open a shared message
+## which api should i use?
 
-Mount DialogHolder once in your root layout, as shown in <Link url="/docs/getting-started/installation/#add-the-app-shell">app setup</Link>. Then call `createDialog` from an event handler. The shared store holds one dialog at a time; a new call replaces the current one.
+neither approach is deprecated. they use the same dialog views; the difference is who controls the open state and where the dialog is mounted.
 
-<button type="button" onclick={confirmSave}>Confirm saving a project</button>
-<p role="status">{saved ? 'Project saved in this page’s demo list.' : 'No project saved yet.'}</p>
+- use `createDialog(...)` for shared messages, confirmations and item pickers. it automatically mounts `SmallDialogView` or `PickerDialogView` from the configuration; no holder is needed. there is one shared dialog at a time, and opening another replaces it rather than adding it to a queue.
+- render `SmallDialogView` or `PickerDialogView` directly when the dialog belongs to a component and needs local state, bindings or custom snippets. keep it mounted with `bind:open={visible}` and start visible at false. no onclose callback is needed for visibility. these views don't need `DialogHolder`.
+- use `DialogContainer` for a custom dialog layout when the message and picker views don't fit. it provides the dialog shell, not the form or its state.
+
+`SmallDialog.svelte` is the implementation exported as `SmallDialogView`; it isn't a replacement for `createDialog`. createdialog mounts that same component internally. custom content is supported by both approaches, so this is a choice about state ownership, not a restriction on what the dialog can contain.
+
+the examples below show a shared confirmation and a locally controlled form. see [dialog state and configuration](/docs/foundations/dialog-api/) for the helper lifecycle and configuration types.
+
+for a local flavor scope, pass `createDialog(config, { target: themeElement })`. the view inherits css variables from that element; the target should be connected to the document. this changes the dom host, not svelte context. callbacks and snippets that depend on ancestor svelte context should use direct composition. native dialogs opened inside an iframe stay within that iframe's document.
+
+## open a shared message
+
+call `createDialog` from a browser event handler after loading the styles in <Link href="/docs/getting-started/installation/#add-the-app-shell">app setup</Link>. it mounts into document.body by default. there is one current dialog; a new call replaces it immediately, even with the same id.
+
+<button type="button" onclick={confirmSave}>confirm saving a project</button>
+<p role="status">{saved ? 'project saved in this page’s demo list.' : 'no project saved yet.'}</p>
 
 ```svelte
 <script>
@@ -43,26 +57,26 @@ Mount DialogHolder once in your root layout, as shown in <Link url="/docs/gettin
 			id: 'docs-save-project', type: 'small', title: 'Save this project?',
 			bodyText: 'Add it to this page’s demo reading list.', emoticon: 'happy',
 			buttons: [
-				{ text: 'Cancel' },
-				{ text: 'Save project', main: true, action: () => { saved = true; } }
+				{ label: 'Cancel' },
+				{ label: 'Save project', main: true, action: () => { saved = true; } }
 			]
 		});
 	}
 </script>
 
-<button type="button" onclick={confirmSave}>Confirm saving a project</button>
+<button type="button" onclick={confirmSave}>confirm saving a project</button>
 <p role="status">{saved ? 'Project saved in this page’s demo list.' : 'No project saved yet.'}</p>
 ```
 
-The preview uses the `happy` artwork registered by this site's root layout. [Register your own happy image](/docs/foundations/emotions/#register-app-owned-artwork) under that name to reproduce it; no artwork ships with the library. Button actions can return a promise. The dialog button waits for the action before closing. Keep validation in a composed form when the dialog should stay open until inputs are valid. `killDialog(id)` removes the matching managed dialog; omitting the ID clears whichever one is current.
+the preview uses the `happy` artwork registered by this site's root layout. [register your own happy image](/docs/foundations/emotions/#register-app-owned-artwork) under that name to reproduce it; no artwork ships with the library. button actions can return a promise. the dialog button waits for the action before closing. keep validation in a composed form when the dialog should stay open until inputs are valid. `killDialog(id)` removes the matching managed dialog; omitting the id clears whichever one is current.
 
-## Compose a flavor editor
+## compose a flavor editor
 
-This form creates a custom flavor based on the current palette, then adds it to the site's global picker. The <Link url="/docs/foundations/flavors/">flavor guide</Link> links here for this complete example.
+this form creates a custom flavor based on the current palette, then adds it to the site's global picker. the <Link href="/docs/foundations/flavors/">flavor guide</Link> links here for this complete example.
 
 <FlavorWorkshop />
 
-Direct dialog views mount a native modal when rendered. Show the component conditionally, bind its `close` function, and unset your visible state in `onClose`. Calling the bound close function lets the existing close animation finish first.
+direct views default to opening on mount. this form keeps the view mounted with `bind:open={visible}`; the bound close function sets visible false and lets the 150ms exit finish. optional onclose runs after native close. reopening cancels an unfinished exit and its callback. form values stay mounted; reset only the fields your workflow needs. standard button countdowns restart per opening.
 
 ```svelte
 <script lang="ts">
@@ -105,11 +119,11 @@ Direct dialog views mount a native modal when rendered. Show the component condi
 <div class="flavor-workshop">
 	<button
 		type="button"
-		class="button--primary"
+		class="loaf-primary"
 		onclick={() => {
 			submitted = false;
 			visible = true;
-		}}>Create a reading-room flavor</button
+		}}>create a reading-room flavor</button
 	>
 	{#if added}
 		<p role="status">
@@ -120,60 +134,58 @@ Direct dialog views mount a native modal when rendered. Show the component condi
 			onclick={() => {
 				flavor.set(previous);
 				added = '';
-			}}>Restore previous flavor</button
+			}}>restore previous flavor</button
 		>
 	{/if}
 </div>
 
-{#if visible}
-	<SmallDialogView
-		id="docs-flavor-workshop"
-		title="Make this room yours"
-		leftAligned
-		bind:close
-		onClose={() => (visible = false)}
-	>
-		<form class="flavor-workshop" onsubmit={save} novalidate>
-			<p>Start with the current palette. Choose a unique name and a readable accent color.</p>
-			<Field>
-				<FieldLabel htmlFor="docs-flavor-name">Flavor name</FieldLabel>
-				<Input
-					id="docs-flavor-name"
-					placeholder="My reading room"
-					bind:value={name}
-					required
-					ariaInvalid={invalidName}
-					ariaDescribedBy={invalidName ? 'docs-flavor-name-error' : undefined}
-				/>
-				{#if invalidName}<p id="docs-flavor-name-error" class="field__error" role="alert">
-						Choose a nonempty name that isn't registered yet.
-					</p>{/if}
-			</Field>
-			<Field>
-				<FieldLabel htmlFor="docs-flavor-accent">Accent color</FieldLabel>
-				<Input
-					id="docs-flavor-accent"
-					placeholder="#3b7054"
-					bind:value={accent}
-					ariaInvalid={invalidColor}
-					ariaDescribedBy={invalidColor
-						? 'docs-flavor-accent-hint docs-flavor-accent-error'
-						: 'docs-flavor-accent-hint'}
-				/>
-				<FieldDescription id="docs-flavor-accent-hint"
-					>Use #RRGGBB. Check contrast against the current flavor's text-on-accent color.</FieldDescription
-				>
-				{#if invalidColor}<p id="docs-flavor-accent-error" class="field__error" role="alert">
-						Enter six hexadecimal digits after #.
-					</p>{/if}
-			</Field>
-			<div class="actions">
-				<button type="button" onclick={close}>Cancel</button>
-				<button type="submit" class="button--primary">Add and apply flavor</button>
-			</div>
-		</form>
-	</SmallDialogView>
-{/if}
+<SmallDialogView
+	id="docs-flavor-workshop"
+	title="make this room yours"
+	leftAligned
+	bind:close
+	bind:open={visible}
+>
+	<form class="flavor-workshop" onsubmit={save} novalidate>
+		<p>start with the current palette. choose a unique name and a readable accent color.</p>
+		<Field>
+			<FieldLabel htmlFor="docs-flavor-name">flavor name</FieldLabel>
+			<Input
+				id="docs-flavor-name"
+				placeholder="my reading room"
+				bind:value={name}
+				required
+				aria-invalid={invalidName}
+				aria-describedby={invalidName ? 'docs-flavor-name-error' : undefined}
+			/>
+			{#if invalidName}<p id="docs-flavor-name-error" class="field__error" role="alert">
+					Choose a nonempty name that isn't registered yet.
+				</p>{/if}
+		</Field>
+		<Field>
+			<FieldLabel htmlFor="docs-flavor-accent">accent color</FieldLabel>
+			<Input
+				id="docs-flavor-accent"
+				placeholder="#3b7054"
+				bind:value={accent}
+				aria-invalid={invalidColor}
+				aria-describedby={invalidColor
+					? 'docs-flavor-accent-hint docs-flavor-accent-error'
+					: 'docs-flavor-accent-hint'}
+			/>
+			<FieldDescription id="docs-flavor-accent-hint"
+				>use #rrggbb. the foreground switches to black or white based on the accent color.</FieldDescription
+			>
+			{#if invalidColor}<p id="docs-flavor-accent-error" class="field__error" role="alert">
+					Enter six hexadecimal digits after #.
+				</p>{/if}
+		</Field>
+		<div class="loaf-actions">
+			<button type="button" onclick={close}>cancel</button>
+			<button type="submit" class="loaf-primary">add and apply flavor</button>
+		</div>
+	</form>
+</SmallDialogView>
 
 <style>
 	.flavor-workshop {
@@ -186,33 +198,33 @@ Direct dialog views mount a native modal when rendered. Show the component condi
 </style>
 ```
 
-Children replace `bodyText`, rather than appearing below it. A `footer` snippet replaces the default `buttons` row and receives the close function. Custom form buttons can live inside the form, which keeps normal submit behavior and validation under your control.
+children replace `bodyText`, rather than appearing below it. a `footer` snippet replaces the default `buttons` row and receives the close function. custom form buttons can live inside the form, which keeps normal submit behavior and validation under your control.
 
-This copyable form assumes the root setup has registered and selected a base flavor. It keeps new definitions in memory and validates before closing. It doesn't save definitions across refreshes; the [flavor guide's persistence section](/docs/foundations/flavors/#persistence-is-a-separate-decision) explains that separate app responsibility.
+this copyable form assumes the root setup has registered and selected a base flavor. it keeps new definitions in memory and validates before closing. it doesn't save definitions across refreshes; the [flavor guide's persistence section](/docs/foundations/flavors/#persistence-is-a-separate-decision) explains that separate app responsibility.
 
-## Offer a choice
+## offer a choice
 
-Picker dialogs take `items` and `onSelect`. Items can include text, a media URL, a thumbnail, an icon URL, or a Svelte Icon component. Your callback receives the selected item.
+picker dialogs take `items` and `onSelect`. items can include text, a media url, a thumbnail, an icon url, or a svelte icon component. your callback receives the selected item.
 
 ```ts
 import { createDialog } from '@ciabi/loafkit-ui';
 
 createDialog({
 	id: 'reading-priority', type: 'picker', title: 'When will you read it?',
-	items: [{ text: 'This week' }, { text: 'Whenever I have time' }],
-	onSelect: (item) => console.log(item.text),
-	buttons: [{ text: 'Done', main: true }]
+	items: [{ label: 'this week' }, { label: 'whenever i have time' }],
+	onSelect: (item) => console.log(item.label),
+	buttons: [{ label: 'done', main: true }]
 });
 ```
 
-For custom item markup use PickerDialogView and its `itemContent(item, index)` snippet. The gallery has working picker examples, including app-owned artwork.
+for custom item markup use PickerDialogView and its `itemContent(item, index)` snippet. the gallery has working picker examples, including app-owned artwork.
 
-## Keep dismissal predictable
+## keep dismissal predictable
 
-Provide a title, or `ariaLabel` when the dialog has no visible title. Give each dialog a unique `id`. Escape and backdrop dismissal are enabled by default through `dismissable`; if you disable dismissal, provide an obvious way to finish or cancel.
+provide a title, or `aria-label`` when the dialog has no visible title. Give each dialog a unique `id`. Escape and backdrop dismissal are enabled by default through `dismissible`; if you disable dismissal, provide an obvious way to finish or cancel.
 
-Test keyboard focus, Escape, and the return to the trigger. On phones the existing container positions dialogs near the bottom. Long forms still need sensible content size and scrolling, so don't use a dialog as a replacement for an entire settings page.
+test keyboard focus, escape, and the return to the trigger. on phones the existing container positions dialogs near the bottom. long forms still need sensible content size and scrolling, so don't use a dialog as a replacement for an entire settings page.
 
-## Full references
+## full references
 
-This page keeps the workflow. For complete APIs, use [DialogHolder](/docs/components/dialog-holder/), [DialogContainer](/docs/components/dialog-container/), [SmallDialogView](/docs/components/small-dialog-view/), [PickerDialogView](/docs/components/picker-dialog-view/) and the [shared state/configuration reference](/docs/foundations/dialog-api/). Picker selection doesn't automatically close the dialog, and its custom item's number is one-based.
+this page keeps the workflow. for complete apis, use [DialogHolder](/docs/components/dialog-holder/), [DialogContainer](/docs/components/dialog-container/), [SmallDialogView](/docs/components/small-dialog-view/), [PickerDialogView](/docs/components/picker-dialog-view/) and the [shared state/configuration reference](/docs/foundations/dialog-api/). picker selection doesn't automatically close the dialog, and its custom item's number is one-based.

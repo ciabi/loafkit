@@ -13,11 +13,15 @@
 	let {
 		items,
 		currentPath = '',
-		label = 'Section navigation'
+		label = 'Section navigation',
+		class: className = '',
+		style
 	}: {
 		items: SectionLink[];
 		currentPath?: string;
 		label?: string;
+		class?: string;
+		style?: string;
 	} = $props();
 	const normalize = (path: string) => path.replace(/\/$/, '') || '/';
 	const isCurrent = (href?: string) => !!href && normalize(href) === normalize(currentPath);
@@ -54,13 +58,14 @@
 	</ul>
 {/snippet}
 
-<nav class="sub-nav loaf-paragraph-text" aria-label={label}>
+<nav class="sub-nav loaf-paragraph-text {className}" {style} aria-label={label}>
 	{@render links(items)}
 </nav>
 
 <style>
 	.sub-nav {
 		font-size: 0.95rem;
+		overflow-x: hidden;
 		line-height: 1.4;
 	}
 	.sub-nav .sub-nav__list {
@@ -94,7 +99,7 @@
 	}
 	.sub-nav__link[aria-current='page'] {
 		background: var(--loaf-accent);
-		color: var(--loaf-text-on-accent);
+		color: var(--loaf-text-on-accent, var(--loaf-text));
 	}
 	.sub-nav__label,
 	.sub-nav__summary {
@@ -108,6 +113,7 @@
 		cursor: pointer;
 		list-style: none;
 	}
+
 	.sub-nav__summary::-webkit-details-marker {
 		display: none;
 	}
@@ -143,6 +149,14 @@
 	@media (hover: hover) {
 		.sub-nav__link:hover:not([aria-current]) {
 			background: var(--loaf-nav-hover-bg);
+		}
+	}
+	a:hover {
+		filter: none;
+	}
+	@supports (color: oklch(from white clamp(0, sign(0.7 - l), 1) 0 0 / 1)) {
+		.sub-nav__link[aria-current='page'] {
+			color: var(--loaf-text-on-accent, oklch(from var(--loaf-accent) clamp(0, sign(0.7 - l), 1) 0 0 / 1));
 		}
 	}
 </style>

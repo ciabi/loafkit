@@ -1,62 +1,62 @@
 ---
-target: Loafkit home and all Try it out examples
+target: loafkit home and all try it out examples
 total_score: 30
 max_score: 40
 na_heuristics: 
 p0_count: 0
 p1_count: 0
-target_identity: "file:C:\\Users\\legen\\Documents\\GitHub\\loaf-web-docs-fresh\\src\\routes\\+page.svelte"
+target_identity: "file:c:\\users\\legen\\documents\\github\\loaf-web-docs-fresh\\src\\routes\\+page.svelte"
 target_fingerprint: "sha256:9dd10e66bcf4ed7f3c4e81fa08c9452220d48ec38f87e48f9a17d0072d707df5"
-target_path: "C:\\Users\\legen\\Documents\\GitHub\\loaf-web-docs-fresh\\src\\routes\\+page.svelte"
-timestamp: 2026-10-24T04-13-40Z
+target_path: "c:\\users\\legen\\documents\\github\\loaf-web-docs-fresh\\src\\routes\\+page.svelte"
+timestamp: 2026-10-24t04-13-40z
 slug: src-routes-page-svelte
 ---
-⚠️ DEGRADED: single-context (user required one worker; assessments not independent).
+⚠️ degraded: single-context (user required one worker; assessments not independent).
 
-# Loafkit home and Try it out example quality
+# loafkit home and try it out example quality
 
-Reviewed src/routes/+page.svelte and all twelve concrete preview workflows. Preserve Loafkit's incumbent fonts, flavor tokens, rounded controls/surfaces and motion. Home persuades through working examples; preview is a tool.
+reviewed src/routes/+page.svelte and all twelve concrete preview workflows. preserve loafkit's incumbent fonts, flavor tokens, rounded controls/surfaces and motion. home persuades through working examples; preview is a tool.
 
-## Design specificity and overall impression
+## design specificity and overall impression
 
-The actual component compositions now cover developer tools, conversation, habits, kitchen, commerce, chat and reading/media without importing another product's palette or component language. Useful local state makes the demos more convincing than static placeholders. Native controls, explicit simulation boundaries and shared home/preview implementations are strengths. Biggest opportunity was turning loose content into recognizable domain structure and making state changes reliable.
+the actual component compositions now cover developer tools, conversation, habits, kitchen, commerce, chat and reading/media without importing another product's palette or component language. useful local state makes the demos more convincing than static placeholders. native controls, explicit simulation boundaries and shared home/preview implementations are strengths. biggest opportunity was turning loose content into recognizable domain structure and making state changes reliable.
 
-## Heuristic scores
+## heuristic scores
 
-| Heuristic | Score | Evidence / limit |
+| heuristic | score | evidence / limit |
 | --- | --- | --- |
-| Status | 3 | Local success/error/stream/drop status; scope explicit |
-| Real-world match | 3 | Actual kanban columns, plan Cards, ingredients and progress |
-| Control/freedom | 3 | Stop/reset/undo/back and native dialog dismissal |
-| Consistency | 3 | Existing Loafkit components/tokens throughout |
-| Prevention | 3 | Empty sends/invalid names/URL/quantity limits |
-| Recognition | 3 | Named workflows, visible plan features and actions |
-| Efficiency | 3 | Sample prompts/links, keyboard task moves, independent panes |
-| Minimal layout | 3 | Removed stretched empty composition areas; bounded chat only when active |
-| Recovery | 3 | Validation preserves input; undo/back and focus return |
-| Contextual help | 3 | Local simulation notes and concise field guidance |
-| Total | 30/40 | Good, representative coverage |
+| status | 3 | local success/error/stream/drop status; scope explicit |
+| real-world match | 3 | actual kanban columns, plan cards, ingredients and progress |
+| control/freedom | 3 | stop/reset/undo/back and native dialog dismissal |
+| consistency | 3 | existing loafkit components/tokens throughout |
+| prevention | 3 | empty sends/invalid names/url/quantity limits |
+| recognition | 3 | named workflows, visible plan features and actions |
+| efficiency | 3 | sample prompts/links, keyboard task moves, independent panes |
+| minimal layout | 3 | removed stretched empty composition areas; bounded chat only when active |
+| recovery | 3 | validation preserves input; undo/back and focus return |
+| contextual help | 3 | local simulation notes and concise field guidance |
+| total | 30/40 | good, representative coverage |
 
-## Priority findings and fixes
+## priority findings and fixes
 
-- P1 pricing lacked plan hierarchy: fixed with actual distinct Card containers, price/billing/features/actions and selected state.
-- P1 options could remain invisible during throttled fade: retained scale motion while starting at full opacity; verified seven registry options visibly render outside outer Card clipping.
-- P2 reply growth moved Stop: stable bounded message region only after a conversation starts; compact empty state preserved.
-- P2 stale saved feedback/lost move focus: dirty state resets and moved task control regains focus.
-- P2 rigid composer/oversized local gaps: local spacing, preview inset, input/Toggle sizing and chat/task composers corrected without changing docs typography/global Card defaults.
+- p1 pricing lacked plan hierarchy: fixed with actual distinct Card containers, price/billing/features/actions and selected state.
+- p1 options could remain invisible during throttled fade: retained scale motion while starting at full opacity; verified seven registry options visibly render outside outer Card clipping.
+- p2 reply growth moved stop: stable bounded message region only after a conversation starts; compact empty state preserved.
+- p2 stale saved feedback/lost move focus: dirty state resets and moved task control regains focus.
+- p2 rigid composer/oversized local gaps: local spacing, preview inset, input/Toggle sizing and chat/task composers corrected without changing docs typography/global Card defaults.
 
-Suggested workflow used: focused polish/harden within existing design. No new domains/features added in this pass.
+suggested workflow used: focused polish/harden within existing design. no new domains/features added in this pass.
 
-## Every-example disposition
+## every-example disposition
 
-AI: stream/stop/reset/settings/code; downloader: link/modes/paste/preferences/simulated result/error; kanban: elevated Cards/columns/drop feedback/move controls; habits: compact done/undo Cards; recipes: servings/ingredients/steps; commerce: plan Cards/cart/review; chat: channels/messages/appreciation; media: numbered selection/completion/filter; books: independent progress/shelves; reading: category/shelf action; account: labelled preferences/dirty/save state; projects: collection/create validation. All reviewed for density, familiar structure and feedback. No added decorative controls needed.
+ai: stream/stop/reset/settings/code; downloader: link/modes/paste/preferences/simulated result/error; kanban: elevated cards/columns/drop feedback/move controls; habits: compact done/undo cards; recipes: servings/ingredients/steps; commerce: plan cards/cart/review; chat: channels/messages/appreciation; media: numbered selection/completion/filter; books: independent progress/shelves; reading: category/shelf action; account: labelled preferences/dirty/save state; projects: collection/create validation. all reviewed for density, familiar structure and feedback. no added decorative controls needed.
 
-## Personas / cognitive and emotional load
+## personas / cognitive and emotional load
 
-Sam: verified keyboard moves/focus and dialog copy/dismiss/focus; physical pointer drag remains a verification gap. Casey: all twelve mobile views fit, actions first, settings reachable; inner preview scroll remains necessary for full workflows. Jordan: local/simulated scope, plan billing and validation outcomes explicit. Twelve workflow choices live behind one named selector; no new decision branches. State uncertainty was the emotional valley; immediate feedback and recovery paths address it.
+sam: verified keyboard moves/focus and dialog copy/dismiss/focus; physical pointer drag remains a verification gap. casey: all twelve mobile views fit, actions first, settings reachable; inner preview scroll remains necessary for full workflows. jordan: local/simulated scope, plan billing and validation outcomes explicit. twelve workflow choices live behind one named selector; no new decision branches. state uncertainty was the emotional valley; immediate feedback and recovery paths address it.
 
-## Detector and limits
+## detector and limits
 
-Saved final scan:17 advisory design-system-font-size documentation mismatches only. No palette/type changes solely to satisfy the detector. Background browser screenshots and measured bounds used; no visible live overlay claimed. No known P0/P1 implementation issue remains at reviewed scope, but native pointer dragging needs a human foreground check because Webcmd timed out both inside/outside the iframe. Native drag-event logic and actual keyboard equivalent passed. This is not an exhaustive accessibility or theme/browser matrix.
+saved final scan:17 advisory design-system-font-size documentation mismatches only. no palette/type changes solely to satisfy the detector. background browser screenshots and measured bounds used; no visible live overlay claimed. no known p0/p1 implementation issue remains at reviewed scope, but native pointer dragging needs a human foreground check because webcmd timed out both inside/outside the iframe. native drag-event logic and actual keyboard equivalent passed. this is not an exhaustive accessibility or theme/browser matrix.
 
-Questions skipped: user already authorized these fixes and requested completion, with no unresolved design decision.
+questions skipped: user already authorized these fixes and requested completion, with no unresolved design decision.

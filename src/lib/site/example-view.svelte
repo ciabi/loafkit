@@ -6,10 +6,8 @@
 	import RecipeKitchen from './recipe-kitchen.svelte';
 	import StudioShop from './studio-shop.svelte';
 	import TeamChat from './team-chat.svelte';
-	import MediaBrowser from './media-browser.svelte';
+	import AnimeManga from './animemanga.svelte';
 	import BookTracker from './book-tracker.svelte';
-	import ReadingRoom from './reading-room.svelte';
-	import AccountSettings from './account-settings.svelte';
 	import ProjectCollection from './project-collection.svelte';
 	let { example }: { example: string } = $props();
 </script>
@@ -21,8 +19,7 @@
 {:else if example === 'recipes'}<RecipeKitchen />
 {:else if example === 'shop'}<StudioShop />
 {:else if example === 'chat'}<TeamChat />
-{:else if example === 'media'}<MediaBrowser />
+{:else if example === 'media'}<AnimeManga />
 {:else if example === 'books'}<BookTracker />
-{:else if example === 'settings'}<AccountSettings />
 {:else if example === 'collection'}<ProjectCollection />
-{:else}<ReadingRoom />{/if}
+{:else}{/if}

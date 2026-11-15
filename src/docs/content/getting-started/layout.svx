@@ -53,17 +53,17 @@ Navbar is a direct child of Basket, alongside Loaf. Loaf detects a real sibling 
 		</div>
 	</Loaf>
 	<Navbar position="left-bottom">
-		<NavTab name="Saved" path="/" active />
-		<NavTab name="Settings" path="/settings/" />
+		<NavTab label="Saved" href="/" active />
+		<NavTab label="Settings" href="/settings/" />
 	</Navbar>
 </Basket>
 ```
 
-In a real SvelteKit layout, derive `active` from the current route and render your layout's `children` inside Loaf. Use <Link url="/docs/components/sub-nav/">SubNav</Link> for navigation within one section. It stays in normal document flow and doesn't ask Loaf to reserve another edge.
+In a real SvelteKit layout, derive `active` from the current route and render your layout's `children` inside Loaf. Use <Link href="/docs/components/sub-nav/">SubNav</Link> for navigation within one section. It stays in normal document flow and doesn't ask Loaf to reserve another edge.
 
 ## Wrap readable content
 
-Apply `loaf-paragraph-text` to substantial reading content: headings, paragraphs and lists. Heading dividers apply to direct children. Short UI titles, descriptions and forms use their component styles; Card owns its title divider. The existing `paragraph-text` name remains supported by the same rules. Don't compensate with a compressed line-height or a second set of heading styles.
+Apply `loaf-paragraph-text` to substantial reading content: headings, paragraphs and lists. Heading dividers apply to direct children. Short UI titles, descriptions and forms use their component styles; Card owns its title divider. Don't compensate with a compressed line-height or a second set of heading styles.
 
 ```svelte
 <div class="loaf-paragraph-text">
@@ -86,4 +86,4 @@ The shared readable line-height token is `--loaf-readable-line-height`, currentl
 
 Loaf's inner `#loaf` element scrolls, not the window. Sticky section navigation needs to live inside that scroll container. For app-controlled scroll resets, target the content scroller rather than assuming `window.scrollTo` will move the page.
 
-Test at a narrow width with the bottom Navbar visible. The end of the content should still be reachable, and safe-area spacing should come from the shell. The <Link url="/gallery/">gallery</Link> includes the existing responsive Navbar positions and the real shell toggle for regression checks.
+Test at a narrow width with the bottom Navbar visible. The end of the content should still be reachable, and safe-area spacing should come from the shell. The <Link href="/gallery/">gallery</Link> includes the existing responsive Navbar positions and the real shell toggle for regression checks.

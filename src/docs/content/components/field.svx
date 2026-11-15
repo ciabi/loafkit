@@ -1,6 +1,6 @@
 ---
 title: Field, FieldLabel and FieldDescription
-description: Group a control, its label, hints and app-owned errors without hiding their relationships.
+description: group a control, its label, hints and app-owned errors without hiding their relationships.
 order: 13
 section: forms-and-choices
 ---
@@ -13,16 +13,16 @@ section: forms-and-choices
 	import Input from '$lib/components/inputs-and-buttons/Input.svelte';
 </script>
 
-# Field, FieldLabel and FieldDescription
+# field, FieldLabel and FieldDescription
 
-Field is a vertical layout for a labelled control. It does not create a form, assign IDs or validate. Prefer this composition over [FormField](/docs/components/form-field/) when you need explicit hint/error relationships or a control other than Input.
+field is a vertical layout for a labelled control. it does not create a form, assign ids or validate. prefer this composition over [FormField](/docs/components/form-field/) when you need explicit hint/error relationships or a control other than Input.
 
-## A project address
+## a project address
 
 <Field>
-	<FieldLabel htmlFor="docs-field-url">Project URL</FieldLabel>
-	<Input id="docs-field-url" type="url" placeholder="https://example.com" ariaDescribedBy="docs-field-hint" />
-	<FieldDescription id="docs-field-hint">Use the project's public address.</FieldDescription>
+	<FieldLabel htmlFor="docs-field-url">project url</FieldLabel>
+	<Input id="docs-field-url" type="url" placeholder="https://example.com" aria-describedby="docs-field-hint" />
+	<FieldDescription id="docs-field-hint">use the project's public address.</FieldDescription>
 </Field>
 
 ```svelte
@@ -31,71 +31,71 @@ Field is a vertical layout for a labelled control. It does not create a form, as
 </script>
 
 <Field>
-	<FieldLabel htmlFor="docs-field-url">Project URL</FieldLabel>
-	<Input id="docs-field-url" placeholder="https://example.com" type="url" ariaDescribedBy="docs-field-hint" />
-	<FieldDescription id="docs-field-hint">Use the project's public address.</FieldDescription>
+	<FieldLabel htmlFor="docs-field-url">project url</FieldLabel>
+	<Input id="docs-field-url" placeholder="https://example.com" type="url" aria-describedby="docs-field-hint" />
+	<FieldDescription id="docs-field-hint">use the project's public address.</FieldDescription>
 </Field>
 ```
 
-## API
+## api
 
-`children: Snippet` is required. `class?: string` defaults to `''` and is appended to the wrapper div. These are the only props; no state, events or native attributes are forwarded. The layout has a 0.5rem gap. Descendant `.field__error` elements receive the shared error color and small text treatment.
+`children: Snippet` is required. `class?: string` defaults to `''` and is appended to the wrapper div. these are the only props; no state, events or native attributes are forwarded. the layout has a 0.5rem gap. descendant `.field__error` elements receive the shared error color and small text treatment.
 
-## Validation and semantics
+## validation and semantics
 
-Add your own `<p class="field__error" id="url-error">…</p>` and include its ID in the control's described-by prop. Set the control's own invalid state; Field has no `invalid` prop. Use `role="alert"` for a newly presented error when appropriate. The complete [Input workflow](/docs/components/input/) demonstrates submission and conditional errors.
+add your own `<p class="field__error" id="url-error">…</p>` and include its id in the control's described-by prop. set the control's own invalid state; field has no `invalid` prop. use `role="alert"` for a newly presented error when appropriate. the complete [Input workflow](/docs/components/input/) demonstrates submission and conditional errors.
 
-## Choose the pieces
+## choose the pieces
 
-[FieldLabel](/docs/components/field/#fieldlabel) names the control. [FieldDescription](/docs/components/field/#fielddescription) supplies supporting text. Neither is connected automatically. Field is a div, not a fieldset: use native `fieldset` and `legend` when several controls need a semantic group. It adds no keyboard behavior.
+[FieldLabel](/docs/components/field/#fieldlabel) names the control. [FieldDescription](/docs/components/field/#fielddescription) supplies supporting text. neither is connected automatically. field is a div, not a fieldset: use native `fieldset` and `legend` when several controls need a semantic group. it adds no keyboard behavior.
 
 ## FieldLabel
 
-Use FieldLabel for a control's visible name. Unlike [FieldDescription](/docs/components/field/#fielddescription), a label says what the control is, rather than explaining how to fill it in.
+use FieldLabel for a control's visible name. unlike [FieldDescription](/docs/components/field/#fielddescription), a label says what the control is, rather than explaining how to fill it in.
 
-### Label a control
+### label a control
 
-<FieldLabel htmlFor="docs-label-name">Project name</FieldLabel>
-<Input id="docs-label-name" placeholder="Reading room" />
+<FieldLabel htmlFor="docs-label-name">project name</FieldLabel>
+<Input id="docs-label-name" placeholder="reading room" />
 
 ```svelte
 <script>
 	import { FieldLabel, Input } from '@ciabi/loafkit-ui';
 </script>
 
-<FieldLabel htmlFor="docs-label-name">Project name</FieldLabel>
-<Input id="docs-label-name" placeholder="Reading room" />
+<FieldLabel htmlFor="docs-label-name">project name</FieldLabel>
+<Input id="docs-label-name" placeholder="reading room" />
 ```
 
-### FieldLabel API
+### FieldLabel api
 
-| Prop | Type | Default / behavior |
+| prop | type | default / behavior |
 | --- | --- | --- |
-| children | Snippet | Required visible label content |
-| htmlFor | string | Optional; truthy value renders a native label with `for` |
-| id | string | Optional ID on label/span |
+| children | snippet | required visible label content |
+| htmlfor | string | optional; truthy value renders a native label with `for` |
+| id | string | optional id on label/span |
 | class | string | `''`; additional classes |
 
-No bindings or callbacks are added. With `htmlFor`, clicking the label focuses its associated native labelable control. Match its value to a unique control ID, not the ID of an outer Field.
+no bindings or callbacks are added. with `htmlFor`, clicking the label focuses its associated native labelable control. match its value to a unique control id, not the id of an outer field.
 
-### Label a group
+### label a group
 
-Without `htmlFor`, the component renders a span. Give that span an `id`, then pass it as `ariaLabelledBy` to [Switcher](/docs/components/switcher/). The span alone does not associate itself with anything. Use a native legend inside fieldset for a native multi-control group.
+without `htmlFor`, the component renders a span. give that span an `id`, then pass it as `aria-labelledby` to [Switcher](/docs/components/switcher/). the span alone does not associate itself with anything. use a native legend inside fieldset for a native multi-control group.
 
-### Limitations
+### limitations
 
-FieldLabel doesn't append a required marker, hide content, generate IDs or forward arbitrary attributes. Add necessary visible wording in its children. A placeholder is not a label; keep the label present while someone types. For layout and a complete hint/error composition, see [Field](/docs/components/field/).
+FieldLabel doesn't append a required marker, hide content, generate ids or forward arbitrary attributes. add necessary visible wording in its children. a placeholder is not a label; keep the label present while someone types. for layout and a complete hint/error composition, see [field](/docs/components/field/).
 
 ## FieldDescription
 
-FieldDescription renders supporting text as a muted paragraph. Use it for a useful constraint or explanation. Use [FieldLabel](/docs/components/field/#fieldlabel) for the control's name and `.field__error` for a validation error.
+FieldDescription renders supporting text as a muted paragraph. use it for a useful constraint or explanation. use [FieldLabel](/docs/components/field/#fieldlabel) for the control's name and `.field__error` for a validation error.
 
-### Explain the name limit
+### explain the name limit
 
 <Field>
-	<FieldLabel htmlFor="docs-description-name">Project name</FieldLabel>
-	<Input placeholder="" id="docs-description-name" maxLength={80} ariaDescribedBy="docs-description-hint" />
-	<FieldDescription id="docs-description-hint">Keep it under 80 characters so it fits in your list.</FieldDescription>
+	<FieldLabel htmlFor="docs-description-name">project name</FieldLabel>
+	<Input placeholder="" id="docs-description-name" maxLength={80} aria-describedby="docs-description-hint" />
+	<FieldDescription id="docs-description-hint">keep it under 80 characters so it fits in your list.</FieldDescription>
 </Field>
 
 ```svelte
@@ -104,20 +104,20 @@ FieldDescription renders supporting text as a muted paragraph. Use it for a usef
 </script>
 
 <Field>
-	<FieldLabel htmlFor="docs-description-name">Project name</FieldLabel>
-	<Input placeholder="" id="docs-description-name" maxLength={80} ariaDescribedBy="docs-description-hint" />
-	<FieldDescription id="docs-description-hint">Keep it under 80 characters so it fits in your list.</FieldDescription>
+	<FieldLabel htmlFor="docs-description-name">project name</FieldLabel>
+	<Input placeholder="" id="docs-description-name" maxLength={80} aria-describedby="docs-description-hint" />
+	<FieldDescription id="docs-description-hint">keep it under 80 characters so it fits in your list.</FieldDescription>
 </Field>
 ```
 
-### FieldDescription API
+### FieldDescription api
 
-`children: Snippet` is required. `id?: string` sets the paragraph's ID. `class?: string` defaults to `''`. No other attributes, callbacks or bindings are supported. The component supplies its own `field__description` class, muted color and small text.
+`children: Snippet` is required. `id?: string` sets the paragraph's id. `class?: string` defaults to `''`. no other attributes, callbacks or bindings are supported. the component supplies its own `field__description` class, muted color and small text.
 
-### Associate the hint
+### associate the hint
 
-The control must reference the description's ID. Input, Selector and Toggle expose `ariaDescribedBy`; native inputs use `aria-describedby`. Space-separated IDs can combine a persistent hint and a current error. IDs must be unique when the same form appears more than once.
+the control must reference the description's id. Input, Selector and Toggle expose `aria-describedby`; native inputs use `aria-describedby`. space-separated ids can combine a persistent hint and a current error. ids must be unique when the same form appears more than once.
 
-### Keep instructions available
+### keep instructions available
 
-The paragraph has no live-region behavior. Keep guidance visible before interaction, and announce newly added validation messages separately when needed. It doesn't enforce constraints: the `maxLength` in the example belongs to Input. [Input and field composition](/docs/components/input/) shows app-owned validation.
+the paragraph has no live-region behavior. keep guidance visible before interaction, and announce newly added validation messages separately when needed. it doesn't enforce constraints: the `maxLength` in the example belongs to Input. [Input and field composition](/docs/components/input/) shows app-owned validation.

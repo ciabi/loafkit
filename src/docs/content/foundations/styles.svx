@@ -27,16 +27,16 @@ Choose app.css or the individual pieces. The reset hides body overflow and assum
 ## Reading content
 
 <div class="loaf-paragraph-text">
-	<p class="giantahhparagraph">Keep useful projects close.</p>
-	<p>Normal reading text keeps the shared line height. <span class="gray">This is secondary context.</span></p>
-	<p class="subtext">Last updated in this demo just now.</p>
+	<p class="loaf-giantahhparagraph">Keep useful projects close.</p>
+	<p>Normal reading text keeps the shared line height. <span class="loaf-gray">This is secondary context.</span></p>
+	<p class="loaf-subtext">Last updated in this demo just now.</p>
 </div>
 
 ```svelte
 <div class="loaf-paragraph-text">
-	<p class="giantahhparagraph">Keep useful projects close.</p>
-	<p>Normal reading text keeps the shared line height. <span class="gray">This is secondary context.</span></p>
-	<p class="subtext">Last updated in this demo just now.</p>
+	<p class="loaf-giantahhparagraph">Keep useful projects close.</p>
+	<p>Normal reading text keeps the shared line height. <span class="loaf-gray">This is secondary context.</span></p>
+	<p class="loaf-subtext">Last updated in this demo just now.</p>
 </div>
 ```
 
@@ -46,17 +46,17 @@ Choose app.css or the individual pieces. The reset hides body overflow and assum
 
 | Class | Behavior / use |
 | --- | --- |
-| two-column | Flex row with 1rem gap; column with 0.5rem gap at 600px and below |
-| two-column direct child img | 50% width/height, then full-width auto-height on narrow screens |
-| full-width on img | 100% width and auto height |
-| actions | Flex row, 0.9375rem gap; column and 0.625rem gap at 37.5rem and below |
-| divider | Muted 1px-style divider, 70% width and vertical margins |
-| hidden | `display: none !important`; removed from layout and accessibility tree |
-| contact-container | Column arrangement with small text and centered direct subtext |
-| icon | Shared object-fit/flex-shrink treatment; not an icon loader |
+| loaf-two-column | Flex row with 1rem gap; column with 0.5rem gap at 600px and below |
+| loaf-two-column direct child img | 50% width/height, then loaf-full-width auto-height on narrow screens |
+| loaf-full-width on img | 100% width and auto height |
+| loaf-actions | Flex row, 0.9375rem gap; column and 0.625rem gap at 37.5rem and below |
+| Native `<hr>` | Muted divider with 70% width and vertical margins. Default or `class="loaf-small"` is 1px thick; `class="loaf-medium"` is 2px and `class="loaf-large"` is 3px. Add `loaf-full` for 100% width. |
+| loaf-hidden | `display: none !important`; removed from layout and accessibility tree |
+| loaf-contact-container | Column arrangement with small text and centered direct subtext |
+| loaf-icon | Shared object-fit/flex-shrink treatment; not an icon loader |
 
-There is no visually-hidden/screen-reader-only utility. Don't use hidden for an accessible label that must remain available. The stylesheet also contains `.paragraph-text.about` rules for existing about-page sections; those are narrow legacy layout selectors, not a configurable page system.
+There is no visually-hidden/screen-reader-only utility. Don't use loaf-hidden for an accessible label that must remain available. The stylesheet also contains `.loaf-paragraph-text.loaf-about` rules for existing loaf-about page sections; those are narrow legacy layout selectors, not a configurable page system.
 
 ## Buttons and tokens
 
-Native buttons and `.button` anchors share global styling; [buttons](/docs/foundations/buttons/) lists every treatment and disabled/active behavior. `.disabled` and `.button--disabled` only change appearance; native disabled is what prevents an action. Use [tokens](/docs/foundations/tokens/) to adjust shared colors, radius and spacing. Utility classes create no state, persistence, events or keyboard behavior by themselves.
+Native buttons and `.loaf-button` anchors share global styling; [buttons](/docs/foundations/buttons/) lists every treatment and loaf-disabled/loaf-active behavior. `.loaf-disabled` only change appearance; native disabled is what prevents an action. Use [tokens](/docs/foundations/tokens/) to adjust shared colors, radius and spacing. Utility classes create no state, persistence, events or keyboard behavior by themselves.

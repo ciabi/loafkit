@@ -5,51 +5,100 @@
 
 	interface SelectOption {
 		value: string;
-		text: string;
+		label: string;
 	}
 
 	interface Props {
 		options?: SelectOption[];
-		title?: string;
-		locked?: boolean;
-		full?: boolean;
+		label?: string;
+		disabled?: boolean;
+		fullWidth?: boolean;
 		selected?: string;
-		onSelect?: (value: string) => void;
+		onValueChange?: (value: string) => void;
 		id?: string;
-		ariaLabel?: string;
-		ariaDescribedBy?: string;
+		'aria-label'?: string;
+		'aria-describedby'?: string;
 		invalid?: boolean;
+		class?: string;
+		style?: string;
 	}
 
 	let {
 		options = [],
-		title = '',
-		locked = false,
-		full = true,
+		label = '',
+		disabled = false,
+		fullWidth = true,
 		selected = $bindable(''),
-		onSelect,
+		onValueChange,
 		id,
-		ariaLabel,
-		ariaDescribedBy,
-		invalid = false
+		'aria-label': ariaLabel,
+		'aria-describedby': ariaDescribedBy,
+		invalid = false,
+		class: className = '',
+		style
 	}: Props = $props();
 
 	let isOpen = $state(false);
 	const uniqueId = $props.id();
 	const listboxId = `${uniqueId}-listbox`;
 	let opensUpward = $state(false);
+	let menuMaxHeight = $state(250);
 	let selectorWrapper = $state<HTMLDivElement>();
 	let optionsMenu = $state<HTMLUListElement>();
+	let trigger: HTMLButtonElement;
+	let activeIndex = $state(0);
+
+	function closeMenu(restoreFocus = false) {
+		isOpen = false;
+		if (restoreFocus) trigger?.focus();
+	}
+	async function openMenu(index = options.findIndex((option) => option.value === selected)) {
+		if (disabled || !options.length) return;
+		activeIndex = Math.max(0, index);
+		isOpen = true;
+		await tick();
+		updateMenuDirection();
+		focusOption();
+	}
+	function focusOption() {
+		optionsMenu?.querySelectorAll<HTMLButtonElement>('[role="option"]')[activeIndex]?.focus();
+	}
+	function handleKey(event: KeyboardEvent) {
+		if (event.key === 'Escape' && isOpen) {
+			event.preventDefault();
+			event.stopPropagation();
+			closeMenu(true);
+		} else if (!isOpen && ['Enter', ' '].includes(event.key)) {
+			event.preventDefault();
+			void openMenu();
+		} else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+			event.preventDefault();
+			if (!isOpen) {
+				void openMenu(
+					event.key === 'Home'
+						? 0
+						: event.key === 'ArrowUp' || event.key === 'End'
+							? options.length - 1
+							: undefined
+				);
+				return;
+			}
+			activeIndex =
+				event.key === 'Home'
+					? 0
+					: event.key === 'End'
+						? options.length - 1
+						: (activeIndex + (event.key === 'ArrowDown' ? 1 : -1) + options.length) %
+							options.length;
+			focusOption();
+		} else if (event.key === 'Tab') closeMenu();
+	}
 
 	async function toggleMenu() {
-		if (locked) return;
+		if (disabled) return;
 
-		isOpen = !isOpen;
-
-		if (isOpen) {
-			await tick();
-			updateMenuDirection();
-		}
+		if (isOpen) closeMenu(true);
+		else await openMenu();
 	}
 
 	function updateMenuDirection() {
@@ -57,41 +106,61 @@
 
 		const wrapperRect = selectorWrapper.getBoundingClientRect();
 		const gap = 6;
-		const spaceBelow = window.innerHeight - wrapperRect.bottom - gap;
-		const spaceAbove = wrapperRect.top - gap;
+		let clipTop = 0;
+		let clipBottom = window.innerHeight;
+		for (let ancestor = selectorWrapper.parentElement; ancestor; ancestor = ancestor.parentElement) {
+			const overflowY = getComputedStyle(ancestor).overflowY;
+			if (!['auto', 'scroll', 'hidden', 'clip'].includes(overflowY)) continue;
+			const rect = ancestor.getBoundingClientRect();
+			const top = rect.top + ancestor.clientTop;
+			clipTop = Math.max(clipTop, top);
+			clipBottom = Math.min(clipBottom, top + ancestor.clientHeight);
+		}
 
-		opensUpward = spaceBelow < optionsMenu.offsetHeight && spaceAbove > spaceBelow;
+		const spaceBelow = Math.max(0, clipBottom - wrapperRect.bottom - gap);
+		const spaceAbove = Math.max(0, wrapperRect.top - clipTop - gap);
+		const naturalHeight = Math.min(optionsMenu.scrollHeight, 250);
+		opensUpward = spaceBelow < naturalHeight && spaceAbove > spaceBelow;
+		const availableSpace = opensUpward ? spaceAbove : spaceBelow;
+		menuMaxHeight = Math.max(0, Math.min(250, availableSpace));
 	}
 
 	function handleSelection(value: string) {
 		selected = value;
-		isOpen = false;
-		if (onSelect) onSelect(value);
+		closeMenu(true);
+		onValueChange?.(value);
 	}
 
 	$effect(() => {
 		if (!isOpen) return;
 
 		const handleViewportChange = () => updateMenuDirection();
+		const dismiss = (event: PointerEvent) => {
+			if (!selectorWrapper?.contains(event.target as Node)) closeMenu();
+		};
+		document.addEventListener('pointerdown', dismiss);
 		window.addEventListener('resize', handleViewportChange);
 		window.addEventListener('scroll', handleViewportChange, true);
 
 		return () => {
+			document.removeEventListener('pointerdown', dismiss);
 			window.removeEventListener('resize', handleViewportChange);
 			window.removeEventListener('scroll', handleViewportChange, true);
 		};
 	});
 
-	let currentLabel = $derived(options.find((opt) => opt.value === selected)?.text || 'Select...');
+	let currentLabel = $derived(options.find((opt) => opt.value === selected)?.label || 'Select...');
 </script>
 
-<div bind:this={selectorWrapper} class="selector-wrapper" class:full>
+<div bind:this={selectorWrapper} class="selector-wrapper {className}" class:full={fullWidth} {style}>
 	<button
+		bind:this={trigger}
+		onkeydown={handleKey}
 		{id}
 		type="button"
 		class="selector-button"
-		class:locked
-		disabled={locked}
+		class:locked={disabled}
+		disabled={disabled}
 		aria-label={ariaLabel}
 		aria-describedby={ariaDescribedBy}
 		data-invalid={invalid || undefined}
@@ -100,8 +169,8 @@
 		aria-controls={isOpen ? listboxId : undefined}
 		onclick={toggleMenu}
 	>
-		{#if title}
-			<h4 class="selector-title">{title}</h4>
+		{#if label}
+			<h4 class="selector-title">{label}</h4>
 		{/if}
 		<div class="value-wrapper">
 			<span class="current-value">{currentLabel}</span>
@@ -116,8 +185,10 @@
 			id={listboxId}
 			bind:this={optionsMenu}
 			class={opensUpward ? 'options-menu options-menu--open-up' : 'options-menu'}
+			style:max-height={`${menuMaxHeight}px`}
 			role="listbox"
-			transition:scale={{ duration: 160, start: 0.96, opacity: 1 }}
+			aria-label={ariaLabel || label || 'options'}
+			transition:scale={{ duration: 160, start: 0.96 }}
 		>
 			{#each options as option (option.value)}
 				<li role="none">
@@ -125,10 +196,12 @@
 						type="button"
 						class="menu-item"
 						role="option"
+						tabindex={-1}
+						onkeydown={handleKey}
 						aria-selected={selected === option.value}
 						onclick={() => handleSelection(option.value)}
 					>
-						{option.text}
+						{option.label}
 					</button>
 				</li>
 			{/each}
@@ -146,7 +219,7 @@
 
 	.selector-button,
 	.options-menu {
-		background: var(--loaf-button-default);
+		background: var(--loaf-button-default-background);
 		border: var(--loaf-button-stroke) solid 0.0625rem;
 		border-radius: var(--loaf-radius-md);
 		padding: var(--loaf-switcher-padding);
@@ -166,7 +239,7 @@
 
 	.selector-button {
 		width: 100%;
-		min-width: 12rem;
+		min-width: 0;
 		height: 2.5rem;
 		display: flex;
 		align-items: center;
@@ -229,7 +302,7 @@
 	}
 
 	.selector-title + .value-wrapper {
-		margin-left: calc(var(--loaf-padding-md) / 3);
+		margin-left: calc(var(--loaf-spacing-md) / 3);
 	}
 
 	.options-menu {
@@ -237,8 +310,10 @@
 		top: calc(100% + 0.375rem);
 		left: 0;
 		width: 100%;
+		box-sizing: border-box;
 		max-height: 15.625rem;
 		overflow-y: auto;
+		overscroll-behavior: contain;
 		list-style: none;
 		margin: 0;
 		z-index: 100;
@@ -271,7 +346,9 @@
 	}
 	.menu-item[aria-selected='true'] {
 		background: var(--loaf-accent);
-		color: var(--loaf-text-on-accent, contrast-color(var(--loaf-accent)));
-		pointer-events: none;
+		color: var(--loaf-text-on-accent, var(--loaf-text));
+	}
+	@supports (color: oklch(from white clamp(0, sign(0.7 - l), 1) 0 0 / 1)) {
+		.menu-item[aria-selected='true'] { color: var(--loaf-text-on-accent, oklch(from var(--loaf-accent) clamp(0, sign(0.7 - l), 1) 0 0 / 1)); }
 	}
 </style>

@@ -25,11 +25,13 @@ Prefer meaningful visible labels over icon-only actions. Contact's icon must sup
 | --- | --- |
 | Input | Native input/textarea keyboard behavior for chosen type |
 | Toggle, Switcher children | Native button Tab, Enter and Space; no automatic radio-group navigation |
-| Selector | Trigger/options are buttons; no arrow keys, typeahead, Escape or outside-click dismissal |
+| Selector | Arrow keys and Home/End open or move through options; Enter/Space selects; Escape returns focus; Tab/outside pointer dismiss. No typeahead or native form value. |
 | Carousel | Native item/scroll buttons; no announced selected state or keyboard selection model |
 | Navbar/NavTab | Links with tab roles; no roving focus, arrow-key tabs or tab panels |
 | SubNav | Native links and details/summary disclosure |
-| Popover/FlavorPicker | Closed contents inert; no automatic focus move/trap/return or Escape dismissal |
+| Popover | Closed contents are inert. Escape dismisses and returns focus to the trigger; outside pointer dismisses without moving focus off the pressed target. No focus move on open or focus trap. |
+| FlavorPicker | Inherits Popover Escape/outside dismissal; Escape returns focus to its trigger. Selection updates the flavor but doesn't move focus into or out of the picker. |
+| ColorPicker | Opening focuses HEX. The plane uses arrow keys for saturation/brightness and Shift for larger steps; Home/End set saturation limits. Hue uses a range input; the format menu uses Selector. Invalid drafts keep the last valid color submitted. |
 | Dialog views | Native showModal focus containment; Escape/backdrop only when dismissable |
 
 These are selection criteria, not promised future behavior. Use native controls when their built-in keyboard/form support is required. See each reference for exact API names rather than applying arbitrary native attributes to components that don't forward them.

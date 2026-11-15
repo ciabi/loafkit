@@ -1,10 +1,13 @@
 <script lang="ts">
 	import './examples.css';
+	import DownloadIcon from '@iconify-svelte/hugeicons/download-01';
+	import PasteIcon from '@iconify-svelte/hugeicons/clipboard-paste';
 	import Input from '../components/inputs-and-buttons/Input.svelte';
 	import Selector from '../components/inputs-and-buttons/Selector.svelte';
 	import Switcher from '../components/inputs-and-buttons/Switcher.svelte';
 	import Toggle from '../components/inputs-and-buttons/Toggle.svelte';
 	import Emoticon from '../components/misc/Emoticon.svelte';
+
 	let { compact = false } = $props<{ compact?: boolean }>();
 	let url = $state('');
 	let mode = $state('auto');
@@ -13,8 +16,9 @@
 	let format = $state('mp3');
 	let metadata = $state(true);
 	let error = $state('');
-	let status = $state('Simulated downloads only. No links are fetched and no files are saved.');
+	let status = $state('');
 	let queue = $state<{ id: number; host: string; mode: string; quality: string }[]>([]);
+
 	function simulate() {
 		error = '';
 		try {
@@ -23,24 +27,24 @@
 			queue = [
 				{
 					id: Date.now(),
-					host: parsed.hostname,
+					host: parsed.hostname.toLowerCase(),
 					mode,
 					quality: mode === 'audio' ? format : `${quality}p`
 				},
 				...queue
 			];
-			status = `Demo ready: ${mode} from ${parsed.hostname}. No download occurred.`;
+			status = `demo ready: ${mode} from ${parsed.hostname.toLowerCase()}. no download occurred.`;
 		} catch {
-			error = 'Enter a complete http or https link to simulate a download.';
+			error = 'enter a complete http or https link to simulate a download.';
 		}
 	}
-	async function paste(download = false) {
+
+	async function paste() {
 		try {
 			url = await navigator.clipboard.readText();
 			error = '';
-			if (download) simulate();
 		} catch {
-			error = 'Clipboard access is unavailable. Paste a link into the field yourself.';
+			error = 'clipboard access is unavailable. paste a link into the field yourself.';
 		}
 	}
 </script>
@@ -48,13 +52,12 @@
 <section
 	class="workflow downloader"
 	class:downloader--compact={compact}
-	aria-label="Simulated media downloader"
+	aria-label="simulated media downloader"
 >
 	<div class="workflow__heading">
-		<h2>Save a little something</h2>
-		<Switcher ariaLabel="Downloader section"
+		<Switcher aria-label="downloader section"
 			>{#each ['save', 'settings', 'about'] as item (item)}<button
-					class:active={tab === item}
+					class:loaf-active={tab === item}
 					aria-pressed={tab === item}
 					onclick={() => (tab = item)}>{item}</button
 				>{/each}</Switcher
@@ -62,8 +65,8 @@
 	</div>
 	{#if tab === 'save'}
 		<div class="downloader__center">
-			<Emoticon emotion="happy" size="small" alt="Ready for a link" />
-			<p>One link. Your preferred format.</p>
+			<Emoticon emotion="happy" size="small" alt="ready for a link" />
+			<p class="loaf-subtext"> video downloader example. a tribute to <a href="https://cobalt.tools/">cobalt.tools</a>, which inspired loafkit</p>
 		</div>
 		<form
 			class="downloader__form"
@@ -73,43 +76,44 @@
 			}}
 		>
 			<Input
-				min_width="0"
+				minWidth="0"
 				id="download-url"
-				placeholder="Paste the link here"
-				ariaLabel="Media link"
+				placeholder="paste the link here"
+				aria-label="media link"
 				bind:value={url}
-				ariaInvalid={!!error}
-				ariaDescribedBy="download-error"
-			/><button class="button--primary" aria-label="Simulate download" disabled={!url.trim()}
-				>Save</button
+				aria-invalid={!!error}
+				aria-describedby="download-error"
+			/><button class="loaf-primary" aria-label="simulate download" disabled={!url.trim()}
+				><DownloadIcon width="1.25rem" height="1.25rem" aria-hidden="true" />start</button
 			>
 		</form>
 		{#if error}<p id="download-error" role="alert">{error}</p>{/if}
-		<Switcher ariaLabel="Download mode"
-			>{#each ['auto', 'audio', 'mute'] as item (item)}<button
-					class:active={mode === item}
-					aria-pressed={mode === item}
-					onclick={() => (mode = item)}>{item}</button
-				>{/each}</Switcher
-		>
+
 		<div class="workflow__actions">
-			<button onclick={() => paste()}>Paste</button><button onclick={() => paste(true)}
-				>Paste and simulate</button
+			<Switcher aria-label="download mode"
+				>{#each ['auto', 'audio', 'mute'] as item (item)}<button
+						class:loaf-active={mode === item}
+						aria-pressed={mode === item}
+						onclick={() => (mode = item)}>{item}</button
+					>{/each}</Switcher
+			>
+			<button onclick={() => paste()}
+				><PasteIcon width="1.25rem" height="1.25rem" aria-hidden="true" />paste</button
 			><button
 				onclick={() => {
 					url = 'https://example.com/media/01';
 					error = '';
-				}}>Use sample link</button
+				}}>use example url</button
 			>
 		</div>
 		{#if queue.length}<div class="downloader__queue">
 				<div class="workflow__row">
-					<h3>Demo results</h3>
+					<h3>demo results</h3>
 					<button
 						onclick={() => {
 							queue = [];
-							status = 'Demo results cleared.';
-						}}>Clear</button
+							status = 'demo results cleared.';
+						}}>clear</button
 					>
 				</div>
 				{#each queue.slice(0, compact ? 2 : 6) as item (item.id)}<div
@@ -122,53 +126,54 @@
 						<button
 							onclick={() => {
 								queue = queue.filter((result) => result.id !== item.id);
-								status = 'Demo result removed.';
-							}}>Remove</button
+								status = 'demo result removed.';
+							}}>remove</button
 						>
 					</div>{/each}
 			</div>{/if}
 	{:else if tab === 'settings'}
 		<Selector
 			id="download-quality"
-			title="Video quality"
-			ariaLabel="Video quality"
+			label="video quality"
+			aria-label="video quality"
 			selected={quality}
-			options={['720', '1080', '2160'].map((value) => ({ value, text: `${value}p` }))}
-			onSelect={(value) => (quality = value)}
+			options={['720', '1080', '2160'].map((value) => ({ value, label: `${value}p` }))}
+			onValueChange={(value) => (quality = value)}
 		/>
 		<Selector
 			id="download-format"
-			title="Audio format"
-			ariaLabel="Audio format"
+			label="audio format"
+			aria-label="audio format"
 			selected={format}
-			options={['mp3', 'opus', 'wav'].map((value) => ({ value, text: value }))}
-			onSelect={(value) => (format = value)}
+			options={['mp3', 'opus', 'wav'].map((value) => ({ value, label: value }))}
+			onValueChange={(value) => (format = value)}
 		/>
 		<Toggle
-			title="Keep metadata"
-			enabled={metadata}
-			onClick={() => {
+			label="keep metadata"
+			checked={metadata}
+			onclick={() => {
 				metadata = !metadata;
 			}}
-			full
+			fullWidth
 		/>
-		<p class="workflow__meta">
-			Preferences affect the next simulated result. Metadata is {metadata ? 'included' : 'excluded'}
-			in this local preference.
+		<p class="downloader__filename">
+			media-01.{mode === 'audio' ? format : 'mp4'} · {mode === 'audio' ? format : `${quality}p`}
 		</p>
-	{:else}<p>
-			A local downloader tribute inspired by cobalt.tools. Try a URL, change formats, and manage
-			sample results. This demo has no download service, supported-service claims, or network
-			requests.
-		</p>{/if}
+	{:else}			<p> video downloader example. a tribute to <a href="https://cobalt.tools/">cobalt.tools</a>, which inspired loafkit</p>
+{/if}
 	<p class="workflow__status" role="status">{status}</p>
 </section>
 
 <style>
+	.downloader__filename {
+		font-family: var(--loaf-font-mono, 'Fira Mono', monospace);
+		padding: 1rem;
+		border-radius: var(--loaf-radius-md);
+		background: var(--loaf-surface-secondary);
+	}
 	.downloader {
 		max-width: 44rem;
 		margin-inline: auto;
-		min-height: min(34rem, calc(100dvh - 5rem));
 	}
 	.downloader--compact {
 		min-height: 0;
@@ -178,14 +183,14 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 0.5rem;
-		padding-block: 3rem 1rem;
-		margin-top: auto;
+		padding-block: 1.5rem 0.5rem;
+		margin-top: 0;
 	}
 	.downloader--compact .downloader__center {
 		padding-block: 0.5rem;
 	}
 	.downloader > .workflow__status {
-		margin-top: auto;
+		margin-top: 0;
 		padding-top: 1rem;
 	}
 	.downloader__form {

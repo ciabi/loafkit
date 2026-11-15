@@ -1,6 +1,6 @@
 ---
 title: SubNav
-description: Build in-flow section navigation with nested links, groups, and accessible disclosures.
+description: build in-flow section navigation with nested links, groups, and accessible disclosures.
 order: 11
 section: core-app-structure
 ---
@@ -8,7 +8,7 @@ section: core-app-structure
 <script>
 	import Link from '$lib/components/misc/Link.svelte';
 	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import SubNav from '$lib/components/nav/sub-nav.svelte';
+	import SubNav from '$lib/components/nav/SubNav.svelte';
 	const items = [
 		{ label: 'Introduction', href: '/docs/introduction/' },
 		{ label: 'Components', collapsible: true, open: true, children: [
@@ -20,15 +20,15 @@ section: core-app-structure
 
 # SubNav
 
-Navbar handles the app's main destinations. SubNav handles links within one section, such as documentation or settings. It stays in normal document flow: no fixed edge, no required Navbar parent, and no docs-only route assumptions.
+Navbar handles the app's main destinations. SubNav handles links within one section, such as documentation or settings. it stays in normal document flow: no fixed edge, no required Navbar parent, and no docs-only route assumptions.
 
-This is a new export in this source change. Use a release that includes SubNav before copying the package import into your app.
+this is a new export in this source change. use a release that includes SubNav before copying the package import into your app.
 
-## Try a nested section
+## try a nested section
 
-The links below are real guide links. SubNav marks this page as current, while the Components disclosure can be opened and closed using a keyboard or pointer.
+the links below are real guide links. SubNav marks this page as current, while the components disclosure can be opened and closed using a keyboard or pointer.
 
-<SubNav {items} currentPath="/docs/components/sub-nav/" label="Guide example" />
+<SubNav {items} currentPath="/docs/components/sub-nav/" label="guide example" />
 
 ```svelte
 <script>
@@ -45,35 +45,35 @@ The links below are real guide links. SubNav marks this page as current, while t
 <SubNav {items} currentPath="/docs/components/sub-nav/" label="Guide example" />
 ```
 
-The example uses real documentation routes. Replace them with your app's section routes. Pass the current pathname from your router instead of maintaining a second selected-item store. In SvelteKit, read `page.url.pathname` from `$app/state`.
+the example uses real documentation routes. replace them with your app's section routes. pass the current pathname from your router instead of maintaining a second selected-item store. in sveltekit, read `page.url.pathname` from `$app/state`.
 
-## Shape the links and groups
+## shape the links and groups
 
-Each item has a required `label`. Add `href` for a link and `children` for a nested list. A group without an href is a label, not a fake clickable destination. Use unique labels among siblings because they are also the list keys.
+each item has a required `label`. add `href` for a link and `children` for a nested list. a group without an href is a label, not a fake clickable destination. use unique labels among siblings because they are also the list keys.
 
-Set `collapsible: true` on a group with children to use a native `details` and `summary`. By default it opens when it contains the current page. Set `open: true` or `open: false` to choose its initial disclosure state explicitly. These are initial rendering hints, not a two-way persisted expansion API.
+set `collapsible: true` on a group with children to use a native `details` and `summary`. by default it opens when it contains the current page. set `open: true` or `open: false` to choose its initial disclosure state explicitly. these are initial rendering hints, not a two-way persisted expansion api.
 
-A collapsible group can also have an `href`. Its summary still controls expansion, and a separate Overview link points to the group's route. That keeps opening a section and following a link as two distinct actions.
+a collapsible group can also have an `href`. its summary still controls expansion, and a separate overview link points to the group's route. that keeps opening a section and following a link as two distinct actions.
 
-## Indicate the current page
+## indicate the current page
 
-`currentPath` is matched exactly against link hrefs after removing a trailing slash. It doesn't mark every route prefix as current. Parent groups can open for a current descendant without pretending the parent is the current page.
+`currentPath` is matched exactly against link hrefs after removing a trailing slash. it doesn't mark every route prefix as current. parent groups can open for a current descendant without pretending the parent is the current page.
 
-The active link gets `aria-current="page"` and the shared accent treatment. For in-page fragment links, pass a fragment-aware current value yourself if you want current indication; SubNav doesn't observe scroll position or implement a scroll spy.
+the active link gets `aria-current="page"` and the shared accent treatment. for in-page fragment links, pass a fragment-aware current value yourself if you want current indication; SubNav doesn't observe scroll position or implement a scroll spy.
 
-## Place it responsively
+## place it responsively
 
-SubNav doesn't choose a sidebar or mobile drawer for you. Use a layout container for the desktop column and a native disclosure for a mobile section list, as this docs site does. Keep the content reachable when the section list is closed and avoid adding a second main Navbar.
+SubNav doesn't choose a sidebar or mobile drawer for you. use a layout container for the desktop column and a native disclosure for a mobile section list, as this docs site does. keep the content reachable when the section list is closed and avoid adding a second main Navbar.
 
-Give every navigation landmark a useful `label`, especially when the page also has the primary Navbar and a table of contents. Tab moves between links and disclosure summaries. Enter or Space toggles a focused summary, using native browser behavior. This is normal site navigation, not an arrow-key application menu.
+give every navigation landmark a useful `label`, especially when the page also has the primary Navbar and a table of contents. tab moves between links and disclosure summaries. enter or space toggles a focused summary, using native browser behavior. this is normal site navigation, not an arrow-key application menu.
 
-## Reference
+## reference
 
 - `items`: an array of links or groups, with recursive `children`.
-- `currentPath`: optional current URL/path string, defaults to an empty string.
-- `label`: accessible navigation name, defaults to “Section navigation”.
-- Item fields: `label`, optional `href`, `children`, `collapsible`, and `open`.
+- `currentPath`: optional current url/path string, defaults to an empty string.
+- `label`: accessible navigation name, defaults to “section navigation”.
+- item fields: `label`, optional `href`, `children`, `collapsible`, and `open`.
 
-`items` is required; each item's `label`/`href` are strings, `children` is a recursive array, and `collapsible`/`open` are booleans. There are no binding or callback props, child snippets, class/style props or arbitrary attribute forwarding. The source module's SectionLink interface isn't re-exported as a root type; the object shape above can be inferred in your app.
+`items` is required; each item's `label`/`href` are strings, `children` is a recursive array, and `collapsible`/`open` are booleans. there are no binding or callback props, child snippets, class/style props or arbitrary attribute forwarding. the source module's sectionlink interface isn't re-exported as a root type; the object shape above can be inferred in your app.
 
-The <Link url="/gallery/#section-navigation">gallery</Link> exercises flat links, nesting, a collapsible group, and current-page styling without relying on the docs layout. The <Link url="/docs/getting-started/layout/#keep-the-main-navbar-beside-loaf">layout guide</Link> explains how it complements the main Navbar.
+the <Link href="/gallery/#section-navigation">gallery</Link> exercises flat links, nesting, a collapsible group, and current-page styling without relying on the docs layout. the <Link href="/docs/getting-started/layout/#keep-the-main-navbar-beside-loaf">layout guide</Link> explains how it complements the main Navbar.

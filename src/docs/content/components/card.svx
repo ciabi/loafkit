@@ -18,10 +18,10 @@ Card gives one item a surface. It already handles padding, a title and descripti
 
 ## Compose a saved project
 
-The title prop is `name`, not `title`. `description` is a separate line in the card's own text area. Children render afterward with the existing content gap.
+`title` is the visible card heading and accessible name for an interactive Card. `description` is a separate line in the card's own text area. Children render afterward with the existing content gap.
 
-<Card name="Loafkit UI" description="A Svelte 5 library worth coming back to." variant="bordered">
-	<button type="button" class:button--primary={!saved} aria-pressed={saved} onclick={() => saved = !saved}>{saved ? 'Saved in this demo' : 'Save project'}</button>
+<Card title="Loafkit UI" description="A Svelte 5 library worth coming back to." variant="bordered">
+	<button type="button" class:primary={!saved} aria-pressed={saved} onclick={() => saved = !saved}>{saved ? 'Saved in this demo' : 'Save project'}</button>
 </Card>
 
 ```svelte
@@ -30,8 +30,8 @@ The title prop is `name`, not `title`. `description` is a separate line in the c
 	let saved = $state(false);
 </script>
 
-<Card name="Loafkit UI" description="A Svelte 5 library worth coming back to." variant="bordered">
-		<button type="button" class:button--primary={!saved} aria-pressed={saved} onclick={() => saved = !saved}>
+<Card title="Loafkit UI" description="A Svelte 5 library worth coming back to." variant="bordered">
+		<button type="button" class:primary={!saved} aria-pressed={saved} onclick={() => saved = !saved}>
 			{saved ? 'Saved in this demo' : 'Save project'}
 		</button>
 </Card>
@@ -46,11 +46,11 @@ The title prop is `name`, not `title`. `description` is a separate line in the c
 
 The gallery has all four side by side. Change the global flavor there to see the shared surface and border tokens update, rather than maintaining separate light/dark variants.
 
-<Card variant="flat" name="Flat shelf" description="A quiet filled surface." />
-<Card variant="bordered" name="Bordered shelf" description="A stronger outline." />
-<Card variant="elevated" name="Elevated shelf" description="Shared shadow and a thin border." />
-<Card variant="ghost" name="Ghost shelf" description="Transparent with a dashed outline." />
-<Card variant="bordered" name="Save this project" description="Activate this whole-card button." onclick={() => saved = !saved} />
+<Card variant="flat" title="Flat shelf" description="A quiet filled surface." />
+<Card variant="bordered" title="Bordered shelf" description="A stronger outline." />
+<Card variant="elevated" title="Elevated shelf" description="Shared shadow and a thin border." />
+<Card variant="ghost" title="Ghost shelf" description="Transparent with a dashed outline." />
+<Card variant="bordered" title="Save this project" description="Activate this whole-card button." onclick={() => saved = !saved} />
 <p role="status">Project {saved ? 'saved' : 'not saved'} in this demo.</p>
 
 ```svelte
@@ -59,36 +59,36 @@ The gallery has all four side by side. Change the global flavor there to see the
 	let saved = $state(false);
 </script>
 
-<Card variant="flat" name="Flat shelf" description="A quiet filled surface." />
-<Card variant="bordered" name="Bordered shelf" description="A stronger outline." />
-<Card variant="elevated" name="Elevated shelf" description="Shared shadow and a thin border." />
-<Card variant="ghost" name="Ghost shelf" description="Transparent with a dashed outline." />
-<Card variant="bordered" name="Save this project" description="Activate this whole-card button." onclick={() => saved = !saved} />
+<Card variant="flat" title="Flat shelf" description="A quiet filled surface." />
+<Card variant="bordered" title="Bordered shelf" description="A stronger outline." />
+<Card variant="elevated" title="Elevated shelf" description="Shared shadow and a thin border." />
+<Card variant="ghost" title="Ghost shelf" description="Transparent with a dashed outline." />
+<Card variant="bordered" title="Save this project" description="Activate this whole-card button." onclick={() => saved = !saved} />
 <p role="status">Project {saved ? 'saved' : 'not saved'} in this demo.</p>
 ```
 
 ## Make the whole card interactive
 
-Passing `url` makes the outer element an anchor. Passing `onclick` makes it a button, and takes precedence over `url` when both are supplied. Leave both out for a plain container with interactive children.
+Passing `href` makes the outer element an anchor. Passing `onclick` makes it a button, and takes precedence over `href` when both are supplied. Leave both out for a plain container with interactive children.
 
 ```svelte
 <Card
-	name="Read the source"
+	title="Read the source"
 	description="Open the Loafkit UI repository."
-	url="https://github.com/ciabidev/loaf-web"
+	href="https://github.com/ciabi/loafkit"
 	variant="elevated"
 />
 ```
 
-Don't put another link or button inside an interactive Card. If a card needs a save button and a separate project link, keep the outer Card noninteractive and put those controls in its children. A whole-card action should have a meaningful `name` because the component uses it as the accessible label.
+Don't put another link or button inside an interactive Card. If a card needs a save button and a separate project link, keep the outer Card noninteractive and put those controls in its children. A whole-card action should have a meaningful `title` because the component uses it as the accessible label.
 
 ## Work with media and padding
 
-`banner` adds a background image area above the content. Treat it as decorative: it is a CSS background and has no alt prop. For meaningful artwork, render an image with `alt` in the children instead.
+`bannerSrc` adds a background image area above the content. Treat it as decorative: it is a CSS background and has no alt prop. For meaningful artwork, render an image with `alt` in the children instead.
 
-`pad` defaults to true and supplies the existing 0.75rem by 1rem content padding. Set `pad={false}` only when your custom composition owns the entire inner layout, such as an edge-to-edge media card. Don't remove padding and then rebuild the normal Card spacing with page-specific overrides.
+`padded` defaults to true and supplies the existing 0.75rem by 1rem content padding. Set `padded={false}` only when your custom composition owns the entire inner layout, such as an edge-to-edge media card. Don't remove padding and then rebuild the normal Card spacing with page-specific overrides.
 
-`tiny` adds a small metadata line. The combination of `url`, `urlshort`, and `name` renders the existing URLButton, but because `url` also makes the outer Card an anchor, that combination currently produces nested anchors. Avoid it: put an explicit [URLButton](/docs/components/url-button/) inside a noninteractive Card instead. `img` is only passed to that URL presentation; it isn't a general body image prop.
+`subtitle` adds a small metadata line. The combination of `href`, `displayUrl`, and `title` renders the existing URLButton, but because `href` also makes the outer Card an anchor, that combination currently produces nested anchors. Avoid it: put an explicit [URLButton](/docs/components/url-button/) inside a noninteractive Card instead. `imageSrc` is only passed to that URL presentation; it isn't a general body image prop.
 
 ## Customize one card
 
@@ -96,17 +96,17 @@ Card accepts `class` and `style` on its outer element. Scoped token changes are 
 
 ```svelte
 <Card
-	name="Pinned project"
-	style="--loaf-card: var(--loaf-surface-secondary); max-width: 28rem"
+	title="Pinned project"
+	style="--loaf-card-background: var(--loaf-surface-secondary); max-width: 28rem"
 >
 	<p>This still uses Card's own structure and padding.</p>
 </Card>
 ```
 
-For a short advisory message use <Link url="/docs/components/callout/">Callout</Link>, which wraps this same Card instead of recreating it. For normal reading content, use the <Link url="/docs/getting-started/layout/#wrap-readable-content">readable-text container</Link>.
+For a short advisory message use <Link href="/docs/components/callout/">Callout</Link>, which wraps this same Card instead of recreating it. For normal reading content, use the <Link href="/docs/getting-started/layout/#wrap-readable-content">readable-text container</Link>.
 
 ## Public API
 
-All props are optional. `variant: 'flat' | 'bordered' | 'elevated' | 'ghost'` defaults to `'flat'`; `pad: boolean` defaults true; `class: string` defaults `''`. Optional strings are `url`, `urlshort`, `name`, `description`, `img`, `banner`, `tiny`, `style`. `children?: Snippet` supplies body content. `onclick?: (event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) => void` chooses a native button and receives its click event. Other optional props default undefined. No bindings, disabled prop or arbitrary attributes are supported.
+All props are optional. `variant: 'flat' | 'bordered' | 'elevated' | 'ghost'` defaults to `'flat'`; `padded: boolean` defaults true; `class: string` defaults `''`. Optional strings are `href`, `displayUrl`, `title`, `description`, `imageSrc`, `bannerSrc`, `subtitle`, `style`. `children?: Snippet` supplies body content. `onclick?: (event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) => void` chooses a native button and receives its click event. Other optional props default undefined. No bindings, disabled prop or arbitrary attributes are supported.
 
-The title uses an h2; there is no heading-level prop. A plain Card is a div with no keyboard behavior. Interactive Cards use native button Enter/Space or anchor Enter behavior and use name as aria-label. Card has no pending or selected state; put those states in its child controls when required. `class` and `style` affect the outer element, not each inner region.
+The title uses an h2; there is no heading-level prop. A plain Card is a div with no keyboard behavior. Interactive Cards use native button Enter/Space or anchor Enter behavior and use title as aria-label. Card has no pending or selected state; put those states in its child controls when required. `class` and `style` affect the outer element, not each inner region.

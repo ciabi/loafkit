@@ -1,0 +1,59 @@
+---
+title: PricingCards
+description: compare plan details, features and app-owned actions in a shared card layout.
+order: 17.5
+section: forms-and-choices
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import PricingCards from '$lib/components/inputs-and-buttons/PricingCards.svelte';
+	let selectedPlan = $state('studio');
+</script>
+
+# PricingCards
+
+use PricingCards to present a small set of plans with shared feature rows and actions. it lays the cards out in one row; your page owns billing logic, plan selection, and any narrow-screen layout.
+
+## compare workspaces
+
+{#snippet personalAction()}
+	<button type="button" aria-pressed={selectedPlan === 'personal'} class="loaf-elevated loaf-primary" onclick={() => (selectedPlan = 'personal')}>
+		{selectedPlan === 'personal' ? 'personal selected' : 'choose personal'}
+	</button>
+{/snippet}
+{#snippet studioAction()}
+	<button type="button" aria-pressed={selectedPlan === 'studio'} class="loaf-elevated loaf-primary" onclick={() => (selectedPlan = 'studio')}>
+		{selectedPlan === 'studio' ? 'studio selected' : 'choose studio'}
+	</button>
+{/snippet}
+
+<PricingCards plans={[
+	{ id: 'personal', name: 'personal', description: 'a place to start.', price: '$0', features: [{ name: 'one project' }, { name: 'personal notes' }], actions: personalAction },
+	{ id: 'studio', name: 'studio', description: 'a shared space for your work.', price: '$12', billing: 'per workspace / month', features: [{ name: 'unlimited projects' }, { name: 'team permissions', description: 'give each person the right access.' }], actions: studioAction }
+]} />
+<p role="status">selected plan: {selectedPlan}</p>
+
+```svelte
+<script>
+	import { PricingCards } from '@ciabi/loafkit-ui';
+	let selectedPlan = \$state('studio');
+</script>
+
+{#snippet studioAction()}
+	<button type="button" aria-pressed={selectedPlan === 'studio'} onclick={() => (selectedPlan = 'studio')}>
+		choose studio
+	</button>
+{/snippet}
+
+<PricingCards plans={[
+	{ id: 'studio', name: 'studio', price: '\$12', billing: 'per workspace / month',
+		features: [{ name: 'unlimited projects' }, { name: 'team permissions' }], actions: studioAction }
+]} />
+```
+
+## plan data and composition
+
+`plans` is required. each plan needs a unique stable `id`, a `name`, and a `features` array. a feature needs `name` and may include `description`. a plan may also include `description`, `price`, `billing`, an `actions` snippet and a `content` snippet. the component wraps each plan in an elevated [Card](/docs/components/card/), shows optional price and billing text, renders the action above the feature list, and places optional content after it.
+
+PricingCards does not select a plan, calculate prices, open checkout, or disable actions. keep those decisions in your app and use the snippets for native buttons or links. prices are display strings. the component accepts only `plans`; put it in a page-owned layout and check narrow widths with your surrounding content.

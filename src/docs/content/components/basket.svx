@@ -26,13 +26,13 @@ Basket is the outer app shell. It owns the viewport-sized flex column and naviga
 	<Loaf>
 		<div class="loaf-paragraph-text"><h1>Saved projects</h1><p>Your list starts here.</p></div>
 	</Loaf>
-	<Navbar position="left-bottom"><NavTab name="Saved" path="/" active /></Navbar>
+	<Navbar position="left-bottom"><NavTab label="Saved" href="/" active /></Navbar>
 </Basket>
 ```
 
 ## API and placement
 
-`children: Snippet` is its only prop and is required. It renders `div#basket`. It has no class/style props, bindings, callbacks or attribute spread. Put DialogHolder and FlavorPicker here once if your app uses them, as shown in [installation](/docs/getting-started/installation/).
+`children: Snippet` is its only prop and is required. It renders `div#basket`. It has no class/style props, bindings, callbacks or attribute spread. Put FlavorPicker here once if your app uses it, as shown in [installation](/docs/getting-started/installation/).
 
 ## Live shell
 

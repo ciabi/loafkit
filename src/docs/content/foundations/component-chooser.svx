@@ -23,6 +23,8 @@ The public import path is `@ciabi/loafkit-ui`. Each linked reference includes it
 | Primary destinations at an edge | [Navbar](/docs/components/navbar/) with [NavTab](/docs/components/navbar/#navtab) |
 | Compact brand image | [NavbarLogo](/docs/components/navbar/#navbarlogo) |
 | Nested section links in document flow | [SubNav](/docs/components/sub-nav/) |
+| Links to supplied page headings | [OnThisPage](/docs/components/on-this-page/) |
+| Public repository star count | [GitHubStars](/docs/components/github-stars/) |
 | App-wide registered palette chooser | [FlavorPicker](/docs/components/flavor-picker/) |
 
 ## Inputs and actions
@@ -30,9 +32,12 @@ The public import path is `@ciabi/loafkit-ui`. Each linked reference includes it
 | Need | Component |
 | --- | --- |
 | Text/native-type input or multiline notes | [Input](/docs/components/input/) |
+| Color with a visual plane or editable channels | [ColorPicker](/docs/components/color-picker/) |
 | Dropdown of named values | [Selector](/docs/components/selector/) |
 | Always-visible choice buttons | [Switcher](/docs/components/switcher/) |
 | Boolean setting | [Toggle](/docs/components/toggle/) |
+| Checkable task or ingredient list | [Checklist](/docs/components/checklist/) |
+| Side-by-side plan features and actions | [PricingCards](/docs/components/pricing-cards/) |
 | Illustrated scrolling choices | [Carousel](/docs/components/carousel/) |
 | Label, control and validation layout | [Field](/docs/components/field/), [FieldLabel](/docs/components/field/#fieldlabel), [FieldDescription](/docs/components/field/#fielddescription) |
 | Existing convenience field wrapper | [FormField](/docs/components/form-field/) |
@@ -48,6 +53,8 @@ The public import path is `@ciabi/loafkit-ui`. Each linked reference includes it
 | Static contextual note | [Callout](/docs/components/callout/) |
 | Runtime Markdown | [Markdown](/docs/components/markdown/) |
 | Literal code and copy action | [Codeblock](/docs/components/codeblock/) |
+| Alternate code examples or commands | [Codegroup](/docs/components/codegroup/) |
+| A sequence of app-owned steps | [Steps](/docs/components/steps/) |
 | Registered or direct illustration | [Emoticon](/docs/components/emoticon/) |
 | Profile image and h1 name | [Profile](/docs/components/profile/) |
 | Noninteractive category labels | [Tags](/docs/components/tags/) |
@@ -61,6 +68,6 @@ Shared foundations cover [installation](/docs/getting-started/installation/), [l
 
 ## Choose between siblings
 
-Use Selector for compact named choices, Switcher to keep every choice visible, Toggle for one on/off setting, and Carousel when images help identify the options. These custom controls do not all provide native select/radio keyboard behavior or native form values; choose native controls when those are requirements.
+Use Selector for compact named choices, Switcher to keep every choice visible, Toggle for one on/off setting, and Carousel when images help identify the options. Selector supports arrow navigation, Home/End, Enter/Space and Escape, but has no typeahead or native submitted value. Choose a native select or radio group when you need those browser-provided behaviors.
 
-Use SmallDialogView for a message or focused form, PickerDialogView for modal choices, and Popover for supporting content that stays nonmodal. Popover leaves placement, focus and dismissal to your app. Card provides an item surface; Callout adds a contextual message. Tags only label categories, so use buttons for interactive filters.
+Use SmallDialogView for a message or focused form, PickerDialogView for modal choices, and Popover for supporting content that stays nonmodal. The parent controls Popover state and placement; its default dismissal handles outside pointer input and Escape. Escape returns focus to the trigger, while an outside press leaves focus on the pressed target. Popover doesn't move focus on open or trap it. Card provides an item surface; Callout adds a contextual message. Tags only label categories, so use buttons for interactive filters.

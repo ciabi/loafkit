@@ -66,7 +66,7 @@ Optional header props: `icon: SmallDialogIcons` (only `'warn-red'`), `iconSrc: s
 
 ## Snippets and forms
 
-`children?: Snippet` replaces bodyText, while bodySubText still renders. `footer?: Snippet<[() => void]>` receives the close function and replaces buttons. `iconContent` and `illustrationContent` take no arguments. A footer can validate/save before closing; put complete form state and fields in the view's children. The existing [flavor editor workflow](/docs/components/dialogs/#compose-a-flavor-editor) and its runnable source show this composition rather than a second competing guide.
+`children?: Snippet` replaces bodyText, while bodySubText still renders. The content area scrolls within the bounded dialog, with inset space for elevated controls and Cards; standard footer actions stay outside that scroller. `footer?: Snippet<[() => void]>` receives the close function and replaces buttons. `iconContent` and `illustrationContent` take no arguments. A footer can validate/save before closing; put complete form state and fields in the view's children. The existing [flavor editor workflow](/docs/components/dialogs/#compose-a-flavor-editor) and its runnable source show this composition rather than a second competing guide.
 
 ## Naming and keyboard
 

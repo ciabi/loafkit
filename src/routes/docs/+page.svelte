@@ -25,7 +25,7 @@
 </svelte:head>
 
 <PageContainer pageId="documentation" maxWidth="52rem">
-	<div class="docs-index loaf-paragraph-text paragraph-text">
+	<div class="docs-index loaf-paragraph-text">
 		<h1>Let's make something useful</h1>
 		<p>
 			These guides cover Loafkit UI, the published Svelte 5 library. The Loafkit starter is still
@@ -33,7 +33,7 @@
 		</p>
 		<p>
 			New here? Start with the introduction and app setup. Already building? Jump to the component
-			you need, or try the <Link url="/gallery/">full gallery</Link>.
+			you need, or try the <Link href="/gallery/">full gallery</Link>.
 		</p>
 		{#each sections as section (section)}
 			<section id={section || 'overview'}>
@@ -41,7 +41,7 @@
 				<ul>
 					{#each documents.filter((doc) => doc.section === section) as doc (doc.slug)}
 						<li>
-							<Link url={doc.href}>{doc.title}</Link>
+							<Link href={doc.href}>{doc.title}</Link>
 							<p>{doc.description}</p>
 						</li>
 					{/each}

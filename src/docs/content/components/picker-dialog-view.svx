@@ -1,6 +1,6 @@
 ---
 title: PickerDialogView
-description: Offer media or named choices in a modal grid with explicit selection and footer behavior.
+description: offer media or named choices in a modal grid with explicit selection and footer behavior.
 order: 32
 section: overlays
 ---
@@ -15,23 +15,19 @@ section: overlays
 
 # PickerDialogView
 
-PickerDialogView is the public component alias of PickerDialog.svelte. `PickerDialog` is the store configuration type. Use it for a modal choice grid; use [Selector](/docs/components/selector/) for compact in-flow text choices.
+PickerDialogView is the public component alias of pickerdialog.svelte. `PickerDialog` is the store configuration type. use it for a modal choice grid; use [Selector](/docs/components/selector/) for compact in-flow text choices.
 
-## Choose a reading shelf
+## choose a reading shelf
 
-<button type="button" onclick={() => visible = true}>Choose a shelf</button>
-<button type="button" onclick={() => customVisible = true}>Preview custom item and footer</button>
-{#if customVisible}
-	<PickerDialogView id="docs-custom-shelf" title="Choose a shelf" items={[{ text: 'Read later' }, { text: 'Reading now' }]} onSelect={(item) => selected = item.text ?? ''} onClose={() => customVisible = false}>
-		<p>Selected: {selected || 'not chosen'}. Finish when ready.</p>
-		{#snippet itemContent(item, number)}<span style="padding: 1rem">{number}. {item.text}</span>{/snippet}
-		{#snippet footer(close)}<button type="button" onclick={close}>Use this shelf</button>{/snippet}
-	</PickerDialogView>
-{/if}
-<p role="status">Shelf: {selected || 'not chosen'}</p>
-{#if visible}
-	<PickerDialogView id="docs-shelf-picker" title="Choose a shelf" description="This choice stays in the demo." items={[{ text: 'Read later' }, { text: 'Reading now' }, { text: 'Finished' }]} onSelect={(item) => selected = item.text ?? ''} buttons={[{ text: 'Done', main: true }]} onClose={() => visible = false} />
-{/if}
+<button type="button" onclick={() => visible = true}>choose a shelf</button>
+<button type="button" onclick={() => customVisible = true}>preview custom item and footer</button>
+<PickerDialogView id="docs-custom-shelf" title="choose a shelf" items={[{ label: 'read later' }, { label: 'reading now' }]} onSelect={(item) => selected = item.label ?? ''} bind:open={customVisible}>
+	<p>selected: {selected || 'not chosen'}. finish when ready.</p>
+	{#snippet itemContent(item, number)}<span style="padding: 1rem">{number}. {item.label}</span>{/snippet}
+	{#snippet footer(close)}<button type="button" onclick={close}>use this shelf</button>{/snippet}
+</PickerDialogView>
+<p role="status">shelf: {selected || 'not chosen'}</p>
+<PickerDialogView id="docs-shelf-picker" title="choose a shelf" description="this choice stays in the demo." items={[{ label: 'read later' }, { label: 'reading now' }, { label: 'finished' }]} onSelect={(item) => selected = item.label ?? ''} buttons={[{ label: 'done', main: true }]} bind:open={visible} />
 
 ```svelte
 <script>
@@ -41,35 +37,35 @@ PickerDialogView is the public component alias of PickerDialog.svelte. `PickerDi
 	let selected = $state('');
 </script>
 
-<button type="button" onclick={() => visible = true}>Choose a shelf</button>
-<button type="button" onclick={() => customVisible = true}>Preview custom item and footer</button>
-{#if customVisible}
-	<PickerDialogView id="docs-custom-shelf" title="Choose a shelf" items={[{ text: 'Read later' }, { text: 'Reading now' }]} onSelect={(item) => selected = item.text ?? ''} onClose={() => customVisible = false}>
-		<p>Selected: {selected || 'not chosen'}. Finish when ready.</p>
-		{#snippet itemContent(item, number)}<span style="padding: 1rem">{number}. {item.text}</span>{/snippet}
-		{#snippet footer(close)}<button type="button" onclick={close}>Use this shelf</button>{/snippet}
-	</PickerDialogView>
-{/if}
+<button type="button" onclick={() => visible = true}>choose a shelf</button>
+<button type="button" onclick={() => customvisible = true}>preview custom item and footer</button>
+<PickerDialogView id="docs-custom-shelf" title="choose a shelf" items={[{ label: 'read later' }, { label: 'reading now' }]} onSelect={(item) => selected = item.label ?? ''} bind:open={customVisible}>
+	<p>Selected: {selected || 'not chosen'}. Finish when ready.</p>
+	{#snippet itemContent(item, number)}<span style="padding: 1rem">{number}. {item.label}</span>{/snippet}
+	{#snippet footer(close)}<button type="button" onclick={close}>use this shelf</button>{/snippet}
+</PickerDialogView>
 <p role="status">Shelf: {selected || 'not chosen'}</p>
-{#if visible}
-	<PickerDialogView id="docs-shelf-picker" title="Choose a shelf" description="This choice stays in the demo." items={[{ text: 'Read later' }, { text: 'Reading now' }, { text: 'Finished' }]} onSelect={(item) => selected = item.text ?? ''} buttons={[{ text: 'Done', main: true }]} onClose={() => visible = false} />
-{/if}
+<PickerDialogView id="docs-shelf-picker" title="choose a shelf" description="This choice stays in the demo." items={[{ label: 'read later' }, { label: 'reading now' }, { label: 'finished' }]} onSelect={(item) => selected = item.label ?? ''} buttons={[{ label: 'done', main: true }]} bind:open={visible} />
 ```
 
-## Props and defaults
+## props and defaults
 
-Required: `id: string`. `title: string` defaults to `'select an option'`; `description: string` to `'choose from the options below'`. Optional `items: DialogPickerItem[]`, `buttons: DialogButton[]`, `onSelect: (item: DialogPickerItem) => void` default to undefined. `dismissable=true`, `managed=false`, `class=''`; optional `style`, `ariaLabel`, `onClose`, and bindable `close` follow [DialogContainer](/docs/components/dialog-container/).
+required: `id: string`. `title: string` defaults to `'select an option'`; `description: string` to `'choose from the options below'`. optional `items: DialogPickerItem[]`, `buttons: DialogButton[]`, `onSelect: (item: DialogPickerItem) => void` default to undefined. `dismissible=true`, `managed=false`, `class=''`; optional `style`, `aria-label``, `onclose`, and bindable `close` follow [DialogContainer](/docs/components/dialog-container/).
 
-Header visuals are `iconContent?: Snippet`, `Icon?: Component`, `iconSrc?: string`, in that precedence, treated as decorative. There is no legacy `icon` or illustration prop on this view.
+header visuals are `iconContent?: Snippet`, `Icon?: Component`, `iconSrc?: string`, in that precedence, treated as decorative. there is no legacy `icon` or illustration prop on this view.
 
-## Items and selection
+## items and selection
 
-The [dialog API](/docs/foundations/dialog-api/#picker-item-type) lists every item field. `photo`, `video` and `gif` change the item marker; all previews are images, not video players. One to three items get the three-column layout class. Item clicks call onSelect but **do not close or mark an item selected**. Your app owns the result and when to close. Use bound close in onSelect if immediate dismissal is wanted.
+the [dialog api](/docs/foundations/dialog-api/#picker-item-type) lists every item field. `photo`, `video` and `gif` change the item marker; all previews are images, not video players. one to three items get the three-column layout class. item clicks call onselect but **do not close or mark an item selected**. your app owns the result and when to close. use bound close in onselect if immediate dismissal is wanted.
 
-The complete example above includes custom item content and a footer. `itemContent` renders within an existing button.
+the complete example above includes custom item content and a footer. `itemContent` renders within an existing button.
 
-## Snippets and keyboard
+## snippets and keyboard
 
-`children?: Snippet` appears before items, rather than replacing them. `itemContent?: Snippet<[DialogPickerItem, number]>` replaces each item's visual content; number is one-based. The surrounding native button and accessible name remain, so don't nest another interactive control in it. `footer?: Snippet<[() => void]>` receives close and replaces buttons.
+`children?: Snippet` appears before items, rather than replacing them. `itemContent?: Snippet<[DialogPickerItem, number]>` replaces each item's visual content; number is one-based. the surrounding native button and accessible name remain, so don't nest another interactive control in it. `footer?: snippet<[() => void]>` receives close and replaces buttons.
 
-The title labels the modal; supply ariaLabel if title is empty. Each item is a native button named by item.text or its type/number. Tab/Enter/Space work; no arrow-key grid navigation or multi-selection is implemented. Use descriptive item.text even with custom content. Escape/backdrop close when dismissable, and onClose should unmount the view.
+the title labels the modal; supply `aria-label` if title is empty. each item is a native button named by item.label or its type/number. tab/enter/space work; no arrow-key grid navigation or multi-selection is implemented. use descriptive item.label even with custom content. escape/backdrop close when dismissible. optional bindable `open: boolean` defaults true for mount-to-open compatibility. bind a false-initialized variable for a mounted, initially hidden view; set true to open or reopen, false to close. all close routes set open false immediately; native close and optional onclose follow after 150ms. reopening during the exit cancels its pending close/callback. conditional mounting with onclose removal still works when open is omitted.
+
+createdialog mounts this same view automatically with `managed=false`, using its native backdrop. direct composition is useful when callbacks or snippets depend on ancestor svelte context: automatic mounting does not inherit the caller's context.
+
+mounted children and form values are retained across openings. standard action countdowns restart on each opening and stop when closing starts. native focus handling runs again on opening. custom footer timers and form resets belong to the consumer. `onClose` is optional; no callback is needed to keep the binding synchronized.

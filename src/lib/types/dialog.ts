@@ -2,12 +2,12 @@ import type { Component, Snippet } from 'svelte';
 import type { Emotion } from './emoticon.js';
 
 export type DialogButton = {
-	text: string;
+	label: string;
 	color?: 'red';
 	main?: boolean;
 	timeout?: number; // milliseconds
 	action?: () => unknown | Promise<unknown>;
-	link?: string;
+	href?: string;
 	class?: string;
 	style?: string;
 };
@@ -16,20 +16,20 @@ export type SmallDialogIcons = 'warn-red';
 
 export type DialogPickerItem = {
 	type?: 'photo' | 'video' | 'gif';
-	text?: string;
-	url?: string;
-	thumb?: string;
+	label?: string;
+	imageSrc?: string;
+	thumbnailSrc?: string;
 	iconSrc?: string;
 	Icon?: Component;
 };
 
 type Dialog = {
 	id: string;
-	dismissable?: boolean;
+	dismissible?: boolean;
 	onClose?: () => void;
 	class?: string;
 	style?: string;
-	ariaLabel?: string;
+	'aria-label'?: string;
 	children?: Snippet;
 };
 

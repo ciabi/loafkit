@@ -19,12 +19,12 @@
 	import DialogButton from './DialogButton.svelte';
 
 	// Props
-	let { buttons, closeFunc }: { buttons: DialogButtonType[]; closeFunc: () => void } = $props();
+	let { buttons, closeFunc, active = true }: { buttons: DialogButtonType[]; closeFunc: () => void; active?: boolean } = $props();
 </script>
 
 <div class="button-group">
 	{#each buttons as button (button)}
-		<DialogButton {button} {closeFunc} />
+		<DialogButton {button} {closeFunc} {active} />
 	{/each}
 </div>
 
@@ -32,7 +32,7 @@
 	.button-group {
 		display: flex;
 		width: 100%;
-		gap: calc(var(--loaf-padding-md) / 2);
+		gap: calc(var(--loaf-spacing-md) / 2);
 		overflow-x: auto;
 		border-radius: var(--loaf-radius-md);
 		min-height: 2.5rem;

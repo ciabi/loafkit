@@ -1,0 +1,44 @@
+---
+title: Codegroup
+description: Switch between labeled code examples and copy only the selected source.
+order: 26.5
+section: content
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import { Codegroup } from '$lib';
+</script>
+
+# Codegroup
+
+Codegroup adds small tabs above [Codeblock](/docs/components/codeblock/). Use it for equivalent commands or related source files.
+
+## Install with your package manager
+
+<Codegroup ariaLabel="Install Loafkit" entries={[
+	{ label: 'npm', code: 'npm install @ciabi/loafkit-ui', language: 'bash' },
+	{ label: 'pnpm', code: 'pnpm add @ciabi/loafkit-ui', language: 'bash' }
+]} />
+
+```svelte
+<script lang="ts">
+	import { Codegroup, type CodegroupEntry } from '@ciabi/loafkit-ui';
+	const entries: CodegroupEntry[] = [
+		{ label: 'npm', code: 'npm install @ciabi/loafkit-ui', language: 'bash' },
+		{ label: 'pnpm', code: 'pnpm add @ciabi/loafkit-ui', language: 'bash' }
+	];
+</script>
+
+<Codegroup {entries} ariaLabel="Install Loafkit" />
+```
+
+## API and behavior
+
+`entries?: readonly CodegroupEntry[]` defaults to `[]`. Each entry requires `label` and literal `code` strings. Optional `language` uses Codeblock's plaintext default; optional `filename` supplies its visible title, otherwise the tab label is used. For a source file, use an entry such as `{ label: 'Component', filename: 'welcome.svelte', language: 'svelte', code: '<p>Welcome to Loafkit.</p>' }`.
+
+`ariaLabel?: string` names the tablist and defaults to `'Code examples'`. Give nearby groups distinct names. Selection starts at the first entry and stays local to each instance; there is no binding, callback or persistence. If entries shrink, selection clamps to the last available position. An empty array renders nothing; one entry keeps its labeled tab and code panel.
+
+Left/Right arrows wrap and immediately select and focus the adjacent tab. Home/End select the first/last tab. Tab moves from the selected tab into its focusable panel and Copy button. Tabs scroll horizontally in narrow containers. Inactive panels contain no code or Copy button.
+
+Highlighting, copy feedback, fallback and errors come directly from Codeblock. Copy always receives the selected entry's raw code; switching tabs resets the previous block's feedback. Codegroup does not execute source or offer per-entry highlighting themes.

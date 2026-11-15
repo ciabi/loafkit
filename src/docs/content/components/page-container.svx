@@ -23,7 +23,7 @@ PageContainer supplies a main landmark and a centered vertical content layout. U
 <PageContainer pageId="reading-list" maxWidth="48rem">
 	<div class="loaf-paragraph-text">
 		<h1>Reading list</h1>
-		<Card name="First project" description="Save something useful." />
+		<Card title="First project" description="Save something useful." />
 	</div>
 </PageContainer>
 ```
@@ -38,4 +38,4 @@ The [gallery](/gallery/) uses PageContainer for its main landmark and centered w
 
 ## Layout and accessibility
 
-Children participate in a column with a 1.25rem gap. The centered container's width is the smaller of `maxWidth` plus twice `--loaf-padding-md`, or 100%. Padding is `--loaf-padding-md` on every side; it has no separate narrow-screen padding rule. The reset supplies border-box sizing. Put `loaf-paragraph-text` around the reading content, including headings and descriptions. Keep `pageId` unique and avoid nesting this component inside another main. It adds no heading, accessible label or keyboard behavior automatically.
+Children participate in a column with a 1.25rem gap. The centered container's width is the smaller of `maxWidth` plus twice `--loaf-spacing-md`, or 100%. Padding is `--loaf-spacing-md` on every side; it has no separate narrow-screen padding rule. The reset supplies border-box sizing. Put `loaf-paragraph-text` around the reading content, including headings and descriptions. Keep `pageId` unique and avoid nesting this component inside another main. It adds no heading, accessible label or keyboard behavior automatically.

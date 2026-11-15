@@ -12,6 +12,7 @@
 	// Props with defaults
 	let {
 		id,
+		open = $bindable(true),
 		emoticon = undefined,
 		icon = undefined,
 		iconSrc,
@@ -26,16 +27,17 @@
 		bodyText = '',
 		bodySubText = '',
 		buttons = undefined,
-		dismissable = true,
+		dismissible = true,
 		managed = false,
 		leftAligned = false,
 		onClose,
 		close = $bindable(() => {}),
 		class: className = '',
 		style,
-		ariaLabel
+		'aria-label': ariaLabel
 	}: {
 		id: string;
+		open?: boolean;
 		emoticon?: Emotion;
 		icon?: SmallDialogIcons;
 		iconSrc?: string;
@@ -50,14 +52,14 @@
 		bodyText?: string;
 		bodySubText?: string;
 		buttons?: DialogButton[];
-		dismissable?: boolean;
+		dismissible?: boolean;
 		managed?: boolean;
 		leftAligned?: boolean;
 		onClose?: () => void;
 		close?: () => void;
 		class?: string;
 		style?: string;
-		ariaLabel?: string;
+		'aria-label'?: string;
 	} = $props();
 
 	const hasEmotion = $derived(
@@ -67,14 +69,15 @@
 
 <DialogContainer
 	{id}
-	{dismissable}
+	{dismissible}
 	{onClose}
 	{managed}
 	class={className}
 	{style}
-	{ariaLabel}
-	labelledBy={title ? `dialog-${id}-title` : undefined}
+	aria-label={ariaLabel}
+	aria-labelledby={title ? `dialog-${id}-title` : undefined}
 	bind:close
+	bind:open
 >
 	<div
 		class="dialog-body small-dialog"
@@ -119,13 +122,13 @@
 				<div class="body-text">{bodyText}</div>
 			{/if}
 			{#if bodySubText}
-				<div class="subtext popup-subtext">{bodySubText}</div>
+				<div class="loaf-subtext popup-subtext">{bodySubText}</div>
 			{/if}
 		</div>
 		{#if footer}
 			{@render footer(close)}
 		{:else if buttons}
-			<DialogButtons {buttons} closeFunc={close} />
+			<DialogButtons {buttons} active={open} closeFunc={close} />
 		{/if}
 	</div>
 </DialogContainer>
@@ -135,11 +138,17 @@
 	.dialog-inner-container {
 		display: flex;
 		flex-direction: column;
-		gap: var(--loaf-padding-md);
+		gap: var(--loaf-spacing-md);
 	}
 
 	.dialog-inner-container {
-		overflow-y: scroll;
+		overflow-y: auto;
+		min-height: 0;
+		box-sizing: border-box;
+		padding: var(--loaf-popup-padding);
+		margin: calc(-1 * var(--loaf-popup-padding));
+		width: calc(100% + var(--loaf-popup-padding) * 2);
+		overscroll-behavior: contain;
 		gap: 0.5rem;
 	}
 
@@ -167,9 +176,9 @@
 	.small-dialog {
 		text-align: center;
 		max-width: 21.25rem;
-		width: calc(100% - var(--loaf-padding-md) - var(--loaf-popup-padding) * 2);
+		width: calc(100% - var(--loaf-spacing-md) - var(--loaf-popup-padding) * 2);
 		max-height: 85%;
-		margin: calc(var(--loaf-padding-md) / 2);
+		margin: calc(var(--loaf-spacing-md) / 2);
 	}
 
 	.popup-title {

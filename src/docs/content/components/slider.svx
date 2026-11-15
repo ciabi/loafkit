@@ -1,0 +1,26 @@
+---
+title: Slider
+description: Choose a value with a range control, optional label, and numeric editor.
+order: 13
+section: forms-and-choices
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+</script>
+
+# Slider
+
+Slider keeps the native range input for pointer, keyboard, ticks, and form submission. `label` adds a visible header label. `showInput` adds a compact number field beside it; both controls update the same value, and only the range input submits its `name`.
+
+`background` sets a CSS background value on the full track, including gradients. It defaults to the standard track surface, with the progress fill using the current accent color.
+
+```svelte
+<script>
+	let brightness = $state(65);
+</script>
+
+<Slider id="brightness" name="brightness" label="Brightness" showInput min={0} max={100} step={5} bind:value={brightness} />
+```
+
+The number field keeps incomplete typing visible. Valid entries use the slider's bounds and step behavior; an empty or invalid draft returns to the current value when focus leaves the field. The range remains available without a label or number field, and keeps its existing bulky, tick, drag, and release behavior.

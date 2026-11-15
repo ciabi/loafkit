@@ -1,8 +1,8 @@
 export type Tag = {
 	name: string;
 	description?: string;
-	link?: string;
-	iconPath?: string;
+	href?: string;
+	iconSrc?: string;
 	color?: string;
 	textColor?: string;
 };

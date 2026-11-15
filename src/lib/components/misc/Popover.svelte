@@ -6,7 +6,7 @@
 		id,
 		title,
 		description,
-		dismissable = true,
+		dismissible = true,
 		onDismiss,
 		class: className = '',
 		style,
@@ -16,7 +16,7 @@
 		id: string;
 		title?: string;
 		description?: string;
-		dismissable?: boolean;
+		dismissible?: boolean;
 		onDismiss?: (reason: 'escape' | 'outside') => void;
 		class?: string;
 		style?: string;
@@ -26,7 +26,7 @@
 	let popover: HTMLDivElement;
 
 	$effect(() => {
-		if (!expanded || !dismissable || !popover) return;
+		if (!expanded || !dismissible || !popover) return;
 
 		const doc = popover.ownerDocument;
 		const popoverId = `${id}-popover`;
@@ -96,7 +96,7 @@
 		user-select: none;
 		display: flex;
 		flex-direction: column;
-		gap: calc(var(--loaf-padding-md) / 2);
+		gap: calc(var(--loaf-spacing-md) / 2);
 	}
 
 	.popover-header h3 {
@@ -104,7 +104,7 @@
 	}
 
 	.popover-container {
-		padding: var(--loaf-padding-md) var(--loaf-popup-padding);
+		padding: var(--loaf-spacing-md) var(--loaf-popup-padding);
 		background: var(--loaf-popover-bg);
 		border-radius: calc(var(--loaf-radius-md) * 2);
 		border: var(--loaf-button-stroke) solid 0.0625rem;

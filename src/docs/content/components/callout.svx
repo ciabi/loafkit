@@ -88,6 +88,6 @@ The variants are `info` (the default, accent token), `tip` (success), `warning` 
 - `icon`: optional decorative snippet; defaults to the variant's icon.
 - `children`: optional content snippet, rendered inside Card's existing content area.
 
-Callout intentionally doesn't forward every Card prop. Use <Link url="/docs/components/card/">Card</Link> directly for interactive surfaces, banners, or custom padding. Use an inline field error for validation, not a warning box far away from the control.
+Callout intentionally doesn't forward every Card prop. Use <Link href="/docs/components/card/">Card</Link> directly for interactive surfaces, banners, or custom padding. Use an inline field error for validation, not a warning box far away from the control.
 
 For a dynamic status, put an appropriately labelled status or alert message in your own content when it actually needs announcing. The wrapper doesn't guess urgency from the variant alone.

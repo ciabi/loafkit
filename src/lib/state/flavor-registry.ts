@@ -67,7 +67,6 @@ export function applyFlavor(name: string): boolean {
 		root.style.setProperty(key, value);
 		appliedVariables.add(key);
 	}
-
 	root.setAttribute('data-flavor', name);
 	root.setAttribute('data-flavor-type', definition.isDark ? 'dark' : 'light');
 	return true;

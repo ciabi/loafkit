@@ -1,34 +1,33 @@
 # Loafkit UI
 
-Loafkit UI is a cozy, themeable component library for Svelte 5. use it to build your own site from
-scratch with the components and styles you want.
+Loafkit UI is a cozy, themeable component library for Svelte 5. Use the components and styles you
+need in a new site or one you already have.
 
 - heavily inspired by [cobalt's ui](https://cobalt.tools), make sure to check them out
 
-Loafkit is a separate SvelteKit starter template that hasn't been released yet. it'll give you a
-site that's already set up with Loafkit UI. the starter won't have extra component capabilities:
-everything it uses from this library is available here too. choose Loafkit UI if you want to set
-up your own site from scratch; choose the starter later if you want the setup done for you.
+The Loafkit SvelteKit starter is planned. It will come with the initial setup in place, but won't
+add components beyond this library. Use Loafkit UI to set up your own site, or choose the starter
+when it's available if you'd rather start with the setup done.
 
-## install
+## Install
 
 ```sh
 npm install @ciabi/loafkit-ui
 ```
 
-`@ciabi/loaf-web` is also available for existing apps. it gets the same components and CSS on every
-release. existing imports like `import { Card } from '@ciabi/loaf-web'` and
+- `@ciabi/loaf-web` is also available for existing apps. It gets the same components and CSS on every
+release. Existing imports like `import { Card } from '@ciabi/loaf-web'` and
 `import '@ciabi/loaf-web/app.css'` keep working.
 
-## setup
+## Setup
 
 ### app layout
 
-the layout pieces are composable. here's a template you can put in your layout.svelte:
+The layout pieces work together. Put a structure like this in your `+layout.svelte`:
 
 ```svelte
 <script lang="ts">
-	import { Basket, DialogHolder, FlavorPicker, Loaf, Navbar, NavTab } from '@ciabi/loafkit-ui';
+	import { Basket, FlavorPicker, Loaf, Navbar, NavTab } from '@ciabi/loafkit-ui';
 	import '@ciabi/loafkit-ui/app.css';
 
 	let { children } = $props();
@@ -36,7 +35,6 @@ the layout pieces are composable. here's a template you can put in your layout.s
 
 <Basket>
 	<FlavorPicker />
-	<DialogHolder />
 
 	<Loaf>
 		{@render children()}
@@ -48,11 +46,11 @@ the layout pieces are composable. here's a template you can put in your layout.s
 </Basket>
 ```
 
-we dont handle navigation routing, so pass `active` to the current `NavTab`
+Loafkit UI doesn't handle routing. Set `active` on the `NavTab` for the current route.
 
 ### using components
 
-then import components from the package root:
+Import components from the package root:
 
 ```svelte
 <script lang="ts">
@@ -83,7 +81,7 @@ then import components from the package root:
 </Card>
 ```
 
-### form fields
+### Form fields
 
 compose native labels, help text, and errors around any control. the form decides when a value is
 invalid. give the description and error IDs to the control through `ariaDescribedBy` so assistive
@@ -114,9 +112,9 @@ technology reads them with the input:
 <button type="button" onclick={() => (submitted = true)}>Save profile</button>
 ```
 
-`FormField` remains available for existing usage. new forms can compose `Field`, `FieldLabel`,
+`FormField` remains available for existing code. New forms can compose `Field`, `FieldLabel`,
 and `FieldDescription` around any control. `Input` no longer renders its own description.
-use a native element with `field__error` for validation messages.
+Use a native element with `field__error` for validation messages.
 
 the same field layout works for `Selector` and `Toggle`: give the control an `id`, point
 `FieldLabel` at it with `htmlFor`, and pass description/error IDs through `ariaDescribedBy`. both controls also accept
@@ -127,15 +125,15 @@ its switch. `Switcher` contains multiple buttons, so label the group with
 shows all three in fields. `Switcher` leaves its button content to the caller, so set
 `aria-pressed` on those buttons when they represent a selected option.
 
-### fonts
+### Fonts
 
-just import the stylesheet bundle once near the root of your app to get started.
+Import the stylesheet bundle once near your app root to get started.
 
 ```ts
 import '@ciabi/loafkit-ui/app.css'; // Core components + reset + hosted fonts
 ```
 
-you can also choose which ones you want to include:
+You can also choose which stylesheets to include:
 
 ```ts
 import '@ciabi/loafkit-ui/styles.css';
@@ -145,9 +143,9 @@ import '@ciabi/loafkit-ui/fonts.css'; // opt-in font request, our pick
 
 the variables for fonts are `--loaf-text-font` and `--loaf-code-font` and can be overridden.
 
-## flavors/themes
+## Flavors and themes
 
-themes in Loafkit UI are called **Flavors**
+Themes in Loafkit UI are called **flavors**.
 
 components use CSS custom properties, so you can override individual design tokens or register
 complete flavors:
@@ -189,7 +187,7 @@ leave out `storageKey` if you don't want to save the choice. Loafkit UI doesn't 
 storage key for your app. saved names that aren't registered fall back to your default. switching
 flavors also clears CSS variables that only belonged to the previous flavor.
 
-## emotions
+## Emotions
 
 emotions work like flavors: register the names your app uses, then pass a name to `Emoticon` or a
 dialog's `emoticon` prop. Loafkit UI doesn't register any names for you.
@@ -209,10 +207,11 @@ a time. registering a name again replaces its image or component. `Emoticon` als
 or `Component` directly if you don't need a registered name. this repo keeps its example PNGs in
 `src/lib/assets/emotions` and registers them in the gallery app.
 
-## dialogs
+## Dialogs
 
-render `DialogHolder` once near your app root to use `createDialog` anywhere. dialogs accept your
-own image paths or Svelte components for their visuals:
+call `createDialog` from a browser event or onMount. it automatically mounts the existing small
+or picker view; no holder is needed. imports are SSR-safe, but calling it without a document throws.
+dialogs accept your own image paths or Svelte components for their visuals:
 
 ```ts
 import { createDialog } from '@ciabi/loafkit-ui';
@@ -227,6 +226,11 @@ createDialog({
 	buttons: [{ text: 'cancel' }, { text: 'delete', color: 'red', main: true, action: deleteItem }]
 });
 ```
+
+`DialogHolder` remains exported as a deprecated empty compatibility component. you can remove it
+from existing layouts. `createDialog(config, { target: themeElement })` mounts in a connected local
+CSS scope instead of document.body. it does not inherit caller Svelte context; use direct composition
+for snippets or callbacks that depend on ancestor context. iframe dialogs stay in that document.
 
 `iconSrc` and `illustrationSrc` accept paths instead. `emoticon` accepts a registered emotion name.
 picker dialogs accept `title`, `description`, and an `Icon` or `iconSrc`; each item can also provide
@@ -264,23 +268,23 @@ use named snippets only when replacing a specific part, such as `footer`, `iconC
 `illustrationContent`, or `itemContent`. `footer(close)` receives a close function if a custom
 footer button needs it. `DialogContainer` is available for a different dialog layout.
 
-## supported public API
+## Supported public API
 
 - Layout: `Basket`, `Loaf`, `PageContainer`
-- Navigation: `FlavorPicker`, `Navbar`, `NavbarLogo`, `NavTab`
-- Inputs: `Carousel`, `Input`, `Selector`, `Switcher`, `Toggle`, `URLButton`
-- Content: `Card`, `Codeblock`, `Contact`, `Emoticon`, `Field`, `FieldLabel`, `FieldDescription`, `FormField`, `Markdown`, `Popover`, `Profile`, `Tags`
+- Navigation: `FlavorPicker`, `GitHubStars`, `Navbar`, `NavbarLogo`, `NavTab`, `OnThisPage`, `SubNav`
+- Inputs: `Carousel`, `Checklist`, `ColorPicker`, `Input`, `PricingCards`, `Selector`, `Switcher`, `Toggle`, `URLButton`
+- Content: `Callout`, `Card`, `Codeblock`, `Codegroup`, `Contact`, `Emoticon`, `Field`, `FieldLabel`, `FieldDescription`, `FormField`, `Markdown`, `Popover`, `Profile`, `Steps`, `Tags`
 - Dialogs: `DialogHolder`, `DialogContainer`, `SmallDialogView`, `PickerDialogView`, `createDialog`, `killDialog`
 - Emotions: `registerEmotion`, `registerEmotions`, `getEmotion`, `listEmotions`, `unregisterEmotion`
 - Flavors: `registerFlavor`, `registerFlavors`, `getFlavor`, `listFlavors`, `applyFlavor`, `unregisterFlavor`, `initializeFlavors`, `flavor`, `flavorType`
 - Flavor picker state: `flavorPickerVisible`, `openFlavorPicker`
-- Public prop/configuration types: `CarouselItemType`, `DialogButton`, `DialogInfo`, `DialogPickerItem`, `PickerDialog`, `SmallDialog`, `SmallDialogIcons`, `Emotion`, `EmotionDefinition`, `FlavorDefinition`, `Tag`
+- Public prop/configuration types: `CarouselItemType`, `ChecklistItem`, `CodegroupEntry`, `DialogButton`, `DialogInfo`, `DialogPickerItem`, `PageHeading`, `PickerDialog`, `SmallDialog`, `SmallDialogIcons`, `Step`, `Emotion`, `EmotionDefinition`, `FlavorDefinition`, `Tag`
 
 only package-root exports and the documented stylesheet subpaths are supported. files below `dist/`
 are implementation details, so don't import them directly.
 
 ## versioning
 
-this project follows SemVer. while the package is in `0.x`, breaking public API changes may ship in
-a minor release and fixes in a patch release. starting with `1.0.0`, breaking changes require a new
-major version. see [CHANGELOG.md](./CHANGELOG.md) for release notes.
+This project follows SemVer. While the package is in `0.x`, breaking public API changes may ship in
+a minor release and fixes in a patch release. Starting with `1.0.0`, breaking changes require a new
+major version. See [CHANGELOG.md](./CHANGELOG.md) for release notes.

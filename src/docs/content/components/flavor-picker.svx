@@ -1,6 +1,6 @@
 ---
 title: FlavorPicker
-description: Mount the global registered-flavor picker once and control its shared visibility.
+description: mount the global registered-flavor picker once and control its shared visibility.
 order: 38
 section: customization
 ---
@@ -12,15 +12,32 @@ section: customization
 
 # FlavorPicker
 
-FlavorPicker combines a trigger, Popover and Carousel for registered palettes. Mount one near the app root. The [flavors guide](/docs/foundations/flavors/) owns registration, persistence and custom palette workflows.
+FlavorPicker combines a trigger, Popover and illustrated flavor list. by default it shows registered palettes; mount one near the app root. the [flavors guide](/docs/foundations/flavors/) owns registration, persistence and custom palette workflows.
 
-## Try the existing picker
+## try the existing picker
 
-<button type="button" onclick={openFlavorPicker}>Choose a site flavor</button>
-<button type="button" onclick={() => flavorPickerVisible.set(false)}>Close the flavor picker</button>
-<p role="status">Picker: {$flavorPickerVisible ? 'open' : 'closed'}</p>
+<button type="button" onclick={openFlavorPicker}>choose a site flavor</button>
+<button type="button" onclick={() => flavorPickerVisible.set(false)}>close the flavor picker</button>
+<p role="status">picker: {$flavorPickerVisible ? 'open' : 'closed'}</p>
 
-This uses the site's existing root instance; a second picker would duplicate fixed IDs and share its visibility state.
+this uses the site's existing root instance; a second picker would duplicate fixed ids and share its visibility state.
+
+## embed a picker for a local choice
+
+use `pickerOnly` when the caller owns the result. `onSelect` receives the selected `FlavorDefinition`; it does not apply the site flavor. pass `selected` to show the caller's current choice. this is useful for changing a draft palette while keeping the app theme untouched.
+
+pass `flavors` to replace the registered list for this picker. the supplied definitions drive search, previews and artwork without registration. an empty array shows no choices. selecting from a supplied list calls `onSelect` with the full definition when provided and never applies a global flavor, even when no callback is set.
+
+```svelte
+<FlavorPicker
+	pickerOnly
+	flavors={draft ? [draft] : []}
+	title="choose a starting palette"
+	description="The choice updates this draft only."
+	selected={baseFlavor}
+	onSelect={(definition) => chooseBase(definition.name)}
+/>
+```
 
 ```svelte
 <script>
@@ -29,24 +46,32 @@ This uses the site's existing root instance; a second picker would duplicate fix
 
 <!-- Mount once in the root layout after registering flavors; see the installation guide. -->
 <FlavorPicker />
-<button type="button" onclick={openFlavorPicker}>Choose a site flavor</button>
-<button type="button" onclick={() => flavorPickerVisible.set(false)}>Close the flavor picker</button>
+<button type="button" onclick={openFlavorPicker}>choose a site flavor</button>
+<button type="button" onclick={() => flavorpickervisible.set(false)}>close the flavor picker</button>
 <p role="status">Picker: {$flavorPickerVisible ? 'open' : 'closed'}</p>
 ```
 
-## Props and state
+## props and state
 
-| Prop | Type | Default / behavior |
+| prop | type | default / behavior |
 | --- | --- | --- |
 | title | string | `'flavors'` |
 | description | string | `'pick your favorite'` |
-| ButtonIcon | Svelte Component | Optional trigger artwork; wins over buttonIconSrc |
-| buttonIconSrc | string | Optional image; otherwise built-in ice cream icon |
+| pickeronly | boolean | `false`; render the search and list inline without the global trigger, Popover or full-screen wrapper |
+| flavors | `FlavorDefinition[]` | optional; replaces registered choices for this instance. `[]` means no choices. supplied definitions are never registered or globally applied. |
+| onselect | `(definition: FlavorDefinition) => void` | optional selection callback; when provided, selection is delegated and does not call `flavor.set` |
+| selected | string | optional selected flavor name; controls the selected marker and pressed state, otherwise the global flavor is used |
+| buttonicon | svelte component | optional trigger artwork; wins over buttoniconsrc |
+| buttoniconsrc | string | optional image; otherwise built-in ice cream icon |
 | class | string | `''`; on outer wrapper |
-| style | string | Optional outer styles |
+| style | string | optional outer styles |
 
-`flavorPickerVisible` is a public writable boolean store, initially false. `openFlavorPicker(): void` opens only if closed; it does not toggle. The built-in trigger does toggle. There is no bindable component prop, selection callback or children snippet. The trigger's accessible name is fixed to “choose a flavor”.
+`flavorPickerVisible` is a public writable boolean store, initially false. `openFlavorPicker(): void` opens only if closed; it does not toggle. the built-in trigger does toggle. the search field has the accessible name “search flavors”. the built-in trigger's accessible name is “choose a flavor”.
 
-## Selection and accessibility
+## selection and accessibility
 
-Each registered FlavorDefinition becomes a Carousel item using its name, description and iconPath. Selection calls `flavor.set(item.title)`; persistence requires initialization with a storage key. An empty registry gives no choices. The picker has no automatic Escape/outside-click dismissal or focus management; use the trigger or visibility store to close it. Its Popover hides and makes content inert while closed. See [Popover](/docs/components/popover/) and [Carousel](/docs/components/carousel/) for their keyboard limits.
+each available flavordefinition becomes a row using its name, description, iconsrc and palette variables. without `flavors`, available definitions come from the global registry; with it, only the supplied list is used. the palette pill shows its surface with text, accent and secondary-surface dots. missing artwork leaves the text and palette available. in inline mode, the list scrolls within its containing page and the title/description render above it.
+
+hover or keyboard focus expands a row to show its description and artwork. click, enter or space selects once. on touch screens, tap a row to preview, then tap the same row again to select; tapping another row changes the preview. with no `flavors` and no `onSelect`, selection applies the registered flavor once and persists it through the normal flavor setup. with `onSelect`, the callback owns the result and the global flavor remains unchanged. supplied-list selections never apply globally; the callback is optional. the selected label follows `selected` when supplied, otherwise the applied global flavor.
+
+selection calls lavor.set(name); persistence requires initialization with a storage key. an empty registry gives no choices. applying keeps the picker open. escape or an outside pointer press dismisses its Popover and clears the preview; escape returns focus to the trigger. opening doesn't move focus into the picker, and the surface doesn't trap focus. closed contents remain inert. reduced motion disables the artwork pan and expansion transition.

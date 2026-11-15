@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SubNav from '$lib/components/nav/sub-nav.svelte';
+	import SubNav from '$components/nav/SubNav.svelte';
 	import Popover from '$lib/components/misc/Popover.svelte';
 	import Link from '$lib/components/misc/Link.svelte';
 	import Tags from '$lib/components/misc/Tags.svelte';
@@ -8,145 +8,46 @@
 	import ChevronRight from '$lib/components/icons/arrow-right.svelte';
 	import { documents, sectionLinks, sectionTitle } from '../../../docs';
 	import { onMount, tick } from 'svelte';
-	import { visibleHeadingSpan } from '../../../docs/visible-headings';
+	import OnThisPage from '$components/nav/OnThisPage.svelte';
 	import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
 	let indexOpen = $state(false);
 	let tocOpen = $state(false);
-	let reading: HTMLDivElement;
-	let scroller: HTMLElement | null = null;
-	let progress = $state(0);
-	let visibleSpan = $state<[number, number]>([-1, -1]);
-	let hasScrollRange = $state(false);
+	let reading = $state<HTMLDivElement>();
+	let scroller = $state<HTMLElement | null>(null);
 	const Content = $derived(data.Content);
 	const toc = $derived(
 		data.doc.headings.filter((heading) => heading.depth > 1 && heading.depth < 4)
 	);
 	const sectionEntry = $derived(documents.find((doc) => doc.section === data.doc.section));
-	function syncProgress() {
-		if (!scroller) return;
-		const range = scroller.scrollHeight - scroller.clientHeight;
-		hasScrollRange = range > 0;
-		progress = range > 0 ? Math.min(100, Math.max(0, (scroller.scrollTop / range) * 100)) : 100;
+	function readingViewport() {
+		if (!scroller) return { top: 0, bottom: window.innerHeight };
 		const viewport = scroller.getBoundingClientRect();
 		let top = Math.max(0, viewport.top + scroller.clientTop);
 		let bottom = Math.min(
 			window.innerHeight,
 			viewport.top + scroller.clientTop + scroller.clientHeight
 		);
-		const topbar = reading.querySelector<HTMLElement>('.docs__topbar');
+		const topbar = reading?.querySelector<HTMLElement>('.docs__topbar');
 		if (topbar && getComputedStyle(topbar).position === 'sticky') {
 			const bar = topbar.getBoundingClientRect();
 			if (bar.top <= top + 1) top = Math.max(top, bar.bottom);
 		}
-		const pagination = reading.querySelector<HTMLElement>('.docs__pagination');
+		const pagination = reading?.querySelector<HTMLElement>('.docs__pagination');
 		if (pagination) {
 			const footer = pagination.getBoundingClientRect();
 			if (footer.top < bottom && footer.bottom > top) bottom = footer.top;
 		}
-		visibleSpan = visibleHeadingSpan(
-			toc.map(
-				(heading) =>
-					document.getElementById(heading.id)?.getBoundingClientRect() ?? {
-						top: Infinity,
-						bottom: Infinity
-					}
-			),
-			top,
-			bottom
-		);
+		return { top, bottom };
 	}
-	// Each rendered TOC measures its own rows, including wrapping and touch target sizes.
-	function indicator(node: HTMLDivElement, span: [number, number]) {
-		function measure() {
-			const rows = node.querySelectorAll<HTMLElement>('.docs__toc-list li');
-			const first = rows[span[0]];
-			const last = rows[span[1]];
-			node.style.setProperty('--indicator-top', `${first?.offsetTop ?? 0}px`);
-			node.style.setProperty(
-				'--indicator-height',
-				`${first && last ? last.offsetTop + last.offsetHeight - first.offsetTop : 0}px`
-			);
-		}
-		const observer = new ResizeObserver(measure);
-		observer.observe(node);
-		measure();
-		return {
-			update(next: [number, number]) {
-				span = next;
-				measure();
-			},
-			destroy() {
-				observer.disconnect();
-			}
-		};
-	}
-	function scrollToProgress(value: number) {
-		if (!scroller) return;
-		scroller.scrollTo({
-			top: ((scroller.scrollHeight - scroller.clientHeight) * value) / 100,
-			behavior: 'instant'
-		});
-		syncProgress();
-	}
-	function progressKey(event: KeyboardEvent) {
-		const steps: Record<string, number> = {
-			ArrowDown: 2,
-			ArrowRight: 2,
-			ArrowUp: -2,
-			ArrowLeft: -2,
-			PageDown: 10,
-			PageUp: -10
-		};
-		if (event.key === 'Home' || event.key === 'End' || event.key in steps) {
-			event.preventDefault();
-			scrollToProgress(
-				event.key === 'Home'
-					? 0
-					: event.key === 'End'
-						? 100
-						: Math.max(0, Math.min(100, progress + steps[event.key]))
-			);
-		}
-	}
-	function closeToc() {
-		tocOpen = false;
-	}
-	function selectHeading(event: MouseEvent) {
-		const id = (event.currentTarget as HTMLAnchorElement).hash.slice(1);
-		closeToc();
-		indexOpen = false;
-		requestAnimationFrame(() => {
-			const heading = document.getElementById(id);
-			heading?.setAttribute('tabindex', '-1');
-			heading?.focus({ preventScroll: true });
-		});
-	}
-	onMount(() => {
-		scroller = document.getElementById('loaf');
-		const observer = new ResizeObserver(syncProgress);
-		if (scroller) observer.observe(scroller);
-		observer.observe(reading);
-		reading.querySelectorAll('h2, h3, .docs__topbar').forEach((node) => observer.observe(node));
-		document.fonts.addEventListener('loadingdone', syncProgress);
-		scroller?.addEventListener('scroll', syncProgress, { passive: true });
-		window.addEventListener('resize', syncProgress);
-		syncProgress();
-		return () => {
-			observer.disconnect();
-			document.fonts.removeEventListener('loadingdone', syncProgress);
-			scroller?.removeEventListener('scroll', syncProgress);
-			window.removeEventListener('resize', syncProgress);
-		};
-	});
+	onMount(() => { scroller = document.getElementById('loaf'); });
 	afterNavigate(async () => {
 		indexOpen = false;
 		tocOpen = false;
 		await tick();
 		if (!page.url.hash) document.getElementById('loaf')?.scrollTo({ top: 0, behavior: 'instant' });
-		syncProgress();
 	});
 </script>
 
@@ -169,40 +70,14 @@
 	/>
 </svelte:head>
 
-{#snippet tableOfContents()}
-	<ul class="docs__toc-list">
-		{#each toc as heading (heading.id)}<li class:docs__toc-nested={heading.depth === 3}>
-				<a href={`#${heading.id}`} onclick={selectHeading}>{heading.text}</a>
-			</li>{/each}
-	</ul>
-{/snippet}
-
 {#snippet contents()}
-	<strong>On this page</strong>
-	<div class="docs__toc-content" use:indicator={visibleSpan}>
-		<span class="docs__indicator" aria-hidden="true"></span>
-		<input
-			class="docs__progress"
-			type="range"
-			min="0"
-			max="100"
-			step="0.1"
-			value={progress}
-			disabled={!hasScrollRange}
-			aria-label="Reading progress; scroll guide"
-			aria-valuetext={`${Math.round(progress)}% read`}
-			aria-orientation="vertical"
-			oninput={(event) => scrollToProgress(event.currentTarget.valueAsNumber)}
-			onkeydown={progressKey}
-		/>
-		{@render tableOfContents()}
-	</div>
+	<OnThisPage headings={toc} scrollContainer={scroller} content={reading} viewport={readingViewport} onNavigate={() => { tocOpen = false; indexOpen = false; }} />
 {/snippet}
 
 <div class="docs">
-	<a class="docs__skip" href="#guide-content">Skip section navigation</a>
+	<a class="docs__skip" href="#guide-content">skip section navigation</a>
 	<aside class="docs__sidebar">
-		<Link url="/docs/">Loafkit UI docs</Link>
+		<Link href="/docs/">loafkit ui docs</Link>
 		<SubNav items={sectionLinks} currentPath={data.doc.href} label="Documentation" />
 	</aside>
 	<div class="docs__reading" bind:this={reading}>
@@ -215,7 +90,7 @@
 					onclick={() => {
 						indexOpen = !indexOpen;
 						tocOpen = false;
-					}}><ChevronDown />Index</button
+					}}><ChevronDown />index</button
 				>
 				<Popover
 					id="docs-index"
@@ -231,10 +106,10 @@
 					/>
 				</Popover>
 			</div>
-			<nav class="docs__breadcrumbs" aria-label="Breadcrumb">
+			<nav class="docs__breadcrumbs" aria-label="breadcrumb">
 				<ol>
-					<li><a href="/"><Tags tags={[{ name: 'Home' }]} /></a></li>
-					<li><a href="/docs/introduction/"><Tags tags={[{ name: 'Docs' }]} /></a></li>
+					<li><a href="/"><Tags tags={[{ name: 'home' }]} /></a></li>
+					<li><a href="/docs/introduction/"><Tags tags={[{ name: 'docs' }]} /></a></li>
 					{#if sectionEntry && sectionEntry.href !== data.doc.href}<li>
 							<a href={sectionEntry.href}
 								><Tags tags={[{ name: sectionTitle(data.doc.section) }]} /></a
@@ -249,21 +124,21 @@
 		</main>
 		<footer class="docs__footer">
 			<Link
-				url={`https://github.com/ciabidev/loaf-web/edit/main/src/docs/content/${data.doc.slug}.svx`}
-				>Edit this page on GitHub</Link
+				href={`https://github.com/ciabi/loafkit/edit/main/src/docs/content/${data.doc.slug}.svx`}
+				>edit this page on github</Link
 			>
-			<span>Made with love by <a href="https://ciabi.dev">ciabi</a></span>
+			<span>made with love by <a href="https://ciabi.dev">ciabi</a></span>
 		</footer>
-		<nav class="docs__pagination" aria-label="Previous and next guides">
+		<nav class="docs__pagination" aria-label="previous and next guides">
 			{#if data.previous}<a
-					class="button button--elevated"
+					class="loaf-button loaf-elevated"
 					href={data.previous.href}
 					rel="prev"
 					aria-label={`Previous guide: ${data.previous.title}`}
 					><ChevronLeft /><span>{data.previous.title}</span></a
 				>{/if}
 			{#if data.next}<a
-					class="button button--elevated docs__next"
+					class="loaf-button loaf-elevated docs__next"
 					href={data.next.href}
 					rel="next"
 					aria-label={`Next guide: ${data.next.title}`}
@@ -272,16 +147,14 @@
 		</nav>
 	</div>
 	<aside class="docs__toc">
-		<nav aria-label="On this page">
-			{@render contents()}
-		</nav>
+		{@render contents()}
 	</aside>
 </div>
 
 <div class="docs__side-toc">
 	<button
 		class="docs__toc-toggle"
-		aria-label="On this page"
+		aria-label="on this page"
 		aria-expanded={tocOpen}
 		aria-controls="docs-toc-panel-popover"
 		onclick={() => {
@@ -295,9 +168,7 @@
 		expanded={tocOpen}
 		onDismiss={() => (tocOpen = false)}
 	>
-		<nav aria-label="On this page side panel">
-			{@render contents()}
-		</nav>
+		{@render contents()}
 	</Popover>
 </div>
 
@@ -434,97 +305,6 @@
 		font-size: 0.95rem;
 		line-height: 1.4;
 	}
-	.docs__toc-content {
-		position: relative;
-		display: flex;
-		gap: 0.5rem;
-		margin-top: 0.75rem;
-		align-items: stretch;
-	}
-	.docs__progress {
-		appearance: none;
-		writing-mode: vertical-lr;
-		direction: ltr;
-		width: 1.5rem;
-		min-width: 1.5rem;
-		height: auto;
-		align-self: stretch;
-		opacity: 0;
-		z-index: 1;
-		padding: 0;
-		margin: 0;
-		background: transparent;
-		cursor: ns-resize;
-		touch-action: none;
-		border: 0;
-		border-radius: var(--loaf-radius-pill);
-	}
-	.docs__indicator {
-		position: absolute;
-		top: 0;
-		bottom: 0;
-		left: 0.625rem;
-		width: 0.25rem;
-		border-radius: var(--loaf-radius-pill);
-		background: color-mix(in srgb, var(--loaf-accent) 30%, transparent);
-		pointer-events: none;
-	}
-	.docs__indicator::after {
-		content: '';
-		position: absolute;
-		left: -0.125rem;
-		top: var(--indicator-top, 0px);
-		height: var(--indicator-height, 0px);
-		width: 0.5rem;
-		border-radius: inherit;
-		background: var(--loaf-accent);
-		transition:
-			top 200ms var(--loaf-ease-fluid),
-			height 200ms var(--loaf-ease-fluid);
-	}
-	.docs__toc-content:has(.docs__progress:active) .docs__indicator::after {
-		transition: none;
-	}
-	.docs__toc-content:has(.docs__progress:focus-visible) {
-		outline: 2px solid var(--loaf-focus-ring);
-		outline-offset: 2px;
-	}
-	@media (pointer: coarse) {
-		.docs__progress {
-			width: 2.75rem;
-			min-width: 2.75rem;
-		}
-		.docs__indicator {
-			left: 1.25rem;
-		}
-		.docs__toc-list a {
-			min-height: 2.75rem;
-		}
-	}
-	.docs__toc-list {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.125rem;
-		min-width: 0;
-	}
-	.docs__toc-list a {
-		display: block;
-		padding-block: 0.3rem;
-		text-decoration: none;
-		color: var(--loaf-text);
-		overflow-wrap: anywhere;
-		border-radius: var(--loaf-radius-xs);
-	}
-	.docs__toc-list a:hover,
-	.docs__toc-list a:focus-visible {
-		background: var(--loaf-nav-hover-bg);
-	}
-	.docs__toc-nested {
-		margin-inline-start: 0.75rem;
-	}
 	.docs__mobile-nav,
 	.docs__side-toc {
 		display: none;
@@ -638,7 +418,6 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.docs__indicator::after,
 		:global(.popover-container.docs__index-panel),
 		:global(.popover-container.docs__toc-panel),
 		.docs__index-toggle :global(svg),

@@ -1,0 +1,36 @@
+---
+title: On this page
+description: Heading links with a draggable reading position rail.
+order: 28
+section: navigation
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+</script>
+
+# On this page
+
+This is the same navigation used by these docs. Supply headings with unique target IDs and text. Optional `depth: 3` indents a subsection. Selecting a heading scrolls it into view, focuses it and replaces the current URL fragment without adding a history entry. Modified clicks retain native link behavior.
+
+```svelte
+<script lang="ts">
+	import { OnThisPage } from '@ciabi/loafkit-ui';
+</script>
+<OnThisPage headings={[
+	{ id: 'planning', text: 'Plan the walk' },
+	{ id: 'packing', text: 'Pack for the weather' }
+]} />
+<h2 id="planning">Plan the walk</h2>
+<p>Choose a route with a comfortable place to stop.</p>
+<h2 id="packing">Pack for the weather</h2>
+<p>Bring water and a layer for the way back.</p>
+```
+
+## Scrolling and placement
+
+The default scroll owner is the document. Pass an `HTMLElement` as `scrollContainer` when your content scrolls inside a panel, and optionally `content` for the reading element whose resizing should update the rail. All headings must have unique document IDs. The component observes headings, content and scroll-owner resizing, font loading, scrolling and window resizing, and cleans up its listeners on removal.
+
+The rail marks visible headings, using the preceding section when no heading intersects the viewport. Drag or touch its native vertical range control to scroll. Arrow keys move 2%, Page Up/Down 10%, Home/End reach the boundaries. Its focus outline stays visible; reduced motion disables indicator transitions.
+
+`title` defaults to “On this page”. Native nav attributes, `class` and `style` reach the root. `onNavigate(id)` lets your app close a surrounding Popover; the docs use this for their responsive side panel. For sticky headers or footers, `viewport()` can supply the unobscured `{ top, bottom }` in viewport pixels. Placement and responsive disclosure belong to your surrounding layout.

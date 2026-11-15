@@ -1,0 +1,58 @@
+---
+title: ColorPicker
+description: Choose an sRGB color with a visual picker or edit its HEX, HSB, HSL, RGB, CMYK or LAB channels.
+order: 17
+section: forms-and-choices
+---
+
+<script>
+	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import ColorPicker from '$lib/components/inputs-and-buttons/ColorPicker.svelte';
+	let accent = $state('#7654CD');
+</script>
+
+# ColorPicker
+
+Use ColorPicker when someone needs a visual way to choose a color or precise channel entry. Picker opens with a compact saturation and brightness plane and hue slider. Choose a color space from the format menu to edit its channels with labeled sliders and number fields. Channel fields use the Slider number control; HEX remains directly editable. The layout fits narrow panels and keeps closed pickers out of surrounding page flow.
+
+## Set a project accent
+
+<ColorPicker id="docs-accent" ariaLabel="Project accent" bind:value={accent} name="accent" />
+<p role="status">Current accent: <code>{accent}</code></p>
+
+```svelte
+<script>
+	import { ColorPicker } from '@ciabi/loafkit-ui';
+	let accent = $state('#7654CD');
+</script>
+
+<ColorPicker id="project-accent" ariaLabel="Project accent" bind:value={accent} name="accent" />
+```
+
+## Formats and validation
+
+Choose Picker, HEX, HSB / HSV, HSL, RGB, CMYK or CIELAB from the mode menu. Picker shows the visual plane and hue slider. HEX is directly editable. The other formats show a labeled slider and number field for each channel. Number drafts that are empty or incomplete do not change the color; valid channel edits update the color and synchronized sliders. Hex accepts six digits with or without `#`; the public value is normalized to uppercase `#RRGGBB`.
+
+HSB and HSV use the same channel model. CMYK uses the simple sRGB conversion and LAB uses CIELAB with a D50 white point, converted to sRGB for display; colors outside sRGB are clipped when represented as hex. The channel values are rounded for display, so switching spaces can show small rounding differences.
+
+## Forms and actions
+
+Give the trigger a stable `id`. An associated [FieldLabel](/docs/components/field/) names it when `ariaLabel` is omitted; otherwise set `ariaLabel` to the same text as the visible label. Use `ariaDescribedBy` to connect help or error text. `name` adds a successful form value; `required` participates in native form validation and returns focus to the trigger when empty, even when no `name` is set. `disabled` disables both the trigger and form value. Use `invalid` for app-owned invalid state and render the corresponding visible message yourself.
+
+Copy reports whether clipboard access succeeded. Screen sampling is available only when the browser exposes the EyeDropper API in a secure context; otherwise the action is disabled and its unavailable state is shown. Escape closes the panel and returns focus to the trigger. The Close action also returns focus; outside dismissal leaves focus on the pressed target, following the shared [Popover](/docs/components/popover/) behavior. The panel stays within the viewport; its opening transition is disabled for reduced-motion preferences.
+
+## Props
+
+| Prop | Type | Default / behavior |
+| --- | --- | --- |
+| value | string, bindable | `'#4273FA'`; valid six-digit sRGB hex, normalized to uppercase `#RRGGBB` |
+| name | string | Omitted; adds a visually hidden successful form value when supplied |
+| id | string | Generated; sets the trigger ID and related popover IDs |
+| ariaLabel | string | Omitted; accessible trigger name when no associated visible label is supplied |
+| ariaDescribedBy | string | Omitted; ID reference for trigger help or error text |
+| disabled | boolean | `false`; prevents opening and form submission |
+| required | boolean | `false`; applies native required form validation |
+| invalid | boolean | `false`; styles the trigger and marks its form value invalid; render an app-owned message |
+| class | string | `''`; added to the component root |
+| onValueChange | `(value: string) => void` | Optional; called when a valid color is committed |
+

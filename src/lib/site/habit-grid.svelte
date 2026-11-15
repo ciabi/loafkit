@@ -1,44 +1,38 @@
 <script lang="ts">
 	import './examples.css';
-	import Card from '../components/misc/Card.svelte';
-	let habits = $state([
-		{ name: 'Walk outside', detail: '20 minutes away from a screen', done: true },
-		{ name: 'Drink water', detail: 'A glass before the next meeting', done: false },
-		{ name: 'Practice something', detail: '10 minutes of deliberate practice', done: false },
-		{ name: 'Close the day', detail: 'Write one thing that went well', done: false }
-	]);
-	const completed = $derived(habits.filter((habit) => habit.done).length);
+	import Checklist from '../components/inputs-and-buttons/Checklist.svelte';
+	let { compact = false } = $props<{ compact?: boolean }>();
+	const habits = [
+		{ id: 'walk', label: 'walk outside', description: '20 minutes away from a screen' },
+		{ id: 'water', label: 'drink water', description: 'a glass before the next meeting' },
+		{ id: 'practice', label: 'practice something', description: '10 minutes of deliberate practice' },
+		{ id: 'close-day', label: 'close the day', description: 'write one thing that went well' }
+	];
+	let completedHabits = $state(['walk']);
+	const completed = $derived(completedHabits.length);
 </script>
 
-<section class="workflow" aria-label="Daily habits">
+<section class="workflow" aria-label="daily habits">
 	<div class="workflow__heading">
-		<h2>A little every day</h2>
+		
 		<span>{completed} / {habits.length}</span>
 	</div>
-	<progress value={completed} max={habits.length} aria-label="Habits completed"></progress>
-	<div class="workflow__grid">
-		{#each habits as habit (habit.name)}<Card variant="ghost"
-				><div class="habit">
-					<h3>{habit.name}</h3>
-					<p class="workflow__meta">{habit.detail}</p>
-					<button aria-pressed={habit.done} onclick={() => (habit.done = !habit.done)}
-						>{habit.done ? 'Undo' : 'Mark done'}</button
-					>
-				</div></Card
-			>{/each}
+	<progress value={completed} max={habits.length} aria-label="habits completed"></progress>
+	<div class="habits">
+		<Checklist legend="today's habits" items={habits} bind:value={completedHabits} />
 	</div>
 	<p class="workflow__status" role="status">
 		{completed === habits.length
-			? 'All four done. Make room for a break.'
-			: `${completed} ${completed === 1 ? 'habit' : 'habits'} completed today.`} Local demo.
+			? `all ${completed} habits done!`
+			: `${completed} ${completed === 1 ? 'habit' : 'habits'} completed today.`}
 	</p>
 </section>
 
 <style>
-	.habit {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 0.75rem;
+	.habits {
+		min-width: 0;
+	}
+	.habits--compact :global(.checklist__description) {
+		display: none;
 	}
 </style>

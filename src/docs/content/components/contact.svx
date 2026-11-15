@@ -1,6 +1,6 @@
 ---
 title: Contact
-description: Render a compact contact destination with an app-owned icon that supplies its accessible name.
+description: render a compact contact destination with an app-owned icon that supplies its accessible name.
 order: 29
 section: content
 ---
@@ -15,33 +15,33 @@ section: content
 
 Contact is an icon-only anchor for a contact or profile destination. [URLButton](/docs/components/url-button/) is usually clearer when a visible destination name and address fit. Contact has no text-label prop.
 
-## Use a named icon
+## use a named icon
 
-<Contact Icon={ContactMark} href="https://github.com/ciabidev/loaf-web" />
+<Contact Icon={ContactMark} href="https://github.com/ciabi/loafkit" />
 
-Create `contact-mark.svelte` in your app:
+create `contact-mark.svelte` in your app:
 
 ```svelte
 <script>
 	let { style = '' } = $props();
 </script>
-<span role="img" aria-label="Loafkit repository" {style}>↗</span>
+<span role="img" aria-label="loafkit repository" {style}>↗</span>
 ```
 
-Then use it:
+then use it:
 
 ```svelte
 <script>
 	import { Contact } from '@ciabi/loafkit-ui';
 	import ContactMark from './contact-mark.svelte';
 </script>
-<Contact Icon={ContactMark} href="https://github.com/ciabidev/loaf-web" />
+<Contact Icon={ContactMark} href="https://github.com/ciabi/loafkit" />
 ```
 
-## API and defaults
+## api and defaults
 
-The JavaScript source destructures `Icon` and `href` without defaults. Supply both: `Icon` is a Svelte component and `href` is the destination string. The component receives a style prop for size and flex shrinking. Contact does not expose children, `ariaLabel`, class/style, target/rel, callbacks or arbitrary anchor attributes.
+the javascript source destructures `Icon` and `href` without defaults. supply both: `Icon` is a svelte component and `href` is the destination string. the component receives a style prop for size and flex shrinking. Contact does not expose children, `aria-label`, class/style, target/rel, callbacks or arbitrary anchor attributes.
 
-## Naming and keyboard
+## naming and keyboard
 
-Because the anchor has no text or aria-label, its icon must supply a meaningful accessible name, as the example does. A fully decorative SVG would leave the link unnamed. Tab focuses the link and Enter follows it. Contact always uses `target="_blank"`; explain the new-window behavior when useful. Coarse-pointer styling gives it at least a 2.75rem target. There is no disabled state or automatic URL validation.
+because the anchor has no text or aria-label, its icon must supply a meaningful accessible name, as the example does. a fully decorative svg would leave the link unnamed. tab focuses the link and enter follows it. Contact always uses `target="_blank"`; explain the new-window behavior when useful. coarse-pointer styling gives it at least a 2.75rem target. there is no disabled state or automatic url validation.

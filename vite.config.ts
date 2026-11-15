@@ -9,5 +9,8 @@ export default defineConfig({
 	test: {
 		environment: 'jsdom',
 		setupFiles: ['./tests/setup.ts']
+	},
+	server: {
+		hmr: true // Disables hot module replacement completely
 	}
 });

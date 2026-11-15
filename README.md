@@ -23,7 +23,7 @@ npm install @ciabi/loafkit-ui
 > **Upgrading from `@ciabi/loaf-web`?**  
 > Existing projects using `@ciabi/loaf-web` do not need to change anything. Both package names receive identical updates, support the exact same component imports, and share CSS subpaths.
 
-Check out the [Package README](./package/README.md) for full setup instructions. We dont have a documentation (yet)
+Check out the [Package README](./package/README.md) for full setup instructions. The documentation source lives in `src/docs/content`.
 
 ## development
 

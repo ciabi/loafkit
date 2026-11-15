@@ -19,8 +19,8 @@ Navbar holds the app's primary destinations. Use [SubNav](/docs/components/sub-n
 ## Preview a bar
 
 <Navbar test position="top">
-	<NavTab name="Introduction" path="/docs/introduction/" />
-	<NavTab name="Navbar" path="/docs/components/navbar/" active />
+	<NavTab label="Introduction" href="/docs/introduction/" />
+	<NavTab label="Navbar" href="/docs/components/navbar/" active />
 </Navbar>
 
 ```svelte
@@ -29,8 +29,8 @@ Navbar holds the app's primary destinations. Use [SubNav](/docs/components/sub-n
 </script>
 
 <Navbar test position="top">
-	<NavTab name="Introduction" path="/docs/introduction/" />
-	<NavTab name="Navbar" path="/docs/components/navbar/" active />
+	<NavTab label="Introduction" href="/docs/introduction/" />
+	<NavTab label="Navbar" href="/docs/components/navbar/" active />
 </Navbar>
 ```
 
@@ -58,13 +58,13 @@ Children retain native link Tab/Enter behavior. There is no roving focus, arrow-
 
 ## NavTab
 
-NavTab is a destination link for [Navbar](/docs/components/navbar/). Use ordinary anchors in prose and [SubNav](/docs/components/sub-nav/) for section links. NavTab's `name` remains visible whether or not it has an icon.
+NavTab is a destination link for [Navbar](/docs/components/navbar/). Use ordinary anchors in prose and [SubNav](/docs/components/sub-nav/) for section links. NavTab's `label` remains visible whether or not it has an icon.
 
 ### Link to a destination
 
 <Navbar test position="top">
-	<NavTab name="Card" path="/docs/components/card/" layout="horizontal" />
-	<NavTab name="NavTab" path="/docs/components/nav-tab/" active />
+	<NavTab label="Card" href="/docs/components/card/" layout="horizontal" />
+	<NavTab label="NavTab" href="/docs/components/nav-tab/" active />
 </Navbar>
 
 ```svelte
@@ -73,8 +73,8 @@ NavTab is a destination link for [Navbar](/docs/components/navbar/). Use ordinar
 </script>
 
 <Navbar test position="top">
-	<NavTab name="Card" path="/docs/components/card/" layout="horizontal" />
-	<NavTab name="NavTab" path="/docs/components/nav-tab/" active />
+	<NavTab label="Card" href="/docs/components/card/" layout="horizontal" />
+	<NavTab label="NavTab" href="/docs/components/nav-tab/" active />
 </Navbar>
 ```
 
@@ -82,8 +82,8 @@ NavTab is a destination link for [Navbar](/docs/components/navbar/). Use ordinar
 
 | Prop | Type | Default / behavior |
 | --- | --- | --- |
-| path, name | string | Both required: href and visible name |
-| Icon | Svelte Component | Optional; receives style and class |
+| href, label | string | Both required: destination and visible label |
+| Icon | Svelte Component or ComponentType | Optional; receives style, class and aria-hidden |
 | layout | `'vertical' \| 'horizontal'` | Unset; only horizontal adds a layout class |
 | iconColor | string | Unset; falls back to currentColor |
 | active | boolean | `false`; visual selection and `aria-selected` |
@@ -92,13 +92,15 @@ NavTab is a destination link for [Navbar](/docs/components/navbar/). Use ordinar
 
 `Icon` is capitalized. Supply an app-owned icon component that accepts the passed styling, as explained under [icons](/docs/foundations/icons/). There are no children, click callback, binding or rest attributes.
 
+Direct components such as `import HomeIcon from '@iconify-svelte/hugeicons/home-01'` also work with `Icon={HomeIcon}`. NavTab sizes the icon to `1em` and hides it from assistive technology; the visible `label` identifies the destination.
+
 ### Route state and overflow
 
 Your router determines `active`; NavTab does not compare the URL. When active, it scrolls its parent horizontally and/or vertically to center itself if the parent overflows. It does not navigate until the link is activated. Avoid setting several destinations active simultaneously.
 
 ### Accessible behavior and limits
 
-The anchor uses `role="tab"` and `aria-selected`, with normal Tab/Enter link behavior. It does not create a tab panel or arrow-key navigation. Each instance currently renders the fixed `id="tab"`; do not target that ID for unique labels or DOM lookup. Use a descriptive `name`; icon meaning should be decorative and repeated in the name. For a new-window destination, pass `target="_blank"` and your desired `rel` explicitly.
+The anchor uses `role="tab"` and `aria-selected`, with normal Tab/Enter link behavior. It does not create a tab panel or arrow-key navigation. Each instance currently renders the fixed `id="tab"`; do not target that ID for unique labels or DOM lookup. Use a descriptive `label`; icon meaning should be decorative and repeated in the label. For a new-window destination, pass `target="_blank"` and your desired `rel` explicitly.
 
 ## NavbarLogo
 
