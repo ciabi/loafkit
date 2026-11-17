@@ -5,37 +5,48 @@ order: 25
 section: content
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import Markdown from '$lib/components/misc/Markdown.svelte';
-	const source = '## Reading notes\n\nKeep **useful projects** close.\n\n- Save a URL\n- Add a short note';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Markdown } from '$lib';
+	const source = `## This weekend
+
+Read the **balcony garden** guide, then make a list:
+
+- herbs for the kitchen
+- a pot with drainage
+- somewhere sunny`;
+
 </script>
 
 # Markdown
 
-Markdown renders a string at runtime. use it for saved notes or app-owned Markdown content. it is different from this site's build-time mdsvex pages: it does not compile svelte components or live examples inside the string.
-
-## render reading notes
+Markdown renders a string at runtime. use it for an article description, a message body or another piece of content your app receives as text. it isn't a Svelte component compiler.
 
 <Markdown {source} />
 
 ```svelte
 <script>
 	import { Markdown } from '@ciabi/loafkit-ui';
-	const source = '## Reading notes\n\nKeep **useful projects** close.\n\n- Save a URL\n- Add a short note';
+	const source = `## This weekend
+
+Read the **balcony garden** guide, then make a list:
+
+- herbs for the kitchen
+- a pot with drainage
+- somewhere sunny`;
 </script>
 
 <Markdown {source} />
 ```
 
-## api and updates
+## what gets rendered
 
-`source` is the only prop, destructured in javascript without a default or declared typescript type. supply a Markdown string; falsy values render as empty content. changes re-tokenize the source. no binding, events, snippets, class/style props or arbitrary attributes are supported.
+`source` is the component's only prop. it is parsed with Marked; top-level fenced code tokens use [Codeblock](/docs/components/codeblock/), while other tokens are converted to HTML and sanitized with DOMPurify before rendering. an empty source produces no article content.
 
-## rendered content
+Svelte imports, bindings and event handlers written inside the source string remain content rather than live components. use normal Svelte markup or a component snippet when you need interaction.
 
-marked lexes the string into tokens. top-level code tokens use [Codeblock](/docs/components/codeblock/) with the fence language or plaintext. other tokens are parsed to html and sanitized with isomorphic dompurify before insertion. the wrapper already includes `loaf-paragraph-text`.
+## content is still your responsibility
 
-## boundaries and accessibility
+sanitization removes unsafe HTML according to the sanitizer's behavior. it doesn't make every link appropriate for your app or validate what the text claims. apply your own content and URL rules at the boundary where you accept data.
 
-raw html is sanitized, not treated as svelte. don't expect component imports, callbacks, automatic heading anchors, a table of contents or router integration. heading levels and link/image text come from the Markdown you provide: use a sensible hierarchy, meaningful link text and image alt text. the component does not announce source changes as a live region or manage focus. sanitation isn't an application policy for which destinations or content you want to allow; validate those separately where your app requires it.
+Markdown supplies `.loaf-paragraph-text` reading styles. it doesn't accept a `class` or `style` prop, so wrap it when the surrounding layout needs a width or gap. [ChatMessage](/docs/components/chat-message/) already uses Markdown for its `text` prop.

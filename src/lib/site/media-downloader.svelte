@@ -65,7 +65,7 @@
 	</div>
 	{#if tab === 'save'}
 		<div class="downloader__center">
-			<Emoticon emotion="happy" size="small" alt="ready for a link" />
+			<Emoticon emotion="strawhat" size="small" alt="ready for a link" />
 			<p class="loaf-subtext"> video downloader example. a tribute to <a href="https://cobalt.tools/">cobalt.tools</a>, which inspired loafkit</p>
 		</div>
 		<form

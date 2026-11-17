@@ -5,156 +5,70 @@ order: 40
 section: customization
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import Card from '$lib/components/misc/Card.svelte';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Card } from '$lib';
+
 </script>
 
-# Design tokens
+# design tokens
 
-The stylesheet defines CSS custom properties under `--loaf-*`. Use a [flavor](/docs/foundations/flavors/) for an app palette; scope a token on a component's supported style prop for a local exception. A token doesn't imply every component reads it.
+Loafkit's tokens are CSS variables. use the semantic name for the role you're styling, so a flavor can change the palette without making text unreadable or leaving one panel on the old background.
 
-## Scope an override
+## palette pairs
 
-<Card title="Pinned reading" variant="bordered" style="--loaf-card-background: var(--loaf-surface); --loaf-radius-md: 1.25rem">
-	<p>This card keeps the shared text, spacing and border rules.</p>
-</Card>
+| token | base value or role |
+| --- | --- |
+| `--loaf-surface` | `#ffffff`, primary surface |
+| `--loaf-surface-secondary` | `#eaeef5`, secondary surface |
+| `--loaf-text` | `#282828`, foreground |
+| `--loaf-accent` | `#4273fa`, primary emphasis |
+| `--loaf-accent-secondary` | `#455fa8`, secondary emphasis |
+| `--loaf-success` | `#40d672` |
+| `--loaf-warning` | `#ffd63a` |
+| `--loaf-error` | `#f7374f` |
+| `--loaf-text-muted` | derived from text |
+| `--loaf-nav-bg`, `--loaf-nav-hover-bg` | navigation backgrounds |
+| `--loaf-nav-highlight`, `--loaf-nav-active-highlight` | navigation emphasis |
+
+these are stylesheet defaults, not a promise that a named flavor uses those colors. set foreground and background together when overriding a surface.
+
+## scope an override
+
+<section style="--loaf-surface: #FFFDF7; --loaf-surface-secondary: #EEE9DD; --loaf-text: #292720; --loaf-accent: #566B3A; --loaf-text-on-accent: #FFFFFF; color: var(--loaf-text)">
+	<Card title="Paper preview">
+		<p>This section owns its palette.</p>
+		<button type="button" class="loaf-primary">Keep reading</button>
+	</Card>
+</section>
 
 ```svelte
 <script>
 	import { Card } from '@ciabi/loafkit-ui';
 </script>
-<Card title="Pinned reading" variant="bordered"
-	style="--loaf-card-background: var(--loaf-surface); --loaf-radius-md: 1.25rem">
-	<p>Keep the existing component structure.</p>
-</Card>
+
+<section style="--loaf-surface: #FFFDF7; --loaf-surface-secondary: #EEE9DD; --loaf-text: #292720; --loaf-accent: #566B3A; --loaf-text-on-accent: #FFFFFF; color: var(--loaf-text)">
+	<Card title="Paper preview">
+		<p>This section owns its palette.</p>
+		<button type="button" class="loaf-primary">Keep reading</button>
+	</Card>
+</section>
 ```
 
-## Choose a token family
+the variables stay inside the section. registering a global flavor is a separate task; see [flavors](/docs/foundations/flavors/). a local override won't update `flavor` or `flavorType` for you.
 
-Start with surface, surface-secondary, text, text-on-accent and accent for palettes. Intent colors are success/warning/error. For accent-filled controls, including Codegroup, Checklist, Switcher and current SubNav links, supporting browsers choose black or white text from the background's relative OKLCH lightness: white below 0.7 and black otherwise. An explicit `--loaf-text-on-accent` override wins. Tags evaluates its own tag background with the same threshold and uses per-tag `textColor` as its override instead. Browsers without relative-color support inherit the flavor text color. This is a readability heuristic, not a WCAG contrast guarantee; check your actual palette. Navigation has separate background/highlight colors, so test its active text against the chosen highlight.
+## spacing, shape and depth
 
-Padding, radius, shadow and font tokens give the app consistent spacing and typography. Navbar dimensions/safe-area tokens coordinate the shell; changing them affects space reserved by Loaf. Leave safe-area environment-derived values intact unless your app deliberately owns that geometry. `--loaf-readable-line-height` applies to the reading container, not all UI text.
-
-## Inheritance and limitations
-
-Registered flavors write inline variables on document.documentElement. Override locally on a descendant or include global values in the registered palette; a normal stylesheet root rule won't beat those inline values. Switching to another registered palette removes previously registry-applied variables absent from the new one, revealing CSS defaults. Light/dark attribute rules supply mode-specific popup, toggle, backdrop, hover and shadow defaults.
-
-The source also defines compatibility/legacy tokens such as `--loaf-input-focus-stroke`, `--loaf-popup-padding` and `--loaf-focus-ring`. Not every name controls every relevant-looking region: Input's focus border uses accent directly, shared button focus uses accent, and dialog-body locally sets popup-padding. Follow the actual consuming component when a local override appears ineffective. There is no token validation or automatic dark-palette generation.
-
-## Component color token migration
-
-These public styling hooks now name their background role explicitly. Update custom CSS, inline styles and registered flavor palette keys using this mapping:
-
-| Previous name | Current name |
+| family | defaults |
 | --- | --- |
-| `--loaf-card` | `--loaf-card-background` |
-| `--loaf-button-default` | `--loaf-button-default-background` |
-| `--loaf-button-elevated` | `--loaf-button-elevated-background` |
+| `--loaf-spacing-xs`, `-sm`, `-md`, `-lg` | 3px, 6px, 12px, 24px |
+| `--loaf-radius-xs`, `-sm`, `-md`, `-lg` | 4px, 8px, 12px, 24px |
+| `--loaf-radius-pill`, `--loaf-radius-circle` | 100px, 50% |
+| `--loaf-shadow-sm`, `-md`, `-lg` | shared elevation shadows |
+| `--loaf-border-color` | subtle border derived from text |
+| `--loaf-focus-ring` | accent by default |
+| `--loaf-text-font`, `--loaf-code-font` | system stacks until font setup overrides them |
 
-This is a breaking CSS API rename: the previous names are no longer read. There are no compatibility aliases. Default colors, alias relationships and override scopes stay the same. Card's ghost variant still uses a transparent background; the Card background hook affects flat, bordered and elevated variants. `--loaf-button-elevated-hover` is unchanged and currently has no consumer.
+each abbreviated family entry means the full shared prefix, such as `--loaf-spacing-md`. component hooks include `--loaf-card-background`, `--loaf-card-stroke`, `--loaf-card-box-shadow`, `--loaf-button-default-background`, `--loaf-button-box-shadow`, `--loaf-popover-bg` and `--loaf-popup-padding`.
 
-## Declared defaults
-
-The following inventory comes from declarations in src/lib/styles/loaf.css. Repeated names show their selector context; derived expressions remain expressions rather than resolved colors. These are the source defaults before a registered flavor or local style overrides them.
-
-<!-- Source-backed declaration table follows. -->
-
-| Token | Default CSS value | Selector |
-| --- | --- | --- |
-| `--loaf-surface` | `#ffffff` | `:root` |
-| `--loaf-surface-secondary` | `#eaeef5` | `:root` |
-| `--loaf-text` | `#282828` | `:root` |
-| `--loaf-text-on-accent` | `#ffffff` | `:root` |
-| `--loaf-accent` | `#4273fa` | `:root` |
-| `--loaf-accent-secondary` | `#455fa8` | `:root` |
-| `--loaf-success` | `#40d672` | `:root` |
-| `--loaf-warning` | `#ffd63a` | `:root` |
-| `--loaf-error` | `#f7374f` | `:root` |
-| `--loaf-nav-bg` | `#f4f4f4` | `:root` |
-| `--loaf-nav-hover-bg` | `#0000001a` | `:root` |
-| `--loaf-nav-highlight` | `#455fa8` | `:root` |
-| `--loaf-nav-active-highlight` | `#ffffff` | `:root` |
-| `--loaf-code-scrollbar` | `#636569` | `:root` |
-| `--loaf-elevated` | `#e3e3e3` | `:root` |
-| `--loaf-text-muted` | `color-mix(in srgb, var(--loaf-text) 50%, transparent)` | `:root` |
-| `--loaf-focus-ring` | `var(--loaf-accent)` | `:root` |
-| `--loaf-ease-fluid` | `cubic-bezier(0.32, 0.72, 0, 1)` | `:root` |
-| `--loaf-border-color` | `color-mix(in srgb, var(--loaf-text) 6%, transparent)` | `:root` |
-| `--loaf-shadow-color` | `color-mix(in srgb, var(--loaf-text) 5%, transparent)` | `:root` |
-| `--loaf-shadow-sm` | `var(--loaf-shadow-color) 0 4px 12px 0` | `:root` |
-| `--loaf-shadow-md` | `var(--loaf-shadow-color) 0 10px 28px 0` | `:root` |
-| `--loaf-shadow-lg` | `var(--loaf-shadow-color) 0 18px 48px 0` | `:root` |
-| `--loaf-button-stroke` | `var(--loaf-border-color)` | `:root` |
-| `--loaf-button-default-background` | `var( --loaf-surface-secondary )` | `:root` |
-| `--loaf-button-elevated-background` | `var(--loaf-button-default-background)` | `:root` |
-| `--loaf-button-elevated-hover` | `var(--loaf-elevated)` | `:root` |
-| `--loaf-button-box-shadow` | `var(--loaf-shadow-md)` | `:root` |
-| `--loaf-switcher-padding` | `0.2188rem` | `:root` |
-| `--loaf-popup-padding` | `1.125rem` | `:root` |
-| `--loaf-red` | `var(--loaf-error)` | `:root` |
-| `--loaf-white` | `#ffffff` | `:root` |
-| `--loaf-popover-bg` | `var(--loaf-surface-secondary)` | `:root` |
-| `--loaf-popover-glow` | `var(--loaf-button-stroke)` | `:root` |
-| `--loaf-card-background` | `var(--loaf-button-default-background)` | `:root` |
-| `--loaf-card-stroke` | `var(--loaf-border-color)` | `:root` |
-| `--loaf-card-box-shadow` | `var(--loaf-shadow-md)` | `:root` |
-| `--loaf-input-focus-stroke` | `var(--loaf-text)` | `:root` |
-| `--loaf-navbar-lift` | `1rem` | `:root` |
-| `--loaf-navbar-height` | `4rem` | `:root` |
-| `--loaf-navbar-width` | `5rem` | `:root` |
-| `--loaf-mobile-navbar-height` | `4rem` | `:root` |
-| `--loaf-safe-area-top` | `env(safe-area-inset-top, 0px)` | `:root` |
-| `--loaf-safe-area-right` | `env(safe-area-inset-right, 0px)` | `:root` |
-| `--loaf-safe-area-bottom` | `env(safe-area-inset-bottom, 0px)` | `:root` |
-| `--loaf-safe-area-left` | `env(safe-area-inset-left, 0px)` | `:root` |
-| `--loaf-mobile-navbar-top-safe-height` | `calc( var(--loaf-mobile-navbar-height) + var(--loaf-safe-area-top) )` | `:root` |
-| `--loaf-mobile-navbar-bottom-safe-height` | `calc( var(--loaf-mobile-navbar-height) + var(--loaf-safe-area-bottom) )` | `:root` |
-| `--loaf-navbar-inner-padding` | `0.25rem` | `:root` |
-| `--loaf-navbar-tab-padding` | `0.625rem` | `:root` |
-| `--loaf-navbar-font-size` | `11px` | `:root` |
-| `--loaf-navbar-tab-padding-horizontal` | `0.375rem` | `:root` |
-| `--loaf-icon-size-mobile` | `1.375rem` | `:root` |
-| `--loaf-icon-size-desktop` | `1.5625rem` | `:root` |
-| `--loaf-spacing-xs` | `3px` | `:root` |
-| `--loaf-spacing-sm` | `6px` | `:root` |
-| `--loaf-spacing-md` | `12px` | `:root` |
-| `--loaf-spacing-lg` | `24px` | `:root` |
-| `--loaf-actions-and-stuff-ahh-transition` | `cubic-bezier(0.68, -0.6, 0.32, 1.6)` | `:root` |
-| `--loaf-grid-bg` | `linear-gradient(to right, rgba(128, 128, 128, 0.05) 0.0625rem, transparent 0.0625rem), linear-gradient(to bottom, rgba(128, 128, 128, 0.05) 0.0625rem, transparent 0.0625rem)` | `:root` |
-| `--loaf-grid-bg-size` | `0.9375rem 0.9375rem` | `:root` |
-| `--loaf-radius-xs` | `4px` | `:root` |
-| `--loaf-radius-sm` | `8px` | `:root` |
-| `--loaf-radius-md` | `12px` | `:root` |
-| `--loaf-radius-lg` | `24px` | `:root` |
-| `--loaf-radius-pill` | `100px` | `:root` |
-| `--loaf-readable-line-height` | `1.8` | `:root` |
-| `--loaf-toggle-bg-enabled` | `var(--loaf-accent)` | `:root` |
-| `--loaf-popup-bg` | `var(--loaf-surface)` | `:root` |
-| `--loaf-text-font` | `system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif` | `:root` |
-| `--loaf-code-font` | `ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, monospace` | `:root` |
-| `--loaf-popup-stroke` | `rgba(0, 0, 0, 0.08)` | `:root, [data-flavor-type='light']` |
-| `--loaf-toggle-bg` | `rgba(0, 0, 0, 0.12)` | `:root, [data-flavor-type='light']` |
-| `--loaf-popover-glow` | `rgba(0, 0, 0, 0.06)` | `:root, [data-flavor-type='light']` |
-| `--loaf-dialog-backdrop` | `#ffffff4d` | `:root, [data-flavor-type='light']` |
-| `--loaf-button-hover-filter` | `brightness(93%)` | `:root, [data-flavor-type='light']` |
-| `--loaf-button-press-filter` | `brightness(80%)` | `:root, [data-flavor-type='light']` |
-| `--loaf-shadow-color` | `rgb(20 24 32 / 0.12)` | `:root, [data-flavor-type='light']` |
-| `--loaf-shadow-inner` | `inset 0 2px 4px 0 rgba(var(--loaf-shadow-color), 0.05)` | `:root, [data-flavor-type='light']` |
-| `--loaf-code-bg` | `color-mix(in srgb, var(--loaf-surface-secondary) 18%, black)` | `:root, [data-flavor-type='light']` |
-| `--loaf-popup-stroke` | `rgba(255, 255, 255, 0.08)` | `[data-flavor-type='dark']` |
-| `--loaf-toggle-bg` | `rgba(255, 255, 255, 0.12)` | `[data-flavor-type='dark']` |
-| `--loaf-popover-glow` | `rgba(135, 135, 135, 0.01)` | `[data-flavor-type='dark']` |
-| `--loaf-dialog-backdrop` | `#0000004d` | `[data-flavor-type='dark']` |
-| `--loaf-button-hover-filter` | `brightness(120%)` | `[data-flavor-type='dark']` |
-| `--loaf-button-press-filter` | `brightness(120%)` | `[data-flavor-type='dark']` |
-| `--loaf-shadow-color` | `rgb(0 0 0 / 0.32)` | `[data-flavor-type='dark']` |
-| `--loaf-shadow-inner` | `inset 0 2px 4px 0 rgba(var(--loaf-shadow-color), 0.05)` | `[data-flavor-type='dark']` |
-| `--loaf-code-bg` | `color-mix(in srgb, var(--loaf-surface-secondary) 60%, black)` | `[data-flavor-type='dark']` |
-| `--loaf-navbar-height` | `var(--loaf-mobile-navbar-height)` | `:root` |
-| `--loaf-navbar-height` | `var(--loaf-mobile-navbar-height)` | `:root` |
-| `--loaf-navbar-font-size` | `0.8125rem` | `:root` |
-
-## Component entrance variables
-
-Loaf additionally consumes inherited `--loaf-enter-duration` (700ms), `--loaf-enter-easing` (var(--loaf-ease-fluid)), `--loaf-enter-distance` (1.25rem), `--loaf-enter-reveal-duration` (400ms) and `--loaf-enter-blur` (0.625rem) through fallback values in its styles. See [Loaf](/docs/components/loaf/) for the mount/reduced-motion behavior. These are not extra palette registrations.
+light and dark selectors use `data-flavor-type` to adjust shadows, toggle backgrounds and hover filters. status foreground overrides include `--loaf-text-on-accent`, `--loaf-text-on-success`, `--loaf-text-on-warning` and `--loaf-text-on-error`. they're optional overrides, not preset contrast guarantees. check the real pairs, including nested surfaces and focus states.

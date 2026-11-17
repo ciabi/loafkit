@@ -5,22 +5,18 @@ order: 23
 section: content
 ---
 
-<script>
-	import Link from '$lib/components/misc/Link.svelte';
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import Callout from '$lib/components/misc/callout.svelte';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Callout } from '$lib';
+
 </script>
 
 # Callout
 
-Callout wraps Card for a short message that matters to the surrounding task. It keeps Card's padding, radius, and content gap, then adds a restrained flavor-tinted surface, a stronger leading stripe, and a matching icon. Warning and error callouts use a little more tint and stripe weight. Body copy stays on the normal flavor text color.
+use Callout for a short message that changes how someone approaches the surrounding task. give them the useful detail, not just a colored box.
 
-This is a new export in this source change. Use a library release that includes Callout before importing it in a published-package app.
-
-## Put the message near the decision
-
-<Callout title="Custom flavors stay in this tab" variant="info">
-	The workshop registers your palette in memory. Save definitions in your own app if they should survive a refresh.
+<Callout variant="warning" title="Keep a local copy">
+	<p>Export your reading list before clearing this browser's storage.</p>
 </Callout>
 
 ```svelte
@@ -28,66 +24,20 @@ This is a new export in this source change. Use a library release that includes 
 	import { Callout } from '@ciabi/loafkit-ui';
 </script>
 
-<Callout title="Custom flavors stay in this tab" variant="info">
-	The workshop registers your palette in memory. Save definitions in your own app if they should survive a refresh.
+<Callout variant="warning" title="Keep a local copy">
+	<p>Export your reading list before clearing this browser's storage.</p>
 </Callout>
 ```
 
-Use `title` for a short label and children for the explanation. If omitted, the variant supplies a label and icon. It doesn't add an alert role automatically: a static note in a guide shouldn't interrupt someone using a screen reader.
+## message types
 
-## Choose an intent
+| `variant` | default title | use |
+| --- | --- | --- |
+| `info` | Note | relevant context |
+| `tip` | Tip | an easier way to do the task |
+| `warning` | Warning | a condition to check before proceeding |
+| `danger` | Error | a failure or destructive consequence |
 
-<Callout variant="tip" title="Start from a working palette">
-	Copy the current flavor, then change only what you need. Keep its text and surface colors paired.
-</Callout>
+`info` is the default. `title` replaces the default heading. `children` supplies the message body; `icon` is an optional snippet replacing the decorative symbol. put meaning in the title and text because the icon is hidden from assistive technology.
 
-<Callout variant="warning" title="Check contrast before saving">
-	A bright accent can make button labels difficult to read, even if the rest of the palette looks good.
-</Callout>
-
-<Callout variant="danger" title="Removing a flavor is not a reset">
-	Select another registered flavor before removing the active definition.
-</Callout>
-
-```svelte
-<Callout variant="tip" title="Start from a working palette">
-	Copy the current flavor, then change only what you need. Keep its text and surface colors paired.
-</Callout>
-
-<Callout variant="warning" title="Check contrast before saving">
-	A bright accent can make button labels difficult to read, even if the rest of the palette looks good.
-</Callout>
-
-<Callout variant="danger" title="Removing a flavor is not a reset">
-	Select another registered flavor before removing the active definition.
-</Callout>
-```
-
-The variants are `info` (the default, accent token), `tip` (success), `warning` (warning), and `danger` (error). Keep the meaning in the words as well as the border color.
-
-## Add an optional icon
-
-`icon` is an optional Svelte snippet, so you can use your app's own artwork or icon component. A supplied icon replaces the variant icon, and Callout treats it as decorative. Put any important meaning in the title or content instead.
-
-```svelte
-<Callout variant="tip" title="Try the global picker">
-	{#snippet icon()}<span>✦</span>{/snippet}
-	Change the site flavor and watch the same Card surface update.
-</Callout>
-```
-
-<Callout variant="tip" title="Try the global picker">
-	{#snippet icon()}<span>✦</span>{/snippet}
-	Change the site flavor and watch the same Card surface update.
-</Callout>
-
-## Reference and boundaries
-
-- `variant`: `info | tip | warning | danger`, defaults to `info`.
-- `title`: optional string, rendered as a strong label rather than an extra document heading; defaults to Note, Tip, Warning, or Error for the selected variant.
-- `icon`: optional decorative snippet; defaults to the variant's icon.
-- `children`: optional content snippet, rendered inside Card's existing content area.
-
-Callout intentionally doesn't forward every Card prop. Use <Link href="/docs/components/card/">Card</Link> directly for interactive surfaces, banners, or custom padding. Use an inline field error for validation, not a warning box far away from the control.
-
-For a dynamic status, put an appropriately labelled status or alert message in your own content when it actually needs announcing. The wrapper doesn't guess urgency from the variant alone.
+Callout composes a bordered [Card](/docs/components/card/) with semantic flavor colors. it doesn't accept general `class` or `style` props, and it isn't automatically an alert or live region. for an operation that changes asynchronously, add the appropriate status feedback in your app.

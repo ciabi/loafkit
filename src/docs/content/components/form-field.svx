@@ -5,43 +5,38 @@ order: 21
 section: forms-and-choices
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import FormField from '$lib/components/misc/FormField.svelte';
-	import Input from '$lib/components/inputs-and-buttons/Input.svelte';
-	let value = '';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { FormField, Input } from '$lib';
+	let title = $state('');
+
 </script>
 
 # FormField
 
-FormField is the older convenience wrapper for a label, hint, required indicator and child control. For new validation flows, [Field](/docs/components/field/) gives you explicit description IDs and error timing. FormField remains a public component.
+FormField is a convenience wrapper for an existing string-valued field. it combines the field family, a label, a hint and a visible required marker. pass the value separately from the child control so the marker can reflect it.
 
-## Supply the same value to wrapper and input
-
-<FormField label="Project name" id="docs-form-field" hint="A short name for your list" long={false} required value={value}>
-	<Input placeholder="" id="docs-form-field" bind:value required />
+<FormField label="Collection title" id="collection-title" hint="Name this collection."
+	long={false} required={true} value={title}>
+	<Input id="collection-title" bind:value={title} required />
 </FormField>
 
 ```svelte
 <script>
 	import { FormField, Input } from '@ciabi/loafkit-ui';
-	let value = $state('');
+	let title = $state('');
 </script>
 
-<FormField label="Project name" id="docs-form-field" hint="A short name for your list"
-	long={false} required value={value}>
-	<Input placeholder="" id="docs-form-field" bind:value required />
+<FormField label="Collection title" id="collection-title" hint="Name this collection."
+	long={false} required={true} value={title}>
+	<Input id="collection-title" bind:value={title} required />
 </FormField>
 ```
 
-## Required props
+## required props
 
-All props are required by its TypeScript interface: `label: string`, `id: string`, `hint: string`, `long: boolean`, `required: boolean`, `value: string`, and `children: Snippet`. None has a source default. Use empty strings for omitted label/hint and explicit false booleans. `value` is not bindable on FormField.
+`label`, `id`, `hint`, `long`, `required`, `value` and `children` are all required by the current component type. pass empty strings or `false` where you don't need the feature. `class` and `style` are optional and reach the outer Field.
 
-## Behavior and composition
+the marker appears when `required` is true and `value.trim()` is empty. this is a display check, not native form validation. put `required` on the actual Input too if the browser should enforce it.
 
-A nonempty label renders FieldLabel linked to `id`. A nonempty hint renders FieldDescription. When `required` is true and `value.trim()` is empty, “required” appears immediately. `long` only gives the inner wrapper a 100px minimum height; it does not turn the child into a textarea. Pass `long` to Input separately if needed.
-
-## Accessibility and limitations
-
-The child must use the same `id` and its own `required` attribute. The wrapper does not forward values or validation attributes into children. Its hint has no generated ID, and the required message is not a live alert or automatically associated error. Use Field's separate pieces for accessible descriptions and submit-time errors. Keyboard behavior comes from the child control; no native form element is created.
+`long` gives the child wrapper a minimum height; it doesn't turn the child into a textarea. use Input's `multiline` for that. the hint has no generated ID, so it isn't automatically linked with `aria-describedby`. choose the [field family](/docs/components/field/) when you need explicit hint and error relationships.

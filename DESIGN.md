@@ -26,11 +26,13 @@ spacing:
 
 ## Overview
 
-Loafkit's existing component system owns the visual language. These values describe the default rain palette; registered flavors replace semantic colors across the whole app. Discovery uses realistic component compositions, while the workshop keeps settings and preview distinct.
+Loafkit's existing component system owns the visual language. The frontmatter colors are reference values for the rain palette. The site currently initializes `skypiea` as its default flavor; registered flavors replace semantic colors across the app.
 
 ## Colors
 
 Use `--loaf-surface`, `--loaf-surface-secondary`, `--loaf-text`, `--loaf-text-on-accent`, and the accent/status/navigation tokens. Do not introduce page palettes. Draft preview variables belong to its isolated document. Light/dark treatments use `data-flavor-type`.
+
+For supported accent and status controls, CSS chooses white below local OKLCH lightness `0.7` and black at or above it. Explicit foreground tokens such as `--loaf-text-on-accent` override that choice; Tags uses its own `textColor` override. Browsers without relative-color support fall back to the flavor text color. This is a readability heuristic, not a WCAG contrast guarantee, so check the actual foreground and background pair.
 
 ## Typography
 
@@ -38,7 +40,9 @@ Bricolage Grotesque is the existing text voice; Fira Mono is for code. Short UI 
 
 ## Layout
 
-Discovery has an open hero and a twelve-column showcase with varied proportions, collapsing to one column at 46rem. Workshop settings sit left of the live preview, stacking below 45rem. Native dialogs use bounded scrolling content with persistent controls; code scrolls horizontally inside its own panel.
+Home has an open hero and a showcase of two independent vertical stacks, collapsing to one column at 46rem. Workshop settings sit left of the live preview, stacking below 45rem. Native dialogs use bounded scrolling content with persistent controls; code scrolls horizontally inside its own panel.
+
+Home introduces Loafkit through compact, interactive compositions. Docs teach current usage and composition. Gallery compares capabilities and variants and provides manual interaction regression coverage. Try it out offers fuller workflows with settings and an isolated live draft preview. Keep the cozy personality without outdated interactions; simplifying a composition shouldn't remove useful feedback, detail, hints or recovery such as Undo.
 
 ## Elevation & Depth
 

@@ -5,35 +5,36 @@ order: 27
 section: content
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import URLButton from '$lib/components/inputs-and-buttons/URLButton.svelte';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { URLButton } from '$lib';
+	const imageSrc = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"%3E%3Crect width="32" height="32" rx="8" fill="%234273fa"/%3E%3C/svg%3E';
+
 </script>
 
 # URLButton
 
-URLButton gives an external link a name and a second line for its address. With no `img`, it tries the page's Open Graph image, then Twitter image, then a declared icon, then `/favicon.ico`. Use a normal anchor for inline prose, [Contact](/docs/components/contact/) for an icon-only contact destination, or [Card](/docs/components/card/) for a whole item surface.
+URLButton presents a destination with a readable name and a shorter address. it opens the actual `href` in a new tab; `displayUrl` is only the text shown beneath the label.
 
-## Link to the source
-
-<URLButton href="https://github.com/ciabi/loafkit" displayUrl="github.com/ciabi/loafkit" label="Loafkit source" style="align-self: flex-start;" />
-<URLButton href="https://github.com/ciabi/loafkit" displayUrl="github.com/ciabi/loafkit" label="Loafkit source with chosen image" imageSrc="/favicon/favicon-96x96.png" style="align-self: flex-start;" />
+<URLButton href="https://github.com/ciabi/loafkit" displayUrl="github.com/ciabi/loafkit"
+	label="Loafkit source on GitHub" {imageSrc} />
 
 ```svelte
 <script>
 	import { URLButton } from '@ciabi/loafkit-ui';
+	const imageSrc = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"%3E%3Crect width="32" height="32" rx="8" fill="%234273fa"/%3E%3C/svg%3E';
 </script>
 
+<URLButton href="https://github.com/ciabi/loafkit" displayUrl="github.com/ciabi/loafkit"
+	label="Loafkit source on GitHub" {imageSrc} />
 ```
 
-## API
+`href`, `displayUrl` and `label` are required. `imageSrc` supplies an explicit image. `class` and `style` apply to the anchor. the label is also the anchor's accessible name, so make it describe the destination.
 
-`href: string`, `displayUrl: string` and `label: string` are required. `imageSrc?: string` chooses an image with alt equal to `label`; it takes priority over automatic discovery. Without `imageSrc`, URLButton reads page metadata when the browser permits it, then uses declared and root favicon fallbacks. Cross-origin pages often block HTML reads with CORS, so their metadata may be unavailable; the favicon request still works without reading that HTML. `class` and `style` are optional outer-element props. There are no children, binding, callbacks or rest attributes. `displayUrl` is display text; URLButton does not shorten or validate `href` for you.
+## image discovery
 
-## Image and interaction
+without `imageSrc`, URLButton attempts a browser fetch of the destination to find social metadata or icons, then tries a favicon fallback. cross-origin restrictions can prevent that metadata read. discovery is best-effort and doesn't guarantee a thumbnail.
 
-The optional image appears beside the name/address block. The external-link SVG is decorative. The whole component is an anchor with `target="_blank"`, so it opens a new tab/window and follows normal Tab/Enter link behavior. There is no target/rel override prop or built-in new-window announcement. Add surrounding wording when this behavior needs explanation.
+provide `imageSrc` when the image is known, especially when you want to avoid the destination metadata request. the image itself still loads from its URL. for a simple destination with no preview behavior, an ordinary styled anchor is enough.
 
-## Card composition limit
-
-Card can render this component when `href`, `displayUrl` and `title` are all set, but Card itself also becomes a link when `href` is set. That combination produces nested anchors in the current source. Prefer a plain Card containing an explicit URLButton, or a whole-card link without `displayUrl`; don't copy the nested-anchor combination into a new app.
+don't pass an address you haven't validated merely because the visible `displayUrl` looks familiar. the actual navigation uses `href`.

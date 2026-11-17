@@ -5,57 +5,50 @@ order: 16
 section: forms-and-choices
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import Selector from '$lib/components/inputs-and-buttons/Selector.svelte';
-	let selected = '';
-	const options = [{ value: 'later', label: 'Read later' }, { value: 'now', label: 'Reading now' }];
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Selector } from '$lib';
+	let shelf = $state('weekend');
+	const options = [
+		{ value: 'weekend', label: 'Weekend reading' },
+		{ value: 'garden', label: 'Garden notes' },
+		{ value: 'recipes', label: 'Recipes to try' }
+	];
+
 </script>
 
 # Selector
 
-use Selector for a short list of named choices. use [Switcher](/docs/components/switcher/) when every choice should stay visible. Selector supports arrow navigation, home/end, enter/space, escape and outside-pointer dismissal; use a native select when you need typeahead or native form submission.
+Selector lets someone choose one string value from a dropdown. keep the selected value in your app and use the option labels for the words people see.
 
-## choose a reading status
-
-<Selector id="docs-status" label="reading status" aria-label="reading status" {options} bind:selected />
-<p role="status">selected: {selected || 'nothing yet'}</p>
-<Selector label="unavailable status" {options} selected="later" disabled fullwidth={false} />
+<Selector label="Save to shelf" {options} bind:selected={shelf} />
+<p>New articles will go to {options.find(option => option.value === shelf)?.label}.</p>
 
 ```svelte
 <script>
 	import { Selector } from '@ciabi/loafkit-ui';
-	let selected = $state('');
+	let shelf = $state('weekend');
 	const options = [
-		{ value: 'later', label: 'Read later' },
-		{ value: 'now', label: 'Reading now' }
+		{ value: 'weekend', label: 'Weekend reading' },
+		{ value: 'garden', label: 'Garden notes' },
+		{ value: 'recipes', label: 'Recipes to try' }
 	];
 </script>
 
-<Selector id="docs-status" label="Reading status" aria-label="reading status" {options} bind:selected />
-<p role="status">Selected: {selected || 'nothing yet'}</p>
-<Selector label="Unavailable status" {options} selected="later" disabled fullWidth={false} />
+<Selector label="Save to shelf" {options} bind:selected={shelf} />
+<p>New articles will go to {options.find(option => option.value === shelf)?.label}.</p>
 ```
 
-## props and selection
+## state and options
 
-| prop | type | default / behavior |
-| --- | --- | --- |
-| options | array of `{ value: string; label: string }` | `[]`; unique values required |
-| selected | string, bindable | `''`; unmatched values display “select...” |
-| onvaluechange | `(value: string) => void` | optional; called after a user selects |
-| label | string | `''`; visible heading in trigger |
-| disabled | boolean | `false`; disables trigger |
-| fullwidth | boolean | `true`; fill available width |
-| id, `aria-label`, `aria-describedby` | native trigger attributes | optional |
-| invalid | boolean | `false`; visual invalid treatment |
+`options` defaults to an empty array of objects with `value` and `label`. use distinct values. `selected` is bindable and defaults to an empty string. `onValueChange(value)` runs when an option is selected.
 
-changing `selected` from your app updates the label without calling `onValueChange`. there are no children, arbitrary attributes, native `name`, or submitted value. add a hidden input in your own form if needed.
+`label` defaults to empty and appears inside the trigger when supplied. `aria-label` can provide an explicit accessible name. `id` identifies the trigger; `aria-describedby` connects guidance. `invalid` adds the component's invalid data attribute, rather than a native form validity rule.
 
-## validation and naming
-
-associate a [FieldLabel](/docs/components/field/#fieldlabel) with the trigger's `id`, or supply `aria-label`. use `aria-describedby` for hint/error ids. `invalid` sets `data-invalid`, not `aria-invalid`; supply a visible error and don't assume an assistive technology announcement.
+`disabled` defaults to false and `fullWidth` to true. `class` and `style` apply to the wrapper. there is no `name` prop or hidden form input; include your selected value in app submission logic or a separate hidden input when using FormData.
 
 ## keyboard and dismissal
 
-enter/space or an arrow key opens the list and focuses a choice. arrowup/arrowdown move focus without changing the selection; home/end reach the first/last choice. enter/space commits. escape cancels and restores trigger focus. choosing a value also returns focus to the trigger. tab and outside pointer presses dismiss without stealing focus. the list chooses the side with enough room, or the side with more room when neither fits, and limits its height to the available space inside the viewport and scrolling/clipping ancestors. it recalculates on scroll and resize. try both edges in the constrained scrolling example in the [gallery](/gallery/). typeahead and native form submission are not implemented.
+Enter or Space opens the list. arrows move through options; Home and End move to the edges. selecting returns focus to the trigger. Escape closes and returns focus, Tab closes while leaving normal tab navigation, and an outside pointer closes without stealing its target's focus.
+
+the menu measures space above and below inside clipping ancestors. keep the surrounding layout usable rather than adding another overflow-hidden wrapper.

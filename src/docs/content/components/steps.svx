@@ -5,34 +5,54 @@ order: 26
 section: content
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Steps } from '$lib';
+	let currentStep = $state('collect');
+
 </script>
 
 # Steps
 
-Each step has a stable `id`, a `title` and a `children` snippet. Numbers follow array order, starting at 1. `currentStep` is the current item's ID and defaults to the first item. The component presents your sequence; your application owns navigation and validation.
+Steps displays a sequence with your own content in each step. choose a list when people should read the whole process, or a focused view when they should work through one part at a time.
 
-## Prepare a walk
+{#snippet collect()}
+	<p>Save the articles you want to share.</p>
+	<button type="button" onclick={() => currentStep = 'review'}>Review the collection</button>
+{/snippet}
+{#snippet review()}
+	<p>Open each link and remove anything you no longer need.</p>
+{/snippet}
+<Steps variant="focused" showStepButtons bind:currentStep steps={[
+	{ id: 'collect', title: 'Collect articles', children: collect },
+	{ id: 'review', title: 'Review links', children: review }
+]} />
 
 ```svelte
-<script lang="ts">
-	import { Steps, Input } from '@ciabi/loafkit-ui';
-	let currentStep = $state('plan');
-	let tripName = $state('Weekend walk');
+<script>
+	import { Steps } from '@ciabi/loafkit-ui';
+	let currentStep = $state('collect');
 </script>
 
-{#snippet plan()}<Input placeholder="Trip name" aria-label="Trip name" bind:value={tripName} />{/snippet}
-{#snippet ready()}<p>{tripName} is ready. Check the forecast before leaving.</p>{/snippet}
-
-<Steps variant="focused" showStepButtons {currentStep} aria-label="Walk preparation" steps={[
-	{ id: 'plan', title: 'Plan the walk', children: plan },
-	{ id: 'ready', title: 'Ready to go', children: ready }
+{#snippet collect()}
+	<p>Save the articles you want to share.</p>
+	<button type="button" onclick={() => currentStep = 'review'}>Review the collection</button>
+{/snippet}
+{#snippet review()}
+	<p>Open each link and remove anything you no longer need.</p>
+{/snippet}
+<Steps variant="focused" showStepButtons bind:currentStep steps={[
+	{ id: 'collect', title: 'Collect articles', children: collect },
+	{ id: 'review', title: 'Review links', children: review }
 ]} />
 ```
 
-## Variants and state
+## step data
 
-`variant` accepts `list` (default), `focused` and `horizontal`. The list has numbered circles and an aligned connecting rail. Horizontal Cards wrap to fit the container. Focused mode hides other panels with native `hidden`, keeping their children mounted so local draft state survives a return. Hidden controls don't receive focus; native form validation still applies to mounted inputs, so put step-specific forms inside their panels or coordinate validation in your app.
+each exported `Step` needs a unique `id`, `title` and `children` snippet. optional `completed` and `disabled` add visible state. `steps` is required; `currentStep` is bindable and falls back to the first step's ID when unset.
 
-Optional item flags `completed` and `disabled` add readable status text. They don't disable snippet controls or prevent application navigation. `aria-current="step"` identifies the current item. Set `showStepButtons` to add step-selection buttons in focused mode; `currentStep` remains the source of truth, and callers can bind it to their own state. An unknown `currentStep` shows no focused panel. The root ordered list accepts native attributes plus `class` and `style`.
+`variant` accepts `list` (default), `focused` or `horizontal`. `showStepButtons` defaults to false. with `focused` and step buttons enabled, the built-in buttons update `currentStep`; otherwise your app can drive that value with its own controls.
+
+`completed` doesn't advance the sequence. `disabled` disables a built-in step button and shows an unavailable state; it doesn't validate the step's child controls or block app-driven changes. keep workflow rules in your app.
+
+attributes such as `class` and `style` are forwarded to the ordered list. use snippets to keep each step's real form controls beside its explanation, rather than encoding page markup as strings.

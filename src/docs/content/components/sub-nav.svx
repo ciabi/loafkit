@@ -5,75 +5,46 @@ order: 11
 section: core-app-structure
 ---
 
-<script>
-	import Link from '$lib/components/misc/Link.svelte';
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import SubNav from '$lib/components/nav/SubNav.svelte';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { SubNav } from '$lib';
 	const items = [
-		{ label: 'Introduction', href: '/docs/introduction/' },
-		{ label: 'Components', collapsible: true, open: true, children: [
-			{ label: 'Card', href: '/docs/components/card/' },
-			{ label: 'Navigation', children: [{ label: 'SubNav', href: '/docs/components/sub-nav/' }] }
+		{ label: 'Get started', href: '/docs/introduction/' },
+		{ label: 'Customize', collapsible: true, children: [
+			{ label: 'Flavors', href: '/docs/foundations/flavors/' },
+			{ label: 'Artwork', href: '/docs/foundations/app-artwork/' }
 		] }
 	];
+
 </script>
 
 # SubNav
 
-Navbar handles the app's main destinations. SubNav handles links within one section, such as documentation or settings. it stays in normal document flow: no fixed edge, no required Navbar parent, and no docs-only route assumptions.
+SubNav is in-flow navigation for a section of your app. it accepts nested links and native disclosure groups, so you can keep a documentation tree or account settings together without another fixed navbar.
 
-this is a new export in this source change. use a release that includes SubNav before copying the package import into your app.
-
-## try a nested section
-
-the links below are real guide links. SubNav marks this page as current, while the components disclosure can be opened and closed using a keyboard or pointer.
-
-<SubNav {items} currentPath="/docs/components/sub-nav/" label="guide example" />
+<SubNav {items} currentPath="/docs/foundations/flavors/" label="Reading room guides" />
 
 ```svelte
 <script>
 	import { SubNav } from '@ciabi/loafkit-ui';
 	const items = [
-		{ label: 'Introduction', href: '/docs/introduction/' },
-		{ label: 'Components', collapsible: true, open: true, children: [
-			{ label: 'Card', href: '/docs/components/card/' },
-			{ label: 'Navigation', children: [{ label: 'SubNav', href: '/docs/components/sub-nav/' }] }
+		{ label: 'Get started', href: '/docs/introduction/' },
+		{ label: 'Customize', collapsible: true, children: [
+			{ label: 'Flavors', href: '/docs/foundations/flavors/' },
+			{ label: 'Artwork', href: '/docs/foundations/app-artwork/' }
 		] }
 	];
 </script>
 
-<SubNav {items} currentPath="/docs/components/sub-nav/" label="Guide example" />
+<SubNav {items} currentPath="/docs/foundations/flavors/" label="Reading room guides" />
 ```
 
-the example uses real documentation routes. replace them with your app's section routes. pass the current pathname from your router instead of maintaining a second selected-item store. in sveltekit, read `page.url.pathname` from `$app/state`.
+## links and groups
 
-## shape the links and groups
+`items` is required. each item has a `label`, optional `href`, optional recursive `children`, optional `collapsible` and optional `open`. labels are keyed within each list, so keep sibling labels unique.
 
-each item has a required `label`. add `href` for a link and `children` for a nested list. a group without an href is a label, not a fake clickable destination. use unique labels among siblings because they are also the list keys.
+a collapsible item with children renders details and summary. if it also has an href, the group includes an Overview link. without an explicit `open`, a group containing the current path starts open. an ordinary parent can keep its children always visible by omitting `collapsible`.
 
-set `collapsible: true` on a group with children to use a native `details` and `summary`. by default it opens when it contains the current page. set `open: true` or `open: false` to choose its initial disclosure state explicitly. these are initial rendering hints, not a two-way persisted expansion api.
+`currentPath` defaults to empty and controls `aria-current="page"`. matching ignores one trailing slash; it doesn't parse search parameters or determine your app's route automatically. pass the current pathname rather than a complete URL.
 
-a collapsible group can also have an `href`. its summary still controls expansion, and a separate overview link points to the group's route. that keeps opening a section and following a link as two distinct actions.
-
-## indicate the current page
-
-`currentPath` is matched exactly against link hrefs after removing a trailing slash. it doesn't mark every route prefix as current. parent groups can open for a current descendant without pretending the parent is the current page.
-
-the active link gets `aria-current="page"` and the shared accent treatment. for in-page fragment links, pass a fragment-aware current value yourself if you want current indication; SubNav doesn't observe scroll position or implement a scroll spy.
-
-## place it responsively
-
-SubNav doesn't choose a sidebar or mobile drawer for you. use a layout container for the desktop column and a native disclosure for a mobile section list, as this docs site does. keep the content reachable when the section list is closed and avoid adding a second main Navbar.
-
-give every navigation landmark a useful `label`, especially when the page also has the primary Navbar and a table of contents. tab moves between links and disclosure summaries. enter or space toggles a focused summary, using native browser behavior. this is normal site navigation, not an arrow-key application menu.
-
-## reference
-
-- `items`: an array of links or groups, with recursive `children`.
-- `currentPath`: optional current url/path string, defaults to an empty string.
-- `label`: accessible navigation name, defaults to “section navigation”.
-- item fields: `label`, optional `href`, `children`, `collapsible`, and `open`.
-
-`items` is required; each item's `label`/`href` are strings, `children` is a recursive array, and `collapsible`/`open` are booleans. there are no binding or callback props, child snippets, class/style props or arbitrary attribute forwarding. the source module's sectionlink interface isn't re-exported as a root type; the object shape above can be inferred in your app.
-
-the <Link href="/gallery/#section-navigation">gallery</Link> exercises flat links, nesting, a collapsible group, and current-page styling without relying on the docs layout. the <Link href="/docs/getting-started/layout/#keep-the-main-navbar-beside-loaf">layout guide</Link> explains how it complements the main Navbar.
+`label` names the nav and defaults to `Section navigation`. `class` and `style` apply to its root. disclosures use native keyboard behavior; individual destinations remain links.

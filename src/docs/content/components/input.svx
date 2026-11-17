@@ -5,181 +5,64 @@ order: 12
 section: forms-and-choices
 ---
 
-<script>
-	import Link from '$lib/components/misc/Link.svelte';
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import Input from '$lib/components/inputs-and-buttons/Input.svelte';
-	import Field from '$lib/components/misc/field.svelte';
-	import FieldLabel from '$lib/components/misc/field-label.svelte';
-	import FieldDescription from '$lib/components/misc/field-description.svelte';
-	import BookmarkIcon from '../../examples/bookmark-icon.svelte';
-	let name = '';
-	let email = '';
-	let notes = '';
-	let submitted = false;
-	let savedName = '';
-	$: invalid = submitted && !name.trim();
-	function save(event) {
-		event.preventDefault();
-		submitted = true;
-		if (name.trim()) savedName = name.trim();
-	}
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Field, FieldLabel, FieldDescription, Input } from '$lib';
+	let title = $state('');
+	let touched = $state(false);
+	let invalid = $derived(touched && !title.trim());
+
 </script>
 
-# Input and field composition
+# Input
 
-Input handles the control and its visual states. field, FieldLabel, and FieldDescription handle the surrounding content. keeping those pieces separate makes room for validation, multiple hints, or a different control without inventing a new form system.
+Input wraps a native input or textarea with Loafkit's focus treatment and optional icon. label the actual control, bind its value, and keep validation with the app that knows what the value means.
 
-## give the control a real label
-
-try submitting an empty project name, then enter a name and save it. this is a local demo, so no data leaves the page.
-
-<form onsubmit={save} novalidate class="input-demo">
-	<Field>
-		<FieldLabel htmlFor="docs-project-name">project name</FieldLabel>
-		<Input id="docs-project-name" name="project-name" placeholder="something worth reading" bind:value={name} required aria-invalid={invalid} aria-describedby={invalid ? 'docs-project-hint docs-project-error' : 'docs-project-hint'} />
-		<FieldDescription id="docs-project-hint">use a name you'll recognize when you come back.</FieldDescription>
-		{#if invalid}<p class="field__error" id="docs-project-error" role="alert">enter a project name.</p>{/if}
-	</Field>
-	<button type="submit" class="loaf-primary">save project name</button>
-	{#if savedName}<p role="status">saved “{savedName}” in this demo.</p>{/if}
-</form>
+<Field>
+	<FieldLabel htmlFor="article-title">Article title</FieldLabel>
+	<Input id="article-title" name="title" bind:value={title} required
+		aria-describedby="article-title-help" aria-invalid={invalid}
+		onValueBlur={() => touched = true} placeholder="The balcony garden" />
+	<FieldDescription id="article-title-help">
+		{invalid ? 'Add a title so you can find this later.' : 'Use a title you will recognize in your reading list.'}
+	</FieldDescription>
+</Field>
 
 ```svelte
 <script>
-	import { Input, Field, FieldLabel, FieldDescription } from '@ciabi/loafkit-ui';
-	let name = $state('');
-	let submitted = $state(false);
-	let savedName = $state('');
-	let invalid = $derived(submitted && !name.trim());
-	function save(event) {
-		event.preventDefault();
-		submitted = true;
-		if (name.trim()) savedName = name.trim();
-	}
-</script>
-
-<form onsubmit={save} novalidate class="input-demo">
-	<Field>
-		<FieldLabel htmlFor="docs-project-name">project name</FieldLabel>
-		<Input id="docs-project-name" name="project-name" placeholder="something worth reading" bind:value={name} required aria-invalid={invalid} aria-describedby={invalid ? 'docs-project-hint docs-project-error' : 'docs-project-hint'} />
-		<FieldDescription id="docs-project-hint">use a name you'll recognize when you come back.</FieldDescription>
-		{#if invalid}<p class="field__error" id="docs-project-error" role="alert">enter a project name.</p>{/if}
-	</Field>
-	<button type="submit" class="loaf-primary">save project name</button>
-	{#if savedName}<p role="status">Saved “{savedName}” in this demo.</p>{/if}
-</form>
-<style>
-	.input-demo { display: flex; flex-direction: column; gap: 1rem; }
-</style>
-```
-
-the `htmlFor` on FieldLabel must match the control's `id`. a placeholder isn't a replacement for a label. `aria-describedby` contains the ids of the hint and current error. Input uses camelcase props for those aria attributes and forwards them to the native input or textarea.
-
-## choose the input behavior
-
-`value` is bindable. `type` defaults to `text`; use a native input type such as `email` when it fits. `multiline` switches to a four-row textarea. `name`, `autocomplete`, `required`, `disabled`, `inputMode`, `spellcheck`, `min`, `max`, `step`, `minLength`, and `maxLength` pass through to the control. `onValueInput` and `onValueBlur` receive the native control event when the caller needs to coordinate related state.
-
-```svelte
-<Input id="project-notes" name="notes" placeholder="what caught your attention?" multiline bind:value={notes} maxLength={1200} />
-```
-
-declare `notes` as state in your component, and add its own FieldLabel. `Icon` accepts a svelte component when a decorative leading visual helps. Input doesn't accept arbitrary native attributes through a rest spread, so check the supported props before assuming an attribute will be forwarded.
-
-## types, multiline text and leading icons
-
-<Field>
-	<FieldLabel htmlFor="docs-input-email">reminder email</FieldLabel>
-	<Input id="docs-input-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" bind:value={email} Icon={BookmarkIcon} />
-</Field>
-<Field>
-	<FieldLabel htmlFor="docs-input-notes">reading notes</FieldLabel>
-	<Input id="docs-input-notes" multiline placeholder="why did you save this project?" bind:value={notes} maxLength={1200} />
-</Field>
-<Input aria-label="unavailable project name" placeholder="unavailable" disabled />
-<Input placeholder="" aria-label="example invalid project address" value="not a url" aria-invalid={true} aria-describedby="docs-input-static-error" />
-<p id="docs-input-static-error">example error: enter a complete public url.</p>
-
-```svelte
-<script>
-	import { Input, Field, FieldLabel } from '@ciabi/loafkit-ui';
-	import BookmarkIcon from './bookmark-icon.svelte';
-	let email = $state('');
-	let notes = $state('');
+	import { Field, FieldLabel, FieldDescription, Input } from '@ciabi/loafkit-ui';
+	let title = $state('');
+	let touched = $state(false);
+	let invalid = $derived(touched && !title.trim());
 </script>
 
 <Field>
-	<FieldLabel htmlFor="docs-input-email">reminder email</FieldLabel>
-	<Input id="docs-input-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" bind:value={email} Icon={BookmarkIcon} />
+	<FieldLabel htmlFor="article-title">Article title</FieldLabel>
+	<Input id="article-title" name="title" bind:value={title} required
+		aria-describedby="article-title-help" aria-invalid={invalid}
+		onValueBlur={() => touched = true} placeholder="The balcony garden" />
+	<FieldDescription id="article-title-help">
+		{invalid ? 'Add a title so you can find this later.' : 'Use a title you will recognize in your reading list.'}
+	</FieldDescription>
 </Field>
-<Field>
-	<FieldLabel htmlFor="docs-input-notes">reading notes</FieldLabel>
-	<Input id="docs-input-notes" multiline placeholder="why did you save this project?" bind:value={notes} maxLength={1200} />
-</Field>
-<Input aria-label="unavailable project name" placeholder="unavailable" disabled />
-<Input placeholder="" aria-label="example invalid project address" value="not a URL" aria-invalid={true} aria-describedby="docs-input-static-error" />
-<p id="docs-input-static-error">example error: enter a complete public url.</p>
 ```
 
-the decorative icon is an app-owned component, saved as `bookmark-icon.svelte`:
+the example keeps the hint attached with `aria-describedby` and waits until blur to show the empty-value error. a placeholder can suggest content, but it doesn't replace the label.
 
-```svelte
-<script>
-	let { style = '', class: className = '' } = $props();
-</script>
+## values and events
 
-<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none"
-	stroke="currentColor" aria-hidden="true" focusable="false" {style} class={className}>
-	<path d="M6 3h12v18l-6-4-6 4z" />
-</svg>
-```
+`value` is bindable and defaults to an empty string. `onValueInput` and `onValueBlur` receive the native event, not a bare value. use `event.currentTarget.value` when you need the entered text in a callback. `multiline={true}` selects a four-row textarea; `type` defaults to `text` for the input branch.
 
-use native types such as `text`, `email`, `password`, `url`, `search`, `tel` or `number` when they fit. Input forwards type to the native input; it doesn't implement a separate control for each type. browser-specific ui and constraints apply. svelte's native binding can produce a number/undefined for numeric inputs, but this component's inferred public value type is string. prefer a native numeric input when you need a typed numeric binding. a checkbox/radio needs checked-state semantics that this api doesn't expose; use a native control or Toggle as appropriate. `multiline` renders a textarea instead, ignores type, and fixes its initial row count at four.
+## supported props
 
-`Icon` is an app-owned svelte component invoked without props. make the icon itself decorative when the control already has a label; the wrapper doesn't add `aria-hidden` for you. the compact app-owned component in the [icons guide](/docs/foundations/icons/) is suitable. focus and typing update the wrapper's focus treatment; disabled and invalid controls have their own styles.
+| props | where they go |
+| --- | --- |
+| `id`, `name`, `autocomplete`, `disabled`, `required`, `placeholder` | native control |
+| `inputMode`, `minLength`, `maxLength` | native lowercase attributes |
+| `min`, `max`, `step`, `spellcheck` | input branch |
+| `aria-label`, `aria-describedby`, `aria-invalid` | native control |
+| `Icon` | Svelte component before the control |
+| `width`, `minWidth` | wrapper dimensions, default `100%` and `0` |
+| `class`, `style` | wrapper |
 
-## public props
-
-the source is javascript with inferred props. only the following names are read; there is no rest-attribute spread, children snippet, public callback or event forwarding.
-
-| prop | expected value | default / destination |
-| --- | --- | --- |
-| placeholder | any in generated declaration; supply a string | required by generated types; no runtime default. use `placeholder=""` when no hint is wanted |
-| value | string in generated declaration, bindable | `''`; input/textarea binding |
-| icon | svelte component or null | `null`; leading visual |
-| width, minwidth | css length strings | `width: '100%'`, `minWidth: '0'`; wrapper sizing |
-| id | string or null | `null`; native control id |
-| type | native input type string | `'text'`; only single-line mode |
-| multiline | boolean | `false`; textarea when true |
-| name, autocomplete | string | undefined; native control attributes |
-| disabled, required | boolean | both false |
-| inputmode, spellcheck | native inputmode string, boolean | undefined; native control attributes |
-| min, max, step | native input values | undefined; single-line input constraints |
-| minlength, maxlength | number | undefined; native minlength/maxlength |
-| aria-label, aria-describedby | string | undefined; native aria attributes |
-| aria-invalid | boolean or native aria invalid value | undefined; native aria-invalid |
-| onvalueinput, onvalueblur | `(event: Event) => void` | optional; invoked with the native control event |
-| class | string | `''`; wrapper, not the native input |
-| style | string | undefined; appended wrapper styles |
-
-`aria-invalid={true}` enables the current invalid border selector; don't assume other aria strings trigger the same visual. `minWidth="0"` permits shrinking in a tight layout. there is no rest-attribute forwarding. `min`, `max` and `step` apply to the single-line input; use a native control for attributes or events this api does not expose.
-
-generated declarations infer icon, id, name, autocomplete, inputmode, minlength, maxlength, aria props and style as `any` from this javascript source; the table describes the native values to supply, rather than promising stricter library types. other props are optional in the generated declaration; placeholder is the exception. keep the visible FieldLabel even when the placeholder is empty.
-
-## let the app own validation
-
-Input draws the invalid border when `aria-invalid` is true. it doesn't decide your rules or generate an error message. field supplies the `.field__error` treatment for a message you render. validate on submit, or after a field has been visited, rather than showing an error before the person starts typing.
-
-the live example uses `novalidate` to demonstrate app-owned messages. if you use browser constraint validation instead, test that flow and don't display competing messages. server-side validation still belongs on the server in a real app.
-
-## compose other controls the same way
-
-FieldLabel can render a plain labelled span when there is no `htmlFor`, using an `id` that a group control references with its own labelled-by prop. the gallery demonstrates this with Switcher and includes Selector and Toggle validation.
-
-Input fills its container by default with `width="100%"` and `minWidth="0"`. it can shrink in flex/grid rows and respects a wrapper `max-width` without an override. put app layout rules on the field's container, not on Input's internal elements.
-
-for the connected flavor form, continue to <Link href="/docs/components/dialogs/#compose-a-flavor-editor">dialogs</Link>. the same composition works there without a special modal-only field api.
-
-<style>
-	.input-demo { display: flex; flex-direction: column; gap: 1rem; }
-</style>
+Input forwards this explicit list rather than arbitrary attributes. use [Field, FieldLabel and FieldDescription](/docs/components/field/) for composition. native `required` handles required-value validity; your app still owns submission, server errors and saved data.

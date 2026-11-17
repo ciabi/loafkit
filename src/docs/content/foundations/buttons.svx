@@ -5,89 +5,40 @@ order: 20
 section: forms-and-choices
 ---
 
-<script>
-	import Link from '$lib/components/misc/Link.svelte';
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	let saved = false;
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	let saved = $state(false);
+
 </script>
 
-# Foundations and buttons
+# native buttons and links
 
-Loafkit UI doesn't export a Button component. The stylesheet styles native `button` elements, and the `button` class gives a link the same treatment. Use the element that matches the action: buttons change something, links go somewhere.
+Loafkit styles native buttons. you don't need a Button component for an ordinary action, and there isn't a public Button export. use a button for an action and an anchor for a destination.
 
-## Try a reading-list action
-
-<button type="button" class:success={saved} class:primary={!saved} aria-pressed={saved} onclick={() => saved = !saved}>
-	{saved ? 'Saved to your reading list' : 'Save this guide'}
-</button>
-
-This example only holds state while the page is open. It doesn't pretend to save to a backend.
+<button type="button" class="loaf-primary" onclick={() => saved = true}>Save collection</button>
+<a class="loaf-button" href="/docs/foundations/component-chooser/">Browse components</a>
+{#if saved}<p role="status">Collection saved in this example.</p>{/if}
 
 ```svelte
 <script>
 	let saved = $state(false);
 </script>
 
-<button
-	type="button"
-	class:success={saved}
-	class:primary={!saved}
-	aria-pressed={saved}
-	onclick={() => saved = !saved}
->
-	{saved ? 'Saved to your reading list' : 'Save this guide'}
-</button>
+<button type="button" class="loaf-primary" onclick={() => saved = true}>Save collection</button>
+<a class="loaf-button" href="/docs/foundations/component-chooser/">Browse components</a>
+{#if saved}<p role="status">Collection saved in this example.</p>{/if}
 ```
 
-Give buttons inside a form an explicit `type`. Use `submit` for the main form action and `button` for things like opening a dialog. Without it, a button can submit a form when you didn't mean to.
+inside a form, a button submits by default. give local actions `type="button"` and use `type="submit"` only for the form's submit action. add `loaf-button` to an anchor when it needs the shared button presentation.
 
-## Pick a treatment
+## emphasis and state
 
-The existing classes are `primary`, `success`, `danger`, and `elevated`. The default button uses the secondary surface. They all share radius, focus, hover, and press behavior.
+native buttons support `loaf-primary`, `loaf-success`, `loaf-danger`, `loaf-warning`, `loaf-active` and `loaf-elevated`. the status classes use semantic palette tokens; the primary class uses the accent. not every color class has an equivalent anchor selector, so don't assume adding one to a link creates the same treatment.
 
-<div class="loaf-actions">
-	<button type="button">Default</button>
-	<button type="button" class="loaf-primary">Primary</button>
-	<button type="button" class="loaf-success">Success</button>
-	<button type="button" class="loaf-danger">Danger</button>
-	<button type="button" class="loaf-elevated">Elevated</button>
-</div>
+use native `disabled` to disable a button. `loaf-disabled` is visual styling, not a replacement for disabled semantics or event handling. `loaf-active` is also a visual class; use the right state attribute such as `aria-pressed` when the action represents a persistent toggle.
 
-```svelte
-<div class="loaf-actions">
-	<button type="button">Default</button>
-	<button type="button" class="loaf-primary">Primary</button>
-	<button type="button" class="loaf-success">Success</button>
-	<button type="button" class="loaf-danger">Danger</button>
-	<button type="button" class="loaf-elevated">Elevated</button>
-</div>
-```
+## color and focus
 
-For submit, link and disabled behavior:
+supported accent and status buttons choose a foreground from their background in browsers with relative-color support. explicit `--loaf-text-on-accent`, `--loaf-text-on-success`, `--loaf-text-on-error` and `--loaf-text-on-warning` override that choice. the fallback uses flavor text. check real contrast rather than treating the heuristic as a guarantee.
 
-```svelte
-<button type="submit" class="loaf-primary">Save project</button>
-<button type="button" class="loaf-danger">Remove project</button>
-<a class="loaf-button" href="/docs/components/card/">Read the Card guide</a>
-<button type="button" disabled>Nothing to save yet</button>
-```
-
-The `.loaf-active` class is a persistent selection treatment, not the pressed `:active` state. Use an accessible state such as `aria-pressed` alongside a toggle button's visual state. For a real disabled action use the native `disabled` attribute, not only a CSS class. A disabled-looking anchor still needs behavior and accessibility decisions in your app.
-
-## Work with the tokens
-
-The library uses CSS custom properties. Components follow surface, text, accent, border, radius, and shadow tokens rather than hard-coded docs colors.
-
-- `--loaf-surface` and `--loaf-surface-secondary` form the main surfaces.
-- `--loaf-text` and `--loaf-text-on-accent` provide text colors.
-- `--loaf-accent`, `--loaf-success`, `--loaf-warning`, and `--loaf-error` carry intent.
-- `--loaf-radius-md` and `--loaf-radius-lg` keep corners consistent.
-- `--loaf-button-hover-filter` and `--loaf-button-press-filter` adapt interactions to light or dark flavors.
-
-Use a <Link href="/docs/foundations/flavors/">flavor</Link> when the whole app needs a new palette. For one component, pass its supported `style` prop and scope a shared token there rather than creating a parallel set of surface classes.
-
-## Keep the meaning visible
-
-Don't rely on color alone. Say “Remove project”, not just “Danger”. Keep a visible label or provide an accessible name for icon-only actions. Check keyboard focus in light and dark flavors, especially if you change accent colors.
-
-The <Link href="/docs/components/input/">Input guide</Link> shows a complete field and validation action. The <Link href="/docs/components/dialogs/">dialog guide</Link> adds a confirmation flow using the same native buttons.
+shared styles provide focus-visible outlines. keep them visible when composing controls. [Toggle](/docs/components/toggle/), [Selector](/docs/components/selector/) and [Switcher](/docs/components/switcher/) provide their own behavior when a plain button alone isn't enough.

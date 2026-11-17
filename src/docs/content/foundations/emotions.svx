@@ -6,26 +6,35 @@ section: customization
 canonical: foundations/app-artwork
 ---
 
-# Emotions
+<script>
+	import { Codeblock } from '$lib';
+</script>
 
-The complete reference now lives in [App artwork](/docs/foundations/app-artwork/).
+# named emotions
 
-## Register app-owned artwork
+an emotion is an app-owned artwork definition addressed by a string name. the name lets Emoticon and small dialogs reuse the same image or Svelte visual without repeating its source everywhere.
 
-See [App artwork](/docs/foundations/app-artwork/#register-app-owned-artwork).
+```ts
+import { registerEmotion, getEmotion, listEmotions, unregisterEmotion } from '@ciabi/loafkit-ui';
 
-## Match the moment
+registerEmotion({
+	name: 'reading-complete',
+	src: '/art/reading-complete.webp',
+	alt: 'A finished book'
+});
 
-See [App artwork](/docs/foundations/app-artwork/#match-the-moment).
+const definition = getEmotion('reading-complete');
+const available = listEmotions();
+// Later, if the app no longer offers this artwork:
+unregisterEmotion('reading-complete');
+```
 
-## Use a direct asset or component
+provide the image at that URL before rendering the name. registration requires a nonempty name and a source or Component. registering the same name replaces the previous definition. `getEmotion` returns undefined for an unknown name; lookup and listing return shallow copies.
 
-See [App artwork](/docs/foundations/app-artwork/#use-a-direct-asset-or-component).
+`registerEmotions` registers a list in order. a failure doesn't undo earlier registrations. unregistering returns a boolean and removes the definition from the reactive collection.
 
-## Keep the message accessible
+## render and reuse
 
-See [App artwork](/docs/foundations/app-artwork/#keep-the-message-accessible).
+after registration, use `<Emoticon emotion="reading-complete" />` or a small dialog configuration with `emoticon: 'reading-complete'`. explicit alternative text can override the registered text for a particular use.
 
-## Registry API
-
-See [App artwork](/docs/foundations/app-artwork/#registry-api).
+the registry doesn't bundle image files, select a flavor or persist anything. keep shared definitions separate from user-specific state. the [app artwork guide](/docs/foundations/app-artwork/) is the main guide for direct visuals, accessible text and component artwork; this URL preserves the named-emotion reference.

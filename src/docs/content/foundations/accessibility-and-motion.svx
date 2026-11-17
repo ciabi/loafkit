@@ -5,55 +5,63 @@ order: 44
 section: customization
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Field, FieldLabel, FieldDescription, Input } from '$lib';
+	let name = $state('');
+
 </script>
 
-# Accessibility and motion
+# accessibility and motion
 
-Use the semantics the source actually provides, then supply the names and state your app owns. Loafkit doesn't automatically make every custom control equivalent to a native form widget.
+Loafkit provides native elements and some coordinated keyboard behavior. your app still owns names, instructions, validation, content order and the way a complete task works. a component import isn't an accessibility check by itself.
 
-## Name controls and expose state
+## start with the control's name
 
-Pair Input with [FieldLabel](/docs/components/field/#fieldlabel); connect hints/errors with ariaDescribedBy. Toggle needs a stable title or ariaLabel and receives its enabled state from your app. Switcher requires you to add active classes and aria-pressed to its child buttons. Selector uses invalid only as a data attribute, so its visual error needs visible explanatory text.
+<Field>
+	<FieldLabel htmlFor="accessible-collection">Collection name</FieldLabel>
+	<Input id="accessible-collection" bind:value={name} aria-describedby="accessible-collection-help" />
+	<FieldDescription id="accessible-collection-help">Choose a name that makes sense when read on its own.</FieldDescription>
+</Field>
 
-Prefer meaningful visible labels over icon-only actions. Contact's icon must supply its link name. Emoticon's alt and Callout's text carry meaning independently of color. Mark app-owned decorative icons aria-hidden; not every component icon wrapper does this automatically.
+```svelte
+<script>
+	import { Field, FieldLabel, FieldDescription, Input } from '@ciabi/loafkit-ui';
+	let name = $state('');
+</script>
 
-## Keyboard behavior by control
-
-| Component | Actual behavior / limitation |
-| --- | --- |
-| Input | Native input/textarea keyboard behavior for chosen type |
-| Toggle, Switcher children | Native button Tab, Enter and Space; no automatic radio-group navigation |
-| Selector | Arrow keys and Home/End open or move through options; Enter/Space selects; Escape returns focus; Tab/outside pointer dismiss. No typeahead or native form value. |
-| Carousel | Native item/scroll buttons; no announced selected state or keyboard selection model |
-| Navbar/NavTab | Links with tab roles; no roving focus, arrow-key tabs or tab panels |
-| SubNav | Native links and details/summary disclosure |
-| Popover | Closed contents are inert. Escape dismisses and returns focus to the trigger; outside pointer dismisses without moving focus off the pressed target. No focus move on open or focus trap. |
-| FlavorPicker | Inherits Popover Escape/outside dismissal; Escape returns focus to its trigger. Selection updates the flavor but doesn't move focus into or out of the picker. |
-| ColorPicker | Opening focuses HEX. The plane uses arrow keys for saturation/brightness and Shift for larger steps; Home/End set saturation limits. Hue uses a range input; the format menu uses Selector. Invalid drafts keep the last valid color submitted. |
-| Dialog views | Native showModal focus containment; Escape/backdrop only when dismissable |
-
-These are selection criteria, not promised future behavior. Use native controls when their built-in keyboard/form support is required. See each reference for exact API names rather than applying arbitrary native attributes to components that don't forward them.
-
-## Responsive layout and touch
-
-The shell changes combined Navbar positions at 600px, reserves top/bottom safe areas on mobile, and scrolls inside Loaf. Pure side positions remain side positions. Shared button styles give coarse pointers at least a 2.75rem height; Contact supplies a minimum width too. Hover effects are generally gated by hover capability. Test labels, overflow, zoom and the last reachable content with your real app structure. Safe-area CSS tokens read browser environment insets; the app still owns viewport metadata.
-
-## Motion controls and limits
-
-Basket's fade, Loaf's entrance translation/blur and the dialog body's open/close animations are disabled under prefers-reduced-motion. Dialog closing still follows its 150ms lifecycle delay. Loaf exposes inherited entrance CSS variables documented in its [reference](/docs/components/loaf/). The source does **not** globally remove all motion: button press transforms, Popover scale/opacity, Selector scale transitions and Carousel/NavTab smooth scrolling can still run. There is no public global reduced-motion switch.
-
-```css
-/* App policy: scope any extra motion overrides to your own page wrapper. */
-@media (prefers-reduced-motion: reduce) {
-	.reading-room button { transition: none; }
-	.reading-room button:active { transform: none; }
-}
+<Field>
+	<FieldLabel htmlFor="accessible-collection">Collection name</FieldLabel>
+	<Input id="accessible-collection" bind:value={name} aria-describedby="accessible-collection-help" />
+	<FieldDescription id="accessible-collection-help">Choose a name that makes sense when read on its own.</FieldDescription>
+</Field>
 ```
 
-This app CSS example only handles those buttons. It doesn't claim to disable internal JavaScript smooth scrolling or modal transitions. Avoid overriding internal component selectors as a supported API; test the components whose motion matters to your users.
+FieldLabel's `htmlFor` matches Input's ID, and the description is connected explicitly. keep the same relationships for errors. placeholders and color alone don't explain what someone needs to enter.
 
-## Practical checks
+## keyboard contracts
 
-Tab through the reading-list form, open/close a modal and verify focus returns to a useful place, then test the picker without a pointer. Check text/accent contrast in light and dark palettes and retain visible error/status text if artwork fails. The [gallery](/gallery/) helps compare states; it supplements the individual reference examples rather than replacing them.
+| piece | current behavior |
+| --- | --- |
+| native buttons, Toggle | normal Enter and Space activation |
+| Checklist | native checkboxes inside a fieldset and legend |
+| Selector | arrows, Home/End, Enter/Space, Escape and Tab handling |
+| Codegroup | tablist with Left/Right and Home/End navigation |
+| SubNav | links and native details disclosures |
+| dialogs | native modal dialog, with optional Escape/backdrop dismissal |
+| Popover | controlled expanded state, scoped Escape and outside dismissal |
+| OnThisPage | heading links and keyboard reading-position range |
+
+Switcher provides presentation around your buttons; your app owns their selection semantics. Navbar's current tablist role doesn't make its destination links a complete tabs widget. Carousel selection and scroll buttons don't promise a listbox keyboard contract.
+
+## focus and recovery
+
+keep focus indicators visible. name dialogs with a visible title or an accessible label, and include a way to leave a nondismissible task. Popover isn't modal and doesn't move focus on opening; arrange its content so normal keyboard navigation reaches it.
+
+for asynchronous work, show pending, success and failure states where they help someone recover. don't use only a red border to communicate a failed save. [custom dialog footers](/docs/components/small-dialog-view/) let you own that flow.
+
+## motion and responsive checks
+
+some shell and dialog styles respond to reduced-motion preferences, but that isn't a library-wide guarantee for every transition or programmatic smooth scroll. check the components and motions your app actually uses with reduced motion enabled.
+
+test long labels, zoom, narrow widths and both palette types. the shared status foreground heuristic isn't a WCAG contrast guarantee. use explicit foreground tokens where the real palette needs them, and test keyboard focus on the final composition.

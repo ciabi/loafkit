@@ -5,55 +5,54 @@ order: 17.5
 section: forms-and-choices
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import PricingCards from '$lib/components/inputs-and-buttons/PricingCards.svelte';
-	let selectedPlan = $state('studio');
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { PricingCards } from '$lib';
+	let selected = $state('No plan selected');
+
 </script>
 
 # PricingCards
 
-use PricingCards to present a small set of plans with shared feature rows and actions. it lays the cards out in one row; your page owns billing logic, plan selection, and any narrow-screen layout.
-
-## compare workspaces
+PricingCards lays out plans with their prices, features and actions. your app supplies the plans and decides what choosing one does. prices are display strings, so you control currency and billing wording.
 
 {#snippet personalAction()}
-	<button type="button" aria-pressed={selectedPlan === 'personal'} class="loaf-elevated loaf-primary" onclick={() => (selectedPlan = 'personal')}>
-		{selectedPlan === 'personal' ? 'personal selected' : 'choose personal'}
-	</button>
+	<button type="button" onclick={() => selected = 'Personal'}>Choose Personal</button>
 {/snippet}
-{#snippet studioAction()}
-	<button type="button" aria-pressed={selectedPlan === 'studio'} class="loaf-elevated loaf-primary" onclick={() => (selectedPlan = 'studio')}>
-		{selectedPlan === 'studio' ? 'studio selected' : 'choose studio'}
-	</button>
+{#snippet sharedAction()}
+	<button type="button" onclick={() => selected = 'Shared'}>Choose Shared</button>
 {/snippet}
 
 <PricingCards plans={[
-	{ id: 'personal', name: 'personal', description: 'a place to start.', price: '$0', features: [{ name: 'one project' }, { name: 'personal notes' }], actions: personalAction },
-	{ id: 'studio', name: 'studio', description: 'a shared space for your work.', price: '$12', billing: 'per workspace / month', features: [{ name: 'unlimited projects' }, { name: 'team permissions', description: 'give each person the right access.' }], actions: studioAction }
+	{ id: 'personal', name: 'Personal', price: 'Free', features: [{ name: 'Your own reading shelves' }], actions: personalAction },
+	{ id: 'shared', name: 'Shared', price: '$5', billing: 'per month', features: [{ name: 'Shared shelves', description: 'Read with a small group.' }], actions: sharedAction }
 ]} />
-<p role="status">selected plan: {selectedPlan}</p>
+<p role="status">{selected}</p>
 
 ```svelte
 <script>
 	import { PricingCards } from '@ciabi/loafkit-ui';
-	let selectedPlan = \$state('studio');
+	let selected = $state('No plan selected');
 </script>
 
-{#snippet studioAction()}
-	<button type="button" aria-pressed={selectedPlan === 'studio'} onclick={() => (selectedPlan = 'studio')}>
-		choose studio
-	</button>
+{#snippet personalAction()}
+	<button type="button" onclick={() => selected = 'Personal'}>Choose Personal</button>
+{/snippet}
+{#snippet sharedAction()}
+	<button type="button" onclick={() => selected = 'Shared'}>Choose Shared</button>
 {/snippet}
 
 <PricingCards plans={[
-	{ id: 'studio', name: 'studio', price: '\$12', billing: 'per workspace / month',
-		features: [{ name: 'unlimited projects' }, { name: 'team permissions' }], actions: studioAction }
+	{ id: 'personal', name: 'Personal', price: 'Free', features: [{ name: 'Your own reading shelves' }], actions: personalAction },
+	{ id: 'shared', name: 'Shared', price: '$5', billing: 'per month', features: [{ name: 'Shared shelves', description: 'Read with a small group.' }], actions: sharedAction }
 ]} />
+<p role="status">{selected}</p>
 ```
 
-## plan data and composition
+## plan shape
 
-`plans` is required. each plan needs a unique stable `id`, a `name`, and a `features` array. a feature needs `name` and may include `description`. a plan may also include `description`, `price`, `billing`, an `actions` snippet and a `content` snippet. the component wraps each plan in an elevated [Card](/docs/components/card/), shows optional price and billing text, renders the action above the feature list, and places optional content after it.
+`plans` is required. each plan has a unique `id`, a `name` and a `features` array. each feature needs `name` and can include a `description`. optional plan fields are `description`, `price`, `billing`, `content` and `actions`.
 
-PricingCards does not select a plan, calculate prices, open checkout, or disable actions. keep those decisions in your app and use the snippets for native buttons or links. prices are display strings. the component accepts only `plans`; put it in a page-owned layout and check narrow widths with your surrounding content.
+`actions` and `content` are Svelte snippets. actions appear before the features; content appears after them. a billing label appears with a supplied price. no checkout, selected-plan state or payment request is built in.
+
+`class` and `style` affect the surrounding plan layout. the component uses elevated [Card](/docs/components/card/) surfaces internally. `PricingPlan` and `Feature` exist in the source component but aren't root type exports; you can let this inline data infer its type.

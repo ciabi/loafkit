@@ -5,175 +5,64 @@ order: 45
 section: customization
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import Link from '$lib/components/misc/Link.svelte';
-	import Emoticon from '$lib/components/misc/Emoticon.svelte';
-	import Input from '$lib/components/inputs-and-buttons/Input.svelte';
-	import BookmarkIcon from '../../examples/bookmark-icon.svelte';
-	let mood = 'happy';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Emoticon } from '$lib';
+	const bookmark = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"%3E%3Cpath d="M12 5h24v38L24 34 12 43Z" fill="%23566b3a"/%3E%3C/svg%3E';
+
 </script>
 
 # app artwork
 
-Emoticon renders an emotion registered by your app, a direct image, or a svelte component. the library doesn't silently register this site's artwork for consumers. you choose the assets, the names, and what they mean in your app.
+Loafkit accepts your images, Svelte visual components and content snippets. the documentation site's characters and flavor icons belong to the site, so register or supply the artwork your own app needs.
 
-## register app-owned artwork
+## start with a direct image
 
-put your images in the app's static folder, then register the names once near app setup. you can use a bundled asset url instead if that's how your project handles images.
+Emoticon can render a direct source without registration. this example embeds a small image so the first example has no missing asset file:
+
+<p><Emoticon src={bookmark} alt="" size="small" /> Saved to your reading list.</p>
+
+```svelte
+<script>
+	import { Emoticon } from '@ciabi/loafkit-ui';
+	const bookmark = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"%3E%3Cpath d="M12 5h24v38L24 34 12 43Z" fill="%23566b3a"/%3E%3C/svg%3E';
+</script>
+
+<p><Emoticon src={bookmark} alt="" size="small" /> Saved to your reading list.</p>
+```
+
+replace that data URL with your own image URL in a real app. `alt` describes meaningful artwork; use `alt=""` when nearby text already says everything the image contributes. `size` accepts `small`, `medium` (default) and `large`. `class` and `style` affect the rendered image or wrapper.
+
+## register reusable names
+
+put shared artwork definitions in an app-owned setup module:
 
 ```ts
 import { registerEmotions } from '@ciabi/loafkit-ui';
 
 registerEmotions([
-	{ name: 'happy', src: '/emotions/happy.png', alt: 'Happy' },
-	{ name: 'confused', src: '/emotions/confused.png', alt: 'Confused' }
+	{ name: 'collection-saved', src: '/art/collection-saved.webp', alt: 'A book with a bookmark' },
+	{ name: 'empty-shelf', src: '/art/empty-shelf.webp', alt: 'An empty bookshelf' }
 ]);
 ```
 
-the paths above are files **you** provide. for this site, the root layout registers the actual images from its assets folder. registering an existing name replaces its definition. `getEmotion`, `listEmotions`, and `unregisterEmotion` let an app inspect and manage its registry.
+serve those files from your app or replace their URLs. `EmotionDefinition` needs `name` plus either `src` or `Component`, with optional `alt`. registration rejects an empty name or a definition without a visual. registering an existing name replaces it. `Emotion` is a string type, not a fixed collection of built-in moods.
 
-## match the moment
+use `<Emoticon emotion="collection-saved" />` after registration. `getEmotion(name)` returns a copy or undefined, `listEmotions()` returns copies, and `unregisterEmotion(name)` reports whether a definition was removed. `registerEmotion` handles one definition; `registerEmotions` loops through a list. definitions are shared module state, so keep per-user private data out of that registry.
 
-pick a state below. the name changes which registered artwork is rendered, and the text still says what happened.
+## direct components and precedence
 
-<div class="loaf-actions">
-	<button type="button" aria-pressed={mood === 'happy'} onclick={() => mood = 'happy'}>project saved</button>
-	<button type="button" aria-pressed={mood === 'confused'} onclick={() => mood = 'confused'}>need a hand</button>
-</div>
-<Emoticon emotion={mood} size="small" alt={mood === 'happy' ? 'happy about a saved project' : 'confused, looking for help'} />
-<p role="status">{mood === 'happy' ? 'your project is on the list.' : 'check the project url, then try again.'}</p>
+Emoticon also accepts a Svelte `Component`. a direct Component wins over a direct src, which wins over the registered visual. explicit `alt` overrides registered alt text. direct visuals need their own alt when they communicate meaning; absent text makes the visual decorative. an unknown name without another source renders no visual.
 
-```svelte
+## use the receiving component's API
 
-
-<div class="loaf-actions">
-	<button type="button" aria-pressed={mood === 'happy'} onclick={() => mood = 'happy'}>project saved</button>
-	<button type="button" aria-pressed={mood === 'confused'} onclick={() => mood = 'confused'}>need a hand</button>
-</div>
-<Emoticon emotion={mood} size="small" alt={mood === 'happy' ? 'Happy about a saved project' : 'Confused, looking for help'} />
-<p role="status">{mood === 'happy' ? 'Your project is on the list.' : 'Check the project URL, then try again.'}</p>
-```
-
-the named sizes are `small` (8rem), `medium` (12rem, the default), and `large` (16rem). for a more compact visual, use the supported `style` prop to set its width and height. don't assume “small” means a tiny inline icon.
-
-## use a direct asset or component
-
-for a one-off illustration, skip registration and pass `src`. for vector artwork you own, pass `Component`, or register that component under a name.
-
-```svelte
-
-
-<Emoticon src="/images/reading-room.png" alt="your reading room" size="small" />
-<Emoticon emotion="bookmarked" alt="bookmarked" style="width: 2rem; height: 2rem" />
-```
-
-choose one source. a direct `Component` takes precedence over images, and a direct `src` overrides a registered image. unknown registered names don't render a visual until a matching definition exists.
-
-## keep the message accessible
-
-use meaningful `alt` text when the artwork adds information. if nearby text already says the same thing, an empty alt makes an image decorative. component visuals without a label are hidden from assistive technology.
-
-a small dialog can also take `emoticon: 'happy'`; it uses the same registry. see <Link href="/docs/components/dialogs/">dialogs</Link> for a complete confirmation flow. keep success and error text visible even if the artwork is unavailable.
-
-## registry api
-
-import these from `@ciabi/loafkit-ui`. the registry starts empty and is shared by all Emoticon instances in the same package installation.
-
-| symbol | signature / behavior |
+| destination | supported visual inputs |
 | --- | --- |
-| registeremotion | `(definition: EmotionDefinition) => void`; insert or replace by name |
-| registeremotions | `(definitions: EmotionDefinition[]) => void`; register sequentially |
-| getemotion | `(name: string) => EmotionDefinition \| undefined`; shallow copy |
-| listemotions | `() => EmotionDefinition[]`; copied definitions in insertion order |
-| unregisteremotion | `(name: string) => boolean`; true if removed |
+| Input, NavTab, Contact | `Icon` component |
+| SmallDialogView | registered `emoticon`, `Icon`, `iconSrc`, `Illustration`, `illustrationSrc`, icon/illustration snippets |
+| PickerDialogView | header `Icon`, `iconSrc`, `iconContent`; item visuals in each item |
+| Callout | `icon` snippet |
+| FlavorPicker | `ButtonIcon`, `buttonIconSrc`; definition `iconSrc` |
+| URLButton | `imageSrc` |
 
-`Emotion` is a string type. `EmotionDefinition` requires `name: string`, optional `alt: string`, and exactly one of `src: string` or `Component: Svelte Component` in its typescript union. empty/whitespace names and definitions without a source/component throw. names are not trimmed into a normalized key. batch registration is sequential, not transactional: earlier entries remain if a later one throws. removal causes named visuals to disappear; it doesn't change your app's emotion state or remove app-owned files. no persistence is built in.
-
-the internal reactive definitions store is not a root export. use the public functions for registry operations. for all source precedence, sizing, class/style and accessible naming props, see the [Emoticon reference](/docs/components/emoticon/).
-
-Emoticon is an illustration surface, not a tiny icon by default. use it for feedback artwork or a recognizable app-owned visual. the [emotions guide](/docs/foundations/emotions/) explains reusable registration and the registry functions.
-
-## compare source and size
-
-<Emoticon src="/favicon/favicon-96x96.png" alt="loafkit" size="small" />
-<Emoticon src="/favicon/favicon-96x96.png" alt="" size="medium" />
-<Emoticon src="/favicon/favicon-96x96.png" alt="" size="large" />
-<Emoticon Component={BookmarkIcon} alt="bookmarked" style="width: 2rem; height: 2rem" />
-
-```svelte
-
-
-<Emoticon src="/favicon/favicon-96x96.png" alt="loafkit" size="small" />
-<Emoticon src="/favicon/favicon-96x96.png" alt="" size="medium" />
-<Emoticon src="/favicon/favicon-96x96.png" alt="" size="large" />
-<Emoticon Component={BookmarkIcon} alt="bookmarked" style="width: 2rem; height: 2rem" />
-```
-
-create `bookmark-icon.svelte` using the [complete artwork source](/docs/foundations/icons/#make-a-small-component). the favicon is an app-owned image.
-
-## props and source rules
-
-supply `emotion: Emotion` (a string registry key), `src: string`, or `Component: Svelte Component`. the public union requires a source; `emotion` can also be accompanied by a direct override. runtime precedence is direct component, direct src, then the registered definition's component/src. a missing registry entry renders nothing.
-
-| prop | type | default / behavior |
-| --- | --- | --- |
-| size | `'small' \| 'medium' \| 'large'` | `'medium'`: 12rem; small 8rem, large 16rem |
-| alt | string | registered alt, or absent for a direct source |
-| class | string | `''` |
-| style | string | optional; can override dimensions |
-
-there are no snippets, events, bindings or arbitrary attributes. visual components receive no props; design them to fit their parent.
-
-## accessible meaning
-
-an image gets `alt`; a component wrapper gets `role="img"` and `aria-label` when labelled. with no label or an empty alt, the visual is hidden from assistive technology. use visible text for the actual success/error message. direct sources do not inherit a registered alt even if an emotion name is also provided.
-
-## app-owned assets
-
-no built-in emotion names or image inventory is registered for package consumers. the site registers its artwork in its own layout. a named-emotion example only works after your app registers that name. an empty alt is deliberate decoration, not an instruction to infer a name from the file path.
-
-loafkit accepts icons you own; it doesn't export an icon collection from the package root. the svg files under src/lib/components/icons support internal ui. package.json has no public icons subpath, so don't copy the site's `$lib` paths or rely on unsupported package deep imports.
-
-## make a small component
-
-create `bookmark-icon.svelte` in your app. accept style/class if the receiving component passes them, and keep decorative icons hidden from assistive technology.
-
-```svelte
-
-<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none"
-	stroke="currentColor" aria-hidden="true" focusable="false" {style} class={className}>
-	<path d="M6 3h12v18l-6-4-6 4z" />
-</svg>
-```
-
-```svelte
-
-<Input Icon={BookmarkIcon} aria-label="find a saved project" placeholder="search projects" />
-```
-
-the live leading-icon input below uses this docs site's small app-owned visual, rather than an unsupported library import.
-
-<Input Icon={BookmarkIcon} aria-label="find a saved project" placeholder="search projects" />
-
-## choose the receiving api
-
-| public api | how it receives artwork |
-| --- | --- |
-| Input.icon | component, invoked without props |
-| NavTab.icon | component receiving style and class |
-| Contact.icon | component receiving style; must provide the contact link's accessible name |
-| FlavorPicker.buttonicon / buttoniconsrc | trigger component or image; component wins |
-| Emoticon.component / src / emotion | direct component/image or registered illustration |
-| SmallDialogView.icon / iconsrc / iconcontent | header component/image/snippet; snippet wins |
-| SmallDialogView.illustration / illustrationsrc / illustrationcontent / emoticon | larger visual, in that snippet/component/image/registered order |
-| PickerDialogView.icon / iconsrc / iconcontent | header visual |
-| dialogpickeritem.icon / iconsrc | item component or image |
-| Callout.icon | decorative snippet, not a component-valued prop |
-| URLButton.imageSrc / Card.bannerSrc / Profile.src | image urls with different semantics; see references |
-
-## inventory and accessibility boundaries
-
-there is no supported public `listIcons` helper or per-icon root import. the repository's internal icon filenames can be inspected by source contributors, but that folder isn't a consumer api. the supported runtime inventory helpers are `listEmotions()` and `listFlavors()` for **your registered** illustrations/palettes, not internal svgs.
-
-icons inside a labelled control should usually be decorative. Contact is an exception because it supplies no text label: its icon needs accessible text, as its [complete example](/docs/components/contact/) demonstrates. dialog header image props use empty alt, while Emoticon supports explicit alt. always keep the action or status understandable without the artwork.
+these names aren't interchangeable. preserve the exact casing of `Icon`, `Component` and `Illustration`. icons inside labeled controls are usually decorative; Contact needs a named visual because its current API doesn't forward an accessible label. don't assume every component accepts an arbitrary children snippet for artwork.

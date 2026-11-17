@@ -5,51 +5,46 @@ order: 36
 section: overlays
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import Popover from '$lib/components/misc/Popover.svelte';
-	let expanded = false;
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Popover, Toggle } from '$lib';
+	let expanded = $state(false);
+	let unreadOnly = $state(false);
+
 </script>
 
 # Popover
 
-Popover is a controlled surface for supplementary content. Use a [dialog](/docs/components/dialogs/) for a modal decision requiring focus containment. Popover is not the browser's native popover API.
+Popover provides a floating surface while your app owns the trigger and expanded state. use it for a small set of local controls, not a modal task that needs a focus trap.
 
-## Show reading options
-
-<div style="position: relative; min-height: 15rem">
-	<button type="button" aria-expanded={expanded} aria-controls="docs-options-popover" onclick={() => expanded = !expanded}>Reading options</button>
-	<Popover id="docs-options" {expanded} title="Reading options" description="Local preview" onDismiss={() => expanded = false}>
-		<p>Keep your saved projects close.</p>
-		<button type="button" onclick={() => expanded = false}>Done</button>
-	</Popover>
-</div>
+<button type="button" aria-expanded={expanded} aria-controls="reading-filter-popover"
+	onclick={() => expanded = !expanded}>Reading filters</button>
+<Popover id="reading-filter" {expanded} title="Show articles" onDismiss={() => expanded = false}>
+	<Toggle label="Unread only" checked={unreadOnly} onclick={() => unreadOnly = !unreadOnly} />
+</Popover>
 
 ```svelte
 <script>
-	import { Popover } from '@ciabi/loafkit-ui';
+	import { Popover, Toggle } from '@ciabi/loafkit-ui';
 	let expanded = $state(false);
+	let unreadOnly = $state(false);
 </script>
 
-<div style="position: relative; min-height: 15rem">
-	<button type="button" aria-expanded={expanded} aria-controls="docs-options-popover"
-		onclick={() => expanded = !expanded}>Reading options</button>
-	<Popover id="docs-options" {expanded} title="Reading options" description="Local preview"
-		onDismiss={() => expanded = false}>
-		<p>Keep your saved projects close.</p>
-		<button type="button" onclick={() => expanded = false}>Done</button>
-	</Popover>
-</div>
+<button type="button" aria-expanded={expanded} aria-controls="reading-filter-popover"
+	onclick={() => expanded = !expanded}>Reading filters</button>
+<Popover id="reading-filter" {expanded} title="Show articles" onDismiss={() => expanded = false}>
+	<Toggle label="Unread only" checked={unreadOnly} onclick={() => unreadOnly = !unreadOnly} />
+</Popover>
 ```
 
-## Props and IDs
+## state and dismissal
 
-Required: `expanded: boolean`, `id: string`, `children: Snippet`. Optional: `title?: string`, `description?: string`, `dismissable?: boolean` (defaults to `true`), `onDismiss?: (reason: 'escape' | 'outside') => void`, `class?: string` (default `''`) and `style?: string`. `expanded` stays controlled by the parent. Give the trigger `aria-controls="${id}-popover"` and update its state in `onDismiss`; set `dismissable={false}` when the parent should handle dismissal itself. The outer ID is `${id}-popover`; the header ID is `${id}-header`.
+`expanded`, `id` and `children` are required. Popover renders the element ID as your ID plus `-popover`; use that exact value in the trigger's `aria-controls`. `title` and `description` add a header. `class` and `style` affect the surface.
 
-## Placement and dismissal
+`dismissible` defaults to true. `onDismiss(reason)` receives `escape` or `outside`, but your callback must actually set expanded to false. when Escape applies to this popover, focus returns to its associated trigger. outside dismissal leaves the clicked target's focus alone.
 
-The surface uses relative positioning with a small top offset and a top-right transform origin. It stays in document flow, including its occupied space while visually closed, unless a caller positions it out of flow. Your surrounding layout and optional style overrides determine where it fits. It does not anchor to a trigger, detect collisions or choose an opening direction. Leave enough space in compact layouts. By default, Escape and outside pointer input call `onDismiss` with the reason; the parent updates `expanded`. Route changes remain the parent's responsibility.
+## layout and focus
 
-## Accessible behavior
+Popover isn't the browser Popover API and doesn't choose an anchor position for you. it uses relative positioning, and your composition can add positioning when needed. collapsed content is inert and hidden from accessibility APIs.
 
-When closed, content stays mounted but has `aria-hidden` and `inert`, preventing interaction. Escape returns focus to the trigger that controls this popover. Outside pointer input closes it without cancelling the tapped target or moving focus away from it. If several popovers are open, Escape dismisses the one containing focus (or whose trigger has focus). It does not add a dialog/menu role or trap focus. Keep the trigger reachable and labelled; use normal native controls inside. The visible title does not automatically give the surface an accessible name or connect the trigger to it.
+opening doesn't automatically move focus or trap it. keep the trigger and content in a sensible order. use [DialogContainer](/docs/components/dialog-container/) for a modal task with native dialog focus handling.

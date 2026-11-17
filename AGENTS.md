@@ -17,6 +17,15 @@
 - If an existing pattern doesn't fit, explain the concrete mismatch before introducing a different approach.
 - In your completion summary, briefly name the existing files or patterns you followed, and explain any intentional departure.
 
+## Writing and docs
+
+- Use `write-as-wheatwhole` as the default voice guide for prose, including explanations, READMEs, docs and release notes. Use `technical-docs-writing` for documentation structure and completeness, not to override the personal voice. Follow an explicitly requested task-specific voice when one is supplied.
+- Ground claims in the current implementation and public exports. Report implementation/documentation mismatches rather than silently changing the library during a writing task.
+- Use a configured code graph for targeted navigation when available, then verify the relevant source. A local graph installation isn't required for every contributor.
+- Preserve executable identifiers and their casing. Lowercase prose never authorizes lowercasing code or API names.
+- A fresh rewrite means newly explaining and organizing the material, not just replacing a few sentences. Review representative prose early; changed files, syntax checks and voice scores alone don't establish that the requested rewrite is complete.
+- Keep content-only work separate from redesigns and API changes.
+
 ## UI decision framework
 
 - Start with the user's task and the approved design direction in `DESIGN.md`, including its inspirations. Preserve intentional hierarchy, density, personality, and delight; simplicity is not a requirement to make everything visually minimal.
@@ -59,4 +68,4 @@
 - Use the [BEM](https://en.bem.info/methodology/quick-start/) methodology for naming classes.
 - Don't use tailwind css
 - Keep your styles accessible
-- idk how to put this but use DRY code but for css. for example instead of creating dark variants of every "success" "warning" "error" button, just use a Darkness filter.
+- Reuse semantic color tokens for light and dark flavors. Keep foregrounds paired with their backgrounds and use explicit overrides where needed; see `DESIGN.md`.

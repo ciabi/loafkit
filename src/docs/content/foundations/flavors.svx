@@ -1,98 +1,80 @@
 ---
 title: Flavors and customization
-description: register a palette, switch the global flavor, and understand what gets persisted.
+description: register app-owned palettes, choose a global flavor and opt into browser persistence.
 order: 37
 section: customization
 ---
 
 <script>
-	import Link from '$lib/components/misc/Link.svelte';
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import { openFlavorPicker } from '$lib/state/flavor-picker-visibility';
+	import { Codeblock } from '$lib';
 </script>
 
-# flavors and customization
+# flavors
 
-a flavor is a named set of css variables with a light or dark mode. components use those variables, so changing the flavor updates buttons, cards, navigation, fields, and dialogs together. this is the same global system used by the picker on this site.
+a flavor is a named set of CSS variables with a light or dark classification. register definitions first, then select a registered name. the library doesn't ship the documentation site's palette collection as a consumer default.
 
-## register your palette
+## register and select a palette
 
-register flavors once at app setup, before initializing the default. names are keys: registering the same name replaces that definition. empty names and definitions without variables throw an error.
+put shared definitions in an app-owned module. this example keeps the complete palette data separate from browser initialization so you can reuse it in a picker later.
 
 ```ts
-import { registerFlavor, initializeFlavors } from '@ciabi/loafkit-ui';
+// flavors.ts
+import { registerFlavors } from '@ciabi/loafkit-ui';
 
-registerFlavor({
-	name: 'reading room',
-	description: 'quiet green accents',
-	iconSrc: '/favicon.png',
-	isDark: false,
-	cssVariables: {
-		'--loaf-surface': '#fffaf0',
-		'--loaf-surface-secondary': '#eee6d6',
-		'--loaf-text': '#29251f',
-		'--loaf-accent': '#3b7054',
-		'--loaf-accent-secondary': '#3b7054',
-		'--loaf-nav-bg': '#eee6d6',
-		'--loaf-nav-highlight': '#29251f',
-		'--loaf-nav-active-highlight': '#ffffff'
+export const readingFlavors = [
+	{
+		name: 'paper', description: 'A light reading room', isDark: false,
+		cssVariables: {
+			'--loaf-surface': '#FFFDF7', '--loaf-surface-secondary': '#EEE9DD',
+			'--loaf-text': '#292720', '--loaf-accent': '#566B3A',
+			'--loaf-text-on-accent': '#FFFFFF'
+		}
+	},
+	{
+		name: 'ink', description: 'A dark reading room', isDark: true,
+		cssVariables: {
+			'--loaf-surface': '#191D20', '--loaf-surface-secondary': '#272F34',
+			'--loaf-text': '#F1EEE5', '--loaf-accent': '#B5CA8A',
+			'--loaf-text-on-accent': '#1D2810'
+		}
 	}
-});
-initializeFlavors({ defaultFlavor: 'reading room', storageKey: 'app-flavor' });
+];
+
+registerFlavors(readingFlavors);
 ```
 
-`description` is required and `iconSrc` is optional in the exported flavordefinition type. point the icon at an image your app supplies, such as its favicon. `isDark` tells shared styles which light/dark treatment to use. it doesn't automatically generate a palette, so choose readable text and surface colors yourself.
+then initialize the app in its root component. the initializer can read browser storage, so do that after mounting:
 
-## change the selection
+```svelte
+<script>
+	import { onMount } from 'svelte';
+	import { FlavorPicker, initializeFlavors } from '@ciabi/loafkit-ui';
+	import './flavors';
 
-the exported `flavor` store is the usual way to select a registered flavor. it applies the variables, updates `flavorType`, and writes the name to storage if you configured a storage key.
+	onMount(() => initializeFlavors({ defaultFlavor: 'paper', storageKey: 'reading-flavor' }));
+</script>
 
-```ts
-import { flavor, openFlavorPicker } from '@ciabi/loafkit-ui';
-
-flavor.set('reading room');
-// Or let the person choose from the app's registered flavors.
-openFlavorPicker();
+<FlavorPicker />
 ```
 
-<button type="button" onclick={openFlavorPicker}>open the site's flavor picker</button>
+the picker uses the registered definitions. choosing one updates the public `flavor` store. for your own control, call `flavor.set('ink')` from a browser action after registration.
 
-`applyFlavor(name)` is lower level: it applies dom variables and returns a boolean, but doesn't set the selection store or persist it. prefer `flavor.set(name)` for normal app selection. `getFlavor(name)` and `listFlavors()` return copies of the definitions, so edit a copy and register it instead of mutating a value you read.
+## definition contract
 
-## make a flavor of your own
+`FlavorDefinition` requires `name`, `description`, `isDark` and `cssVariables`. `iconSrc` is optional. names must contain non-whitespace text, and the variable map must contain at least one entry. a repeated name replaces that definition. registration copies the variable map; use registration again when replacing a definition rather than mutating a returned copy.
 
-use [try it out](/try-it-out/) to edit a local draft, compare preview pages, and generate matching setup steps. the draft stays separate from your saved site flavor.
+`registerFlavor` registers one definition; `registerFlavors` loops over several. `getFlavor(name)` returns a copy or undefined, `listFlavors()` returns copies, and `unregisterFlavor(name)` returns whether one was removed. bulk registration isn't an atomic transaction: an invalid later definition doesn't roll back earlier ones.
 
-## persistence is a separate decision
+## selection and persistence
 
-initialization restores a saved **name** only when that flavor is registered. it doesn't serialize custom flavor definitions. a runtime editor can keep custom definitions in memory, so they disappear on refresh. on the next load an unregistered saved name falls back to the configured default.
+`initializeFlavors({ defaultFlavor, storageKey })` rejects an unknown default. a recognized saved name wins over that default. missing, unknown or inaccessible storage leaves the configured default available. persistence is opt-in: omit `storageKey` when selection should live only in memory. initialization configures shared module state, so call it once for the app rather than from each picker.
 
-for a real flavor editor, save validated definitions in your app's own storage and register them before calling `initializeFlavors`. treat user-provided values as css values, not arbitrary markup, and restrict editable keys and values to what your app actually supports.
+the `flavor` store starts as an empty string and `flavorType` starts as `light`. setting a registered flavor updates its type and applies its variables to the document root in the browser. it sets `data-flavor` and `data-flavor-type`. changing to another flavor removes variables tracked from the previous application when the new definition omits them.
 
-`unregisterFlavor(name)` removes a definition, but it doesn't choose a replacement or automatically clear already applied dom variables. select a known replacement first when removing the current flavor.
+`applyFlavor(name)` only applies the definition to the DOM and returns success. it doesn't itself update the selection store or persistence. prefer `flavor.set(name)` for global selection. unregistering a flavor doesn't automatically choose another one; select a remaining name explicitly.
 
-## registry and state api
+## isolated previews
 
-all names below are root exports from `@ciabi/loafkit-ui`. no palettes are automatically registered for consumers; css provides the initial light palette independently.
+pass `flavors`, `selected` and `onSelect` to [FlavorPicker](/docs/components/flavor-picker/) when editing a local draft. that mode doesn't register definitions or change the app's selected flavor for you. apply preview variables to the preview container and keep its foreground/background pairs together. don't call the root flavor helper for a preview that should stay isolated.
 
-| symbol | type / behavior |
-| --- | --- |
-| registerFlavor | `(definition: FlavorDefinition) => void`; insert/replace by exact name |
-| registerFlavors | `(definitions: FlavorDefinition[]) => void`; sequential registration |
-| getFlavor | `(name: string) => FlavorDefinition \| undefined`; copy including cssVariables |
-| listFlavors | `() => FlavorDefinition[]`; copies in insertion order |
-| unregisterFlavor | `(name: string) => boolean`; whether a definition was removed |
-| applyFlavor | `(name: string) => boolean`; false for unknown name or no document |
-| flavor | writable string store; initially `''` |
-| flavorType | writable `'light' \| 'dark'` store; initially `'light'` |
-| initializeFlavors | `(options?: { defaultFlavor?: string; storageKey?: string }) => void`; default `{}` |
-
-`FlavorDefinition` requires `name`, `description` (strings), optional `iconSrc`, `isDark` (boolean), and `cssVariables: Record<string, string>`. supporting browsers select accent, success, warning, and error foregrounds as black or white using relative oklch lightness with a `0.7` threshold (below it selects white). this is a readability heuristic, not a wcag contrast guarantee. `--loaf-text-on-accent`, `--loaf-text-on-success`, `--loaf-text-on-warning`, and `--loaf-text-on-error` are optional overrides. local overrides work because each consuming rule evaluates its own background. older browsers use the flavor text color as a simple fallback. check contrast for your colors. there is no automatic palette completion. empty/whitespace names and empty variable maps throw. names remain exact keys; batch registration isn't transactional.
-
-applying a flavor removes previously registry-applied variables absent in the next definition, writes its variables on `document.documentElement`, and sets `data-flavor`/`data-flavor-type`. css defaults fill missing values. replacing a currently dom-applied name re-applies it. direct `applyFlavor` doesn't update either selection store or storage. changing `flavorType` alone doesn't apply a palette or change dom attributes; let flavor selection derive the mode.
-
-## initialization and server rendering
-
-register first, then initialize once in browser app setup. unknown default names throw even before storage is checked. a valid saved name wins over the default; an invalid saved name is ignored. without either a valid saved name or a default, no new selection is made. omitting `storageKey` disables persistence; blocked storage is caught and in-memory switching still works. there is no system-color-scheme detection, cross-tab storage listener or stored definition serialization.
-
-registration can run without document; dom application cannot. module-level registries/stores are shared state in a server process. don't set per-request/user theme selections in shared ssr state. initialize the browser after mounting so the selected flavor reaches the actual dom; the source does not hydrate a server-only apply call or inject a pre-paint theme script. for palettes and layout tokens see [tokens](/docs/foundations/tokens/); for trigger visibility see [FlavorPicker](/docs/components/flavor-picker/).
+registries and stores are module-level state. don't set request-specific user selections during server rendering. use static shared definitions and initialize browser selection in the app. CSS [tokens](/docs/foundations/tokens/) provide defaults before initialization.

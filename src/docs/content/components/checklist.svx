@@ -5,33 +5,44 @@ order: 25
 section: forms-and-choices
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Checklist } from '$lib';
+	let done = $state([]);
+	const items = [
+		{ id: 'titles', label: 'Check article titles' },
+		{ id: 'links', label: 'Open every saved link', description: 'Catch moved pages before sharing.' },
+		{ id: 'intro', label: 'Write a short introduction' }
+	];
+
 </script>
 
 # Checklist
 
-Use `bind:value` for the selected item IDs. Items stay consumer owned; checking an item produces a new array and calls `onchange(value)` if supplied. Each item needs a unique stable `id` and a `label`.
+Checklist turns independent choices into native checkboxes with one legend. use it for a packing list, ingredients or the small tasks before publishing a reading collection.
 
-## Pack for a walk
+<Checklist legend="Before sharing the collection" {items} bind:value={done} summary name="ready" />
 
 ```svelte
-<script lang="ts">
+<script>
 	import { Checklist } from '@ciabi/loafkit-ui';
-	let packed = $state(['water']);
+	let done = $state([]);
+	const items = [
+		{ id: 'titles', label: 'Check article titles' },
+		{ id: 'links', label: 'Open every saved link', description: 'Catch moved pages before sharing.' },
+		{ id: 'intro', label: 'Write a short introduction' }
+	];
 </script>
 
-{#snippet waterDetail()}<span>Enough for an afternoon outside.</span>{/snippet}
-<Checklist legend="Pack for the walk" name="packing" bind:value={packed} summary
-	items={[
-		{ id: 'water', label: 'Water bottle', content: waterDetail },
-		{ id: 'snack', label: 'Something to eat', description: 'For the way back' },
-		{ id: 'map', label: 'Offline map', disabled: true }
-	]} />
+<Checklist legend="Before sharing the collection" {items} bind:value={done} summary name="ready" />
 ```
 
-## Form and content
+## data and value
 
-The root is a fieldset. `legend` supplies its visible group label; native fieldset attributes including `disabled`, `form`, `aria-describedby`, `class` and `style` reach that root. `name` applies to each checkbox and its submitted value is the item ID. Unchecked and disabled items aren't submitted. `required` on an item requires that particular checkbox, rather than “at least one” in the group.
+each `ChecklistItem` needs a unique `id` and a `label`. `description`, `disabled`, `required` and a `content` snippet are optional. keep extra content passive because it is rendered inside the checkbox label.
 
-`description` and the optional `content` snippet appear below the label. Keep snippet content noninteractive because it lives inside the checkbox label. The native input handles label activation and Space. `summary` defaults to false and counts selected IDs that exist in `items`, including disabled items. Removing an item doesn't modify your value array. Two instances have independent state unless you bind them to the same value.
+`items` and `legend` are required. `value` is a bindable string array, defaulting to empty. `onValueChange(value)` receives the updated IDs after a change. `summary` defaults to false; enabling it adds a live completed count.
+
+`name` is shared by the checkbox inputs, so native FormData contains one entry per checked ID. an item's `required` means that particular checkbox must be checked, not that the group needs at least one choice. implement a group rule in your form logic if that's the task.
+
+fieldset attributes, including `disabled`, are forwarded. `class` and `style` apply to the fieldset. the summary counts selected items in `items`, not unrelated IDs in the value array.

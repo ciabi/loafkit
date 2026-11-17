@@ -6,22 +6,30 @@ section: forms-and-choices
 canonical: components/field
 ---
 
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { FieldLabel, Input } from '$lib';
+	let name = $state('');
+
+</script>
+
 # FieldLabel
 
-FieldLabel is documented with the complete [Field family](/docs/components/field/#fieldlabel). The original reference URL remains available here.
+FieldLabel renders a native label. use `htmlFor` to name one control, or give the label an `id` when a group supports `aria-labelledby`.
 
-## Label a control
+<FieldLabel htmlFor="label-example-name">List name</FieldLabel>
+<Input id="label-example-name" bind:value={name} />
 
-See [FieldLabel: label a control](/docs/components/field/#label-a-control).
+```svelte
+<script>
+	import { FieldLabel, Input } from '@ciabi/loafkit-ui';
+	let name = $state('');
+</script>
 
-## API
+<FieldLabel htmlFor="label-example-name">List name</FieldLabel>
+<Input id="label-example-name" bind:value={name} />
+```
 
-See [FieldLabel: api](/docs/components/field/#fieldlabel-api).
+`children` is required. `htmlFor`, `id` and `class` are optional; there is no general attribute forwarding or `style` prop. the label doesn't find nearby controls automatically. keep its target ID unique on the page.
 
-## Label a group
-
-See [FieldLabel: label a group](/docs/components/field/#label-a-group).
-
-## Limitations
-
-See [FieldLabel: limitations](/docs/components/field/#limitations).
+the [field family guide](/docs/components/field/) shows how to add descriptions and app-owned errors. use that page for the full composition; this URL remains a reference for FieldLabel itself.

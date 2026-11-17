@@ -5,41 +5,40 @@ order: 24
 section: content
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import Tags from '$lib/components/misc/Tags.svelte';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Tags } from '$lib';
+	const tags = [
+		{ name: 'Gardening' },
+		{ name: 'Weekend', color: '#F4D89B', textColor: '#30240B' },
+		{ name: 'Saved for later' }
+	];
+
 </script>
 
 # Tags
 
-Tags displays a row of category labels. these are spans, not filters, links or removable chips. use native buttons or links when a category should perform an action.
+Tags displays short category labels that wrap onto another line when needed. use them to help someone scan a collection, not as hidden buttons.
 
-## categorize a saved project
-
-<Tags tags={[{ name: 'svelte' }, { name: 'ready for review', color: '#234d3b', textColor: '#ffffff' }]} />
+<Tags {tags} />
 
 ```svelte
-<script lang="ts">
+<script>
 	import { Tags } from '@ciabi/loafkit-ui';
-	import type { Tag } from '@ciabi/loafkit-ui';
-	const tags: Tag[] = [
-		{ name: 'Svelte' },
-		{ name: 'Ready for review', color: '#234d3b', textColor: '#ffffff' }
+	const tags = [
+		{ name: 'Gardening' },
+		{ name: 'Weekend', color: '#F4D89B', textColor: '#30240B' },
+		{ name: 'Saved for later' }
 	];
 </script>
+
 <Tags {tags} />
 ```
 
-## props and tag type
+`tags` is a required `Tag[]`. the renderer uses `name`, optional `color` and optional `textColor`. `class` and `style` apply to the surrounding tag container.
 
-`tags: Tag[]` is required. an empty array renders an empty container. tag requires `name: string`; optional string fields are `description`, `href`, `iconSrc`, `color`, `textColor`. only **name, color and textColor** are currently rendered. the other fields are accepted by the shared type but have no visible or interactive effect here.
+## colors and links
 
-optional `class` and `style` props apply to the outer tags container. there are no callbacks, binding, children or arbitrary attributes. the list is keyed by each tag object, so avoid repeating the same object instance in one array.
+the default background is `--loaf-surface`. where relative colors are supported, the text uses a black-or-white lightness heuristic. older browsers fall back to the flavor text color. set `textColor` explicitly when you need a particular foreground, and check the actual pair in light and dark flavors.
 
-## colors and state
-
-`color` sets `--tag-background`, defaulting to `var(--loaf-surface)`. `textColor` sets `--tag-text`. when omitted, supporting browsers choose black or white from relative oklch lightness at a `0.7` threshold; this is a readability heuristic, not a wcag contrast guarantee. other browsers inherit the flavor text color. supply `textColor` for custom backgrounds when you need consistent contrast across browsers. set both colors together when overriding them, and check contrast in light/dark flavors. Tags has no active, disabled or selected states. use buttons or links for interactive categories.
-
-## accessibility
-
-text carries the category meaning; do not rely on color alone. Tags does not create a semantic list, accessible group name or focusable elements. add a visible “categories” label or semantic surrounding structure where the context isn't clear. passing `href` won't turn a tag into a link.
+the public `Tag` type also contains `description`, `href` and `iconSrc`, but Tags doesn't render those fields. an `href` in the data won't turn the label into a link. use ordinary anchors when categories should navigate, or [Checklist](/docs/components/checklist/) when people need to select several categories.

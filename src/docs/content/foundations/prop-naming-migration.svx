@@ -1,46 +1,59 @@
 ---
 title: Public prop naming migration
-description: update component props to the consistent semantic api introduced in this release.
+description: check current semantic prop names, exact casing and state ownership when updating an app.
 order: 46
 section: customization
 ---
 
-# public prop naming migration
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Toggle } from '$lib';
+	let quiet = $state(false);
 
-this release coordinates breaking public prop renames across components and examples. update the prop names where you use them; the old names are not retained as aliases.
+</script>
 
-| previous prop | current prop | applies to |
-| --- | --- | --- |
-| `Card.name` | `Card.title` | visible card heading and interactive card accessible name |
-| `Toggle.title`, `Selector.title` | `label` | visible control name |
-| `NavTab.name`, `URLButton.name` | `label` | visible action or destination name |
-| `Selector` option `text`, `DialogButton.text`, `DialogPickerItem.text` | `label` | visible option or action name |
-| `Toggle.enabled` | `checked` | current switch value; stays controlled and is not bindable |
-| `Toggle.locked`, `Selector.locked` | `disabled` | prevent interaction |
-| `Toggle.full`, `Selector.full`, `Switcher.full` | `fullWidth` | fill available width |
-| `Input.long` | `multiline` | render a textarea |
-| `Input.min_width` | `minWidth` | minimum wrapper width |
-| `FormField.long` | `minHeight` | boolean; `true` applies a fixed 100px minimum height to the inner wrapper, `false` disables it. it does not create a textarea. |
-| `Card.pad` | `padded` | keep or remove Card's internal padding |
-| `Card.tiny` | `subtitle` | small metadata line |
-| `Card.url`, `URLButton.url`, `Link.url`, `NavTab.path`, `DialogButton.link`, `Tag.link` | `href` | anchor destination |
-| `Card.urlshort`, `URLButton.urlshort` | `displayUrl` | visible address text; it does not change the destination |
-| `CarouselItemType.image` | `imageSrc` | optional image source; rows without art omit the image element |
-| `FlavorDefinition.iconPath`, `Tag.iconPath` | `iconSrc` | icon image source |
-| `DialogPickerItem.url`, `thumb` | `imageSrc`, `thumbnailSrc` | media image and thumbnail sources |
-| `Card.img`, `URLButton.img` | `imageSrc` | URLButton image source |
-| `Card.banner` | `bannerSrc` | decorative Card background image source |
-| `ChatMessage.avatar` | `avatarSrc` | decorative author image url |
-| `ariaLabel`, `ariaDescribedBy`, `ariaLabelledBy`, `labelledBy`, `ariaInvalid` | `aria-label`, `aria-describedby`, `aria-labelledby`, `aria-invalid` | native aria attributes; pass them to the control or dialog that receives the name, description or invalid state |
-| `Toggle.onClick` | `onclick` | native button click handler; receives the click event |
-| `dismissable` | `dismissible` | dialog and Popover option controlling escape/backdrop or outside dismissal |
-| `Selector.onSelect` | `onValueChange` | selected string value after a user selection |
-| `Checklist.onchange` | `onValueChange` | selected item id array after a change |
+# public prop names
 
-## keep these meanings
+use the semantic prop names in the current public components. similar-looking controls don't all own state the same way, so check both the prop spelling and the update contract when moving an existing example.
 
-`Toggle.checked` is the on/off state; `disabled` controls whether it can be changed. these are different properties. `Selector.selected` remains bindable and `onValueChange` only reports user selection. native `name` continues to identify a form field, native `title` keeps tooltip meaning, and `href`/`src` retain their html roles. `Profile.name`, `ChatMessage.author`, `Checklist.legend`, item `label` and item `description` still describe their own data or content roles.
+## values and callbacks
 
-visible labels and headings remain distinct from rich `children` and plain-text content. `Card.description`, `ChatMessage.text`, dialog `bodyText` and picker `description` retain their existing content meanings. the rename doesn't change defaults, binding behavior, callbacks' payloads (except the names shown above), or the native element each component renders.
+| component | current contract |
+| --- | --- |
+| Input | `bind:value`, `onValueInput(event)`, `onValueBlur(event)` |
+| Selector | `bind:selected`, `onValueChange(value)` |
+| ColorPicker | `bind:value`, `onValueChange(value)` |
+| Checklist | `bind:value` as string IDs, `onValueChange(value)` |
+| Toggle | `checked` plus app-owned `onclick` update |
+| Switcher | child buttons and app-owned `loaf-active` selection |
+| Carousel | `defaultSelected` index and `onSelect(item)` |
+| Steps | `bind:currentStep` |
+| Popover | `expanded` plus `onDismiss(reason)` |
+| direct dialogs | `bind:open`, optional `bind:close`, `onClose` |
 
-all native `aria-*` attributes are applied to the control or dialog root itself, not a nearby layout wrapper. controls that already have an associated visible label should not also receive a competing `aria-label` unless the override is intentional.
+don't replace every callback with `onchange`. Input's named callbacks receive native events, while Selector and ColorPicker callbacks receive values. Toggle's checked state isn't bindable.
+
+## semantic names and casing
+
+use FieldLabel's `htmlFor`, PageContainer's `pageId` and `maxWidth`, URLButton's `href`, `displayUrl` and `label`, and GitHubStars' `repository` and optional `count`. visual component props such as `Icon`, `Component`, `Illustration` and `ButtonIcon` retain their capital letters. image props such as `imageSrc` and `iconSrc` take URLs, not components.
+
+## update a toggle deliberately
+
+<Toggle label="Quiet reading mode" checked={quiet} onclick={() => quiet = !quiet} />
+
+```svelte
+<script>
+	import { Toggle } from '@ciabi/loafkit-ui';
+	let quiet = $state(false);
+</script>
+
+<Toggle label="Quiet reading mode" checked={quiet} onclick={() => quiet = !quiet} />
+```
+
+the handler updates app state rather than expecting the visual control to mutate it. apply the same ownership check before migrating another field.
+
+## package boundaries
+
+replace old dialog-holder setup with [createDialog](/docs/components/dialog-holder/), or directly render a dialog view with an open binding. only import names exported from the package root; the repository's [Slider](/docs/components/slider/) remains internal.
+
+this page records current targets rather than inventing a universal mapping from every older release. use your installed version's types and the component's guide to resolve a specific old prop. native HTML attributes keep native spelling unless a documented component prop explicitly maps them, as Input does for `inputMode` and `minLength`.

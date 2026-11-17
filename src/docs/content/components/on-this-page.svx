@@ -5,32 +5,64 @@ order: 28
 section: navigation
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { OnThisPage } from '$lib';
+	let scrollContainer = $state<HTMLDivElement>();
+	let content = $state<HTMLDivElement>();
+	const headings = [
+		{ id: 'reading-plan-start', text: 'Choose an article' },
+		{ id: 'reading-plan-notes', text: 'Keep a note' }
+	];
+
 </script>
 
-# On this page
+# OnThisPage
 
-This is the same navigation used by these docs. Supply headings with unique target IDs and text. Optional `depth: 3` indents a subsection. Selecting a heading scrolls it into view, focuses it and replaces the current URL fragment without adding a history entry. Modified clicks retain native link behavior.
+OnThisPage links to headings and shows the visible span of a long article. the reading-position rail also works as a range control, so someone can move through the content without aiming at the scrollbar.
+
+<OnThisPage {headings} {scrollContainer} {content} title="Reading plan" />
+<div bind:this={scrollContainer} style="max-height: 14rem; overflow: auto;">
+	<div bind:this={content}>
+		<h2 id="reading-plan-start">Choose an article</h2>
+		<p style="min-height: 12rem;">Pick one article you have time to finish today.</p>
+		<h2 id="reading-plan-notes">Keep a note</h2>
+		<p style="min-height: 12rem;">Write down the detail you want to remember.</p>
+	</div>
+</div>
 
 ```svelte
 <script lang="ts">
 	import { OnThisPage } from '@ciabi/loafkit-ui';
+	let scrollContainer = $state<HTMLDivElement>();
+	let content = $state<HTMLDivElement>();
+	const headings = [
+		{ id: 'reading-plan-start', text: 'Choose an article' },
+		{ id: 'reading-plan-notes', text: 'Keep a note' }
+	];
 </script>
-<OnThisPage headings={[
-	{ id: 'planning', text: 'Plan the walk' },
-	{ id: 'packing', text: 'Pack for the weather' }
-]} />
-<h2 id="planning">Plan the walk</h2>
-<p>Choose a route with a comfortable place to stop.</p>
-<h2 id="packing">Pack for the weather</h2>
-<p>Bring water and a layer for the way back.</p>
+
+<OnThisPage {headings} {scrollContainer} {content} title="Reading plan" />
+<div bind:this={scrollContainer} style="max-height: 14rem; overflow: auto;">
+	<div bind:this={content}>
+		<h2 id="reading-plan-start">Choose an article</h2>
+		<p style="min-height: 12rem;">Pick one article you have time to finish today.</p>
+		<h2 id="reading-plan-notes">Keep a note</h2>
+		<p style="min-height: 12rem;">Write down the detail you want to remember.</p>
+	</div>
+</div>
 ```
 
-## Scrolling and placement
+the small example uses an explicit scroll container. in a full Loaf shell, look up `#loaf` after mounting and pass that element instead. the default is the document element, which is only right when the document itself scrolls.
 
-The default scroll owner is the document. Pass an `HTMLElement` as `scrollContainer` when your content scrolls inside a panel, and optionally `content` for the reading element whose resizing should update the rail. All headings must have unique document IDs. The component observes headings, content and scroll-owner resizing, font loading, scrolling and window resizing, and cleans up its listeners on removal.
+## props
 
-The rail marks visible headings, using the preceding section when no heading intersects the viewport. Drag or touch its native vertical range control to scroll. Arrow keys move 2%, Page Up/Down 10%, Home/End reach the boundaries. Its focus outline stays visible; reduced motion disables indicator transitions.
+`headings` is a required `PageHeading[]` of unique `id` and `text` values, with optional `depth`. depth 3 gets nested presentation. these IDs must exist in the rendered document; OnThisPage doesn't generate the headings for you.
 
-`title` defaults to “On this page”. Native nav attributes, `class` and `style` reach the root. `onNavigate(id)` lets your app close a surrounding Popover; the docs use this for their responsive side panel. For sticky headers or footers, `viewport()` can supply the unobscured `{ top, bottom }` in viewport pixels. Placement and responsive disclosure belong to your surrounding layout.
+`scrollContainer` accepts an element or null. `content` lets the widget observe content resizing. `title` defaults to `On this page`. `viewport()` can provide custom top and bottom measurement bounds. `onNavigate(id)` runs when a heading link is selected. HTML attributes, including `class` and `style`, reach the nav.
+
+## navigation
+
+selecting a heading updates the hash, scrolls it into view and focuses it. the range control supports arrows, Page Up and Page Down, Home and End. it is disabled when there is no scroll range.
+
+give IDs a page-specific prefix in reusable examples. duplicate IDs make heading lookup ambiguous even when the two widgets have different scroll containers.

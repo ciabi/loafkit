@@ -34,6 +34,10 @@ trusted publishing requires npm 11.5.1 or newer and Node 22.14 or newer. the wor
 24 on a GitHub-hosted runner, with `contents: read` and `id-token: write`. npm adds provenance to
 trusted publishes automatically.
 
+## release notes
+
+compare the release against the previous published version. Describe each final new capability once, and reserve fixes for bugs that were already shipped. Keep development and recovery history in commit notes, and put unresolved work in a release checklist. For breaking changes, give people an actionable migration from the old usage to the new one.
+
 ## each release
 
 1. update the root version and changelog. use a version higher than every published version under

@@ -145,6 +145,10 @@ Keep state local unless something outside the component actually needs to own it
 
 Reuse existing state conventions before introducing another store or registry. Don't build a persistence framework for a single local setting.
 
+Managed dialogs opened with `createDialog` and directly rendered dialogs using `bind:open` are both supported. `DialogHolder` is deprecated; `createDialog` mounts its own view.
+
+Flavor definition registration, caller/global selection and optional app-owned persistence are separate responsibilities. Registering a definition doesn't itself select it, and supplying definitions to one picker doesn't automatically register them globally. Caller-owned selection must be able to update an isolated preview without changing the app's selected flavor. Persistence is optional and belongs to the app, whether it uses browser storage, account data or another backend.
+
 ## Semantics and interaction
 
 Native semantics are the starting point, not the entire accessibility check.
@@ -216,7 +220,7 @@ The repo already has packaging, quality and consumer-smoke scripts. Use those fo
 These have different jobs:
 
 - **Gallery shows capabilities.** Add or extend a focused example in the existing page when a component, prop, variant, interaction or responsive behavior changes. Don't duplicate a variant already covered. Keep useful labels and interaction instructions; leave out implementation narration, obvious visual descriptions and bug-fix history.
-- **Docs teach current usage.** Explain how to use the component as it exists now, with code matching the visible example. Don't turn the article into a changelog or a description of how the old implementation failed.
+- **Docs teach current usage.** Start with a simple, complete live example. Add rendered examples for distinct learning goals; use short snippets or controls for minor variants. Connect examples into useful compositions when that helps, and keep copyable code, imports and state matched to what is rendered. Don't turn the article into a changelog or a description of how the old implementation failed.
 - **Tests verify contracts.** Focus on observable behavior, not private implementation details that make harmless changes expensive.
 
 Match verification to the risk:
@@ -248,4 +252,4 @@ Keep it readable. A component should make the caller's job easier without making
 
 ## ChatMessage
 
-`src/lib/components/misc/ChatMessage.svelte` owns the displayed article: avatar, author, optional timestamp and Markdown or custom children. Consumers own actions, reactions, conversation state and the composer. See [ChatMessage docs](src/docs/content/components/ChatMessage.svx).
+`src/lib/components/misc/ChatMessage.svelte` owns the displayed article: avatar, author, optional timestamp and Markdown or custom children. Consumers own actions, reactions, conversation state and the composer. See [ChatMessage docs](src/docs/content/components/chat-message.svx).

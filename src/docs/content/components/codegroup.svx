@@ -5,40 +5,40 @@ order: 26.5
 section: content
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+<script lang="ts">
+	import { Codeblock } from '$lib';
 	import { Codegroup } from '$lib';
+	const entries = [
+		{ label: 'npm', language: 'sh', code: 'npm install @ciabi/loafkit-ui' },
+		{ label: 'pnpm', language: 'sh', code: 'pnpm add @ciabi/loafkit-ui' }
+	];
+
 </script>
 
 # Codegroup
 
-Codegroup adds small tabs above [Codeblock](/docs/components/codeblock/). Use it for equivalent commands or related source files.
+Codegroup presents related code alternatives as tabs. use it when someone needs one version of the same step, rather than making them scroll past every package manager's command.
 
-## Install with your package manager
-
-<Codegroup ariaLabel="Install Loafkit" entries={[
-	{ label: 'npm', code: 'npm install @ciabi/loafkit-ui', language: 'bash' },
-	{ label: 'pnpm', code: 'pnpm add @ciabi/loafkit-ui', language: 'bash' }
-]} />
+<Codegroup {entries} aria-label="Install Loafkit" />
 
 ```svelte
-<script lang="ts">
-	import { Codegroup, type CodegroupEntry } from '@ciabi/loafkit-ui';
-	const entries: CodegroupEntry[] = [
-		{ label: 'npm', code: 'npm install @ciabi/loafkit-ui', language: 'bash' },
-		{ label: 'pnpm', code: 'pnpm add @ciabi/loafkit-ui', language: 'bash' }
+<script>
+	import { Codegroup } from '@ciabi/loafkit-ui';
+	const entries = [
+		{ label: 'npm', language: 'sh', code: 'npm install @ciabi/loafkit-ui' },
+		{ label: 'pnpm', language: 'sh', code: 'pnpm add @ciabi/loafkit-ui' }
 	];
 </script>
 
-<Codegroup {entries} ariaLabel="Install Loafkit" />
+<Codegroup {entries} aria-label="Install Loafkit" />
 ```
 
-## API and behavior
+## entries
 
-`entries?: readonly CodegroupEntry[]` defaults to `[]`. Each entry requires `label` and literal `code` strings. Optional `language` uses Codeblock's plaintext default; optional `filename` supplies its visible title, otherwise the tab label is used. For a source file, use an entry such as `{ label: 'Component', filename: 'welcome.svelte', language: 'svelte', code: '<p>Welcome to Loafkit.</p>' }`.
+`entries` defaults to an empty readonly `CodegroupEntry[]`. each entry needs `label` and `code`; `language` and `filename` are optional. the filename becomes Codeblock's title, falling back to the entry label. an empty array renders nothing.
 
-`ariaLabel?: string` names the tablist and defaults to `'Code examples'`. Give nearby groups distinct names. Selection starts at the first entry and stays local to each instance; there is no binding, callback or persistence. If entries shrink, selection clamps to the last available position. An empty array renders nothing; one entry keeps its labeled tab and code panel.
+`aria-label` names the tablist and defaults to `Code examples`. `class` and `style` apply to the group wrapper. selection is internal; there is no selected-entry binding.
 
-Left/Right arrows wrap and immediately select and focus the adjacent tab. Home/End select the first/last tab. Tab moves from the selected tab into its focusable panel and Copy button. Tabs scroll horizontally in narrow containers. Inactive panels contain no code or Copy button.
+Left and Right arrows move between tabs, and Home and End reach the first and last. each tab controls its named panel. only the active entry mounts a Codeblock, whose copy action copies that entry's source.
 
-Highlighting, copy feedback, fallback and errors come directly from Codeblock. Copy always receives the selected entry's raw code; switching tabs resets the previous block's feedback. Codegroup does not execute source or offer per-entry highlighting themes.
+keep labels distinct and brief. if files must be used together, make that relationship clear in the surrounding explanation instead of presenting them as interchangeable alternatives.

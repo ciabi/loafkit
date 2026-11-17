@@ -6,36 +6,35 @@ section: core-app-structure
 ---
 
 <script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import { Codeblock } from '$lib';
 </script>
 
 # PageContainer
 
-PageContainer supplies a main landmark and a centered vertical content layout. Use it inside [Loaf](/docs/components/loaf/), once per page. It is not the viewport shell and does not create readable typography by itself.
-
-## A readable page
+PageContainer makes a centered page with a main landmark, responsive padding and a vertical gap between children. give it a unique `pageId` and a CSS length for `maxWidth`.
 
 ```svelte
 <script>
 	import { PageContainer, Card } from '@ciabi/loafkit-ui';
 </script>
 
-<PageContainer pageId="reading-list" maxWidth="48rem">
-	<div class="loaf-paragraph-text">
-		<h1>Reading list</h1>
-		<Card title="First project" description="Save something useful." />
-	</div>
+<PageContainer pageId="saved-articles" maxWidth="64rem">
+	<h1>Saved articles</h1>
+	<Card title="A small reading list">
+		<p>Start with the next thing you want to read.</p>
+	</Card>
 </PageContainer>
 ```
 
-## Required props
+## sizing and content
 
-`pageId: string` sets the main element's ID. `maxWidth: string` sets its `--max-width` CSS variable (use a CSS length such as `48rem` or `100%`). `children: Snippet` supplies the page. All three are required; there are no default values, callbacks, bindings or arbitrary attributes.
+| prop | contract |
+| --- | --- |
+| `pageId` | required string, used as the main element's ID |
+| `maxWidth` | required CSS length, used by the container width calculation |
+| `children` | required page content snippet |
+| `class`, `style` | applied to the main element |
 
-## Live layout
+the width calculation includes the shared horizontal padding and stays within the available width. PageContainer also has `min-height: 100%`, so it fits the [Loaf shell](/docs/getting-started/layout/).
 
-The [gallery](/gallery/) uses PageContainer for its main landmark and centered width. This docs article uses its own main landmark and column layout. The standalone code above shows the component without inserting a second main into this article. For the complete app arrangement, follow [layout, styles and fonts](/docs/getting-started/layout/).
-
-## Layout and accessibility
-
-Children participate in a column with a 1.25rem gap. The centered container's width is the smaller of `maxWidth` plus twice `--loaf-spacing-md`, or 100%. Padding is `--loaf-spacing-md` on every side; it has no separate narrow-screen padding rule. The reset supplies border-box sizing. Put `loaf-paragraph-text` around the reading content, including headings and descriptions. Keep `pageId` unique and avoid nesting this component inside another main. It adds no heading, accessible label or keyboard behavior automatically.
+use a section or div for another panel within this page. nesting PageContainer would add another main landmark and another layer of padding. this example is copyable root-page code; it isn't mounted inside the documentation page's own main landmark.

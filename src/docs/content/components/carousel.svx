@@ -5,54 +5,48 @@ order: 19
 section: forms-and-choices
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import Carousel from '$lib/components/inputs-and-buttons/Carousel.svelte';
-	const items = [{ title: 'Read later', description: 'Keep it for a quiet moment', imagesrc: '/favicon/favicon-96x96.png' }, { title: 'Reading now', description: 'Keep it close', imagesrc: '/favicon/favicon-96x96.png' }];
-	let selected = 'Read later';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Carousel } from '$lib';
+	const items = [
+		{ title: 'Garden', description: 'Growing things in small spaces.' },
+		{ title: 'Kitchen', description: 'Recipes worth another attempt.' },
+		{ title: 'Workshop', description: 'Projects for a free afternoon.' }
+	];
+	let selected = $state('Garden');
+
 </script>
 
 # Carousel
 
-Carousel presents illustrated choice buttons, as used by [FlavorPicker](/docs/components/flavor-picker/). it is a selector, not an autoplay slideshow. for text-only choices, prefer [Selector](/docs/components/selector/) or [Switcher](/docs/components/switcher/).
+Carousel puts illustrated choices in a horizontally scrolling row. use selection to update your app, then let the arrows move through choices that don't fit on screen.
 
-## pick a shelf
-
-<Carousel id="docs-shelves" {items} onSelect={(item) => selected = item.title} />
-<p role="status">shelf: {selected}</p>
+<Carousel id="collection-topics" {items} onSelect={item => selected = item.title} />
+<p role="status">New collection: {selected}</p>
 
 ```svelte
 <script>
 	import { Carousel } from '@ciabi/loafkit-ui';
-	let selected = $state('Read later');
 	const items = [
-		{ title: 'Read later', description: 'Keep it for a quiet moment', imageSrc: '/favicon/favicon-96x96.png' },
-		{ title: 'Reading now', description: 'Keep it close', imageSrc: '/favicon/favicon-96x96.png' }
+		{ title: 'Garden', description: 'Growing things in small spaces.' },
+		{ title: 'Kitchen', description: 'Recipes worth another attempt.' },
+		{ title: 'Workshop', description: 'Projects for a free afternoon.' }
 	];
+	let selected = $state('Garden');
 </script>
 
-<Carousel id="docs-shelves" {items}
-	onSelect={(item) => selected = item.title} />
-<p role="status">Shelf: {selected}</p>
+<Carousel id="collection-topics" {items} onSelect={item => selected = item.title} />
+<p role="status">New collection: {selected}</p>
 ```
 
-provide your own image urls; `/favicon/favicon-96x96.png` above is your app's favicon.
+## items and selection
 
-## props and item type
+`id` is required and should be unique. `items` defaults to an empty `CarouselItemType[]`; each item needs `title` and `description`, with optional `imageSrc`. `defaultSelected` is the starting index, defaulting to zero. the component maintains its active item after a click and calls `onSelect(item)`.
 
-| prop | type | default / behavior |
-| --- | --- | --- |
-| id | string | required; unique outer id |
-| items | carouselitemtype[] | `[]` |
-| defaultselected | number | `0`; zero-based selection index |
-| onselect | `(item: CarouselItemType) => void` | optional; called with the clicked item |
+this isn't a bindable selected-value API. keep a separate app value when the chosen item affects something else. use a stable items array and a valid starting index. `class` and `style` apply to the outer carousel.
 
-import the type with `import type { CarouselItemType } from '@ciabi/loafkit-ui'`. `title` and `description` are required strings; `imageSrc` is optional, and rows without artwork omit the image. use an empty description to omit supporting text. there is no child snippet, bindable selected value, disabled item, or custom item renderer.
+## scrolling isn't selection
 
-## selection and scrolling
+the arrow buttons scroll the row; they don't select the next item for you. select an item itself to change the active choice. for an ordinary text-only single choice, [Selector](/docs/components/selector/) may fit better.
 
-clicking an item changes the internal active index and centers that item when overflowing. changing `defaultSelected` also resets the derived active index. arrows scroll one item width; they do not select the next/previous item or call `onSelect`. arrows appear based on actual overflow, with recalculation after items, resize and scrolling.
-
-## accessible behavior and limits
-
-items are native buttons with visible titles and image alt text equal to the title. tab and enter/space work; there is no radio/listbox role or announced selected state. arrow `aria-disabled` reflects the selected index rather than the scroll boundary and does not disable activation. the item/arrow buttons don't specify type, so inside a native form they can submit it. keep Carousel outside the form and pass the selected value to your form separately when needed. no autoplay, arrow-key selection or built-in group label is provided. put a visible heading nearby and keep the selected result readable outside the carousel when that information matters.
+images are supplied by your app. add `imageSrc` when a visual helps distinguish the options, rather than relying on documentation-site artwork being part of the package.

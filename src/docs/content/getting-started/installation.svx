@@ -1,101 +1,61 @@
 ---
 title: Installation and app setup
-description: install the published package, import styles once, and give overlays a shared home.
+description: install the Svelte 5 package, load its styles once and check your first component.
 order: 2
 section: getting-started
 ---
 
-<script>
-	import Link from '$lib/components/misc/Link.svelte';
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import Callout from '$lib/components/misc/callout.svelte';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Card } from '$lib';
+
 </script>
 
-# installation and app setup
+# install Loafkit
 
-requirements: svelte 5 and a compatible node.js version. this repository supports node 22.12+ in the 22 line, or node 24+. start with a working sveltekit app. this is library setup, not an installer for the future loafkit starter.
+you'll need a Svelte 5 app. install one package name:
 
-## install one package
-
-run this in your app folder:
-
-```bash
+```sh
 npm install @ciabi/loafkit-ui
 ```
 
-the compatibility name is `@ciabi/loaf-web`. if you're keeping that name, use it consistently in imports and stylesheet paths instead. don't mix the two packages: each installation owns its own current dialog.
+the package declares Svelte `^5.0.0` as a peer dependency and Node.js `^22.12.0 || >=24.0.0` as its engine range. use a compatible Node version for your tooling.
 
-## add the app shell
+## add styles once
 
-put this in `src/routes/+layout.svelte`. styles load once here. Basket and Loaf create the viewport shell, and FlavorPicker provides the global picker and its trigger. createdialog mounts its own view when called in the browser.
-
-```svelte
-<script lang="ts">
-	import '@ciabi/loafkit-ui/app.css';
-	import {
-		Basket, Loaf, FlavorPicker,
-		registerFlavor, initializeFlavors
-	} from '@ciabi/loafkit-ui';
-	import type { Snippet } from 'svelte';
-	import { onMount } from 'svelte';
-
-	let { children }: { children: Snippet } = $props();
-
-	registerFlavor({
-		name: 'reading room',
-		description: 'a quiet place for saved projects',
-		iconSrc: '/favicon.png',
-		isDark: false,
-		cssVariables: {
-			'--loaf-surface': '#fffaf0',
-			'--loaf-surface-secondary': '#eee6d6',
-			'--loaf-text': '#29251f',
-			'--loaf-accent': '#3b7054',
-			'--loaf-accent-secondary': '#3b7054'
-		}
-	});
-	onMount(() => {
-		initializeFlavors({ defaultFlavor: 'reading room', storageKey: 'reading-room-flavor' });
-	});
-</script>
-
-<Basket>
-	<FlavorPicker title="app flavors" description="Make yourself comfortable" />
-	<Loaf>{@render children()}</Loaf>
-</Basket>
-```
-
-registration itself is safe without a browser. initialize in onmount so the selected palette is applied to the browser dom; an ssr-only call cannot apply css to the later browser document. `initializeFlavors` checks for storage before reading it, and applying a flavor checks for `document`. register the default before initializing, otherwise an unknown default name throws. keep per-user selection out of shared server stores.
-
-<Callout title="keep shared ui shared" variant="tip">
-	put one FlavorPicker in the root layout. createdialog needs no holder; existing DialogHolder components are deprecated and render nothing.
-</Callout>
-
-## make your first page
-
-put this in `src/routes/+page.svelte`:
+import the stylesheet from your root component or layout. `styles.css` supplies tokens and native element styling. it doesn't load the reset or font setup.
 
 ```svelte
 <script>
-	import { Card, PageContainer } from '@ciabi/loafkit-ui';
+	import '@ciabi/loafkit-ui/styles.css';
+	import { Card } from '@ciabi/loafkit-ui';
 </script>
 
-<PageContainer pageId="reading-list" maxWidth="48rem">
-	<div class="loaf-paragraph-text">
-		<h1>read later</h1>
-		<Card title="my first saved project" description="A place to start.">
-			<a href="https://github.com/ciabi/loafkit">visit the project</a>
-		</Card>
-	</div>
-</PageContainer>
+<Card title="Your app is ready">
+	<p>Start with the screen people will actually use.</p>
+</Card>
 ```
 
-PageContainer supplies a centered width, padding, and vertical spacing. the readable-text class belongs on the container around the heading and Card, not just on individual paragraphs.
+if you want the reset and font setup too, replace the stylesheet import with `@ciabi/loafkit-ui/app.css`. that file imports `styles.css`, `reset.css` and `fonts.css` together. don't import both bundles just to be safe.
 
-## check the result
+## check the first component
 
-run your app's normal development command, usually `npm run dev`. you should see the card and the flavor picker trigger. open the picker, then refresh: the selected registered flavor should be restored when browser storage is available.
+<Card title="A place to start">
+	<button type="button">Create a reading list</button>
+</Card>
 
-if the page is unstyled, check the `app.css` import. if it has no usable height, check the root styles and Basket/Loaf arrangement. if a dialog doesn't appear, call `createDialog` in a browser event or onmount, and check that its target is connected to the document.
+```svelte
+<script>
+	import { Card } from '@ciabi/loafkit-ui';
+</script>
 
-continue with <Link href="/docs/getting-started/layout/">layout, styles, and fonts</Link> before adding your own main navigation.
+<Card title="A place to start">
+	<button type="button">Create a reading list</button>
+</Card>
+```
+
+you should see a titled card with a styled native button. if the surface or button looks unstyled, check that the root stylesheet import is running. if an import fails, check its exact exported name in the [component chooser](/docs/foundations/component-chooser/). don't import source files from the repository into a consumer app.
+
+## add only the setup you need
+
+individual components don't require Basket, Navbar or a dialog holder. use the [app shell](/docs/getting-started/layout/) when you want Loafkit to manage the viewport layout. [register flavors](/docs/foundations/flavors/) when you want a named palette. [managed dialogs](/docs/components/dialogs/) mount themselves when opened from a browser event.

@@ -6,22 +6,30 @@ section: core-app-structure
 canonical: components/navbar
 ---
 
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Navbar, NavTab } from '$lib';
+
+</script>
+
 # NavTab
 
-NavTab is documented with the [Navbar family](/docs/components/navbar/#navtab). The original reference URL remains available here.
+NavTab is a named destination inside [Navbar](/docs/components/navbar/). your app tells it whether the current route is active; the component doesn't inspect the router.
 
-## Link to a destination
+<Navbar test>
+	<NavTab href="/docs/components/navbar/" label="Navigation guide" active layout="horizontal" />
+</Navbar>
 
-See [NavTab: link to a destination](/docs/components/navbar/#link-to-a-destination).
+```svelte
+<script>
+	import { Navbar, NavTab } from '@ciabi/loafkit-ui';
+</script>
 
-## Props
+<Navbar test>
+	<NavTab href="/docs/components/navbar/" label="Navigation guide" active layout="horizontal" />
+</Navbar>
+```
 
-See [NavTab: props](/docs/components/navbar/#props).
+`href` and `label` are required. `active` defaults to false. optional `Icon`, `iconColor` and `layout` control presentation; layout accepts `vertical` or `horizontal`. `target`, `rel`, `class` and `style` are supported too.
 
-## Route state and overflow
-
-See [NavTab: route state and overflow](/docs/components/navbar/#route-state-and-overflow).
-
-## Accessible behavior and limits
-
-See [NavTab: accessible behavior and limits](/docs/components/navbar/#accessible-behavior-and-limits).
+use a destination label people can recognize without its icon. these are navigation links, so the browser handles normal link activation. NavTab doesn't create a tabpanel or implement a full tabs keyboard contract. the [Navbar family page](/docs/components/navbar/) covers the surrounding shell and positioning.

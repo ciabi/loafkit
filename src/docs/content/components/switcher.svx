@@ -5,53 +5,46 @@ order: 18
 section: forms-and-choices
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import Switcher from '$lib/components/inputs-and-buttons/Switcher.svelte';
-	let view = 'list';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Switcher } from '$lib';
+	let mode = $state('comfortable');
+
 </script>
 
 # Switcher
 
-Switcher lays out child buttons and moves a highlight behind the first `button.active`. It does not generate options or choose a value. Use [Selector](/docs/components/selector/) for a dropdown, or [Toggle](/docs/components/toggle/) for a single boolean.
+Switcher arranges buttons and moves a highlight behind the one with `loaf-active`. it doesn't own selection, routing or tab panels. keep those decisions in the buttons you supply.
 
-## Switch the reading view
-
-<Switcher ariaLabel="Reading view" description="Change how saved projects are arranged." full>
-	<button type="button" class:active={view === 'list'} aria-pressed={view === 'list'} onclick={() => view = 'list'}>List</button>
-	<button type="button" class:active={view === 'cards'} aria-pressed={view === 'cards'} onclick={() => view = 'cards'}>Cards</button>
+<Switcher aria-label="Reading density">
+	<button type="button" class:loaf-active={mode === 'comfortable'}
+		aria-pressed={mode === 'comfortable'} onclick={() => mode = 'comfortable'}>Comfortable</button>
+	<button type="button" class:loaf-active={mode === 'compact'}
+		aria-pressed={mode === 'compact'} onclick={() => mode = 'compact'}>Compact</button>
 </Switcher>
-<p role="status">Current view: {view}</p>
+<p>Reading density: {mode}</p>
 
 ```svelte
 <script>
 	import { Switcher } from '@ciabi/loafkit-ui';
-	let view = $state('list');
+	let mode = $state('comfortable');
 </script>
 
-<Switcher ariaLabel="Reading view" description="Change how saved projects are arranged." full>
-	<button type="button" class:active={view === 'list'} aria-pressed={view === 'list'} onclick={() => view = 'list'}>List</button>
-	<button type="button" class:active={view === 'cards'} aria-pressed={view === 'cards'} onclick={() => view = 'cards'}>Cards</button>
+<Switcher aria-label="Reading density">
+	<button type="button" class:loaf-active={mode === 'comfortable'}
+		aria-pressed={mode === 'comfortable'} onclick={() => mode = 'comfortable'}>Comfortable</button>
+	<button type="button" class:loaf-active={mode === 'compact'}
+		aria-pressed={mode === 'compact'} onclick={() => mode = 'compact'}>Compact</button>
 </Switcher>
-<p role="status">Current view: {view}</p>
+<p>Reading density: {mode}</p>
 ```
 
-## Props and composition
+the buttons use `aria-pressed` because they choose a display mode. this isn't a tab interface, so it doesn't pretend to provide tab keyboard behavior.
 
-| Prop | Type | Default / behavior |
-| --- | --- | --- |
-| children | Snippet | Optional; put choice buttons here |
-| full | boolean | `false`; full-width arrangement |
-| description | string | `''`; visible supporting text, automatically described by the group |
-| id, ariaLabel, ariaLabelledBy, ariaDescribedBy | string | Optional group attributes |
-| invalid | boolean | `false`; sets `data-invalid` |
+## props and layout
 
-There is no selected prop, binding or callback. Set exactly one button's `active` class when you want a single selection; use `aria-pressed` separately to expose it. Without an active button the highlight is hidden. Resize, scroll and child class changes update its position.
+`children` is an optional snippet. `fullWidth` defaults to false. `description` adds help beneath the control and joins its generated ID to any supplied `aria-describedby`.
 
-## Naming and keyboard
+`aria-label` or `aria-labelledby` names the group. `id`, `invalid`, `class` and `style` apply to the inner switcher. `invalid` adds a data attribute; your controls still own their validity semantics.
 
-`ariaLabel` or `ariaLabelledBy` gives the wrapper `role="group"`. With neither, it is an unlabelled div. Native child buttons use normal Tab and Enter/Space behavior. Switcher does not implement radio-group arrow keys or tab-panel relationships. Use native disabled buttons for unavailable choices.
-
-## Errors and overflow
-
-`invalid` is a visual state, not an ARIA error. Connect visible hints/errors with `ariaDescribedBy`; the built-in description ID is appended automatically. The group can scroll, but your button labels and surrounding layout still need testing at narrow widths. No arbitrary props are forwarded to the wrapper.
+the highlight follows `button.loaf-active` as classes and size change. apply that class to the actual selected button, not a wrapper. for one value from many options in a small space, [Selector](/docs/components/selector/) already supplies dropdown selection and keyboard handling.

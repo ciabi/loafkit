@@ -6,38 +6,32 @@ section: core-app-structure
 ---
 
 <script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import Link from '$lib/components/misc/Link.svelte';
+	import { Codeblock } from '$lib';
 </script>
 
 # Basket
 
-Basket is the outer app shell. It owns the viewport-sized flex column and navigation background. Use one around [Loaf](/docs/components/loaf/) and the main [Navbar](/docs/components/navbar/), rather than around individual cards.
-
-## Compose the shell
+Basket is the outer wrapper for a full-height Loafkit app. it takes one required `children` snippet and renders `div#basket` around it.
 
 ```svelte
 <script>
-	import '@ciabi/loafkit-ui/app.css';
-	import { Basket, Loaf, Navbar, NavTab } from '@ciabi/loafkit-ui';
+	import { Basket, Loaf, PageContainer } from '@ciabi/loafkit-ui';
 </script>
 
 <Basket>
 	<Loaf>
-		<div class="loaf-paragraph-text"><h1>Saved projects</h1><p>Your list starts here.</p></div>
+		<PageContainer pageId="library" maxWidth="56rem">
+			<h1>Your library</h1>
+			<p>Saved articles will live here.</p>
+		</PageContainer>
 	</Loaf>
-	<Navbar position="left-bottom"><NavTab label="Saved" href="/" active /></Navbar>
 </Basket>
 ```
 
-## API and placement
+load the [root styles](/docs/getting-started/installation/) once before using the shell. Basket doesn't supply application state or a page landmark. [Loaf](/docs/components/loaf/) handles scrolling, and [PageContainer](/docs/components/page-container/) supplies the page's main landmark.
 
-`children: Snippet` is its only prop and is required. It renders `div#basket`. It has no class/style props, bindings, callbacks or attribute spread. Put FlavorPicker here once if your app uses it, as shown in [installation](/docs/getting-started/installation/).
+## one shell per app
 
-## Live shell
+Basket uses a fixed ID and doesn't accept arbitrary HTML attributes, `class` or `style` props. put local layout on a child rather than nesting more baskets. Navbar and global FlavorPicker can sit beside Loaf within the shell; managed dialogs don't need an extra holder there.
 
-This site's actual outer shell is the live example: the main Navbar is a sibling of Loaf. [Open the gallery](/gallery/) for its existing real-shell position controls. Nesting another Basket here would duplicate fixed IDs and interfere with the viewport shell, so this reference deliberately uses the actual page shell instead.
-
-## Height, scrolling and access
-
-Basket uses `height: 100%` and hides vertical overflow; its parent must have a real height. The reset supplies the full-height html/body defaults. Without it, provide equivalent app root sizing. Scrolling belongs to Loaf. Basket's short entrance fade is removed for reduced motion. It is a plain div with no landmark or keyboard behavior; use PageContainer for the main landmark and keep one shell per app.
+the [layout guide](/docs/getting-started/layout/) shows the complete sibling arrangement with navigation.

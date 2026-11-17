@@ -6,42 +6,32 @@ section: content
 ---
 
 <script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import Contact from '$lib/components/misc/Contact.svelte';
-	import ContactMark from '../../examples/contact-mark.svelte';
+	import { Codeblock } from '$lib';
 </script>
 
 # Contact
 
-Contact is an icon-only anchor for a contact or profile destination. [URLButton](/docs/components/url-button/) is usually clearer when a visible destination name and address fit. Contact has no text-label prop.
+Contact is an icon-only destination link. it renders your `Icon` component inside an anchor that opens in a new tab. because it doesn't forward an accessible label prop, the supplied visual must provide the link's accessible name.
 
-## use a named icon
-
-<Contact Icon={ContactMark} href="https://github.com/ciabi/loafkit" />
-
-create `contact-mark.svelte` in your app:
+create these two files together:
 
 ```svelte
-<script>
-	let { style = '' } = $props();
-</script>
-<span role="img" aria-label="loafkit repository" {style}>↗</span>
+<!-- ContactLabel.svelte -->
+<span>Report an issue</span>
 ```
 
-then use it:
-
 ```svelte
+<!-- IssueContact.svelte -->
 <script>
 	import { Contact } from '@ciabi/loafkit-ui';
-	import ContactMark from './contact-mark.svelte';
+	import ContactLabel from './ContactLabel.svelte';
 </script>
-<Contact Icon={ContactMark} href="https://github.com/ciabi/loafkit" />
+
+<Contact Icon={ContactLabel} href="https://github.com/ciabi/loafkit/issues" />
 ```
 
-## api and defaults
+the example uses a small app-owned Svelte component with visible text, so its name works without depending on how an external icon library handles SVG titles. you can replace that visual with a named icon component in your app.
 
-the javascript source destructures `Icon` and `href` without defaults. supply both: `Icon` is a svelte component and `href` is the destination string. the component receives a style prop for size and flex shrinking. Contact does not expose children, `aria-label`, class/style, target/rel, callbacks or arbitrary anchor attributes.
+`Icon` and `href` are the core props. `class` and `style` reach the anchor. there's no children snippet, text label or general HTML attribute forwarding.
 
-## naming and keyboard
-
-because the anchor has no text or aria-label, its icon must supply a meaningful accessible name, as the example does. a fully decorative svg would leave the link unnamed. tab focuses the link and enter follows it. Contact always uses `target="_blank"`; explain the new-window behavior when useful. coarse-pointer styling gives it at least a 2.75rem target. there is no disabled state or automatic url validation.
+if you want ordinary text beside an icon, a normal anchor with `loaf-button` is easier to name and extend. see [native buttons and links](/docs/foundations/buttons/).

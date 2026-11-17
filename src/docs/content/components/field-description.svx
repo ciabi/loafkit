@@ -6,22 +6,30 @@ section: forms-and-choices
 canonical: components/field
 ---
 
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Input, FieldDescription } from '$lib';
+	let slug = $state('weekend');
+
+</script>
+
 # FieldDescription
 
-FieldDescription is documented with the complete [Field family](/docs/components/field/#fielddescription). The original reference URL remains available here.
+FieldDescription holds persistent guidance beneath a control. it renders the text, while you decide which control describes itself with that text.
 
-## Explain the name limit
+<Input aria-label="Shelf address" bind:value={slug} aria-describedby="shelf-address-help" />
+<FieldDescription id="shelf-address-help">Use a short address, like weekend or garden-notes.</FieldDescription>
 
-See [FieldDescription: explain the name limit](/docs/components/field/#explain-the-name-limit).
+```svelte
+<script>
+	import { Input, FieldDescription } from '@ciabi/loafkit-ui';
+	let slug = $state('weekend');
+</script>
 
-## API
+<Input aria-label="Shelf address" bind:value={slug} aria-describedby="shelf-address-help" />
+<FieldDescription id="shelf-address-help">Use a short address, like weekend or garden-notes.</FieldDescription>
+```
 
-See [FieldDescription: api](/docs/components/field/#fielddescription-api).
+`children` is required. `id` and `class` are optional. connect the ID through `aria-describedby`; putting a description beside an input doesn't create that association on its own.
 
-## Associate the hint
-
-See [FieldDescription: associate the hint](/docs/components/field/#associate-the-hint).
-
-## Keep instructions available
-
-See [FieldDescription: keep instructions available](/docs/components/field/#keep-instructions-available).
+use descriptions for constraints people need while entering a value. an error can use another description with its own ID, but FieldDescription doesn't set validity or announce changes automatically. see the [field family guide](/docs/components/field/) for the larger pattern.

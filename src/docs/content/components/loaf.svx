@@ -6,14 +6,12 @@ section: core-app-structure
 ---
 
 <script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+	import { Codeblock } from '$lib';
 </script>
 
 # Loaf
 
-Loaf is the app's scrollable content area. [Basket](/docs/components/basket/) owns the viewport; [PageContainer](/docs/components/page-container/) owns a page's content width. Loaf should not be repeated for each section.
-
-## Render content
+Loaf gives the app shell its content area and scrolling element. it renders `#loaf-wrapper` around `#loaf`, then your required `children` snippet inside.
 
 ```svelte
 <script>
@@ -22,23 +20,18 @@ Loaf is the app's scrollable content area. [Basket](/docs/components/basket/) ow
 
 <Basket>
 	<Loaf>
-		<PageContainer pageId="saved" maxWidth="48rem">
-			<div class="loaf-paragraph-text"><h1>Saved projects</h1><p>Ready when you are.</p></div>
+		<PageContainer pageId="notes" maxWidth="50rem">
+			<h1>Notes</h1>
+			<p>Keep the note editor inside the content scroller.</p>
 		</PageContainer>
 	</Loaf>
 </Basket>
 ```
 
-## API and live example
+## work with the existing scroller
 
-`children: Snippet` is required and is the only prop. Loaf renders `#loaf-wrapper` around `#loaf`. No arbitrary attributes, events, bindings or styles are forwarded. This article is already inside the site's Loaf; scroll it to exercise the real content scroller. The [gallery](/gallery/) tests the shared shell without nesting duplicate IDs.
+use one Loaf inside one [Basket](/docs/components/basket/). keep [Navbar](/docs/components/navbar/) as Loaf's sibling so the shell can reserve the right space. Loaf doesn't take `class`, `style` or an element binding; wrap your own content when it needs layout styles.
 
-## Navigation and scroll ownership
+`#loaf` is the element to pass to a scroll-aware widget such as [OnThisPage](/docs/components/on-this-page/). look it up after mounting, when the element exists. scrolling the document won't move content that is actually scrolling inside Loaf.
 
-A non-test Navbar directly under Basket adjusts the wrapper's width, height and corners through existing sibling selectors. Top navigation reserves height; side navigation reserves width. Below 600px, combined `*-top` and `*-bottom` positions reserve the corresponding mobile safe-area height. Pure `left` and `right` stay at the side. Don't add compensating margins yourself.
-
-The inner `#loaf` scrolls, not window. Place sticky content inside it, and target that element for app-controlled scroll restoration. Loaf does not implement route scroll resets or focus management.
-
-## Entrance motion
-
-Loaf animates on mount using inherited CSS variables: `--loaf-enter-duration` (700ms), `--loaf-enter-easing` (fluid easing), `--loaf-enter-distance` (1.25rem), `--loaf-enter-reveal-duration` (400ms), and `--loaf-enter-blur` (0.625rem). Set these in app CSS or on an ancestor; Loaf has no style prop. Reduced motion removes its entrance animations. See [accessibility and motion](/docs/foundations/accessibility-and-motion/) for remaining motion limits.
+Loaf isn't a main landmark and doesn't constrain reading width. add PageContainer when the content needs both. use normal containers for subpanels that shouldn't become another full app shell.

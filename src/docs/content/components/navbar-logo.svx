@@ -6,22 +6,27 @@ section: core-app-structure
 canonical: components/navbar
 ---
 
+<script>
+	import { Codeblock } from '$lib';
+</script>
+
 # NavbarLogo
 
-NavbarLogo is documented with the [Navbar family](/docs/components/navbar/#navbarlogo). The original reference URL remains available here.
+NavbarLogo displays the brand image used in the app navigation. it doesn't choose a destination, so wrap it in an anchor when clicking the logo should go home.
 
-## Supply your logo
+```svelte
+<script>
+	import { Navbar, NavbarLogo, NavTab } from '@ciabi/loafkit-ui';
+</script>
 
-See [NavbarLogo: supply your logo](/docs/components/navbar/#supply-your-logo).
+<Navbar>
+	<a href="/" aria-label="Reading room home">
+		<NavbarLogo src="/images/reading-room.svg" alt="" />
+	</a>
+	<NavTab href="/library/" label="Library" active />
+</Navbar>
+```
 
-## API
+replace the image URL with your own asset. `src` is required and `alt` defaults to `logo`. the empty alt in this example avoids repeating the anchor's name.
 
-See [NavbarLogo: api](/docs/components/navbar/#api).
-
-## Placement
-
-See [NavbarLogo: placement](/docs/components/navbar/#placement).
-
-## Naming and navigation
-
-See [NavbarLogo: naming and navigation](/docs/components/navbar/#naming-and-navigation).
+NavbarLogo doesn't accept children, sizing, `class` or `style` props. the [Navbar family page](/docs/components/navbar/) shows how branding and destination links fit the shell.

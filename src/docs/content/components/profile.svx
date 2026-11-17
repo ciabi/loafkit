@@ -6,34 +6,25 @@ section: content
 ---
 
 <script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import Profile from '$lib/components/misc/Profile.svelte';
+	import { Codeblock } from '$lib';
 </script>
 
 # Profile
 
-Profile renders a profile image followed by an h1 name. Use it for a profile page introduction, not as a small avatar inside every list item. For a decorative emotion or illustration, use [Emoticon](/docs/components/emoticon/).
-
-## Show a profile
-
-<Profile name="Reading room" src="/favicon/favicon-96x96.png" />
+Profile displays an image followed by a page-level name. use it as the heading of a person's profile page, rather than as a compact avatar in every row.
 
 ```svelte
 <script>
 	import { Profile } from '@ciabi/loafkit-ui';
 </script>
 
-<Profile name="Reading room" src="/favicon/favicon-96x96.png" />
+<Profile name="Mina's reading room" src="/images/mina.webp" />
 ```
 
-## Required API
+put your own image at that URL or replace it with your asset URL. the documentation site's images aren't part of the package.
 
-`name: string` and `src: string` are both required. `name` appears in the heading and as the image's alt text. There are no defaults, size variants, children, class/style props, callbacks, bindings or attribute forwarding.
+## fixed composition
 
-## Structure and layout
+`name` and `src` are required strings. the current component renders a fixed profile composition with an h1; it doesn't accept size, children, `class` or `style` props. check the image's role and the surrounding heading structure when placing it.
 
-The component renders a `.pfp` div containing the image, then an `h1.bio-title`. It has no single outer wrapper to arrange as a unit; use your own surrounding container where needed. The image URL is app-owned. No fallback image or loading/error UI is provided.
-
-## Heading and accessibility
-
-Plan the page hierarchy around its h1; the live reference preview intentionally demonstrates that fixed heading behavior. There is no prop to choose another heading level or separate alt text. If you need a compact avatar, a different heading level, or independently described artwork, compose native image/text elements in your app instead of inventing Profile props. The component has no interactive or keyboard behavior.
+for a conversation avatar, use [ChatMessage](/docs/components/chat-message/). for a small image inside another composition, native `img` gives you explicit sizing and alternative text without adding another page heading.

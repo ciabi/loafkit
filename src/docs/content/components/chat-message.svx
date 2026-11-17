@@ -5,43 +5,48 @@ order: 27
 section: content
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import ChatMessage from '$lib/components/misc/ChatMessage.svelte';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { ChatMessage } from '$lib';
+	let saved = $state(false);
+
 </script>
 
 # ChatMessage
 
-ChatMessage displays one message article. Your app owns the conversation, sending and reaction state.
+ChatMessage displays one conversation entry: author, avatar, optional timestamp and content. your app owns the conversation, reactions and composer, so you can add only the actions that make sense for that message.
 
-## Share an invite
-
-<ChatMessage author="wheat" timestamp="10:44" text="The **community invite** is ready.">
-	{#snippet actions()}<a href="https://ciabi.dev/egghead">Open invite</a>{/snippet}
+<ChatMessage author="Mina" timestamp="9:42 AM" datetime="2026-11-17T09:42:00-05:00"
+	text="The **balcony garden** article has a useful list of shade-friendly herbs.">
+	{#snippet actions()}
+		<button type="button" aria-pressed={saved} onclick={() => saved = !saved}>
+			{saved ? 'Saved to Garden notes' : 'Save to Garden notes'}
+		</button>
+	{/snippet}
 </ChatMessage>
 
 ```svelte
 <script>
 	import { ChatMessage } from '@ciabi/loafkit-ui';
+	let saved = $state(false);
 </script>
 
-<ChatMessage author="wheat" timestamp="10:44" text="The **community invite** is ready.">
-	{#snippet actions()}<a href="https://ciabi.dev/egghead">Open invite</a>{/snippet}
+<ChatMessage author="Mina" timestamp="9:42 AM" datetime="2026-11-17T09:42:00-05:00"
+	text="The **balcony garden** article has a useful list of shade-friendly herbs.">
+	{#snippet actions()}
+		<button type="button" aria-pressed={saved} onclick={() => saved = !saved}>
+			{saved ? 'Saved to Garden notes' : 'Save to Garden notes'}
+		</button>
+	{/snippet}
 </ChatMessage>
 ```
 
-## Props and content
+## message content
 
-| Prop | Purpose |
-| --- | --- |
-| `author` | Required author name. The avatar falls back to its first character. |
-| `avatarSrc` | Optional image URL. Decorative because the author is already visible. |
-| `timestamp` | Optional display label, such as `10:44` or `Just now`. |
-| `datetime` | Machine-readable date/time. With a timestamp, renders a semantic `time`; otherwise the label uses a span. |
-| `text` | Markdown string, empty by default. Uses the existing sanitized [Markdown](/docs/components/markdown/) renderer. |
-| `children` | Optional custom content snippet, replacing `text`. |
-| `actions` | Optional snippet below the content. Your app supplies accessible controls and owns their state. |
+`author` is required. `text` defaults to empty and renders through [Markdown](/docs/components/markdown/). a `children` snippet replaces that text body when you need custom markup. `actions` is a separate optional snippet below the body.
 
-The root article forwards native attributes, events, `class` and `style`. For example, `style="max-width: 100%;"` lets a message use its container's width. Supply a valid `datetime` when you know the actual date; relative labels don't invent one. Snippet content is Svelte content supplied by your app and doesn't pass through the Markdown sanitizer.
+`avatarSrc` supplies an image; without it, the avatar uses the first character of the author. the avatar is decorative because the adjacent author already identifies the speaker.
 
-See the [Gallery](/gallery/#displayed-chat-message) for image avatars, custom content and a working Team chat conversation.
+`timestamp` is the visible time label. supply `datetime` too for a native time element with a machine-readable value; without it the label is a span. the component doesn't format dates for you.
+
+HTML attributes are forwarded to the article, including `class` and `style`. don't put a live-region role on every message by habit. decide how incoming messages should be announced at the conversation level.

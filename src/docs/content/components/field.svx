@@ -5,119 +5,44 @@ order: 13
 section: forms-and-choices
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import Field from '$lib/components/misc/field.svelte';
-	import FieldLabel from '$lib/components/misc/field-label.svelte';
-	import FieldDescription from '$lib/components/misc/field-description.svelte';
-	import Input from '$lib/components/inputs-and-buttons/Input.svelte';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Field, FieldLabel, FieldDescription, Input } from '$lib';
+	let shelf = $state('Weekend');
+
 </script>
 
-# field, FieldLabel and FieldDescription
+# Field, FieldLabel and FieldDescription
 
-field is a vertical layout for a labelled control. it does not create a form, assign ids or validate. prefer this composition over [FormField](/docs/components/form-field/) when you need explicit hint/error relationships or a control other than Input.
-
-## a project address
+these three pieces arrange a control and its explanation without guessing their relationship. you connect the label and description to the control explicitly, so the same structure works with Input, Selector or native HTML.
 
 <Field>
-	<FieldLabel htmlFor="docs-field-url">project url</FieldLabel>
-	<Input id="docs-field-url" type="url" placeholder="https://example.com" aria-describedby="docs-field-hint" />
-	<FieldDescription id="docs-field-hint">use the project's public address.</FieldDescription>
+	<FieldLabel htmlFor="shelf-name">Shelf name</FieldLabel>
+	<Input id="shelf-name" bind:value={shelf} aria-describedby="shelf-help" />
+	<FieldDescription id="shelf-help">A short name makes the shelf easier to scan.</FieldDescription>
 </Field>
 
 ```svelte
 <script>
 	import { Field, FieldLabel, FieldDescription, Input } from '@ciabi/loafkit-ui';
+	let shelf = $state('Weekend');
 </script>
 
 <Field>
-	<FieldLabel htmlFor="docs-field-url">project url</FieldLabel>
-	<Input id="docs-field-url" placeholder="https://example.com" type="url" aria-describedby="docs-field-hint" />
-	<FieldDescription id="docs-field-hint">use the project's public address.</FieldDescription>
+	<FieldLabel htmlFor="shelf-name">Shelf name</FieldLabel>
+	<Input id="shelf-name" bind:value={shelf} aria-describedby="shelf-help" />
+	<FieldDescription id="shelf-help">A short name makes the shelf easier to scan.</FieldDescription>
 </Field>
 ```
 
-## api
+## connect the pieces
 
-`children: Snippet` is required. `class?: string` defaults to `''` and is appended to the wrapper div. these are the only props; no state, events or native attributes are forwarded. the layout has a 0.5rem gap. descendant `.field__error` elements receive the shared error color and small text treatment.
+Field takes required `children` plus optional `class` and `style`. it provides the vertical grouping, not validation or an automatic field context.
 
-## validation and semantics
+FieldLabel takes `children`, optional `htmlFor`, `id` and `class`. `htmlFor` becomes the native label's `for` attribute. match it to the control's `id` exactly. for a named group, use the label's `id` with a supported `aria-labelledby` prop instead.
 
-add your own `<p class="field__error" id="url-error">…</p>` and include its id in the control's described-by prop. set the control's own invalid state; field has no `invalid` prop. use `role="alert"` for a newly presented error when appropriate. the complete [Input workflow](/docs/components/input/) demonstrates submission and conditional errors.
+FieldDescription takes `children`, optional `id` and `class`. give it an ID and put that ID in the control's `aria-describedby`. you can include several space-separated IDs when both a hint and an error apply.
 
-## choose the pieces
+## errors belong to the task
 
-[FieldLabel](/docs/components/field/#fieldlabel) names the control. [FieldDescription](/docs/components/field/#fielddescription) supplies supporting text. neither is connected automatically. field is a div, not a fieldset: use native `fieldset` and `legend` when several controls need a semantic group. it adds no keyboard behavior.
-
-## FieldLabel
-
-use FieldLabel for a control's visible name. unlike [FieldDescription](/docs/components/field/#fielddescription), a label says what the control is, rather than explaining how to fill it in.
-
-### label a control
-
-<FieldLabel htmlFor="docs-label-name">project name</FieldLabel>
-<Input id="docs-label-name" placeholder="reading room" />
-
-```svelte
-<script>
-	import { FieldLabel, Input } from '@ciabi/loafkit-ui';
-</script>
-
-<FieldLabel htmlFor="docs-label-name">project name</FieldLabel>
-<Input id="docs-label-name" placeholder="reading room" />
-```
-
-### FieldLabel api
-
-| prop | type | default / behavior |
-| --- | --- | --- |
-| children | snippet | required visible label content |
-| htmlfor | string | optional; truthy value renders a native label with `for` |
-| id | string | optional id on label/span |
-| class | string | `''`; additional classes |
-
-no bindings or callbacks are added. with `htmlFor`, clicking the label focuses its associated native labelable control. match its value to a unique control id, not the id of an outer field.
-
-### label a group
-
-without `htmlFor`, the component renders a span. give that span an `id`, then pass it as `aria-labelledby` to [Switcher](/docs/components/switcher/). the span alone does not associate itself with anything. use a native legend inside fieldset for a native multi-control group.
-
-### limitations
-
-FieldLabel doesn't append a required marker, hide content, generate ids or forward arbitrary attributes. add necessary visible wording in its children. a placeholder is not a label; keep the label present while someone types. for layout and a complete hint/error composition, see [field](/docs/components/field/).
-
-## FieldDescription
-
-FieldDescription renders supporting text as a muted paragraph. use it for a useful constraint or explanation. use [FieldLabel](/docs/components/field/#fieldlabel) for the control's name and `.field__error` for a validation error.
-
-### explain the name limit
-
-<Field>
-	<FieldLabel htmlFor="docs-description-name">project name</FieldLabel>
-	<Input placeholder="" id="docs-description-name" maxLength={80} aria-describedby="docs-description-hint" />
-	<FieldDescription id="docs-description-hint">keep it under 80 characters so it fits in your list.</FieldDescription>
-</Field>
-
-```svelte
-<script>
-	import { Field, FieldLabel, FieldDescription, Input } from '@ciabi/loafkit-ui';
-</script>
-
-<Field>
-	<FieldLabel htmlFor="docs-description-name">project name</FieldLabel>
-	<Input placeholder="" id="docs-description-name" maxLength={80} aria-describedby="docs-description-hint" />
-	<FieldDescription id="docs-description-hint">keep it under 80 characters so it fits in your list.</FieldDescription>
-</Field>
-```
-
-### FieldDescription api
-
-`children: Snippet` is required. `id?: string` sets the paragraph's id. `class?: string` defaults to `''`. no other attributes, callbacks or bindings are supported. the component supplies its own `field__description` class, muted color and small text.
-
-### associate the hint
-
-the control must reference the description's id. Input, Selector and Toggle expose `aria-describedby`; native inputs use `aria-describedby`. space-separated ids can combine a persistent hint and a current error. ids must be unique when the same form appears more than once.
-
-### keep instructions available
-
-the paragraph has no live-region behavior. keep guidance visible before interaction, and announce newly added validation messages separately when needed. it doesn't enforce constraints: the `maxLength` in the example belongs to Input. [Input and field composition](/docs/components/input/) shows app-owned validation.
+the field components don't decide when a value is invalid, create error messages or set `aria-invalid`. keep that state beside your form logic. the [Input example](/docs/components/input/) shows validation after blur. [FormField](/docs/components/form-field/) is an existing convenience wrapper with a different, simpler required-value indicator.

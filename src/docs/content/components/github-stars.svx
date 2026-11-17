@@ -5,23 +5,28 @@ order: 27
 section: content
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { GitHubStars } from '$lib';
+
 </script>
 
-# GitHub stars
+# GitHubStars
 
-`GitHubStars` links to the repository on GitHub, where someone can sign in and star it. Clicking the link doesn't star a repository inside your app.
+GitHubStars links to a repository and can show a star count you already have. it doesn't fetch GitHub data, so rendering the link doesn't need an API request or token.
+
+<GitHubStars repository="ciabi/loafkit" />
 
 ```svelte
 <script>
 	import { GitHubStars } from '@ciabi/loafkit-ui';
 </script>
+
 <GitHubStars repository="ciabi/loafkit" />
 ```
 
-## Counts and native attributes
+`repository` is required in `owner/repository` form. the component accepts letters, digits, dots, underscores and hyphens in each part, excluding `.` and `..` as whole parts. invalid input renders an explanatory span instead of a link.
 
-`repository` must be `owner/repository`, using GitHub's letters, digits, underscores, dots and hyphens. Invalid values render a configuration message instead of a broken link. Optional `count` accepts a nonnegative safe integer from your own repository data. Leave it undefined or null while loading or when unavailable; the link stays usable without a count. The component makes no API requests, creates no timers and invents no count. Fetch and cache public repository data in your application when needed.
+`count` is optional. only a nonnegative safe integer is displayed; zero is a real count, while null, negative and noninteger values hide it. the visible number is formatted with `en-US` grouping.
 
-Native anchor attributes, events, `class` and `style` reach the link. It uses Loafkit's existing button styling and Hugeicons GitHub mark. For a new tab, set `target="_blank" rel="noreferrer"`.
+anchor attributes other than `href` and `children` are supported, including `class`, `style`, `target` and `rel`. the destination always comes from `repository`. if you load a current count in your app, handle caching and failed requests there and keep the repository link useful without it.

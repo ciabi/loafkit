@@ -5,52 +5,34 @@ order: 17
 section: forms-and-choices
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
-	import Toggle from '$lib/components/inputs-and-buttons/Toggle.svelte';
-	let checked = $state(false);
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Toggle } from '$lib';
+	let reminders = $state(false);
+
 </script>
 
 # Toggle
 
-Toggle represents an on/off setting. it displays the value you pass; your callback changes the state. for mutually exclusive text choices, use [Switcher](/docs/components/switcher/) instead.
+Toggle displays a boolean setting as a switch. your app owns `checked` and updates it in `onclick`; the component doesn't flip the value itself.
 
-## turn build notifications on
-
-<Toggle label="build notifications" {checked} onClick={() => checked = !checked} />
-<p role="status">build notifications are {checked ? 'on' : 'off'} in this demo.</p>
-<Toggle label="managed by your workspace" checked disabled fullwidth />
-<Toggle aria-label="compact build notifications switch" {checked} onClick={() => checked = !checked} />
+<Toggle label="Weekly reading reminder" checked={reminders}
+	onclick={() => reminders = !reminders} aria-describedby="reminder-detail" />
+<p id="reminder-detail">{reminders ? 'Your app can now schedule a reminder.' : 'No reminder is scheduled.'}</p>
 
 ```svelte
 <script>
 	import { Toggle } from '@ciabi/loafkit-ui';
-	let checked = $state(false);
+	let reminders = $state(false);
 </script>
 
-<Toggle label="Build notifications" {checked} onclick={() => checked = !checked} />
-<p role="status">Build notifications are {checked ? 'on' : 'off'} in this demo.</p>
-<Toggle label="Managed by your workspace" checked disabled fullWidth />
-<Toggle aria-label="compact build notifications switch" {checked} onclick={() => checked = !checked} />
+<Toggle label="Weekly reading reminder" checked={reminders}
+	onclick={() => reminders = !reminders} aria-describedby="reminder-detail" />
+<p id="reminder-detail">{reminders ? 'Your app can now schedule a reminder.' : 'No reminder is scheduled.'}</p>
 ```
 
-## props and callback
+`checked` defaults to false. `label` defaults to empty, so supply a visible label for an ordinary setting. if you intentionally omit it, provide `aria-label` and enough surrounding context to explain what changes.
 
-| prop | type | default / behavior |
-| --- | --- | --- |
-| checked | boolean | `false`; controlled switch value, **not bindable** |
-| label | string | `''`; visible name; without it provide `aria-label` |
-| disabled | boolean | `false`; prevents activation |
-| fullwidth | boolean | `false`; full-width presentation |
-| id, `aria-label`, `aria-describedby`, `aria-invalid` | native button attributes | optional |
-| onclick | `(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) => void \| promise<void>` | async no-op by default |
+`disabled` and `fullWidth` default to false. `id`, `aria-describedby`, `aria-invalid`, `class` and `style` are supported. `onclick` receives the button's mouse event and can return a promise.
 
-Toggle neither flips `checked` nor waits to show a pending state. if saving asynchronously, let your app decide optimistic updates, disabled state, and error recovery. no form value or native `name` is supplied.
-
-## naming and keyboard
-
-the button has `role="switch"` and `aria-checked={checked}`. keep a stable label as state changes. the visible `label` also names the switch; without it, provide `aria-label`. tab focuses the switch and enter/space activates it; disabled switches leave the tab sequence.
-
-## validation and hints
-
-use `aria-describedby` to connect an explanation and `aria-invalid` for an invalid state. render the actual error yourself inside [field](/docs/components/field/). Toggle does not implement validation rules, children, arbitrary native attributes, or persistence.
+Toggle renders `button type="button"` with `role="switch"` and `aria-checked`. Enter and Space use native button activation. it has no `name` prop and doesn't submit a form value by itself. bind your app state into submission or persistence separately.

@@ -1,26 +1,38 @@
 ---
 title: Slider
-description: Choose a value with a range control, optional label, and numeric editor.
+description: use a native range control while the internal Slider remains outside the public package exports.
 order: 13
 section: forms-and-choices
 ---
 
-<script>
-	import Codeblock from '$lib/components/misc/Codeblock.svelte';
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	let minutes = $state(20);
+
 </script>
 
-# Slider
+# range controls and Slider
 
-Slider keeps the native range input for pointer, keyboard, ticks, and form submission. `label` adds a visible header label. `showInput` adds a compact number field beside it; both controls update the same value, and only the range input submits its `name`.
+the repository has a Slider component, but `src/lib/index.ts` doesn't export it and the package has no public Slider subpath. a consumer can't currently copy a root `import { Slider }` example and use it. use a native range input for the supported consumer path.
 
-`background` sets a CSS background value on the full track, including gradients. It defaults to the standard track surface, with the progress fill using the current accent color.
+<label for="reading-minutes">Daily reading goal</label>
+<input id="reading-minutes" name="minutes" type="range" min="5" max="60" step="5" bind:value={minutes} />
+<output for="reading-minutes">{minutes} minutes</output>
 
 ```svelte
 <script>
-	let brightness = $state(65);
+	let minutes = $state(20);
 </script>
 
-<Slider id="brightness" name="brightness" label="Brightness" showInput min={0} max={100} step={5} bind:value={brightness} />
+<label for="reading-minutes">Daily reading goal</label>
+<input id="reading-minutes" name="minutes" type="range" min="5" max="60" step="5" bind:value={minutes} />
+<output for="reading-minutes">{minutes} minutes</output>
 ```
 
-The number field keeps incomplete typing visible. Valid entries use the slider's bounds and step behavior; an empty or invalid draft returns to the current value when focus leaves the field. The range remains available without a label or number field, and keeps its existing bulky, tick, drag, and release behavior.
+the label names the control, the output shows its value and the native input participates in forms. choose `min`, `max` and `step` for your actual unit rather than treating every range as a percentage.
+
+## internal component boundary
+
+the internal Slider supports a bindable numeric `value`, ticks, `default` and `bulky` variants, an optional numeric editor and native input attributes. its existence is useful context for repository contributors, but it isn't a package contract. don't import from `src/lib/components` or an unpublished dist path in your app.
+
+if you need the library Slider as a consumer, the missing public export needs a library change. this documentation keeps that mismatch visible instead of claiming the import works.
