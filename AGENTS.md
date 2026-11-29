@@ -19,6 +19,7 @@
 
 ## Writing and docs
 
+- Before any docs, README, API/reference or user-visible example-copy work, read [DOCUMENTATION.md](DOCUMENTATION.md). It is the canonical practical recipe for documentation structure, voice, examples, shared reference presentation and verification.
 - Use `write-as-wheatwhole` as the default voice guide for prose, including explanations, READMEs, docs and release notes. Use `technical-docs-writing` for documentation structure and completeness, not to override the personal voice. Follow an explicitly requested task-specific voice when one is supplied.
 - Ground claims in the current implementation and public exports. Report implementation/documentation mismatches rather than silently changing the library during a writing task.
 - Use a configured code graph for targeted navigation when available, then verify the relevant source. A local graph installation isn't required for every contributor.

@@ -1,15 +1,30 @@
 ---
 title: ChatMessage
 description: A displayed message with an avatar, Markdown and app-owned actions.
-order: 27
+order: 33
 section: content
 ---
 
 <script lang="ts">
+	import CompositionTree from '../../presentation/composition-tree.svelte';
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { ChatMessage } from '$lib';
 	let saved = $state(false);
 
+import { Checklist } from '$lib';
+let messageTasks = $state<string[]>([]);
+	const reference0 = [
+		{"name": "author", "type": "string", "default": "—", "description": "the visible speaker name.", "required": true, "bindable": false},
+		{"name": "avatarSrc", "type": "string", "default": "undefined", "description": "decorative avatar; without one the author’s first character is shown.", "required": false, "bindable": false},
+		{"name": "timestamp", "type": "string", "default": "undefined", "description": "the visible time label.", "required": false, "bindable": false},
+		{"name": "datetime", "type": "string", "default": "undefined", "description": "machine-readable time; enables a native time element.", "required": false, "bindable": false},
+		{"name": "text", "type": "string", "default": "''", "description": "Markdown message body when children is absent.", "required": false, "bindable": false},
+		{"name": "children", "type": "Snippet", "default": "undefined", "description": "rich body content, replacing text.", "required": false, "bindable": false},
+		{"name": "actions", "type": "Snippet", "default": "undefined", "description": "controls beneath the message body.", "required": false, "bindable": false},
+		{"name": "class", "type": "HTMLAttributes<HTMLElement>['class']", "default": "''", "description": "extra classes on the message article.", "required": false, "bindable": false},
+		{"name": "style", "type": "HTMLAttributes<HTMLElement>['style']", "default": "undefined", "description": "inline styles on the message article.", "required": false, "bindable": false},
+	];
 </script>
 
 # ChatMessage
@@ -24,6 +39,8 @@ ChatMessage displays one conversation entry: author, avatar, optional timestamp 
 		</button>
 	{/snippet}
 </ChatMessage>
+
+## usage
 
 ```svelte
 <script>
@@ -41,12 +58,42 @@ ChatMessage displays one conversation entry: author, avatar, optional timestamp 
 </ChatMessage>
 ```
 
+## composition
+
+
+<CompositionTree pieces={[{"name": "ChatMessage", "children": [{"name": "children (replaces text)", "optional": true}, {"name": "actions()", "optional": true}]}]} />
+
+
 ## message content
 
-`author` is required. `text` defaults to empty and renders through [Markdown](/docs/components/markdown/). a `children` snippet replaces that text body when you need custom markup. `actions` is a separate optional snippet below the body.
 
-`avatarSrc` supplies an image; without it, the avatar uses the first character of the author. the avatar is decorative because the adjacent author already identifies the speaker.
+don't put a live-region role on every message by habit. decide how incoming messages should be announced at the conversation level.
 
-`timestamp` is the visible time label. supply `datetime` too for a native time element with a machine-readable value; without it the label is a span. the component doesn't format dates for you.
 
-HTML attributes are forwarded to the article, including `class` and `style`. don't put a live-region role on every message by habit. decide how incoming messages should be announced at the conversation level.
+## put a task inside a message
+
+
+<ChatMessage author="Mina" text="this fallback text is replaced by children">
+	<p>before we share the garden collection:</p>
+	<Checklist legend="collection review" items={[{id:'links',label:'open the saved links'},{id:'intro',label:'add an introduction'}]} bind:value={messageTasks} summary />
+</ChatMessage>
+<p role="status">{messageTasks.length} review tasks done</p>
+
+```svelte
+<script lang="ts">
+import { ChatMessage, Checklist } from '@ciabi/loafkit-ui';
+let messageTasks = $state<string[]>([]);
+</script>
+
+<ChatMessage author="Mina" text="this fallback text is replaced by children">
+	<p>before we share the garden collection:</p>
+	<Checklist legend="collection review" items={[{id:'links',label:'open the saved links'},{id:'intro',label:'add an introduction'}]} bind:value={messageTasks} summary />
+</ChatMessage>
+<p role="status">{messageTasks.length} review tasks done</p>
+```
+
+
+## API reference
+
+
+<ApiReference id="chat-message-props" title="ChatMessage" entries={reference0} />

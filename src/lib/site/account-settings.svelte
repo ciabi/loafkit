@@ -22,11 +22,11 @@
 >
 	<div>
 		<h2>a room of your own</h2>
-		<p>make a few everyday things feel right.</p>
+		<p>make your reading space feel like yours.</p>
 	</div>
 	<Field
 		><FieldLabel htmlFor="account-display-name">display name</FieldLabel><Input
-			placeholder=""
+			placeholder="wheatwhole"
 			id="account-display-name"
 			bind:value={name}
 			required
@@ -49,7 +49,7 @@
 				></Field
 			>
 			<Toggle
-				label="Weekly reading digest"
+				label="weekly reading digest"
 				checked={digest}
 				onclick={() => {
 					digest = !digest;
@@ -64,13 +64,13 @@
 		aria-label="reading preference preview"
 	>
 		<strong>{name.trim() || 'Your'}'s reading list</strong>
-		<p>a place to begin <span>8 min</span></p>
+		<p>a place to start <span>8 min</span></p>
 		<p>the garden after rain <span>12 min</span></p>
 		<small>{digest ? 'Weekly digest on' : 'Weekly digest off'} · {density} layout</small>
 	</div>
 	<div class="account-settings__actions">
 		<button class="loaf-primary" type="submit">save preferences</button><span role="status"
-			>{saved ? `Saved for ${name.trim() || 'you'}` : 'Unsaved preferences'}</span
+			>{saved ? `saved for ${name.trim() || 'you'}` : 'preferences not saved yet'}</span
 		>
 	</div>
 </form>

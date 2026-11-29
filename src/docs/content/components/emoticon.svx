@@ -1,16 +1,30 @@
 ---
 title: Emoticon
 description: Render registered artwork, a direct image or a Svelte visual with explicit accessible text.
-order: 42
+order: 51
 section: customization
-canonical: foundations/app-artwork
 ---
 
 <script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { Emoticon } from '$lib';
-	const src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"%3E%3Ccircle cx="16" cy="16" r="14" fill="%23b5ca8a"/%3E%3Cpath d="m9 16 5 5 9-10" fill="none" stroke="%231d2810" stroke-width="3"/%3E%3C/svg%3E';
+	import directArtwork from '$lib/assets/emotions/happy.png';
+	const src = directArtwork;
 
+import ArtworkImage from '/src/docs/examples/artwork-image.svelte';
+let hasBookmark = $state(false);
+	const reference0 = [
+		{"name": "emotion", "type": "Emotion", "default": "undefined", "description": "registered artwork name.", "required": false, "bindable": false},
+		{"name": "src", "type": "string", "default": "undefined", "description": "direct image source, taking precedence over registered artwork.", "required": false, "bindable": false},
+		{"name": "Component", "type": "Component", "default": "undefined", "description": "direct Svelte visual, taking precedence over image sources.", "required": false, "bindable": false},
+		{"name": "size", "type": "'small' | 'medium' | 'large'", "default": "'medium'", "description": "the artwork size.", "required": false, "bindable": false},
+		{"name": "alt", "type": "string", "default": "undefined", "description": "accessible description; overrides registered alternative text.", "required": false, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+	];
+	import sizeArtwork from '$lib/assets/emotions/strawhat.png';
+	const sizeImage = sizeArtwork;
 </script>
 
 # Emoticon
@@ -19,10 +33,13 @@ Emoticon renders a registered emotion, a direct image or a Svelte component. use
 
 <Emoticon {src} alt="Collection saved" size="medium" />
 
+## usage
+
 ```svelte
 <script>
 	import { Emoticon } from '@ciabi/loafkit-ui';
-	const src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"%3E%3Ccircle cx="16" cy="16" r="14" fill="%23b5ca8a"/%3E%3Cpath d="m9 16 5 5 9-10" fill="none" stroke="%231d2810" stroke-width="3"/%3E%3C/svg%3E';
+	import directArtwork from '$lib/assets/emotions/happy.png';
+	const src = directArtwork;
 </script>
 
 <Emoticon {src} alt="Collection saved" size="medium" />
@@ -32,6 +49,61 @@ Emoticon renders a registered emotion, a direct image or a Svelte component. use
 
 provide `emotion`, `src` or `Component`. direct Component has visual priority, followed by src, then a registered definition. `alt` overrides a registered description. when a direct visual has no alt, it is treated as decorative. an unknown registered name with no direct visual renders nothing.
 
-`size` accepts `small`, `medium` and `large`, defaulting to medium. `class` and `style` apply to the rendered image or component wrapper. a component visual is wrapped with an image role only when there is an accessible label.
 
 for named artwork, register an `EmotionDefinition` once and use its exact name. the [app artwork guide](/docs/foundations/app-artwork/) covers registration, lookup, removal and how artwork reaches dialogs. no fixed set of documentation-site emotion images is bundled for consumers.
+
+
+## use a Svelte visual for app state
+
+create ArtworkImage.svelte from an imported image, then pass it as the component visual.
+
+```svelte
+<!-- ArtworkImage.svelte -->
+<script>
+	import artwork from '$lib/assets/emotions/confused.png';
+	let { style = '', class: className = '' } = $props();
+</script>
+
+<img src={artwork} alt="" {style} class={className} />
+
+```
+
+<button type="button" aria-pressed={hasBookmark} onclick={() => hasBookmark = !hasBookmark}>{hasBookmark ? 'remove bookmark' : 'add bookmark'}</button>
+{#if hasBookmark}<p><Emoticon Component={ArtworkImage} alt="" size="small" /> bookmarked for later</p>{/if}
+
+```svelte
+<script lang="ts">
+import { Emoticon } from '@ciabi/loafkit-ui';
+import ArtworkImage from './ArtworkImage.svelte';
+let hasBookmark = $state(false);
+</script>
+
+<button type="button" aria-pressed={hasBookmark} onclick={() => hasBookmark = !hasBookmark}>{hasBookmark ? 'remove bookmark' : 'add bookmark'}</button>
+{#if hasBookmark}<p><Emoticon Component={ArtworkImage} alt="" size="small" /> bookmarked for later</p>{/if}
+```
+
+
+## artwork sizes
+
+{#each ['small', 'medium', 'large'] as size}
+	<p><Emoticon src={sizeImage} alt="" size={size as 'small' | 'medium' | 'large'} /> {size} artwork</p>
+{/each}
+
+```svelte
+<script lang="ts">
+	import { Emoticon } from '@ciabi/loafkit-ui';
+	import sizeArtwork from '$lib/assets/emotions/strawhat.png';
+	const sizeImage = sizeArtwork;
+</script>
+
+{#each ['small', 'medium', 'large'] as size}
+	<p><Emoticon src={sizeImage} alt="" size={size as 'small' | 'medium' | 'large'} /> {size} artwork</p>
+{/each}
+```
+
+supply emotion, src or Component; at least one visual source is required by the public union type.
+
+## API reference
+
+
+<ApiReference id="emoticon-props" title="Emoticon" entries={reference0} />

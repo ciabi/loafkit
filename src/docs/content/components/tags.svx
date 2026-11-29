@@ -1,19 +1,33 @@
 ---
 title: Tags
 description: render noninteractive category labels and choose readable per-tag colors.
-order: 24
+order: 27
 section: content
 ---
 
 <script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { Tags } from '$lib';
 	const tags = [
 		{ name: 'Gardening' },
 		{ name: 'Weekend', color: '#F4D89B', textColor: '#30240B' },
-		{ name: 'Saved for later' }
+		{ name: 'saved for later' }
 	];
 
+	const reference0 = [
+		{"name": "tags", "type": "Tag[]", "default": "—", "description": "category labels and supported color overrides.", "required": true, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+	];
+	const reference1 = [
+		{"name": "name", "type": "string", "default": "—", "description": "visible category text.", "required": true, "bindable": false},
+		{"name": "color", "type": "string", "default": "undefined", "description": "CSS background color.", "required": false, "bindable": false},
+		{"name": "textColor", "type": "string", "default": "undefined", "description": "explicit CSS text color.", "required": false, "bindable": false},
+		{"name": "description", "type": "string", "default": "undefined", "description": "part of the public data type; not rendered by Tags.", "required": false, "bindable": false},
+		{"name": "href", "type": "string", "default": "undefined", "description": "part of the public data type; does not make Tags a link.", "required": false, "bindable": false},
+		{"name": "iconSrc", "type": "string", "default": "undefined", "description": "part of the public data type; not rendered by Tags.", "required": false, "bindable": false},
+	];
 </script>
 
 # Tags
@@ -22,23 +36,28 @@ Tags displays short category labels that wrap onto another line when needed. use
 
 <Tags {tags} />
 
+## usage
+
 ```svelte
 <script>
 	import { Tags } from '@ciabi/loafkit-ui';
 	const tags = [
 		{ name: 'Gardening' },
 		{ name: 'Weekend', color: '#F4D89B', textColor: '#30240B' },
-		{ name: 'Saved for later' }
+		{ name: 'saved for later' }
 	];
 </script>
 
 <Tags {tags} />
 ```
 
-`tags` is a required `Tag[]`. the renderer uses `name`, optional `color` and optional `textColor`. `class` and `style` apply to the surrounding tag container.
 
 ## colors and links
 
-the default background is `--loaf-surface`. where relative colors are supported, the text uses a black-or-white lightness heuristic. older browsers fall back to the flavor text color. set `textColor` explicitly when you need a particular foreground, and check the actual pair in light and dark flavors.
-
 the public `Tag` type also contains `description`, `href` and `iconSrc`, but Tags doesn't render those fields. an `href` in the data won't turn the label into a link. use ordinary anchors when categories should navigate, or [Checklist](/docs/components/checklist/) when people need to select several categories.
+
+## API reference
+
+
+<ApiReference id="tags-props" title="Tags" entries={reference0} />
+<ApiReference id="tag" title="Tag" entries={reference1} />

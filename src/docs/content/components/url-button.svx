@@ -1,15 +1,25 @@
 ---
 title: URLButton
 description: Present an external destination with a name, shortened address and optional image.
-order: 27
+order: 35
 section: content
 ---
 
 <script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { URLButton } from '$lib';
-	const imageSrc = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"%3E%3Crect width="32" height="32" rx="8" fill="%234273fa"/%3E%3C/svg%3E';
+	import imageSrc from '$lib/assets/flavorartwork/skypiea.gif';
 
+
+	const reference0 = [
+		{"name": "href", "type": "string", "default": "—", "description": "actual destination opened in a new tab.", "required": true, "bindable": false},
+		{"name": "displayUrl", "type": "string", "default": "—", "description": "short address shown beneath the label.", "required": true, "bindable": false},
+		{"name": "label", "type": "string", "default": "—", "description": "visible destination name and anchor accessible name.", "required": true, "bindable": false},
+		{"name": "imageSrc", "type": "string", "default": "undefined", "description": "explicit preview image, avoiding metadata discovery.", "required": false, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+	];
 </script>
 
 # URLButton
@@ -19,22 +29,39 @@ URLButton presents a destination with a readable name and a shorter address. it 
 <URLButton href="https://github.com/ciabi/loafkit" displayUrl="github.com/ciabi/loafkit"
 	label="Loafkit source on GitHub" {imageSrc} />
 
+## usage
+
 ```svelte
 <script>
 	import { URLButton } from '@ciabi/loafkit-ui';
-	const imageSrc = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"%3E%3Crect width="32" height="32" rx="8" fill="%234273fa"/%3E%3C/svg%3E';
+	import imageSrc from '$lib/assets/flavorartwork/skypiea.gif';
 </script>
 
 <URLButton href="https://github.com/ciabi/loafkit" displayUrl="github.com/ciabi/loafkit"
 	label="Loafkit source on GitHub" {imageSrc} />
 ```
 
-`href`, `displayUrl` and `label` are required. `imageSrc` supplies an explicit image. `class` and `style` apply to the anchor. the label is also the anchor's accessible name, so make it describe the destination.
 
 ## image discovery
 
 without `imageSrc`, URLButton attempts a browser fetch of the destination to find social metadata or icons, then tries a favicon fallback. cross-origin restrictions can prevent that metadata read. discovery is best-effort and doesn't guarantee a thumbnail.
 
-provide `imageSrc` when the image is known, especially when you want to avoid the destination metadata request. the image itself still loads from its URL. for a simple destination with no preview behavior, an ordinary styled anchor is enough.
 
-don't pass an address you haven't validated merely because the visible `displayUrl` looks familiar. the actual navigation uses `href`.
+## let the destination supply its image
+
+
+<URLButton href="https://github.com/ciabi/loafkit" displayUrl="github.com/ciabi/loafkit" label="Loafkit repository preview" />
+
+```svelte
+<script lang="ts">
+import { URLButton } from '@ciabi/loafkit-ui';
+</script>
+
+<URLButton href="https://github.com/ciabi/loafkit" displayUrl="github.com/ciabi/loafkit" label="Loafkit repository preview" />
+```
+
+
+## API reference
+
+
+<ApiReference id="url-button-props" title="URLButton" entries={reference0} />

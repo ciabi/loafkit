@@ -1,4 +1,7 @@
 <script lang="ts">
+	import DocsSearch from '../../docs/presentation/docs-search.svelte';
+	import ApiReference from '../../docs/presentation/api-reference.svelte';
+	import CompositionTree from '../../docs/presentation/composition-tree.svelte';
 	import { onMount } from 'svelte';
 	import ChevronLeft from '$components/icons/arrow-left.svelte';
 	import FormField from '$components/misc/FormField.svelte';
@@ -32,6 +35,7 @@
 		history.replaceState(history.state, '', `#${id}`);
 	}
 	const galleryHeadings = [
+		{ id: 'docs-reference-gallery', text: 'Docs reference and composition' },
 		{
 			id: 'buttons',
 			text: 'Buttons and links'
@@ -116,7 +120,7 @@
 		},
 		{
 			id: 'dialog-views',
-			text: 'SmallDialogView and PickerDialogView',
+			text: 'Dialog Views',
 			depth: 3
 		},
 		{
@@ -511,10 +515,10 @@
 						<button class="loaf-warning" style="--loaf-text-on-warning: var(--loaf-text)">warning · text override</button>
 						<button class="loaf-danger">danger</button>
 						<div class="contrast-demo">
-							<button class="loaf-primary">blue accent · hover to green</button>
+							<button class="loaf-primary">blue accent · hover turns green</button>
 							<button class="loaf-success" style="--loaf-success: #166534">green status</button>
 						</div>
-						<p class="loaf-subtext">automatic text switches at oklch lightness 0.7. this is a readability heuristic, not a wcag contrast guarantee; check your palette.</p>
+						<p class="loaf-subtext">text switches at oklch lightness 0.7. it helps with readability, but it can't guarantee wcag contrast. check your palette.</p>
 						<button class="loaf-primary" style="--loaf-accent: #000">local black accent · automatic text</button>
 						<button class="loaf-primary" style="--loaf-accent: #fff">local white accent · automatic text</button>
 						<button class="loaf-primary" style="--loaf-accent: #fff; --loaf-text-on-accent: rebeccapurple">white accent · explicit override</button>
@@ -532,12 +536,12 @@
 						<URLButton
 							href="https://github.com/ciabi/loafkit"
 							displayUrl="github.com/ciabi/loafkit"
-							label="Loafkit source · automatic image"
+							label="loafkit source · automatic image"
 						/>
 						<URLButton
 							href="https://github.com/ciabi/loafkit"
 							displayUrl="github.com/ciabi/loafkit"
-							label="Loafkit UI"
+							label="loafkit ui"
 							imageSrc="/favicon/favicon-96x96.png"
 						/>
 						<Contact Icon={LinkIcon} href="https://github.com/ciabi/loafkit" />
@@ -550,7 +554,7 @@
 
 				<section class="gallery-section" id="contrast-recovery">
 					<div class="section-heading loaf-paragraph-text">
-						<h2>local contrast</h2>
+						<h2>contrast in this palette</h2>
 						<p>selected controls use white on blue and black on yellow. explicit text colors still win.</p>
 					</div>
 					<div class="component-row">
@@ -712,6 +716,32 @@
 							]}
 							bind:selected={selectedOption}
 						/>
+						<div class="gallery-settings-layout">
+							<Selector
+								label="reply style"
+								fullWidth
+								options={[
+									{ value: 'concise', label: 'concise' },
+									{ value: 'detailed', label: 'detailed' },
+									{ value: 'step-by-step', label: 'step by step' },
+									{ value: 'with-examples', label: 'with examples' },
+									{ value: 'technical', label: 'technical' },
+									{ value: 'plain-language', label: 'plain language' },
+									{ value: 'creative', label: 'creative' },
+									{ value: 'formal', label: 'formal' },
+									{ value: 'conversational', label: 'conversational' },
+									{ value: 'concise-summary', label: 'concise summary' },
+									{ value: 'deep-dive', label: 'deep dive' }
+								]}
+								bind:selected={selectedOption}
+							/>
+							<Toggle
+								label="include a code example"
+								checked={toggleEnabled}
+								fullWidth
+								onclick={() => (toggleEnabled = !toggleEnabled)}
+							/>
+						</div>
 						<div class="selector-clipping-demo">
 							<p>scroll inside the box and open either menu near its clipping edge.</p>
 							<div class="selector-clipping-demo__scroller">
@@ -794,7 +824,7 @@
 					<h3 id="slider">slider · bulky ticks, default ticks and continuous</h3>
 					<p id="gallery-slider-help">
 						check both ends at 0% and 100%, including thumb hover and press, without horizontal
-						scrolling. on touch, tap an empty track spot and confirm the value updates before dragging.
+						scrolling. ticked sliders choose the nearest destination as you press or move; the continuous slider follows the range directly.
 					</p>
 
 					<label for="gallery-slider">Volume: {Math.round(sliderValue)}%</label>
@@ -872,7 +902,7 @@
 					</Field>
 					<p role="status">current accent: <code>{galleryColor}</code></p>
 					<p>
-						<a href="/try-it-out/?example=tasks">try a saved palette on the task board</a>: edit a
+						<a href="/try-it-out/?example=tasks">try a saved palette on the event form</a>: edit a
 						color, switch workflows, then reload to check your draft.
 					</p>
 					<ColorPicker
@@ -1078,7 +1108,7 @@
 				</section>
 
 				<section class="gallery-section" id="pricing">
-					<h2>pricingcards</h2>
+					<h2>PricingCards</h2>
 					<div class="section-heading loaf-paragraph-text">
 						<h3>pricing cards</h3>
 						<p>checkmarked plan features, optional content, and consumer supplied actions.</p>
@@ -1163,7 +1193,7 @@
 						<p>open a dialog or try the popover.</p>
 					</div>
 					<h3 id="dialog-views">
-						smalldialogview and pickerdialogview · automatic, composed and custom artwork
+						Dialog Views
 					</h3>
 					<div class="component-row">
 						<button onclick={openSmallDialog}>open small dialog</button>
@@ -1172,7 +1202,7 @@
 							<button onclick={openThemedDialog}>open in local flavor</button>
 						</div>
 						<button onclick={openCustomAssetsDialog}>custom dialog images</button>
-						<button onclick={() => (composedDialogVisible = true)}>custom dialog content</button>
+						<button onclick={() => (composedDialogVisible = true)}>custom dialog · mobile alignment</button>
 						<button onclick={() => (customPickerVisible = true)}>custom picker items</button>
 						
 						<button
@@ -1293,13 +1323,13 @@
 
 					<Profile name="Loaf" src="/favicon/favicon-96x96.png" />
 
-					<h3 id="displayed-chat-message">chatmessage · content, avatars and app-owned actions</h3>
+					<h3 id="displayed-chat-message">ChatMessage · content, avatars and app-owned actions</h3>
 					<ChatMessage author="Sin" text="Is the **invite link** ready?" />
 					<ChatMessage author="wheat" avatarSrc="/favicon/favicon-96x96.png"
 						timestamp="10:44" datetime="2026-11-06T10:44:00-05:00"
-						class="gallery-chat-message" style="max-width: 100%;" aria-label="invite reply">
-						<p>yes. the community link is ready to share.</p>
-						{#snippet actions()}<a href="https://ciabi.dev/egghead">open invite</a>{/snippet}
+						class="gallery-chat-message" style="max-width: 100%;" aria-label="invite reply" text="yeah">
+					
+						{#snippet actions()}<Link href="https://ciabi.dev/egghead">open invite</Link>{/snippet}
 					</ChatMessage>
 					<TeamChat />
 					<h3 id="markdown">markdown · formatted text, links and lists</h3>
@@ -1509,8 +1539,37 @@
 						bind:selected={regressionExample}
 					/>
 					<div class="gallery-composition">
+						{#if regressionExample === 'tasks'}
+							<p class="loaf-subtext">private invites, inline errors and a live event preview.</p>
+						{:else if regressionExample === 'downloader'}
+							<p class="loaf-subtext">choose a video quality in settings, then return to save and try the example url.</p>
+						{/if}
 						{#key regressionExample}<ExampleView example={regressionExample} />{/key}
 					</div>
+				</section>
+
+				<section class="gallery-section" id="docs-reference-gallery" aria-labelledby="docs-reference-heading">
+					<h2 id="docs-reference-heading">docs reference and composition</h2>
+					<h3 id="docs-search-gallery">docs search</h3>
+					<DocsSearch shortcut={false} entries={[
+						{ title: 'Field', section: 'forms-and-choices', heading: '', href: '/docs/components/field/', text: 'A field groups a label and input, then connects help and errors with aria-describedby.' },
+						{ title: 'Field', section: 'forms-and-choices', heading: 'hint and error together', href: '/docs/components/field/#hint-and-error-together', text: 'connect a persistent hint and validation error with aria-describedby.' },
+						{ title: 'Flavors', section: 'customization', heading: '', href: '/docs/foundations/flavors/', text: 'register a custom flavor with semantic color tokens such as --loaf-accent.' }
+					]} />
+					<CompositionTree pieces={[{name:'Field',children:[{name:'FieldLabel'},{name:'Input'},{name:'FieldDescription',optional:true}]}]} />
+					<ApiReference id="gallery-reference" title="reference layout sample" entries={[
+						{name:'itemContent',default:'undefined',type:'Snippet<[DialogPickerItem, number]>',description:'custom content inside the choice button.'},
+						{name:'open',default:'true',type:'boolean',bindable:true,description:'whether the example dialog is open.'},
+						{name:'id',default:'—',type:'string',required:true,description:'unique example ID.'},
+						{name:'disabled',default:'false',type:'boolean',description:'makes the example control unavailable.'},
+						{name:'value',default:'0',type:'number',description:'initial numeric value.'},
+						{name:'label',default:"''",type:'string',description:'visible example label.'},
+						{name:'Icon',default:'null',type:'Component | null',description:'optional visual component.'},
+						{name:'items',default:'[]',type:'string[]',description:'example choices.'},
+						{name:'options',default:'{}',type:'Record<string, string>',description:'named example options.'},
+						{name:'literal',default:"'undefined'",type:'string',description:'literal text value.'},
+						{name:'onclick',default:'undefined',type:'(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) => void',description:'handles example activation.'}
+					]} />
 				</section>
 			</div>
 			<aside class="gallery-toc">{@render contents()}</aside>
@@ -1520,11 +1579,21 @@
 
 
 
+
+
 <style>
 	.custom-dialog {
 		display: flex;
 		flex-direction: column;
 		gap: 5px;
+	}
+	.gallery-settings-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.75rem;
+		width: min(100%, 18rem);
+		padding: 0.75rem;
+		border: 1px solid var(--loaf-border-color);
 	}
 	:global(#loaf:has(#component-gallery)) {
 		scroll-padding-block: 1rem;

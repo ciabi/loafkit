@@ -1,58 +1,117 @@
 ---
 title: Card
 description: Build a saved-project surface with the existing title, description, padding, and interaction APIs.
-order: 22
+order: 25
 section: content
 ---
 
 <script lang="ts">
+	import CompositionTree from '../../presentation/composition-tree.svelte';
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { Card, Input, Field, FieldLabel } from '$lib';
-	let note = $state('Read this before planning the garden.');
+	let note = $state('Check the balcony garden before Saturday.');
 	let saved = $state('');
 
+import { Selector } from '$lib';
+let cardSurface = $state<'flat' | 'bordered' | 'elevated' | 'ghost'>('bordered');
+let chosenCard = $state('none');
+	const reference0 = [
+		{"name": "variant", "type": "'flat' | 'bordered' | 'elevated' | 'ghost'", "default": "'flat'", "description": "the surface emphasis.", "required": false, "bindable": false},
+		{"name": "onclick", "type": "(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) => void", "default": "undefined", "description": "makes the whole card a button; takes precedence over href.", "required": false, "bindable": false},
+		{"name": "children", "type": "Snippet", "default": "undefined", "description": "custom content inside the component.", "required": false, "bindable": false},
+		{"name": "href", "type": "string", "default": "undefined", "description": "makes the whole card a destination link when onclick is absent.", "required": false, "bindable": false},
+		{"name": "displayUrl", "type": "string", "default": "undefined", "description": "short address for the internal URLButton when href and title are supplied.", "required": false, "bindable": false},
+		{"name": "title", "type": "string", "default": "undefined", "description": "the card heading, also used to name an interactive card.", "required": false, "bindable": false},
+		{"name": "description", "type": "string", "default": "undefined", "description": "supporting text below the heading.", "required": false, "bindable": false},
+		{"name": "imageSrc", "type": "string", "default": "undefined", "description": "image for the internal URLButton.", "required": false, "bindable": false},
+		{"name": "bannerSrc", "type": "string", "default": "undefined", "description": "image across the top of the card.", "required": false, "bindable": false},
+		{"name": "subtitle", "type": "string", "default": "undefined", "description": "small secondary text below the heading.", "required": false, "bindable": false},
+		{"name": "padded", "type": "boolean", "default": "true", "description": "adds the built-in content padding.", "required": false, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+	];
 </script>
 
 # Card
 
 Card groups related content on one surface. start with a passive card when the contents include their own controls. the reading list can keep a note and a save action together without making the entire surface a button.
 
-<Card title="The balcony garden" description="A note for your weekend reading.">
+<Card title="The balcony garden" description="A note for the weekend plan.">
 	<Field>
-		<FieldLabel htmlFor="card-note">Your note</FieldLabel>
+		<FieldLabel htmlFor="card-note">Weekend note</FieldLabel>
 		<Input id="card-note" multiline bind:value={note} />
 	</Field>
-	<button type="button" onclick={() => saved = note}>Save note</button>
-	{#if saved}<p role="status">Saved: {saved}</p>{/if}
+	<button type="button" onclick={() => saved = note}>save note</button>
+	{#if saved}<p role="status">saved: {saved}</p>{/if}
 </Card>
+
+## usage
 
 ```svelte
 <script>
 	import { Card, Input, Field, FieldLabel } from '@ciabi/loafkit-ui';
-	let note = $state('Read this before planning the garden.');
+	let note = $state('Check the balcony garden before Saturday.');
 	let saved = $state('');
 </script>
 
-<Card title="The balcony garden" description="A note for your weekend reading.">
+<Card title="The balcony garden" description="A note for the weekend plan.">
 	<Field>
-		<FieldLabel htmlFor="card-note">Your note</FieldLabel>
+		<FieldLabel htmlFor="card-note">Weekend note</FieldLabel>
 		<Input id="card-note" multiline bind:value={note} />
 	</Field>
-	<button type="button" onclick={() => saved = note}>Save note</button>
-	{#if saved}<p role="status">Saved: {saved}</p>{/if}
+	<button type="button" onclick={() => saved = note}>save note</button>
+	{#if saved}<p role="status">saved: {saved}</p>{/if}
 </Card>
 ```
 
-## choose the surface
 
-`variant` accepts `flat` (the default), `bordered`, `elevated` or `ghost`. ghost gives a transparent surface with a dashed outline. change the variant on this same composition when you need different emphasis; the content doesn't need a second copy.
+## composition
 
-`padded` defaults to `true`. turn it off for edge-to-edge content that owns its padding. `class` and `style` apply to the outer surface. `title`, `subtitle` and `description` add the standard text area before the children. `bannerSrc` adds a background banner, so keep meaningful information in text too.
 
-## make the surface interactive
+<CompositionTree pieces={[{"name": "Card", "children": [{"name": "children", "optional": true}]}]} />
 
-`onclick` makes Card a native button; otherwise `href` makes it an anchor. with neither, it renders a div. `onclick` wins when both are supplied. give an interactive card a useful `title`, which also supplies its accessible name.
 
-keep interactive cards' children passive. a button or link inside another button or link creates conflicting targets. for a card with several actions, keep Card passive and put those actions inside it, as the first example does.
+## compare surface emphasis
 
-`href`, `displayUrl` and `title` together also render an internal URLButton, with optional `imageSrc`. that combination currently places a link inside the linked Card. avoid it for consumer markup; use a passive Card with a separate [URLButton](/docs/components/url-button/) instead.
+
+<Selector label="note surface" selected={cardSurface} onValueChange={value => cardSurface = value as typeof cardSurface}
+	options={['flat', 'bordered', 'elevated', 'ghost'].map(value => ({ value, label: value }))} />
+<Card variant={cardSurface} title="Garden notes"><p>check which herbs can stay outside overnight.</p></Card>
+
+```svelte
+<script lang="ts">
+import { Card, Selector } from '@ciabi/loafkit-ui';
+let cardSurface = $state<'flat' | 'bordered' | 'elevated' | 'ghost'>('bordered');
+</script>
+
+<Selector label="note surface" selected={cardSurface} onValueChange={value => cardSurface = value as typeof cardSurface}
+	options={['flat', 'bordered', 'elevated', 'ghost'].map(value => ({ value, label: value }))} />
+<Card variant={cardSurface} title="Garden notes"><p>check which herbs can stay outside overnight.</p></Card>
+```
+
+
+## choose an action or a destination
+
+
+<Card title="Weekend reading" onclick={() => chosenCard = 'weekend reading'}><p>choose this collection</p></Card>
+<p role="status">selected: {chosenCard}</p>
+<Card title="Learn about collections" href="/docs/components/card/"><p>open the Card guide</p></Card>
+
+```svelte
+<script lang="ts">
+import { Card } from '@ciabi/loafkit-ui';
+let chosenCard = $state('none');
+</script>
+
+<Card title="Weekend reading" onclick={() => chosenCard = 'weekend reading'}><p>choose this collection</p></Card>
+<p role="status">selected: {chosenCard}</p>
+<Card title="Learn about collections" href="/docs/components/card/"><p>open the Card guide</p></Card>
+```
+
+`onclick` wins if both it and `href` are supplied. do not nest buttons or links inside these interactive cards. for several actions, use a passive Card like the first example. `href` with `displayUrl` and `title` also creates an internal URLButton, which can nest links; use a passive Card with a separate URLButton instead.
+
+## API reference
+
+
+<ApiReference id="card-props" title="Card" entries={reference0} />

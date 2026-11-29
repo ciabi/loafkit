@@ -1,7 +1,7 @@
 ---
 title: Public prop naming migration
 description: check current semantic prop names, exact casing and state ownership when updating an app.
-order: 46
+order: 55
 section: customization
 ---
 
@@ -18,6 +18,8 @@ use the semantic prop names in the current public components. similar-looking co
 
 ## values and callbacks
 
+<div class="docs-table" tabindex="0" role="region" aria-label="scrollable reference table">
+
 | component | current contract |
 | --- | --- |
 | Input | `bind:value`, `onValueInput(event)`, `onValueBlur(event)` |
@@ -30,6 +32,8 @@ use the semantic prop names in the current public components. similar-looking co
 | Steps | `bind:currentStep` |
 | Popover | `expanded` plus `onDismiss(reason)` |
 | direct dialogs | `bind:open`, optional `bind:close`, `onClose` |
+
+</div>
 
 don't replace every callback with `onchange`. Input's named callbacks receive native events, while Selector and ColorPicker callbacks receive values. Toggle's checked state isn't bindable.
 

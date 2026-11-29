@@ -1,7 +1,7 @@
 <script lang="ts">
 	import AiConversation from './ai-conversation.svelte';
 	import MediaDownloader from './media-downloader.svelte';
-	import TaskBoard from './task-board.svelte';
+	import EventForm from './plan-an-event.svelte';
 	import HabitGrid from './habit-grid.svelte';
 	import RecipeKitchen from './recipe-kitchen.svelte';
 	import StudioShop from './studio-shop.svelte';
@@ -14,7 +14,7 @@
 
 {#if example === 'conversation'}<AiConversation />
 {:else if example === 'downloader'}<MediaDownloader />
-{:else if example === 'tasks'}<TaskBoard />
+{:else if example === 'tasks'}<EventForm />
 {:else if example === 'habits'}<HabitGrid />
 {:else if example === 'recipes'}<RecipeKitchen />
 {:else if example === 'shop'}<StudioShop />

@@ -1,37 +1,53 @@
 ---
 title: Contact
-description: render a compact contact destination with an app-owned icon that supplies its accessible name.
-order: 29
+description: render an icon-only link to a social or contact destination.
+order: 38
 section: content
 ---
 
 <script>
-	import { Codeblock } from '$lib';
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Codeblock, Contact } from '$lib';
+	import GithubContactIcon from '../../examples/contact-mark.svelte';
+	const usage = [
+		'\u003cscript\u003e',
+		"\timport { Contact } from '@ciabi/loafkit-ui';",
+		"\timport GithubContactIcon from './GithubContactIcon.svelte';",
+		'\u003c/script\u003e',
+		'',
+		'\u003cContact Icon={GithubContactIcon} href="https://github.com/ciabi/loafkit" /\u003e'
+	].join('\n');
+	const iconUsage = [
+		'\u003cscript\u003e',
+		"	import GithubIcon from '@iconify-svelte/hugeicons/github';",
+		"	let { style = '' } = $props();",
+		'\u003c/script\u003e',
+		'',
+		'\u003cspan role="img" aria-label="GitHub" {style}\u003e',
+		'	\u003cGithubIcon aria-hidden="true" width="20" height="20" /\u003e',
+		'\u003c/span\u003e'
+	].join('\n');
+	const reference0 = [
+		{"name": "Icon", "type": "Component", "default": "—", "description": "the icon component rendered inside the link.", "required": true, "bindable": false},
+		{"name": "href", "type": "string", "default": "—", "description": "destination opened in a new tab.", "required": true, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+	];
 </script>
 
 # Contact
 
-Contact is an icon-only destination link. it renders your `Icon` component inside an anchor that opens in a new tab. because it doesn't forward an accessible label prop, the supplied visual must provide the link's accessible name.
+Contact links to a social profile with its icon. the icon wrapper supplies the link's accessible name, and the destination opens in a new tab.
 
-create these two files together:
+<Contact Icon={GithubContactIcon} href="https://github.com/ciabi/loafkit" />
 
-```svelte
-<!-- ContactLabel.svelte -->
-<span>Report an issue</span>
-```
+## usage
 
-```svelte
-<!-- IssueContact.svelte -->
-<script>
-	import { Contact } from '@ciabi/loafkit-ui';
-	import ContactLabel from './ContactLabel.svelte';
-</script>
+`GithubContactIcon.svelte` is the small wrapper used by this example. keep the icon decorative; the wrapper names the link.
 
-<Contact Icon={ContactLabel} href="https://github.com/ciabi/loafkit/issues" />
-```
+<Codeblock code={usage} language="svelte" title="GithubContact.svelte" />
+<Codeblock code={iconUsage} language="svelte" title="GithubContactIcon.svelte" />
 
-the example uses a small app-owned Svelte component with visible text, so its name works without depending on how an external icon library handles SVG titles. you can replace that visual with a named icon component in your app.
+## API reference
 
-`Icon` and `href` are the core props. `class` and `style` reach the anchor. there's no children snippet, text label or general HTML attribute forwarding.
-
-if you want ordinary text beside an icon, a normal anchor with `loaf-button` is easier to name and extend. see [native buttons and links](/docs/foundations/buttons/).
+<ApiReference id="contact-props" title="Contact" entries={reference0} />

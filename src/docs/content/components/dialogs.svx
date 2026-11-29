@@ -1,7 +1,7 @@
 ---
 title: Dialogs
 description: open a shared message dialog or compose a real form using the existing dialog views.
-order: 30
+order: 39
 section: overlays
 ---
 
@@ -12,10 +12,10 @@ section: overlays
 	function confirmExport() {
 		createDialog({
 			id: 'export-reading-list', type: 'small', title: 'Export this reading list?',
-			bodyText: 'Your app can prepare a copy of the saved articles.',
+			bodyText: 'make a local copy of the articles in this list.',
 			buttons: [
 				{ label: 'Cancel' },
-				{ label: 'Prepare export', main: true, action: () => exported = true }
+				{ label: 'prepare export', main: true, action: () => exported = true }
 			]
 		});
 	}
@@ -26,8 +26,8 @@ section: overlays
 
 use `createDialog` for an app-wide message or picker opened from a browser action. it mounts the view itself, so you don't need DialogHolder in your layout.
 
-<button type="button" onclick={confirmExport}>Export reading list</button>
-{#if exported}<p role="status">Export requested. Connect this action to your download logic.</p>{/if}
+<button type="button" onclick={confirmExport}>export reading list</button>
+{#if exported}<p role="status">export requested in this demo. no file was downloaded.</p>{/if}
 
 ```svelte
 <script>
@@ -36,17 +36,17 @@ use `createDialog` for an app-wide message or picker opened from a browser actio
 	function confirmExport() {
 		createDialog({
 			id: 'export-reading-list', type: 'small', title: 'Export this reading list?',
-			bodyText: 'Your app can prepare a copy of the saved articles.',
+			bodyText: 'make a local copy of the articles in this list.',
 			buttons: [
 				{ label: 'Cancel' },
-				{ label: 'Prepare export', main: true, action: () => exported = true }
+				{ label: 'prepare export', main: true, action: () => exported = true }
 			]
 		});
 	}
 </script>
 
-<button type="button" onclick={confirmExport}>Export reading list</button>
-{#if exported}<p role="status">Export requested. Connect this action to your download logic.</p>{/if}
+<button type="button" onclick={confirmExport}>export reading list</button>
+{#if exported}<p role="status">export requested in this demo. no file was downloaded.</p>{/if}
 ```
 
 ## choose who owns the dialog

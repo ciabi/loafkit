@@ -1,67 +1,27 @@
 ---
 title: Choose a component
-description: Find every public component and choose the right piece for your current app task.
+description: try the public components and find the right piece for your screen.
 order: 4
 section: getting-started
 ---
 
 <script>
-	import { Codeblock } from '$lib';
+	import ComponentChooser from '../../examples/component-chooser.svelte';
 </script>
 
 # choose a component
 
-start with the job your screen needs to do. ordinary HTML already handles actions, links and basic form semantics; add a Loafkit component when its structure or behavior helps.
+try a small piece of the screen you're building, then open its guide for a complete example and API reference. these previews use local demo state. they don't save your data or change the site's flavor.
 
-## app structure and navigation
+<ComponentChooser />
 
-| task | public pieces |
-| --- | --- |
-| full viewport shell | [Basket](/docs/components/basket/) and [Loaf](/docs/components/loaf/) |
-| centered page with main landmark | [PageContainer](/docs/components/page-container/) |
-| app destinations | [Navbar, NavTab, NavbarLogo](/docs/components/navbar/) |
-| nested section links | [SubNav](/docs/components/sub-nav/) |
-| article headings and reading position | [OnThisPage](/docs/components/on-this-page/) |
+## helpers and compatibility
 
-## forms and choices
+[createDialog](/docs/components/dialogs/) opens a managed dialog from a browser action; it isn't a visual component. [DialogHolder](/docs/components/dialog-holder/) is still exported for compatibility but renders nothing, so there's no preview to show. you can remove it from new layouts.
 
-| task | public pieces |
-| --- | --- |
-| text or textarea | [Input](/docs/components/input/) |
-| label, hint and error composition | [Field, FieldLabel, FieldDescription](/docs/components/field/) |
-| existing convenience field wrapper | [FormField](/docs/components/form-field/) |
-| one value in a dropdown | [Selector](/docs/components/selector/) |
-| boolean setting | [Toggle](/docs/components/toggle/) |
-| visible choice buttons | [Switcher](/docs/components/switcher/) plus your button state |
-| independent choices | [Checklist](/docs/components/checklist/) |
-| color editing | [ColorPicker](/docs/components/color-picker/) |
-| illustrated horizontal choices | [Carousel](/docs/components/carousel/) |
-| plan comparison | [PricingCards](/docs/components/pricing-cards/) |
-| ordinary actions and destinations | [native buttons and links](/docs/foundations/buttons/) |
+[Slider](/docs/components/slider/) supplies the library range control, tick destinations and numeric editor. native [buttons and links](/docs/foundations/buttons/) already receive Loafkit styling and don't need a component import.
 
-Slider exists internally but isn't a public package export. use the [native range example](/docs/components/slider/) for a consumer app.
-
-## content
-
-| task | public pieces |
-| --- | --- |
-| related content surface | [Card](/docs/components/card/) |
-| a contextual message | [Callout](/docs/components/callout/) |
-| category labels | [Tags](/docs/components/tags/) |
-| runtime Markdown | [Markdown](/docs/components/markdown/) |
-| displayed conversation entry | [ChatMessage](/docs/components/chat-message/) |
-| literal code or alternatives | [Codeblock](/docs/components/codeblock/), [Codegroup](/docs/components/codegroup/) |
-| a sequence | [Steps](/docs/components/steps/) |
-| external destination preview | [URLButton](/docs/components/url-button/) |
-| GitHub repository link and supplied count | [GitHubStars](/docs/components/github-stars/) |
-| page-level profile | [Profile](/docs/components/profile/) |
-| compact contact destination | [Contact](/docs/components/contact/) |
-
-## overlays and customization
-
-use [createDialog](/docs/components/dialogs/) for one app-wide message or picker. direct [SmallDialogView](/docs/components/small-dialog-view/) and [PickerDialogView](/docs/components/picker-dialog-view/) keep ownership in your component. [DialogContainer](/docs/components/dialog-container/) supplies the lower-level modal wrapper; [Popover](/docs/components/popover/) supplies a nonmodal controlled surface. DialogHolder is a deprecated no-op.
-
-[FlavorPicker](/docs/components/flavor-picker/) selects palettes. [Emoticon](/docs/components/emoticon/) renders app-owned visuals. [flavor helpers](/docs/foundations/flavors/) and [artwork registries](/docs/foundations/app-artwork/) are public too, while site examples and private supporting components aren't automatically package APIs.
+the gallery covers every current visual component exported by the package root. app-shell previews use separate documents; the other previews stay in the page. [flavor helpers](/docs/foundations/flavors/) and [artwork registries](/docs/foundations/app-artwork/) have their own setup guides.
 
 ## public types
 

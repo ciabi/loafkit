@@ -1,15 +1,32 @@
 ---
 title: ColorPicker
 description: Choose an sRGB color with a visual picker or edit its HEX, HSB, HSL, RGB, CMYK or LAB channels.
-order: 17
+order: 18
 section: forms-and-choices
 ---
 
 <script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { ColorPicker, Field, FieldLabel } from '$lib';
 	let accent = $state('#4273FA');
 
+let formAccent = $state('#566B3A');
+let committedAccent = $state('#566B3A');
+let submittedAccent = $state('');
+	const reference0 = [
+		{"name": "value", "type": "string", "default": "'#4273FA'", "description": "committed normalized six-digit sRGB HEX color.", "required": false, "bindable": true},
+		{"name": "name", "type": "string", "default": "undefined", "description": "name for the hidden committed-color form value.", "required": false, "bindable": false},
+		{"name": "id", "type": "string", "default": "undefined", "description": "the trigger ID for an explicit label relationship.", "required": false, "bindable": false},
+		{"name": "aria-label", "type": "string", "default": "undefined", "description": "an explicit accessible name.", "required": false, "bindable": false},
+		{"name": "aria-describedby", "type": "string", "default": "undefined", "description": "IDs of supporting descriptions.", "required": false, "bindable": false},
+		{"name": "disabled", "type": "boolean", "default": "false", "description": "makes the control unavailable.", "required": false, "bindable": false},
+		{"name": "required", "type": "boolean", "default": "false", "description": "uses native required-value validation.", "required": false, "bindable": false},
+		{"name": "invalid", "type": "boolean", "default": "false", "description": "marks the visual invalid state; your app supplies validation.", "required": false, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+		{"name": "onValueChange", "type": "(value: string) => void", "default": "undefined", "description": "called with a committed normalized HEX color.", "required": false, "bindable": false},
+	];
 </script>
 
 # ColorPicker
@@ -21,6 +38,8 @@ ColorPicker edits an sRGB color and exposes a HEX string to your app. the popup 
 	<ColorPicker id="collection-color" bind:value={accent} aria-label="Collection color" />
 </Field>
 <p>Saved color: {accent}</p>
+
+## usage
 
 ```svelte
 <script>
@@ -37,14 +56,53 @@ ColorPicker edits an sRGB color and exposes a HEX string to your app. the popup 
 
 ## value and form behavior
 
-`value` is bindable and defaults to `#4273FA`. committed edits use `onValueChange(value)` and a normalized HEX value. the picker doesn't expose alpha as part of this API.
+committed edits update `value` and call `onValueChange(value)` with a normalized six-digit HEX string. alpha isn't part of this API.
 
-`id` identifies the trigger. `aria-label` names it and `aria-describedby` connects help. `name` supplies the hidden form value. `disabled`, `required` and `invalid` default to false; your form still owns task-specific rules and error messages. `class` and `style` apply to the component wrapper.
+the ID identifies the trigger; connect its visible label and any guidance explicitly. `name` supplies a hidden form value. your form still owns validation rules and error messages.
 
-## editing modes
+## try the editing modes
 
-the popup offers the visual picker and HSV, HSL, RGB, CMYK and LAB channel modes. conversions still end in an sRGB color; switching to CMYK doesn't make this a print color-management workflow. invalid drafts show feedback instead of replacing the committed color.
 
-the copy action copies the color, and the eyedropper is available only where the browser supports it. you can always enter the HEX value without that browser feature.
+the eyedropper appears only where the browser supports it; HEX entry remains available without it.
 
-to turn a color into an app palette, use the [flavor registration flow](/docs/foundations/flavors/). editing a local swatch doesn't need to change the global flavor.
+## save a committed color
+
+
+<form onsubmit={event => {
+	event.preventDefault();
+	submittedAccent = String(new FormData(event.currentTarget).get('accent'));
+}}>
+	<Field><FieldLabel htmlFor="color-form-accent">reading room accent</FieldLabel>
+		<ColorPicker id="color-form-accent" name="accent" aria-label="reading room accent" bind:value={formAccent} onValueChange={value => committedAccent = value} />
+	</Field>
+	<p role="status">last committed edit: {committedAccent}</p>
+	<button type="submit">save accent</button>
+</form>
+{#if submittedAccent}<p role="status">submitted accent: {submittedAccent}</p>{/if}
+
+```svelte
+<script lang="ts">
+import { ColorPicker, Field, FieldLabel } from '@ciabi/loafkit-ui';
+let formAccent = $state('#566B3A');
+let committedAccent = $state('#566B3A');
+let submittedAccent = $state('');
+</script>
+
+<form onsubmit={event => {
+	event.preventDefault();
+	submittedAccent = String(new FormData(event.currentTarget).get('accent'));
+}}>
+	<Field><FieldLabel htmlFor="color-form-accent">reading room accent</FieldLabel>
+		<ColorPicker id="color-form-accent" name="accent" aria-label="reading room accent" bind:value={formAccent} onValueChange={value => committedAccent = value} />
+	</Field>
+	<p role="status">last committed edit: {committedAccent}</p>
+	<button type="submit">save accent</button>
+</form>
+{#if submittedAccent}<p role="status">submitted accent: {submittedAccent}</p>{/if}
+```
+
+
+## API reference
+
+
+<ApiReference id="color-picker-props" title="ColorPicker" entries={reference0} />

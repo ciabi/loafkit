@@ -1,48 +1,102 @@
 ---
 title: Field, FieldLabel and FieldDescription
-description: group a control, its label, hints and app-owned errors without hiding their relationships.
+description: connect a control with its label, hints and app-owned errors.
 order: 13
 section: forms-and-choices
 ---
 
 <script lang="ts">
 	import { Codeblock } from '$lib';
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import CompositionTree from '../../presentation/composition-tree.svelte';
 	import { Field, FieldLabel, FieldDescription, Input } from '$lib';
-	let shelf = $state('Weekend');
-
+	let shelf = $state('weekend');
+	let address = $state('');
+	let touched = $state(false);
+	let addressError = $derived(touched && !/^[a-z]+(?:-[a-z]+)*$/.test(address)
+		? 'use lowercase letters with a hyphen between words.' : '');
+	const fieldProps = [{"name": "children", "type": "Snippet", "default": "—", "description": "the label, control and supporting content to group.", "required": true, "bindable": false}, {"name": "class", "type": "string", "default": "''", "description": "extra classes on the outer group.", "required": false, "bindable": false}, {"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the outer group.", "required": false, "bindable": false}];
+	const labelProps = [{"name": "children", "type": "Snippet", "default": "—", "description": "the visible name for a control or group.", "required": true, "bindable": false}, {"name": "htmlFor", "type": "string", "default": "undefined", "description": "the control ID. renders a native label when supplied; otherwise renders a span.", "required": false, "bindable": false}, {"name": "id", "type": "string", "default": "undefined", "description": "an ID for this label, including group naming through aria-labelledby.", "required": false, "bindable": false}, {"name": "class", "type": "string", "default": "''", "description": "extra classes on the label or span.", "required": false, "bindable": false}];
+	const descriptionProps = [{"name": "children", "type": "Snippet", "default": "—", "description": "the hint or error text.", "required": true, "bindable": false}, {"name": "id", "type": "string", "default": "undefined", "description": "the ID a control can include in aria-describedby.", "required": false, "bindable": false}, {"name": "class", "type": "string", "default": "''", "description": "extra classes on the description paragraph.", "required": false, "bindable": false}];
 </script>
 
 # Field, FieldLabel and FieldDescription
 
-these three pieces arrange a control and its explanation without guessing their relationship. you connect the label and description to the control explicitly, so the same structure works with Input, Selector or native HTML.
+arrange a control and its explanation, then connect them with explicit IDs. the pieces work with Input, Selector or native HTML without owning your form state.
 
 <Field>
-	<FieldLabel htmlFor="shelf-name">Shelf name</FieldLabel>
-	<Input id="shelf-name" bind:value={shelf} aria-describedby="shelf-help" />
-	<FieldDescription id="shelf-help">A short name makes the shelf easier to scan.</FieldDescription>
+	<FieldLabel htmlFor="shelf-name">shelf name</FieldLabel>
+	<Input placeholder="weekend reading" id="shelf-name" bind:value={shelf} aria-describedby="shelf-help" />
+	<FieldDescription id="shelf-help">a short name makes the shelf easier to find.</FieldDescription>
 </Field>
 
+## usage
+
 ```svelte
-<script>
+<script lang="ts">
 	import { Field, FieldLabel, FieldDescription, Input } from '@ciabi/loafkit-ui';
-	let shelf = $state('Weekend');
+	let shelf = $state('weekend');
 </script>
 
 <Field>
-	<FieldLabel htmlFor="shelf-name">Shelf name</FieldLabel>
-	<Input id="shelf-name" bind:value={shelf} aria-describedby="shelf-help" />
-	<FieldDescription id="shelf-help">A short name makes the shelf easier to scan.</FieldDescription>
+	<FieldLabel htmlFor="shelf-name">shelf name</FieldLabel>
+	<Input placeholder="weekend reading" id="shelf-name" bind:value={shelf} aria-describedby="shelf-help" />
+	<FieldDescription id="shelf-help">a short name makes the shelf easier to find.</FieldDescription>
 </Field>
 ```
 
-## connect the pieces
+## composition
 
-Field takes required `children` plus optional `class` and `style`. it provides the vertical grouping, not validation or an automatic field context.
+one useful arrangement, not a required hierarchy. the control can be any component that supports the relationships you need.
 
-FieldLabel takes `children`, optional `htmlFor`, `id` and `class`. `htmlFor` becomes the native label's `for` attribute. match it to the control's `id` exactly. for a named group, use the label's `id` with a supported `aria-labelledby` prop instead.
+<CompositionTree pieces={[{name:'Field',children:[{name:'FieldLabel'},{name:'Input (or another control)'},{name:'FieldDescription',optional:true}]}]} />
 
-FieldDescription takes `children`, optional `id` and `class`. give it an ID and put that ID in the control's `aria-describedby`. you can include several space-separated IDs when both a hint and an error apply.
+match `htmlFor` to the control's `id`. without `htmlFor`, FieldLabel renders a span; its `id` can name a group that supports `aria-labelledby`. these pieces don't forward arbitrary attributes.
 
-## errors belong to the task
+## hint and error together
 
-the field components don't decide when a value is invalid, create error messages or set `aria-invalid`. keep that state beside your form logic. the [Input example](/docs/components/input/) shows validation after blur. [FormField](/docs/components/form-field/) is an existing convenience wrapper with a different, simpler required-value indicator.
+
+<Field>
+	<FieldLabel htmlFor="shelf-address">shelf address</FieldLabel>
+	<Input placeholder="garden-notes" id="shelf-address" bind:value={address} onValueBlur={() => touched = true}
+		aria-invalid={addressError ? 'true' : undefined}
+		aria-describedby={addressError ? 'address-hint address-error' : 'address-hint'} />
+	<FieldDescription id="address-hint">this becomes part of the shelf link, like garden-notes.</FieldDescription>
+	<div aria-live="polite">
+		{#if addressError}
+			<FieldDescription id="address-error" class="field__error">{addressError}</FieldDescription>
+		{/if}
+	</div>
+</Field>
+
+```svelte
+<script lang="ts">
+	import { Field, FieldLabel, FieldDescription, Input } from '@ciabi/loafkit-ui';
+	let address = $state('');
+	let touched = $state(false);
+	let addressError = $derived(touched && !/^[a-z]+(?:-[a-z]+)*$/.test(address)
+		? 'use lowercase letters with a hyphen between words.' : '');
+</script>
+
+<Field>
+	<FieldLabel htmlFor="shelf-address">shelf address</FieldLabel>
+	<Input placeholder="garden-notes" id="shelf-address" bind:value={address} onValueBlur={() => touched = true}
+		aria-invalid={addressError ? 'true' : undefined}
+		aria-describedby={addressError ? 'address-hint address-error' : 'address-hint'} />
+	<FieldDescription id="address-hint">this becomes part of the shelf link, like garden-notes.</FieldDescription>
+	<div aria-live="polite">
+		{#if addressError}
+			<FieldDescription id="address-error" class="field__error">{addressError}</FieldDescription>
+		{/if}
+	</div>
+</Field>
+```
+
+validation, `aria-invalid` and announcements belong to your app. FieldDescription doesn't announce a change automatically; this example adds a polite live region.
+
+## API reference
+
+
+<ApiReference id="field" title="Field" entries={fieldProps} />
+<ApiReference id="field-label" title="FieldLabel" entries={labelProps} />
+<ApiReference id="field-description" title="FieldDescription" entries={descriptionProps} />

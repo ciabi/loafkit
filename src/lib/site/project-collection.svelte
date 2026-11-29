@@ -14,13 +14,13 @@ const visibilityOptions = [
 	];
 	let projects = $state([
 		{
-			name: 'my personal website',
-			desc: 'at wheat.kitchen. under constructiuon',
+			name: 'my personal site',
+			desc: 'a small corner of the internet, still taking shape',
 			visibility: 'personal'
 		},
 		{
 			name: 'loafkit',
-			desc: "the ciabi project you're looking at rn",
+			desc: "the ciabi project you're browsing now",
 			visibility: 'shared'
 		}
 	]);
@@ -59,7 +59,7 @@ const visibilityOptions = [
 	<div class="project-collection__heading">
 		<div>
 			<h2>your projects</h2>
-			<p>good ideas grow better with ciabi</p>
+			<p>keep the things you're building in one place.</p>
 		</div>
 		<button
 			class="loaf-primary"
@@ -99,12 +99,12 @@ const visibilityOptions = [
 		onClose={() => (visible = false)}
 	>
 		<form class="dialog-body project-collection__dialog" onsubmit={create} novalidate>
-			<h2 id="create-project-title">add your latest project...</h2>
+			<h2 id="create-project-title">add a project</h2>
 
 			<Field>
 				<FieldLabel htmlFor="new-project-name">project name</FieldLabel>
 				<Input
-					placeholder=""
+					placeholder="a name you'll remember"
 					id="new-project-name"
 					bind:value={name}
 					required
@@ -114,7 +114,7 @@ const visibilityOptions = [
 				/>
 				{#if nameInvalid}
 					<p id="project-name-error" class="field__error" role="alert">
-						choose a name you haven't used yet.
+						pick a name you haven't used yet.
 					</p>
 				{/if}
 			</Field>
@@ -130,9 +130,9 @@ const visibilityOptions = [
 			</Field>
 
 			<Field>
-				<FieldLabel htmlFor="new-project-desc">project desc</FieldLabel>
+				<FieldLabel htmlFor="new-project-desc">project description</FieldLabel>
 				<Input
-					placeholder=""
+					placeholder="what are you making?"
 					id="new-project-desc"
 					bind:value={desc}
 					required
@@ -143,7 +143,7 @@ const visibilityOptions = [
 				/>
 				{#if descInvalid}
 					<p id="project-desc-error" class="field__error" role="alert">
-						please enter a project description.
+						add a short description for this project.
 					</p>
 				{/if}
 			</Field>

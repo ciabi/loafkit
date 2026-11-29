@@ -24,112 +24,112 @@
 	let { compact = false } = $props<{ compact?: boolean }>();
 	const id = $props.id();
 	const storageKey = 'loafkit-anime-manga-v1';
-	
+
 	// Crucial: entries must be defined with $state for reactive updates in Svelte 5
 	let entries = $state<Entry[]>([
 		{
-			"id": "mal-13",
-			"kind": "anime",
-			"title": "One Piece",
-			"total": null,
-			"status": "active",
-			"progress": 1100,
-			"rating": null,
-			"start": "2023-01-01",
-			"end": "",
-			"repeats": 0,
-			"notes": "Ongoing masterpiece"
+			id: 'mal-13',
+			kind: 'anime',
+			title: 'One Piece',
+			total: null,
+			status: 'active',
+			progress: 1100,
+			rating: null,
+			start: '2023-01-01',
+			end: '',
+			repeats: 0,
+			notes: 'Ongoing masterpiece'
 		},
 		{
-			"id": "mal-11",
-			"kind": "anime",
-			"title": "Naruto",
-			"total": 700,
-			"status": "completed",
-			"progress": 700,
-			"rating": 9,
-			"start": "2020-05-10",
-			"end": "2021-02-15",
-			"repeats": 0,
-			"notes": "Classic series"
+			id: 'mal-11',
+			kind: 'anime',
+			title: 'Naruto',
+			total: 700,
+			status: 'completed',
+			progress: 700,
+			rating: 9,
+			start: '2020-05-10',
+			end: '2021-02-15',
+			repeats: 0,
+			notes: 'Classic series'
 		},
 		{
-			"id": "mal-12",
-			"kind": "anime",
-			"title": "Bleach",
-			"total": 686,
-			"status": "completed",
-			"progress": 686,
-			"rating": 8,
-			"start": "2021-03-01",
-			"end": "2021-12-25",
-			"repeats": 0,
-			"notes": "Soul Society arc was the peak"
+			id: 'mal-12',
+			kind: 'anime',
+			title: 'Bleach',
+			total: 686,
+			status: 'completed',
+			progress: 686,
+			rating: 8,
+			start: '2021-03-01',
+			end: '2021-12-25',
+			repeats: 0,
+			notes: 'Soul Society arc was the peak'
 		},
 		{
-			"id": "mal-155447",
-			"kind": "manga",
-			"title": "Gachiakuta",
-			"total": null,
-			"status": "active",
-			"progress": 120,
-			"rating": null,
-			"start": "2024-06-15",
-			"end": "",
-			"repeats": 0,
-			"notes": "Incredible art style"
+			id: 'mal-155447',
+			kind: 'manga',
+			title: 'Gachiakuta',
+			total: null,
+			status: 'active',
+			progress: 120,
+			rating: null,
+			start: '2024-06-15',
+			end: '',
+			repeats: 0,
+			notes: 'Incredible art style'
 		},
 		{
-			"id": "mal-91941",
-			"kind": "manga",
-			"title": "Made in Abyss",
-			"total": null,
-			"status": "active",
-			"progress": 67,
-			"rating": null,
-			"start": "2023-08-20",
-			"end": "",
-			"repeats": 0,
-			"notes": "Beautiful but terrifying"
+			id: 'mal-91941',
+			kind: 'manga',
+			title: 'Made in Abyss',
+			total: null,
+			status: 'active',
+			progress: 67,
+			rating: null,
+			start: '2023-08-20',
+			end: '',
+			repeats: 0,
+			notes: 'Beautiful but terrifying'
 		},
 		{
-			"id": "mal-642",
-			"kind": "manga",
-			"title": "Vinland Saga",
-			"total": null,
-			"status": "active",
-			"progress": 210,
-			"rating": null,
-			"start": "2022-11-01",
-			"end": "",
-			"repeats": 0,
-			"notes": "I have no enemies"
+			id: 'mal-642',
+			kind: 'manga',
+			title: 'Vinland Saga',
+			total: null,
+			status: 'active',
+			progress: 210,
+			rating: null,
+			start: '2022-11-01',
+			end: '',
+			repeats: 0,
+			notes: 'I have no enemies'
 		},
 		{
-			"id": "mal-126287",
-			"kind": "anime",
-			"title": "Frieren: Beyond Journey's End",
-			"total": null,
-			"status": "active",
-			"progress": 130,
-			"rating": null,
-			"start": "2024-01-10",
-			"end": "",
-			"repeats": 0,
-			"notes": "Amazing pacing and emotional depth"
+			id: 'mal-126287',
+			kind: 'anime',
+			title: "Frieren: Beyond Journey's End",
+			total: null,
+			status: 'active',
+			progress: 130,
+			rating: null,
+			start: '2024-01-10',
+			end: '',
+			repeats: 0,
+			notes: 'Amazing pacing and emotional depth'
 		},
 		{
-			"id": "mal-99616",
-			"kind": "manga",
-			"title": "The Promised Neverland",
-			"total": 181,
-			"status": "completed",
-			"progress": 181,
-			"rating": 9,
-			"start": "2019-04-01",
-			"end": "2020-06-15",
-			"repeats": 0,
-			"notes": "First arc was flawless"
+			id: 'mal-99616',
+			kind: 'manga',
+			title: 'The Promised Neverland',
+			total: 181,
+			status: 'completed',
+			progress: 181,
+			rating: 9,
+			start: '2019-04-01',
+			end: '2020-06-15',
+			repeats: 0,
+			notes: 'First arc was flawless'
 		}
 	]);
 
@@ -166,7 +166,7 @@
 			feedback = 'Changes are kept for this visit; browser storage is unavailable.';
 		}
 	}
-	
+
 	function edit(item: Entry) {
 		draft = { ...item };
 		error = '';
@@ -203,7 +203,6 @@
 	class:tracker--compact={compact}
 	aria-label="Anime and manga tracker"
 >
-
 	<div class="tracker__layout">
 		<aside class="tracker__sidebar" aria-label="Filter titles">
 			<div
@@ -219,7 +218,10 @@
 				<SubNav
 					label="Tracker type"
 					currentPath={`#${kind}`}
-					items={[{ label: 'Anime', href: '#anime' }, { label: 'Manga', href: '#manga' }]}
+					items={[
+						{ label: 'Anime', href: '#anime' },
+						{ label: 'Manga', href: '#manga' }
+					]}
 				/>
 			</div>
 			<Selector
@@ -320,7 +322,6 @@
 				</div>
 			{:else} -->
 			<fieldset class="tracker__fields">
-				<legend>Tracking details</legend>
 				<Field>
 					<FieldLabel htmlFor={`${id}-status`}>Status</FieldLabel>
 					<Selector
@@ -331,7 +332,7 @@
 						options={statuses}
 					/>
 				</Field>
-				
+
 				<Field
 					><FieldLabel htmlFor={`${id}-rating`}>Rating (0–10, blank for unrated)</FieldLabel><Input
 						id={`${id}-rating`}
@@ -349,9 +350,7 @@
 				>
 				<Field
 					><FieldLabel htmlFor={`${id}-progress`}
-						>{unit} completed{draft.total === null
-							? ' (total unknown)'
-							: ` (of ${draft.total})`}</FieldLabel
+						>{unit} completed{draft.total === null ? ' ' : ` (of ${draft.total})`}</FieldLabel
 					><Input
 						id={`${id}-progress`}
 						placeholder="0"
@@ -426,11 +425,15 @@
 												? { ...item, deleted: true }
 												: item
 										);
-									} 
+										close();
+									}
 								}
 							]
-						})}>Delete</button
+						})}
 				>
+					Delete
+				</button>
+
 				<button type="button" onclick={close}>Cancel</button>
 				<button class="loaf-primary" type="submit">Save</button>
 			</div>
@@ -439,8 +442,6 @@
 {/if}
 
 <style>
-
-
 	.tracker {
 		gap: 1rem;
 		min-width: 0;
@@ -448,7 +449,6 @@
 
 	.tracker {
 		padding: clamp(1rem, 2vw, 1.5rem);
-
 	}
 	.tracker__nav {
 		width: 100%;
@@ -477,14 +477,12 @@
 		gap: 1.5rem;
 	}
 	.tracker__row {
-		  display: flex;
-		  flex-direction: row;
-		  flex-wrap: wrap;
-		  gap: 1rem;
-
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: 1rem;
 	}
 
-	
 	.tracker-item__title {
 		font-weight: 600;
 		margin-bottom: 0.75rem;

@@ -19,7 +19,7 @@ you'll need a Svelte 5 app. install one package name:
 npm install @ciabi/loafkit-ui
 ```
 
-the package declares Svelte `^5.0.0` as a peer dependency and Node.js `^22.12.0 || >=24.0.0` as its engine range. use a compatible Node version for your tooling.
+use Svelte `^5.0.0` and Node.js `^22.12.0 || >=24.0.0`, matching the package requirements.
 
 ## add styles once
 
@@ -31,30 +31,20 @@ import the stylesheet from your root component or layout. `styles.css` supplies 
 	import { Card } from '@ciabi/loafkit-ui';
 </script>
 
-<Card title="Your app is ready">
-	<p>Start with the screen people will actually use.</p>
+<Card title="A place to start">
+	<p>your reading list is ready for its first article.</p>
 </Card>
 ```
 
 if you want the reset and font setup too, replace the stylesheet import with `@ciabi/loafkit-ui/app.css`. that file imports `styles.css`, `reset.css` and `fonts.css` together. don't import both bundles just to be safe.
 
-## check the first component
+## check the result
 
 <Card title="A place to start">
-	<button type="button">Create a reading list</button>
+	<p>your reading list is ready for its first article.</p>
 </Card>
 
-```svelte
-<script>
-	import { Card } from '@ciabi/loafkit-ui';
-</script>
-
-<Card title="A place to start">
-	<button type="button">Create a reading list</button>
-</Card>
-```
-
-you should see a titled card with a styled native button. if the surface or button looks unstyled, check that the root stylesheet import is running. if an import fails, check its exact exported name in the [component chooser](/docs/foundations/component-chooser/). don't import source files from the repository into a consumer app.
+you should see a titled card with the same rounded surface as the preview. if the surface or button looks unstyled, check that the root stylesheet import is running. if an import fails, check its exact exported name in the [component chooser](/docs/foundations/component-chooser/). don't import source files from the repository into a consumer app.
 
 ## add only the setup you need
 

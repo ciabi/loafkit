@@ -160,8 +160,8 @@
 		border: none;
 		pointer-events: all;
 
-		inset-inline-start: unset;
-		inset-inline-end: unset;
+		inset-inline-start: 0;
+		inset-inline-end: 0;
 	}
 
 	dialog:modal {

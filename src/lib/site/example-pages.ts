@@ -4,7 +4,7 @@ export const examplePages = [
 
 	{ id: 'downloader', name: 'Downloader' },
 
-	{ id: 'tasks', name: 'Task board' },
+	{ id: 'tasks', name: 'plan an event' },
 
 	{ id: 'habits', name: 'Habits' },
 

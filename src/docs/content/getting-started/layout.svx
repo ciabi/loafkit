@@ -13,7 +13,7 @@ section: getting-started
 
 Basket holds the viewport. Loaf provides the content scroller. Navbar sits beside Loaf and reserves space for itself, so keep them as siblings inside Basket.
 
-use this as a root component, not inside another page's main landmark:
+after [installing the package](/docs/getting-started/installation/), use this as your root component. the links are example routes; create those pages or point them at your app's destinations:
 
 ```svelte
 <script>
@@ -36,6 +36,8 @@ use this as a root component, not inside another page's main landmark:
 ```
 
 PageContainer renders `main` and adds centered width, padding and vertical spacing. Basket and Loaf use fixed IDs, so render one of each for this shell. a reusable panel inside a page can use a normal section or div instead.
+
+you should see the reading page with navigation along the bottom. content scrolls above the navbar instead of disappearing behind it. you can change `position` later without adding a second layout wrapper.
 
 ## choose the scrolling element
 

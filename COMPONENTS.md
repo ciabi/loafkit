@@ -220,8 +220,12 @@ The repo already has packaging, quality and consumer-smoke scripts. Use those fo
 These have different jobs:
 
 - **Gallery shows capabilities.** Add or extend a focused example in the existing page when a component, prop, variant, interaction or responsive behavior changes. Don't duplicate a variant already covered. Keep useful labels and interaction instructions; leave out implementation narration, obvious visual descriptions and bug-fix history.
-- **Docs teach current usage.** Start with a simple, complete live example. Add rendered examples for distinct learning goals; use short snippets or controls for minor variants. Connect examples into useful compositions when that helps, and keep copyable code, imports and state matched to what is rendered. Don't turn the article into a changelog or a description of how the old implementation failed.
+- **Docs teach current usage.** Follow the canonical recipe in [DOCUMENTATION.md](DOCUMENTATION.md).
 - **Tests verify contracts.** Focus on observable behavior, not private implementation details that make harmless changes expensive.
+
+### Documentation
+
+Read [DOCUMENTATION.md](DOCUMENTATION.md) before docs, README, reference or example-copy work. It owns the practical recipe: purposeful live examples with complete matching code, canonical family pages, shared reference/composition helpers, personal voice and deletion of redundant narration. Follow that guide rather than maintaining a second docs template here.
 
 Match verification to the risk:
 

@@ -1,11 +1,12 @@
 ---
 title: FlavorPicker
 description: mount the global registered-flavor picker once and control its shared visibility.
-order: 38
+order: 47
 section: customization
 ---
 
 <script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { FlavorPicker } from '$lib';
 	let selected = $state('paper');
@@ -16,17 +17,30 @@ section: customization
 			cssVariables: { '--loaf-surface': '#191D20', '--loaf-text': '#F1EEE5', '--loaf-accent': '#B5CA8A' } }
 	];
 
+	const reference0 = [
+		{"name": "title", "type": "string", "default": "'flavors'", "description": "the picker heading.", "required": false, "bindable": false},
+		{"name": "description", "type": "string", "default": "'pick your favorite'", "description": "supporting text beneath the heading.", "required": false, "bindable": false},
+		{"name": "pickerOnly", "type": "boolean", "default": "false", "description": "renders picker content without the trigger and Popover.", "required": false, "bindable": false},
+		{"name": "flavors", "type": "FlavorDefinition[]", "default": "undefined", "description": "explicit local collection, without registering its definitions.", "required": false, "bindable": false},
+		{"name": "onSelect", "type": "(definition: FlavorDefinition) => void", "default": "undefined", "description": "takes ownership of selection with the chosen definition.", "required": false, "bindable": false},
+		{"name": "selected", "type": "string", "default": "undefined", "description": "the currently selected flavor name for a controlled picker.", "required": false, "bindable": false},
+		{"name": "ButtonIcon", "type": "Component", "default": "undefined", "description": "component visual for the trigger.", "required": false, "bindable": false},
+		{"name": "buttonIconSrc", "type": "string", "default": "undefined", "description": "trigger image when ButtonIcon is absent.", "required": false, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the picker root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the picker root.", "required": false, "bindable": false},
+	];
 </script>
 
 # FlavorPicker
 
 FlavorPicker displays flavor definitions and lets someone choose a palette. use the registered global collection for an app setting, or pass an explicit collection for a local draft preview.
 
-this live example owns its selection and keeps the documentation site's flavor unchanged:
 
 <FlavorPicker pickerOnly {flavors} {selected} title="Collection preview"
-	description="Choose a palette for this draft." onSelect={definition => selected = definition.name} />
+	description="pick a palette for this draft." onSelect={definition => selected = definition.name} />
 <p>Draft palette: {selected}</p>
+
+## usage
 
 ```svelte
 <script>
@@ -41,7 +55,7 @@ this live example owns its selection and keeps the documentation site's flavor u
 </script>
 
 <FlavorPicker pickerOnly {flavors} {selected} title="Collection preview"
-	description="Choose a palette for this draft." onSelect={definition => selected = definition.name} />
+	description="pick a palette for this draft." onSelect={definition => selected = definition.name} />
 <p>Draft palette: {selected}</p>
 ```
 
@@ -49,10 +63,14 @@ this live example owns its selection and keeps the documentation site's flavor u
 
 register your definitions and call `initializeFlavors` once in the app as shown in the [flavor guide](/docs/foundations/flavors/). with no `flavors` or `onSelect` prop, choosing an entry sets the global `flavor` store. no built-in collection is promised to package consumers.
 
-normal mode includes a trigger and Popover. `openFlavorPicker()` opens shared picker visibility, and `flavorPickerVisible.set(false)` closes it. mount one global picker so shared visibility doesn't open several copies. `pickerOnly` defaults to false; true renders just the picker content for your composition.
+normal mode includes a trigger and Popover. `openFlavorPicker()` opens shared picker visibility, and `flavorPickerVisible.set(false)` closes it. mount one global picker so shared visibility doesn't open several copies.
 
 ## controlled collection
 
 when `flavors` is supplied, the component calls `onSelect(definition)` instead of selecting globally. provide `selected` to reflect the current name and update it in your handler. supplying definitions doesn't register them. an `onSelect` without explicit flavors also takes ownership of selection.
 
-`title` defaults to `flavors`, and `description` to `pick your favorite`. optional `ButtonIcon` or `buttonIconSrc` customizes the trigger visual. `class` and `style` are supported. filtering searches names and descriptions; the definitions themselves keep the [FlavorDefinition](/docs/foundations/flavors/) contract.
+
+## API reference
+
+
+<ApiReference id="flavor-picker-props" title="FlavorPicker" entries={reference0} />

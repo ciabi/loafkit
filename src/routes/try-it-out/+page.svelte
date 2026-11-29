@@ -181,6 +181,7 @@
 						description="this will be the flavor that you build off of"
 						selected={base}
 						onSelect={(definition) => chooseBase(definition.name)}
+						style='overscroll-behavior: auto !important;'
 					/>
 
 					<Field

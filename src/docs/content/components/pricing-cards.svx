@@ -1,15 +1,39 @@
 ---
 title: PricingCards
 description: compare plan details, features and app-owned actions in a shared card layout.
-order: 17.5
+order: 20
 section: forms-and-choices
 ---
 
 <script lang="ts">
+	import CompositionTree from '../../presentation/composition-tree.svelte';
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { PricingCards } from '$lib';
 	let selected = $state('No plan selected');
 
+import { Field, FieldLabel, Input } from '$lib';
+let readingGroup = $state('');
+let chosenGroup = $state('');
+	const reference0 = [
+		{"name": "plans", "type": "PricingPlan[]", "default": "—", "description": "the plans, features and app-owned content/actions to display.", "required": true, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+	];
+	const reference1 = [
+		{"name": "id", "type": "string", "default": "—", "description": "unique plan key.", "required": true, "bindable": false},
+		{"name": "name", "type": "string", "default": "—", "description": "the visible plan name.", "required": true, "bindable": false},
+		{"name": "description", "type": "string", "default": "undefined", "description": "supporting plan text.", "required": false, "bindable": false},
+		{"name": "price", "type": "string", "default": "undefined", "description": "display price, including your chosen currency wording.", "required": false, "bindable": false},
+		{"name": "billing", "type": "string", "default": "undefined", "description": "billing label shown alongside a supplied price.", "required": false, "bindable": false},
+		{"name": "features", "type": "Feature[]", "default": "—", "description": "the included features.", "required": true, "bindable": false},
+		{"name": "actions", "type": "Snippet", "default": "undefined", "description": "app-owned actions before the features.", "required": false, "bindable": false},
+		{"name": "content", "type": "Snippet", "default": "undefined", "description": "extra content after the features.", "required": false, "bindable": false},
+	];
+	const reference2 = [
+		{"name": "name", "type": "string", "default": "—", "description": "feature name.", "required": true, "bindable": false},
+		{"name": "description", "type": "string", "default": "undefined", "description": "supporting feature detail.", "required": false, "bindable": false},
+	];
 </script>
 
 # PricingCards
@@ -28,6 +52,8 @@ PricingCards lays out plans with their prices, features and actions. your app su
 	{ id: 'shared', name: 'Shared', price: '$5', billing: 'per month', features: [{ name: 'Shared shelves', description: 'Read with a small group.' }], actions: sharedAction }
 ]} />
 <p role="status">{selected}</p>
+
+## usage
 
 ```svelte
 <script>
@@ -49,10 +75,51 @@ PricingCards lays out plans with their prices, features and actions. your app su
 <p role="status">{selected}</p>
 ```
 
+## composition
+
+
+<CompositionTree pieces={[{"name": "PricingCards", "children": [{"name": "plans", "children": [{"name": "actions()", "optional": true}, {"name": "features"}, {"name": "content()", "optional": true}]}]}]} />
+
+
 ## plan shape
 
-`plans` is required. each plan has a unique `id`, a `name` and a `features` array. each feature needs `name` and can include a `description`. optional plan fields are `description`, `price`, `billing`, `content` and `actions`.
 
-`actions` and `content` are Svelte snippets. actions appear before the features; content appears after them. a billing label appears with a supplied price. no checkout, selected-plan state or payment request is built in.
+`PricingPlan` and `Feature` exist in the source component but aren't root type exports; you can let this inline data infer its type.
 
-`class` and `style` affect the surrounding plan layout. the component uses elevated [Card](/docs/components/card/) surfaces internally. `PricingPlan` and `Feature` exist in the source component but aren't root type exports; you can let this inline data infer its type.
+
+## configure a plan before choosing it
+
+
+{#snippet groupDetails()}
+	<Field><FieldLabel htmlFor="plan-group-name">reading group name</FieldLabel><Input id="plan-group-name" bind:value={readingGroup} placeholder="Saturday readers" /></Field>
+{/snippet}
+{#snippet groupAction()}
+	<button type="button" disabled={!readingGroup.trim()} onclick={() => chosenGroup = readingGroup.trim()}>choose group plan</button>
+{/snippet}
+<PricingCards plans={[{id:'reading-group',name:'reading group',price:'$5',billing:'per month',features:[{name:'shared reading shelves'}],content:groupDetails,actions:groupAction}]} />
+{#if chosenGroup}<p role="status">chosen for {chosenGroup}</p>{/if}
+
+```svelte
+<script lang="ts">
+import { PricingCards, Field, FieldLabel, Input } from '@ciabi/loafkit-ui';
+let readingGroup = $state('');
+let chosenGroup = $state('');
+</script>
+
+{#snippet groupDetails()}
+	<Field><FieldLabel htmlFor="plan-group-name">reading group name</FieldLabel><Input id="plan-group-name" bind:value={readingGroup} placeholder="Saturday readers" /></Field>
+{/snippet}
+{#snippet groupAction()}
+	<button type="button" disabled={!readingGroup.trim()} onclick={() => chosenGroup = readingGroup.trim()}>choose group plan</button>
+{/snippet}
+<PricingCards plans={[{id:'reading-group',name:'reading group',price:'$5',billing:'per month',features:[{name:'shared reading shelves'}],content:groupDetails,actions:groupAction}]} />
+{#if chosenGroup}<p role="status">chosen for {chosenGroup}</p>{/if}
+```
+
+
+## API reference
+
+
+<ApiReference id="pricing-cards-props" title="PricingCards" entries={reference0} />
+<ApiReference id="pricing-plan" title="PricingPlan" entries={reference1} />
+<ApiReference id="feature" title="Feature" entries={reference2} />

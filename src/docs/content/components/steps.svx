@@ -1,58 +1,214 @@
 ---
 title: Steps
 description: Show a sequence with focused, list or horizontal presentation.
-order: 26
+order: 31
 section: content
 ---
 
 <script lang="ts">
-	import { Codeblock } from '$lib';
-	import { Steps } from '$lib';
-	let currentStep = $state('collect');
+	import CompositionTree from '../../presentation/composition-tree.svelte';
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Codeblock, Field, FieldLabel, Input, Steps } from '$lib';
 
+
+let focusStep = $state('collect');
+let collected = $state(false);
+
+let readingStage = $state(0);
+const readingStages = ['choose', 'read', 'note'];
+
+let formStep = $state('name');
+let collectionName = $state('');
+let nameError = $state('');
+	const reference0 = [
+		{"name": "steps", "type": "Step[]", "default": "—", "description": "the ordered workflow items.", "required": true, "bindable": false},
+		{"name": "currentStep", "type": "string", "default": "undefined", "description": "the current step ID; rendering falls back to the first item when unset.", "required": false, "bindable": true},
+		{"name": "variant", "type": "'focused' | 'list' | 'horizontal'", "default": "'list'", "description": "all instructions, a focused instruction, or horizontal progress.", "required": false, "bindable": false},
+		{"name": "showStepButtons", "type": "boolean", "default": "false", "description": "adds built-in navigation in focused layout.", "required": false, "bindable": false},
+		{"name": "class", "type": "HTMLAttributes<HTMLOListElement>['class']", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "HTMLAttributes<HTMLOListElement>['style']", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+	];
+	const reference1 = [
+		{"name": "id", "type": "string", "default": "—", "description": "unique step ID within the sequence.", "required": true, "bindable": false},
+		{"name": "title", "type": "string", "default": "—", "description": "the visible step name.", "required": true, "bindable": false},
+		{"name": "children", "type": "Snippet", "default": "—", "description": "instructions and app-owned controls for this step.", "required": true, "bindable": false},
+		{"name": "completed", "type": "boolean", "default": "undefined", "description": "marks the step complete; does not advance it.", "required": false, "bindable": false},
+		{"name": "disabled", "type": "boolean", "default": "undefined", "description": "disables built-in step navigation; does not validate app navigation.", "required": false, "bindable": false},
+	];
 </script>
 
 # Steps
 
-Steps displays a sequence with your own content in each step. choose a list when people should read the whole process, or a focused view when they should work through one part at a time.
+show a plan all at once, or guide someone through one part at a time. your app owns the work and the rules for moving on.
 
-{#snippet collect()}
-	<p>Save the articles you want to share.</p>
-	<button type="button" onclick={() => currentStep = 'review'}>Review the collection</button>
-{/snippet}
-{#snippet review()}
-	<p>Open each link and remove anything you no longer need.</p>
-{/snippet}
-<Steps variant="focused" showStepButtons bind:currentStep steps={[
-	{ id: 'collect', title: 'Collect articles', children: collect },
-	{ id: 'review', title: 'Review links', children: review }
+
+{#snippet listCollect()}<p>save the articles you want to share.</p>{/snippet}
+{#snippet listReview()}<p>open each link before sending the collection.</p>{/snippet}
+{#snippet listPublish()}<p>sharing opens after the review.</p>{/snippet}
+<Steps steps={[
+	{ id: 'collect', title: 'collect articles', children: listCollect, completed: true },
+	{ id: 'review', title: 'review links', children: listReview },
+	{ id: 'publish', title: 'share collection', children: listPublish, disabled: true }
 ]} />
 
+## usage
+
 ```svelte
-<script>
-	import { Steps } from '@ciabi/loafkit-ui';
-	let currentStep = $state('collect');
+<script lang="ts">
+import { Steps } from '@ciabi/loafkit-ui';
 </script>
 
-{#snippet collect()}
-	<p>Save the articles you want to share.</p>
-	<button type="button" onclick={() => currentStep = 'review'}>Review the collection</button>
-{/snippet}
-{#snippet review()}
-	<p>Open each link and remove anything you no longer need.</p>
-{/snippet}
-<Steps variant="focused" showStepButtons bind:currentStep steps={[
-	{ id: 'collect', title: 'Collect articles', children: collect },
-	{ id: 'review', title: 'Review links', children: review }
+{#snippet listCollect()}<p>save the articles you want to share.</p>{/snippet}
+{#snippet listReview()}<p>open each link before sending the collection.</p>{/snippet}
+{#snippet listPublish()}<p>sharing opens after the review.</p>{/snippet}
+<Steps steps={[
+	{ id: 'collect', title: 'collect articles', children: listCollect, completed: true },
+	{ id: 'review', title: 'review links', children: listReview },
+	{ id: 'publish', title: 'share collection', children: listPublish, disabled: true }
 ]} />
 ```
 
-## step data
+completed and disabled are display states here. they do not run or validate the work described by a step.
 
-each exported `Step` needs a unique `id`, `title` and `children` snippet. optional `completed` and `disabled` add visible state. `steps` is required; `currentStep` is bindable and falls back to the first step's ID when unset.
+## composition
 
-`variant` accepts `list` (default), `focused` or `horizontal`. `showStepButtons` defaults to false. with `focused` and step buttons enabled, the built-in buttons update `currentStep`; otherwise your app can drive that value with its own controls.
 
-`completed` doesn't advance the sequence. `disabled` disables a built-in step button and shows an unavailable state; it doesn't validate the step's child controls or block app-driven changes. keep workflow rules in your app.
+<CompositionTree pieces={[{"name": "Steps", "children": [{"name": "steps", "children": [{"name": "children() (per step)"}]}]}]} />
 
-attributes such as `class` and `style` are forwarded to the ordered list. use snippets to keep each step's real form controls beside its explanation, rather than encoding page markup as strings.
+
+## choose a focused step
+
+
+{#snippet focusCollect()}
+	<p>keep one useful article for the weekend.</p>
+	<button type="button" onclick={() => collected = !collected}>{collected ? 'mark as unfinished' : 'mark collection ready'}</button>
+{/snippet}
+{#snippet focusReview()}<p>check the saved links, then share the collection.</p>{/snippet}
+<Steps variant="focused" showStepButtons bind:currentStep={focusStep} steps={[
+	{ id: 'collect', title: 'collect', children: focusCollect, completed: collected },
+	{ id: 'review', title: 'review', children: focusReview, disabled: !collected }
+]} />
+<p role="status">current step: {focusStep}</p>
+
+```svelte
+<script lang="ts">
+import { Steps } from '@ciabi/loafkit-ui';
+let focusStep = $state('collect');
+let collected = $state(false);
+</script>
+
+{#snippet focusCollect()}
+	<p>keep one useful article for the weekend.</p>
+	<button type="button" onclick={() => collected = !collected}>{collected ? 'mark as unfinished' : 'mark collection ready'}</button>
+{/snippet}
+{#snippet focusReview()}<p>check the saved links, then share the collection.</p>{/snippet}
+<Steps variant="focused" showStepButtons bind:currentStep={focusStep} steps={[
+	{ id: 'collect', title: 'collect', children: focusCollect, completed: collected },
+	{ id: 'review', title: 'review', children: focusReview, disabled: !collected }
+]} />
+<p role="status">current step: {focusStep}</p>
+```
+
+marking collect completed does not advance it.
+
+## keep progress in view
+
+
+{#snippet horizontalChoose()}<p>pick an article you have time for.</p>{/snippet}
+{#snippet horizontalRead()}<p>read it without opening another tab.</p>{/snippet}
+{#snippet horizontalNote()}<p>keep one detail you want to remember.</p>{/snippet}
+<Steps variant="horizontal" currentStep={readingStages[readingStage]} steps={[
+	{ id: 'choose', title: 'choose', children: horizontalChoose, completed: readingStage > 0 },
+	{ id: 'read', title: 'read', children: horizontalRead, completed: readingStage > 1 },
+	{ id: 'note', title: 'keep a note', children: horizontalNote }
+]} />
+<button type="button" onclick={() => readingStage = (readingStage + 1) % readingStages.length}>
+	{readingStage === 2 ? 'start another article' : 'finish this stage'}
+</button>
+
+```svelte
+<script lang="ts">
+import { Steps } from '@ciabi/loafkit-ui';
+let readingStage = $state(0);
+const readingStages = ['choose', 'read', 'note'];
+</script>
+
+{#snippet horizontalChoose()}<p>pick an article you have time for.</p>{/snippet}
+{#snippet horizontalRead()}<p>read it without opening another tab.</p>{/snippet}
+{#snippet horizontalNote()}<p>keep one detail you want to remember.</p>{/snippet}
+<Steps variant="horizontal" currentStep={readingStages[readingStage]} steps={[
+	{ id: 'choose', title: 'choose', children: horizontalChoose, completed: readingStage > 0 },
+	{ id: 'read', title: 'read', children: horizontalRead, completed: readingStage > 1 },
+	{ id: 'note', title: 'keep a note', children: horizontalNote }
+]} />
+<button type="button" onclick={() => readingStage = (readingStage + 1) % readingStages.length}>
+	{readingStage === 2 ? 'start another article' : 'finish this stage'}
+</button>
+```
+
+the cards wrap when there is less space. horizontal layout does not supply navigation buttons.
+
+## let the form own navigation
+
+
+{#snippet nameCollection()}
+	<form onsubmit={event => {
+		event.preventDefault();
+		if (!collectionName.trim()) { nameError = 'give this collection a name first.'; return; }
+		nameError = ''; formStep = 'review';
+	}}>
+		<Field><FieldLabel htmlFor="steps-collection-name">collection name</FieldLabel>
+			<Input id="steps-collection-name" bind:value={collectionName} aria-describedby="steps-name-error" aria-invalid={!!nameError} />
+		</Field>
+		<p id="steps-name-error" role="status">{nameError}</p>
+		<button type="submit">review collection</button>
+	</form>
+{/snippet}
+{#snippet reviewCollection()}
+	<p>ready to review: {collectionName}</p>
+	<button type="button" onclick={() => formStep = 'name'}>edit name</button>
+{/snippet}
+<Steps variant="focused" bind:currentStep={formStep} steps={[
+	{ id: 'name', title: 'name the collection', children: nameCollection, completed: formStep === 'review' },
+	{ id: 'review', title: 'review', children: reviewCollection, disabled: !collectionName.trim() }
+]} />
+
+```svelte
+<script lang="ts">
+import { Steps, Field, FieldLabel, Input } from '@ciabi/loafkit-ui';
+let formStep = $state('name');
+let collectionName = $state('');
+let nameError = $state('');
+</script>
+
+{#snippet nameCollection()}
+	<form onsubmit={event => {
+		event.preventDefault();
+		if (!collectionName.trim()) { nameError = 'give this collection a name first.'; return; }
+		nameError = ''; formStep = 'review';
+	}}>
+		<Field><FieldLabel htmlFor="steps-collection-name">collection name</FieldLabel>
+			<Input id="steps-collection-name" bind:value={collectionName} aria-describedby="steps-name-error" aria-invalid={!!nameError} />
+		</Field>
+		<p id="steps-name-error" role="status">{nameError}</p>
+		<button type="submit">review collection</button>
+	</form>
+{/snippet}
+{#snippet reviewCollection()}
+	<p>ready to review: {collectionName}</p>
+	<button type="button" onclick={() => formStep = 'name'}>edit name</button>
+{/snippet}
+<Steps variant="focused" bind:currentStep={formStep} steps={[
+	{ id: 'name', title: 'name the collection', children: nameCollection, completed: formStep === 'review' },
+	{ id: 'review', title: 'review', children: reviewCollection, disabled: !collectionName.trim() }
+]} />
+```
+
+disabled does not validate inputs or block app-owned navigation. the submit handler owns this workflow rule; without it, assigning `formStep` would still open review.
+
+
+## API reference
+
+
+<ApiReference id="steps-props" title="Steps" entries={reference0} />
+<ApiReference id="step" title="Step" entries={reference1} />

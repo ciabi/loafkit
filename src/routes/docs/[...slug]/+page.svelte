@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DocsSearch from '../../../docs/presentation/docs-search.svelte';
 	import SubNav from '$components/nav/SubNav.svelte';
 	import Popover from '$lib/components/misc/Popover.svelte';
 	import Link from '$lib/components/misc/Link.svelte';
@@ -82,6 +83,7 @@
 	</aside>
 	<div class="docs__reading" bind:this={reading}>
 		<div class="docs__topbar">
+			<DocsSearch entries={data.searchEntries} />
 			<div class="docs__mobile-nav">
 				<button
 					class="docs__index-toggle"
@@ -213,6 +215,17 @@
 	.docs__article :global(> *) {
 		margin-block: 0;
 	}
+	.docs__article :global(.docs-table) {
+		max-width: 100%;
+		overflow-x: auto;
+	}
+	.docs__article :global(.docs-table table) {
+		min-width: 36rem;
+		overflow-wrap: normal;
+	}
+	.docs__article :global(.docs-table code) {
+		white-space: nowrap;
+	}
 	.docs__article :global(> h1[id]),
 	.docs__article :global(> h2[id]),
 	.docs__article :global(> h3[id]) {
@@ -240,6 +253,10 @@
 		padding-inline-start: 1.875rem;
 	}
 	.docs__topbar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
 		margin-bottom: 1.5rem;
 	}
 	.docs__breadcrumbs ol {

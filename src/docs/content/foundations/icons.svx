@@ -1,13 +1,15 @@
 ---
 title: Icons and artwork
 description: Supply app-owned icon components, image URLs and snippets through the supported public APIs.
-order: 43
+order: 52
 section: customization
 canonical: foundations/app-artwork
 ---
 
 <script>
-	import { Codeblock } from '$lib';
+	import { Codeblock, Input, FieldLabel } from '$lib';
+	import SearchMark from '../../examples/search-mark.svelte';
+	let query = $state('');
 </script>
 
 # icons and visual components
@@ -16,7 +18,10 @@ use the visual prop exposed by the receiving component. a component passed to `I
 
 ## a consumer-owned icon
 
-this two-file example supplies a small Svelte visual to Input without requiring an icon package:
+create these two files:
+
+<FieldLabel htmlFor="reading-search">Search saved articles</FieldLabel>
+<Input id="reading-search" Icon={SearchMark} bind:value={query} />
 
 ```svelte
 <!-- SearchMark.svelte -->

@@ -1248,21 +1248,21 @@
 
 		{#if showNavbar || !page.url.pathname.startsWith('/gallery')}
 			<Navbar position="left-bottom">
-				<NavTab label="Home" Icon={HomeIcon} href="/" active={page.url.pathname === '/'} />
+				<NavTab label="home" Icon={HomeIcon} href="/" active={page.url.pathname === '/'} />
 				<NavTab
-					label="Docs"
+					label="docs"
 					Icon={DocsIcon}
 					href="/docs/introduction/"
 					active={page.url.pathname.startsWith('/docs/')}
 				/>
 				<NavTab
-					label="Try it out"
+					label="workshop"
 					Icon={PaletteIcon}
 					href="/try-it-out/"
 					active={page.url.pathname.startsWith('/try-it-out')}
 				/>
 				<NavTab
-					label="Gallery"
+					label="gallery"
 					Icon={GalleryIcon}
 					href="/gallery/"
 					active={page.url.pathname.startsWith('/gallery')}

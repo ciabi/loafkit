@@ -11,6 +11,7 @@ export { default as Loaf } from './components/layout/Loaf.svelte';
 
 export { default as Carousel } from './components/inputs-and-buttons/Carousel.svelte';
 export { default as Input } from './components/inputs-and-buttons/Input.svelte';
+export { default as Slider } from './components/inputs-and-buttons/Slider.svelte';
 export { default as ColorPicker } from './components/inputs-and-buttons/ColorPicker.svelte';
 export { default as Selector } from './components/inputs-and-buttons/Selector.svelte';
 export { default as Switcher } from './components/inputs-and-buttons/Switcher.svelte';

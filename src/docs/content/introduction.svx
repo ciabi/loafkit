@@ -1,6 +1,6 @@
 ---
 title: Introduction
-description: What Loafkit UI is, what the future starter is, and where to begin.
+description: build your first screen with Svelte 5 components, then choose a layout and palette.
 order: 1
 section: getting-started
 ---
@@ -18,9 +18,9 @@ Loafkit gives your Svelte app controls, content surfaces and dialogs that share 
 
 start with a small piece of your app. a saved reading list only needs a Card and normal HTML:
 
-<Card title="Weekend reading" description="Keep one article for a quieter moment.">
+<Card title="Weekend reading" description="one good article for later.">
 	<button type="button" onclick={() => saved = !saved} aria-pressed={saved}>
-		{saved ? 'Saved for later' : 'Save article'}
+		{saved ? 'saved for later' : 'save article'}
 	</button>
 </Card>
 
@@ -30,9 +30,9 @@ start with a small piece of your app. a saved reading list only needs a Card and
 	let saved = $state(false);
 </script>
 
-<Card title="Weekend reading" description="Keep one article for a quieter moment.">
+<Card title="Weekend reading" description="one good article for later.">
 	<button type="button" onclick={() => saved = !saved} aria-pressed={saved}>
-		{saved ? 'Saved for later' : 'Save article'}
+		{saved ? 'saved for later' : 'save article'}
 	</button>
 </Card>
 ```
@@ -43,7 +43,7 @@ the button belongs to your app, so you decide what saving means. Card handles th
 
 [install the package](/docs/getting-started/installation/), then choose the [layout](/docs/getting-started/layout/) your app needs. you can also use individual components inside an existing layout.
 
-the [component chooser](/docs/foundations/component-chooser/) maps tasks to public exports. [flavors](/docs/foundations/flavors/) and [app artwork](/docs/foundations/app-artwork/) cover customization once the basic screen works.
+the [component chooser](/docs/foundations/component-chooser/) lets you try the public components. [flavors](/docs/foundations/flavors/) and [app artwork](/docs/foundations/app-artwork/) cover customization once the basic screen works.
 
 ## what you're installing
 

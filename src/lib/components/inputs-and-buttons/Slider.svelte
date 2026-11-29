@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { flushSync } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 
 	type Tick = {
@@ -42,9 +41,6 @@
 	const generatedId = $props.id();
 	const numberId = `slider-${generatedId}-value`;
 	let pointerId = $state<number | null>(null);
-	let pointerStart = $state<number | null>(null);
-	let catchingUp = $state(false);
-	let pointerCatchUpTimer: ReturnType<typeof setTimeout> | undefined;
 	let pointerChanged = false;
 	let suppressNativeChange = false;
 	const dragging = $derived(pointerId !== null && !rest.disabled);
@@ -55,36 +51,11 @@
 	const offStepTick = $derived(typeof step === 'number' && step > 0 &&
 		visibleTicks.some((tick) => tick.value === value) &&
 		Math.abs((value - min) / step - Math.round((value - min) / step)) > 1e-8);
-	const nativeStep = $derived(dragging || offStepTick ? 'any' : step);
+	const nativeStep = $derived(offStepTick ? 'any' : step);
 
 	const progress = $derived(
-		validRange && Number.isFinite(pointerStart ?? value) ? Math.max(0, Math.min(1, ((pointerStart ?? value) - min) / (max - min))) : 0
+		validRange && Number.isFinite(value) ? Math.max(0, Math.min(1, (value - min) / (max - min))) : 0
 	);
-
-	function updatePointerValue(clientX: number, bounds: DOMRect) {
-		const previous = value;
-		const position = Math.max(0, Math.min(1, (clientX - bounds.left) / bounds.width));
-		input.value = String(min + position * (max - min));
-		value = input.valueAsNumber;
-		if (value !== previous) {
-			pointerChanged = true;
-			input.dispatchEvent(new Event('input', { bubbles: true }));
-		}
-	}
-
-	function stopPointerCatchUp() {
-		if (pointerCatchUpTimer !== undefined) clearTimeout(pointerCatchUpTimer);
-		pointerCatchUpTimer = undefined;
-		catchingUp = false;
-	}
-
-	function schedulePointerCatchUpEnd() {
-		if (pointerCatchUpTimer !== undefined) clearTimeout(pointerCatchUpTimer);
-		pointerCatchUpTimer = setTimeout(() => {
-			catchingUp = false;
-			pointerCatchUpTimer = undefined;
-		}, 140);
-	}
 
 	const visibleTicks = $derived(
 		validRange
@@ -100,7 +71,10 @@
 		input.value = String(next);
 		value = input.valueAsNumber;
 		input.step = String(nativeStep);
-		if (value !== previous) input.dispatchEvent(new Event('input', { bubbles: true }));
+		if (value !== previous) {
+			if (dragging) pointerChanged = true;
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+		}
 		if (change && value !== previous) input.dispatchEvent(new Event('change', { bubbles: true }));
 		if (syncDraft) numberDraft = String(value);
 	}
@@ -124,44 +98,19 @@
 		commit(stepped, true, false);
 	}
 
-	function observeChange(node: HTMLInputElement) {
-		// Capture before consumer listeners: the browser may send its own change after release.
-		function handleChange(event: Event) {
-			if (!event.isTrusted) return;
-			if (suppressNativeChange) {
-				suppressNativeChange = false;
-				event.stopImmediatePropagation();
-			} else finishPointer(true);
-		}
-		node.addEventListener('change', handleChange, true);
-		return { destroy: () => node.removeEventListener('change', handleChange, true) };
+	function moveToNearestTick(clientX: number, bounds: DOMRect) {
+		const ratio = Math.max(0, Math.min(1, (clientX - bounds.left) / bounds.width));
+		const position = min + (input.matches(':dir(rtl)') ? 1 - ratio : ratio) * (max - min);
+		const nearest = visibleTicks.reduce<number | undefined>((best, tick) =>
+			best === undefined || Math.abs(tick.value - position) < Math.abs(best - position) ? tick.value : best, undefined
+		);
+		if (nearest !== undefined) commit(nearest);
 	}
 
-	function finishPointer(nativeChange = false) {
+	function finishPointer() {
 		if (pointerId === null) return;
-		stopPointerCatchUp();
-		if (rest.disabled) {
-			pointerId = null;
-			pointerStart = null;
-			return;
-		}
-		const release = input.valueAsNumber;
-		// Paint the release position before enabling transitions and committing the destination.
-		flushSync();
-		getComputedStyle(input.parentElement!).getPropertyValue('--progress');
 		pointerId = null;
-		pointerStart = null;
-		flushSync();
-		const nearest = visibleTicks.reduce<number | undefined>(
-			(best, tick) => best === undefined || Math.abs(tick.value - release) < Math.abs(best - release)
-				? tick.value : best, undefined
-		);
-		if (nearest !== undefined) input.step = 'any';
-		const stepped = typeof step === 'number' && step > 0
-			? min + Math.max(0, Math.min(Math.floor((max - min) / step), Math.round((release - min) / step))) * step
-			: release;
-		commit(nearest ?? stepped);
-		if (!nativeChange && pointerChanged) {
+		if (pointerChanged) {
 			suppressNativeChange = true;
 			input.dispatchEvent(new Event('change', { bubbles: true }));
 		}
@@ -179,8 +128,7 @@
 	class:slider--bulky={variant === 'bulky'}
 	class:slider--disabled={!!rest.disabled}
 	class:slider--dragging={dragging}
-	class:slider--catching-up={catchingUp}
-	style="--progress: {progress}; --slider-track-background: {background ?? 'var(--loaf-surface-secondary)'}; --slider-progress-background: {background ? 'transparent' : 'var(--loaf-accent)'}; {style ?? ''}"
+	style="--progress: {progress}; --slider-motion: 220ms cubic-bezier(.2, .8, .2, 1); --slider-track-background: {background ?? 'var(--loaf-surface-secondary)'}; --slider-progress-background: {background ? 'transparent' : 'var(--loaf-accent)'}; {style ?? ''}"
 >
 	{#if label || showInput}
 		<div class="slider__header">
@@ -204,32 +152,30 @@
 	<input
 		{...rest}
 		bind:this={input}
-		use:observeChange
 		type="range"
 		aria-label={label ?? rest['aria-label']}
 		bind:value
 		{min}
 		{max}
 		step={nativeStep}
+		style:touch-action={visibleTicks.length ? 'none' : undefined}
 		onpointerdown={(event) => {
 			rest.onpointerdown?.(event);
 			if (event.defaultPrevented || rest.disabled || rest.readOnly || event.button !== 0 || !event.isPrimary) return;
-			stopPointerCatchUp();
 			pointerId = event.pointerId;
-			pointerStart = value;
 			pointerChanged = false;
 			suppressNativeChange = false;
-			input.step = 'any';
+			if (!visibleTicks.length) return;
+			event.preventDefault();
+			input.focus();
+			input.setPointerCapture(event.pointerId);
 			const bounds = input.getBoundingClientRect();
-			if (bounds.width > 0 && validRange) {
-				updatePointerValue(event.clientX, bounds);
-			}
+			if (bounds.width > 0) moveToNearestTick(event.clientX, bounds);
 		}}
 		onpointermove={(event) => {
-			if (event.pointerId === pointerId) {
-				pointerStart = null;
+			if (event.pointerId === pointerId && visibleTicks.length) {
 				const bounds = input.getBoundingClientRect();
-				if (bounds.width > 0 && validRange) updatePointerValue(event.clientX, bounds);
+				if (bounds.width > 0) moveToNearestTick(event.clientX, bounds);
 			}
 			rest.onpointermove?.(event);
 		}}
@@ -243,7 +189,6 @@
 		}}
 		oninput={(event) => {
 			if (dragging) pointerChanged = true;
-			if (dragging && catchingUp) schedulePointerCatchUpEnd();
 			if (!dragging) input.step = String(nativeStep);
 			rest.oninput?.(event);
 		}}
@@ -366,26 +311,13 @@
 .slider::after {
     background: var(--slider-progress-background);
     width: calc((100% - var(--slider-thumb-size)) * var(--progress));
-    transition: width 220ms cubic-bezier(.2, .8, .2, 1);
-}
-
-/* Don't let the fill lag behind the thumb while dragging */
-.slider--dragging::after,
-.slider--dragging .slider__thumb {
-    transition: none;
-}
-
-.slider--dragging.slider--catching-up::after {
-	transition: width 600ms cubic-bezier(.2, .8, .2, 1);
-}
-
-.slider--dragging.slider--catching-up .slider__thumb {
-	transition: inset-inline-start 300ms cubic-bezier(.2, .8, .2, 1);
+    transition: width var(--slider-motion);
 }
 
 /* Respect reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
-    .slider::after {
+    .slider::after,
+    .slider__thumb {
         transition: none;
     }
 }
@@ -405,7 +337,7 @@
 	display: block;
 	width: 0;
 	inset-inline-start: calc(var(--progress) * 100%);
-	transition: inset-inline-start 220ms cubic-bezier(.2, .8, .2, 1);
+	transition: inset-inline-start var(--slider-motion);
 }
 
 

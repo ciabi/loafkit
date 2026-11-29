@@ -1,11 +1,12 @@
 ---
 title: Markdown
 description: render a runtime markdown string with sanitized html and highlighted code fences.
-order: 25
+order: 29
 section: content
 ---
 
 <script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { Markdown } from '$lib';
 	const source = `## This weekend
@@ -16,6 +17,13 @@ Read the **balcony garden** guide, then make a list:
 - a pot with drainage
 - somewhere sunny`;
 
+import { Input, Field, FieldLabel } from '$lib';
+let draftMarkdown = $state(`## garden notes
+
+try **mint** in its own pot.`);
+	const reference0 = [
+		{"name": "source", "type": "not declared", "default": "undefined", "description": "the Markdown string to parse, sanitize and render.", "required": false, "bindable": false},
+	];
 </script>
 
 # Markdown
@@ -23,6 +31,8 @@ Read the **balcony garden** guide, then make a list:
 Markdown renders a string at runtime. use it for an article description, a message body or another piece of content your app receives as text. it isn't a Svelte component compiler.
 
 <Markdown {source} />
+
+## usage
 
 ```svelte
 <script>
@@ -41,7 +51,7 @@ Read the **balcony garden** guide, then make a list:
 
 ## what gets rendered
 
-`source` is the component's only prop. it is parsed with Marked; top-level fenced code tokens use [Codeblock](/docs/components/codeblock/), while other tokens are converted to HTML and sanitized with DOMPurify before rendering. an empty source produces no article content.
+the source is parsed with Marked; top-level fenced code tokens use [Codeblock](/docs/components/codeblock/), while other tokens are converted to HTML and sanitized with DOMPurify before rendering. an empty source produces no article content.
 
 Svelte imports, bindings and event handlers written inside the source string remain content rather than live components. use normal Svelte markup or a component snippet when you need interaction.
 
@@ -50,3 +60,33 @@ Svelte imports, bindings and event handlers written inside the source string rem
 sanitization removes unsafe HTML according to the sanitizer's behavior. it doesn't make every link appropriate for your app or validate what the text claims. apply your own content and URL rules at the boundary where you accept data.
 
 Markdown supplies `.loaf-paragraph-text` reading styles. it doesn't accept a `class` or `style` prop, so wrap it when the surrounding layout needs a width or gap. [ChatMessage](/docs/components/chat-message/) already uses Markdown for its `text` prop.
+
+
+## edit text and see the result
+
+
+<Field><FieldLabel htmlFor="markdown-draft">reading note</FieldLabel>
+	<Input id="markdown-draft" multiline bind:value={draftMarkdown} />
+</Field>
+<Markdown source={draftMarkdown} />
+
+```svelte
+<script lang="ts">
+import { Markdown, Input, Field, FieldLabel } from '@ciabi/loafkit-ui';
+let draftMarkdown = $state(`## garden notes
+
+try **mint** in its own pot.`);
+</script>
+
+<Field><FieldLabel htmlFor="markdown-draft">reading note</FieldLabel>
+	<Input id="markdown-draft" multiline bind:value={draftMarkdown} />
+</Field>
+<Markdown source={draftMarkdown} />
+```
+
+
+## API reference
+
+
+
+<ApiReference id="markdown-props" title="Markdown" entries={reference0} />

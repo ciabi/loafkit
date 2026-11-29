@@ -6,16 +6,31 @@ section: core-app-structure
 ---
 
 <script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { SubNav } from '$lib';
 	const items = [
 		{ label: 'Get started', href: '/docs/introduction/' },
-		{ label: 'Customize', collapsible: true, children: [
+		{ label: 'Customize', href: '/docs/foundations/flavors/', collapsible: true, children: [
 			{ label: 'Flavors', href: '/docs/foundations/flavors/' },
 			{ label: 'Artwork', href: '/docs/foundations/app-artwork/' }
 		] }
 	];
 
+	const reference0 = [
+		{"name": "items", "type": "SectionLink[]", "default": "—", "description": "recursive destination and disclosure definitions.", "required": true, "bindable": false},
+		{"name": "currentPath", "type": "string", "default": "''", "description": "pathname used to mark the current destination.", "required": false, "bindable": false},
+		{"name": "label", "type": "string", "default": "'Section navigation'", "description": "the navigation landmark’s accessible name.", "required": false, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+	];
+	const reference1 = [
+		{"name": "label", "type": "string", "default": "—", "description": "destination/group label; keep sibling labels unique.", "required": true, "bindable": false},
+		{"name": "href", "type": "string", "default": "undefined", "description": "destination URL; adds Overview inside a collapsible group.", "required": false, "bindable": false},
+		{"name": "children", "type": "SectionLink[]", "default": "undefined", "description": "nested destinations or groups.", "required": false, "bindable": false},
+		{"name": "collapsible", "type": "boolean", "default": "undefined", "description": "uses native details/summary for children.", "required": false, "bindable": false},
+		{"name": "open", "type": "boolean", "default": "undefined", "description": "initial disclosure state; otherwise current descendants open the group.", "required": false, "bindable": false},
+	];
 </script>
 
 # SubNav
@@ -24,12 +39,14 @@ SubNav is in-flow navigation for a section of your app. it accepts nested links 
 
 <SubNav {items} currentPath="/docs/foundations/flavors/" label="Reading room guides" />
 
+## usage
+
 ```svelte
 <script>
 	import { SubNav } from '@ciabi/loafkit-ui';
 	const items = [
 		{ label: 'Get started', href: '/docs/introduction/' },
-		{ label: 'Customize', collapsible: true, children: [
+		{ label: 'Customize', href: '/docs/foundations/flavors/', collapsible: true, children: [
 			{ label: 'Flavors', href: '/docs/foundations/flavors/' },
 			{ label: 'Artwork', href: '/docs/foundations/app-artwork/' }
 		] }
@@ -39,12 +56,17 @@ SubNav is in-flow navigation for a section of your app. it accepts nested links 
 <SubNav {items} currentPath="/docs/foundations/flavors/" label="Reading room guides" />
 ```
 
+
 ## links and groups
 
-`items` is required. each item has a `label`, optional `href`, optional recursive `children`, optional `collapsible` and optional `open`. labels are keyed within each list, so keep sibling labels unique.
+labels are keyed within each list, so keep sibling labels unique.
 
-a collapsible item with children renders details and summary. if it also has an href, the group includes an Overview link. without an explicit `open`, a group containing the current path starts open. an ordinary parent can keep its children always visible by omitting `collapsible`.
 
-`currentPath` defaults to empty and controls `aria-current="page"`. matching ignores one trailing slash; it doesn't parse search parameters or determine your app's route automatically. pass the current pathname rather than a complete URL.
+`currentPath` controls `aria-current="page"`. matching ignores one trailing slash; it doesn't parse search parameters or determine your app's route automatically. pass the current pathname rather than a complete URL.
 
-`label` names the nav and defaults to `Section navigation`. `class` and `style` apply to its root. disclosures use native keyboard behavior; individual destinations remain links.
+
+## API reference
+
+
+<ApiReference id="sub-nav-props" title="SubNav" entries={reference0} />
+<ApiReference id="section-link" title="SectionLink" entries={reference1} />

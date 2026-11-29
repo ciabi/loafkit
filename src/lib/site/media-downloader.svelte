@@ -6,9 +6,12 @@
 	import Selector from '../components/inputs-and-buttons/Selector.svelte';
 	import Switcher from '../components/inputs-and-buttons/Switcher.svelte';
 	import Toggle from '../components/inputs-and-buttons/Toggle.svelte';
+	import Field from '../components/misc/field.svelte';
+	import FieldLabel from '../components/misc/field-label.svelte';
 	import Emoticon from '../components/misc/Emoticon.svelte';
 
 	let { compact = false } = $props<{ compact?: boolean }>();
+	const qualityLabelId = $props.id();
 	let url = $state('');
 	let mode = $state('auto');
 	let tab = $state('save');
@@ -132,14 +135,19 @@
 					</div>{/each}
 			</div>{/if}
 	{:else if tab === 'settings'}
-		<Selector
-			id="download-quality"
-			label="video quality"
-			aria-label="video quality"
-			selected={quality}
-			options={['720', '1080', '2160'].map((value) => ({ value, label: `${value}p` }))}
-			onValueChange={(value) => (quality = value)}
-		/>
+		<Field>
+			<FieldLabel id={qualityLabelId}>video quality</FieldLabel>
+			<Switcher id="download-quality" aria-labelledby={qualityLabelId}>
+				{#each ['720', '1080', '2160'] as value (value)}
+					<button
+						type="button"
+						class:loaf-active={quality === value}
+						aria-pressed={quality === value}
+						onclick={() => (quality = value)}>{value}p</button
+					>
+				{/each}
+			</Switcher>
+		</Field>
 		<Selector
 			id="download-format"
 			label="audio format"

@@ -6,21 +6,52 @@ section: core-app-structure
 ---
 
 <script lang="ts">
+	import CompositionTree from '../../presentation/composition-tree.svelte';
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { Navbar, NavTab } from '$lib';
 
+import { Selector } from '$lib';
+let navPlacement = $state<'bottom' | 'left' | 'left-bottom'>('left-bottom');
+let navDestination = $state('reading');
+	const reference0 = [
+		{"name": "test", "type": "boolean", "default": "false", "description": "keeps the navigation in document flow for an embedded preview.", "required": false, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+		{"name": "position", "type": "'top' | 'right' | 'left-top' | 'left-bottom' | 'bottom' | 'left' | 'right-top' | 'right-bottom'", "default": "'bottom'", "description": "the viewport-edge placement and its responsive treatment.", "required": false, "bindable": false},
+		{"name": "children", "type": "Snippet", "default": "—", "description": "destination links and optional app branding.", "required": true, "bindable": false},
+	];
+	const reference1 = [
+		{"name": "Icon", "type": "Component | ComponentType", "default": "undefined", "description": "a Svelte icon component.", "required": false, "bindable": false},
+		{"name": "href", "type": "string", "default": "—", "description": "the destination URL.", "required": true, "bindable": false},
+		{"name": "label", "type": "string", "default": "—", "description": "the visible control name.", "required": true, "bindable": false},
+		{"name": "layout", "type": "'vertical' | 'horizontal'", "default": "undefined", "description": "the destination’s icon/text arrangement.", "required": false, "bindable": false},
+		{"name": "iconColor", "type": "string", "default": "undefined", "description": "the destination icon color.", "required": false, "bindable": false},
+		{"name": "active", "type": "boolean", "default": "false", "description": "marks this destination as current; your router supplies the state.", "required": false, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+		{"name": "target", "type": "string", "default": "undefined", "description": "native browsing target for the link.", "required": false, "bindable": false},
+		{"name": "rel", "type": "string", "default": "undefined", "description": "native relationship tokens for the link.", "required": false, "bindable": false},
+	];
+	const reference2 = [
+		{"name": "src", "type": "string", "default": "—", "description": "app-owned brand image.", "required": true, "bindable": false},
+		{"name": "alt", "type": "string", "default": "'logo'", "description": "alternative text; use empty text inside an already named home link.", "required": false, "bindable": false},
+	];
+	import { NavbarLogo } from '$lib';
+	import brandImage from '$lib/assets/emotions/strawhat.png';
 </script>
 
 # Navbar, NavTab and NavbarLogo
 
 Navbar positions the main app destinations at a viewport edge. NavTab supplies each destination link, and NavbarLogo supplies an optional brand image. keep Navbar beside Loaf inside Basket so the shell reserves its space.
 
-the complete [layout example](/docs/getting-started/layout/) shows that app arrangement. this preview uses `test` to keep the navigation in the document flow:
 
 <Navbar test position="bottom">
 	<NavTab href="/docs/introduction/" label="Start" active />
 	<NavTab href="/docs/foundations/component-chooser/" label="Components" />
 </Navbar>
+
+## usage
 
 ```svelte
 <script>
@@ -33,18 +64,74 @@ the complete [layout example](/docs/getting-started/layout/) shows that app arra
 </Navbar>
 ```
 
-## Navbar props
+## composition
 
-`children` is required. `position` defaults to `bottom` and accepts `top`, `bottom`, `left`, `right`, `left-top`, `left-bottom`, `right-top` and `right-bottom`. `class` and `style` affect the outer nav. `test` defaults to false; true makes an embedded preview instead of normal fixed navigation.
 
-the shell has responsive treatment at narrow widths and short viewport heights. use actual labels and check your chosen placement on a small screen. don't infer a responsive layout from the desktop position name alone.
+<CompositionTree pieces={[{"name": "Navbar", "children": [{"name": "home link", "optional": true, "children": [{"name": "NavbarLogo"}]}, {"name": "NavTab (one per destination)"}]}]} />
 
-## NavTab props
 
-`href` and `label` are required. optional `Icon` is a Svelte component; `layout` accepts `vertical` or `horizontal`. `iconColor` customizes the icon color. `active` defaults to false and is controlled by your app, so match it to your router's current path. `class`, `style`, `target` and `rel` are also supported.
+## destination semantics
 
-Navbar currently gives its inner row a tablist role even though NavTab navigates with links. it isn't a complete ARIA tabs-and-panels widget and doesn't provide arrow-key tab selection. use it for app destinations; don't use it to claim tab-panel behavior.
 
-## branding
+NavTab navigates with links; it doesn't supply arrow-key tab selection or tab panels.
 
-NavbarLogo takes `src` and optional `alt`, defaulting to `logo`. it renders an image, not a home link. wrap it in a named anchor if your brand should navigate. keep artwork app-owned.
+## preview responsive navigation and active destinations
+
+
+<Selector label="navigation placement" selected={navPlacement} onValueChange={value => navPlacement = value as typeof navPlacement}
+	options={[{value:'bottom',label:'bottom'},{value:'left',label:'left side'},{value:'left-bottom',label:'side on desktop, bottom on mobile'}]} />
+<Selector label="active destination preview" bind:selected={navDestination}
+	options={[{value:'reading',label:'reading'},{value:'settings',label:'settings'}]} />
+<div style="height: 18rem; overflow: auto;">
+	<Navbar test position={navPlacement}>
+		<NavTab href="/docs/introduction/" label="reading" active={navDestination === 'reading'} />
+		<NavTab href="/docs/foundations/flavors/" label="settings" active={navDestination === 'settings'} />
+	</Navbar>
+</div>
+
+```svelte
+<script lang="ts">
+import { Navbar, NavTab, Selector } from '@ciabi/loafkit-ui';
+let navPlacement = $state<'bottom' | 'left' | 'left-bottom'>('left-bottom');
+let navDestination = $state('reading');
+</script>
+
+<Selector label="navigation placement" selected={navPlacement} onValueChange={value => navPlacement = value as typeof navPlacement}
+	options={[{value:'bottom',label:'bottom'},{value:'left',label:'left side'},{value:'left-bottom',label:'side on desktop, bottom on mobile'}]} />
+<Selector label="active destination preview" bind:selected={navDestination}
+	options={[{value:'reading',label:'reading'},{value:'settings',label:'settings'}]} />
+<div style="height: 18rem; overflow: auto;">
+	<Navbar test position={navPlacement}>
+		<NavTab href="/docs/introduction/" label="reading" active={navDestination === 'reading'} />
+		<NavTab href="/docs/foundations/flavors/" label="settings" active={navDestination === 'settings'} />
+	</Navbar>
+</div>
+```
+
+
+## a named home link
+
+<Navbar test>
+	<a href="/" aria-label="reading room home"><NavbarLogo src={brandImage} alt="" /></a>
+	<NavTab href="/docs/introduction/" label="library" active layout="horizontal" />
+</Navbar>
+
+```svelte
+<script lang="ts">
+	import { Navbar, NavbarLogo, NavTab } from '@ciabi/loafkit-ui';
+	import brandImage from '$lib/assets/emotions/strawhat.png';
+</script>
+
+<Navbar test>
+	<a href="/" aria-label="reading room home"><NavbarLogo src={brandImage} alt="" /></a>
+	<NavTab href="/docs/introduction/" label="library" active layout="horizontal" />
+</Navbar>
+```
+
+
+## API reference
+
+
+<ApiReference id="navbar-props" title="Navbar" entries={reference0} />
+<ApiReference id="nav-tab" title="NavTab" entries={reference1} />
+<ApiReference id="navbar-logo" title="NavbarLogo" entries={reference2} />

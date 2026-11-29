@@ -7,6 +7,7 @@
 	let { compact = false } = $props<{ compact?: boolean }>();
 	let log: HTMLDivElement;
 	let channel = $state('lounge');
+	import Link from '$components/misc/Link.svelte';
 	let text = $state('');
 	let messages = $state([
 		{
@@ -77,7 +78,7 @@
 	<div class="workflow__heading">
 		<div>
 			<h2>ciabi://community</h2>
-			<p class="workflow__meta"><a href="https://ciabi.dev/egghead">egghead</a> 👀 </p>
+			<Link href="https://ciabi.dev/egghead">egghead</Link> 👀 
 		</div>
 	</div>
 	<div class="chat__layout" class:chat__layout--compact={compact}>

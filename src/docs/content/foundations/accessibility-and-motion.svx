@@ -1,7 +1,7 @@
 ---
-title: Accessibility and motion
+title: accessibility and motion
 description: Understand the keyboard behavior, naming responsibilities, responsive shell and motion limits.
-order: 44
+order: 53
 section: customization
 ---
 
@@ -41,6 +41,8 @@ FieldLabel's `htmlFor` matches Input's ID, and the description is connected expl
 
 ## keyboard contracts
 
+<div class="docs-table" tabindex="0" role="region" aria-label="scrollable reference table">
+
 | piece | current behavior |
 | --- | --- |
 | native buttons, Toggle | normal Enter and Space activation |
@@ -51,6 +53,8 @@ FieldLabel's `htmlFor` matches Input's ID, and the description is connected expl
 | dialogs | native modal dialog, with optional Escape/backdrop dismissal |
 | Popover | controlled expanded state, scoped Escape and outside dismissal |
 | OnThisPage | heading links and keyboard reading-position range |
+
+</div>
 
 Switcher provides presentation around your buttons; your app owns their selection semantics. Navbar's current tablist role doesn't make its destination links a complete tabs widget. Carousel selection and scroll buttons don't promise a listbox keyboard contract.
 

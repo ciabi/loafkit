@@ -39,30 +39,58 @@
 	}: Props = $props();
 
 	let isOpen = $state(false);
+	let coarsePointer = $state(false);
 	const uniqueId = $props.id();
 	const listboxId = `${uniqueId}-listbox`;
 	let opensUpward = $state(false);
-	let menuMaxHeight = $state(250);
 	let selectorWrapper = $state<HTMLDivElement>();
 	let optionsMenu = $state<HTMLUListElement>();
 	let trigger: HTMLButtonElement;
 	let activeIndex = $state(0);
+	let menuStyle = $state('');
+	let menuMaxHeight = $state(250);
+
+	$effect(() => {
+		const pointer = window.matchMedia('(pointer: coarse)');
+		const updatePointer = () => (coarsePointer = pointer.matches);
+		updatePointer();
+		pointer.addEventListener('change', updatePointer);
+		return () => pointer.removeEventListener('change', updatePointer);
+	});
 
 	function closeMenu(restoreFocus = false) {
 		isOpen = false;
 		if (restoreFocus) trigger?.focus();
 	}
+
 	async function openMenu(index = options.findIndex((option) => option.value === selected)) {
 		if (disabled || !options.length) return;
 		activeIndex = Math.max(0, index);
+		updateMenuPosition();
 		isOpen = true;
 		await tick();
-		updateMenuDirection();
+		updateMenuPosition();
 		focusOption();
 	}
+
 	function focusOption() {
-		optionsMenu?.querySelectorAll<HTMLButtonElement>('[role="option"]')[activeIndex]?.focus();
+		optionsMenu?.querySelectorAll<HTMLButtonElement>('[role="option"]')[activeIndex]?.focus({
+			preventScroll: true
+		});
+		const option = optionsMenu?.querySelectorAll<HTMLButtonElement>('[role="option"]')[activeIndex];
+		if (!optionsMenu || !option) return;
+		let optionTop = 0;
+		let element: HTMLElement | null = option;
+		while (element && element !== optionsMenu) {
+			optionTop += element.offsetTop;
+			element = element.offsetParent as HTMLElement | null;
+		}
+		const optionBottom = optionTop + option.offsetHeight;
+		if (optionTop < optionsMenu.scrollTop) optionsMenu.scrollTop = optionTop;
+		else if (optionBottom > optionsMenu.scrollTop + optionsMenu.clientHeight)
+			optionsMenu.scrollTop = optionBottom - optionsMenu.clientHeight;
 	}
+
 	function handleKey(event: KeyboardEvent) {
 		if (event.key === 'Escape' && isOpen) {
 			event.preventDefault();
@@ -96,33 +124,44 @@
 
 	async function toggleMenu() {
 		if (disabled) return;
-
 		if (isOpen) closeMenu(true);
 		else await openMenu();
 	}
 
-	function updateMenuDirection() {
-		if (!selectorWrapper || !optionsMenu) return;
+	function updateMenuPosition() {
+		if (!selectorWrapper || !trigger) return;
 
 		const wrapperRect = selectorWrapper.getBoundingClientRect();
+		const dialogBody = selectorWrapper.closest<HTMLElement>('.dialog-body');
+		const dialogRect = dialogBody?.getBoundingClientRect();
+		const containingBlock = coarsePointer && dialogRect
+			? dialogRect
+			: { left: 0, top: 0, bottom: window.innerHeight };
+		const viewport = window.visualViewport;
+		const viewportHeight = viewport?.height ?? window.innerHeight;
+		const viewportTop = viewport?.offsetTop ?? 0;
 		const gap = 6;
-		let clipTop = 0;
-		let clipBottom = window.innerHeight;
-		for (let ancestor = selectorWrapper.parentElement; ancestor; ancestor = ancestor.parentElement) {
-			const overflowY = getComputedStyle(ancestor).overflowY;
-			if (!['auto', 'scroll', 'hidden', 'clip'].includes(overflowY)) continue;
-			const rect = ancestor.getBoundingClientRect();
-			const top = rect.top + ancestor.clientTop;
-			clipTop = Math.max(clipTop, top);
-			clipBottom = Math.min(clipBottom, top + ancestor.clientHeight);
+		let clipTop = viewportTop;
+		let clipBottom = viewportTop + viewportHeight;
+		if (!coarsePointer) {
+			for (let ancestor = selectorWrapper.parentElement; ancestor; ancestor = ancestor.parentElement) {
+				const overflowY = getComputedStyle(ancestor).overflowY;
+				if (!['auto', 'scroll', 'hidden', 'clip'].includes(overflowY)) continue;
+				const rect = ancestor.getBoundingClientRect();
+				const top = rect.top + ancestor.clientTop;
+				clipTop = Math.max(clipTop, top);
+				clipBottom = Math.min(clipBottom, top + ancestor.clientHeight);
+			}
 		}
-
 		const spaceBelow = Math.max(0, clipBottom - wrapperRect.bottom - gap);
 		const spaceAbove = Math.max(0, wrapperRect.top - clipTop - gap);
-		const naturalHeight = Math.min(optionsMenu.scrollHeight, 250);
+		const naturalHeight = Math.min(optionsMenu?.scrollHeight ?? options.length * 36 + 12, 250);
 		opensUpward = spaceBelow < naturalHeight && spaceAbove > spaceBelow;
 		const availableSpace = opensUpward ? spaceAbove : spaceBelow;
 		menuMaxHeight = Math.max(0, Math.min(250, availableSpace));
+		menuStyle = coarsePointer
+			? `position: fixed; inset: auto; left: ${wrapperRect.left - containingBlock.left}px; width: ${wrapperRect.width}px; max-width: calc(100vw - 1rem); max-height: ${menuMaxHeight}px; ${opensUpward ? `bottom: ${containingBlock.bottom - wrapperRect.top + gap}px;` : `top: ${wrapperRect.bottom - containingBlock.top + gap}px;`}`
+			: `max-height: ${menuMaxHeight}px;`;
 	}
 
 	function handleSelection(value: string) {
@@ -134,7 +173,9 @@
 	$effect(() => {
 		if (!isOpen) return;
 
-		const handleViewportChange = () => updateMenuDirection();
+		const handleViewportChange = () => {
+			updateMenuPosition();
+		};
 		const dismiss = (event: PointerEvent) => {
 			if (!selectorWrapper?.contains(event.target as Node)) closeMenu();
 		};
@@ -185,7 +226,7 @@
 			id={listboxId}
 			bind:this={optionsMenu}
 			class={opensUpward ? 'options-menu options-menu--open-up' : 'options-menu'}
-			style:max-height={`${menuMaxHeight}px`}
+			style={menuStyle}
 			role="listbox"
 			aria-label={ariaLabel || label || 'options'}
 			transition:scale={{ duration: 160, start: 0.96 }}
@@ -314,6 +355,7 @@
 		max-height: 15.625rem;
 		overflow-y: auto;
 		overscroll-behavior: contain;
+		touch-action: pan-y;
 		list-style: none;
 		margin: 0;
 		z-index: 100;
@@ -321,6 +363,14 @@
 		transform-origin: top center;
 		flex-direction: column;
 		gap: calc(var(--loaf-switcher-padding) - 0.0938rem);
+	}
+
+	@media (pointer: coarse) {
+		.options-menu {
+			overscroll-behavior-y: contain;
+			-webkit-overflow-scrolling: touch;
+			touch-action: pan-y;
+		}
 	}
 
 	.options-menu--open-up {

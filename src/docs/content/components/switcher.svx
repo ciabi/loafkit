@@ -1,15 +1,29 @@
 ---
 title: Switcher
 description: Arrange visible choice buttons with a highlight while your app owns selection semantics.
-order: 18
+order: 21
 section: forms-and-choices
 ---
 
 <script lang="ts">
+	import CompositionTree from '../../presentation/composition-tree.svelte';
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { Switcher } from '$lib';
-	let mode = $state('comfortable');
+	let mode = $state('compact');
 
+	const reference0 = [
+		{"name": "children", "type": "Snippet", "default": "undefined", "description": "buttons whose handlers own selection; mark the selected button loaf-active.", "required": false, "bindable": false},
+		{"name": "fullWidth", "type": "boolean", "default": "false", "description": "fills the available width.", "required": false, "bindable": false},
+		{"name": "description", "type": "string", "default": "''", "description": "shared help text, automatically included in the group description.", "required": false, "bindable": false},
+		{"name": "id", "type": "string", "default": "undefined", "description": "ID on the inner switcher.", "required": false, "bindable": false},
+		{"name": "aria-label", "type": "string", "default": "undefined", "description": "an explicit accessible name.", "required": false, "bindable": false},
+		{"name": "aria-labelledby", "type": "string", "default": "undefined", "description": "IDs of elements that provide the accessible name.", "required": false, "bindable": false},
+		{"name": "aria-describedby", "type": "string", "default": "undefined", "description": "IDs of supporting descriptions.", "required": false, "bindable": false},
+		{"name": "invalid", "type": "boolean", "default": "false", "description": "adds the visual invalid data attribute; child controls own validity.", "required": false, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the inner switcher.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the inner switcher.", "required": false, "bindable": false},
+	];
 </script>
 
 # Switcher
@@ -17,12 +31,22 @@ section: forms-and-choices
 Switcher arranges buttons and moves a highlight behind the one with `loaf-active`. it doesn't own selection, routing or tab panels. keep those decisions in the buttons you supply.
 
 <Switcher aria-label="Reading density">
-	<button type="button" class:loaf-active={mode === 'comfortable'}
-		aria-pressed={mode === 'comfortable'} onclick={() => mode = 'comfortable'}>Comfortable</button>
 	<button type="button" class:loaf-active={mode === 'compact'}
 		aria-pressed={mode === 'compact'} onclick={() => mode = 'compact'}>Compact</button>
+	<button type="button" class:loaf-active={mode === 'comfortable'}
+		aria-pressed={mode === 'comfortable'} onclick={() => mode = 'comfortable'}>Comfortable</button>
+	
 </Switcher>
-<p>Reading density: {mode}</p>
+<ul>
+	<li><strong>I'm Luffy! The Man Who Will Become the Pirate King!</strong>{#if mode === 'comfortable'}<p class="loaf-subtext">A group of pirates lead by Alvida plunder a ship, only to find a barrel which contains a strange boy named Luffy. Luffy is on a mission to find the legendary treasure "One Piece" and he befriends the ship's cabin-boy, Coby, who actually wants to become a marine officer. Luffy defeats Alvida and the two journey on in search of crewmates.
+
+</p>{/if}</li>
+	<li><strong>The Great Swordsman Appears! Pirate Hunter, Roronoa Zoro</strong>{#if mode === 'comfortable'}<p class="loaf-subtext">Luffy and Coby arrive at Shell Island, a Marine base. They meet the bounty hunter Roronoa Zoro, held under arrest by the infamous marine, Captain Morgan, and his son Helmeppo.
+
+</p>{/if}</li>
+</ul>
+
+## usage
 
 ```svelte
 <script>
@@ -36,15 +60,25 @@ Switcher arranges buttons and moves a highlight behind the one with `loaf-active
 	<button type="button" class:loaf-active={mode === 'compact'}
 		aria-pressed={mode === 'compact'} onclick={() => mode = 'compact'}>Compact</button>
 </Switcher>
-<p>Reading density: {mode}</p>
+<ul>
+	<li><strong>the balcony garden</strong>{#if mode === 'comfortable'}<p>herbs that do well in a small space.</p>{/if}</li>
+	<li><strong>a quieter weekend</strong>{#if mode === 'comfortable'}<p>one good article, without the backlog.</p>{/if}</li>
+</ul>
 ```
 
 the buttons use `aria-pressed` because they choose a display mode. this isn't a tab interface, so it doesn't pretend to provide tab keyboard behavior.
 
+## composition
+
+<CompositionTree pieces={[{"name": "Switcher", "children": [{"name": "button (app-owned state and handler)"}]}]} />
+
+
 ## props and layout
 
-`children` is an optional snippet. `fullWidth` defaults to false. `description` adds help beneath the control and joins its generated ID to any supplied `aria-describedby`.
+use `description` for shared help beneath the group. its generated ID joins any `aria-describedby` you supply.
 
-`aria-label` or `aria-labelledby` names the group. `id`, `invalid`, `class` and `style` apply to the inner switcher. `invalid` adds a data attribute; your controls still own their validity semantics.
 
-the highlight follows `button.loaf-active` as classes and size change. apply that class to the actual selected button, not a wrapper. for one value from many options in a small space, [Selector](/docs/components/selector/) already supplies dropdown selection and keyboard handling.
+## API reference
+
+
+<ApiReference id="switcher-props" title="Switcher" entries={reference0} />

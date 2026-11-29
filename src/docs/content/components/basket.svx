@@ -6,12 +6,21 @@ section: core-app-structure
 ---
 
 <script>
+	import CompositionTree from '../../presentation/composition-tree.svelte';
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
+	const reference0 = [
+		{"name": "children", "type": "Snippet", "default": "—", "description": "the app shell contents.", "required": true, "bindable": false},
+	];
 </script>
 
 # Basket
 
-Basket is the outer wrapper for a full-height Loafkit app. it takes one required `children` snippet and renders `div#basket` around it.
+Basket is the outer wrapper for a full-height Loafkit app. it renders `div#basket` around your app.
+
+<iframe title="Basket example" src="/docs/component-preview/?component=Basket" style="width: 100%; height: 22rem; border: 0; border-radius: var(--loaf-radius-md);"></iframe>
+
+## usage
 
 ```svelte
 <script>
@@ -21,8 +30,8 @@ Basket is the outer wrapper for a full-height Loafkit app. it takes one required
 <Basket>
 	<Loaf>
 		<PageContainer pageId="library" maxWidth="56rem">
-			<h1>Your library</h1>
-			<p>Saved articles will live here.</p>
+			<h1>your library</h1>
+			<p>saved articles will live here.</p>
 		</PageContainer>
 	</Loaf>
 </Basket>
@@ -30,8 +39,16 @@ Basket is the outer wrapper for a full-height Loafkit app. it takes one required
 
 load the [root styles](/docs/getting-started/installation/) once before using the shell. Basket doesn't supply application state or a page landmark. [Loaf](/docs/components/loaf/) handles scrolling, and [PageContainer](/docs/components/page-container/) supplies the page's main landmark.
 
+## composition
+
+<CompositionTree pieces={[{"name": "Basket", "children": [{"name": "Navbar", "optional": true}, {"name": "Loaf", "children": [{"name": "PageContainer", "children": [{"name": "page content"}]}]}, {"name": "FlavorPicker", "optional": true}]}]} />
+
+
 ## one shell per app
 
 Basket uses a fixed ID and doesn't accept arbitrary HTML attributes, `class` or `style` props. put local layout on a child rather than nesting more baskets. Navbar and global FlavorPicker can sit beside Loaf within the shell; managed dialogs don't need an extra holder there.
 
-the [layout guide](/docs/getting-started/layout/) shows the complete sibling arrangement with navigation.
+
+## API reference
+
+<ApiReference id="basket-props" title="Basket" entries={reference0} />

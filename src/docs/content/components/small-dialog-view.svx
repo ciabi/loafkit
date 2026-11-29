@@ -1,76 +1,219 @@
 ---
 title: SmallDialogView
 description: Compose a message or focused form with optional artwork, custom content and footer actions.
-order: 31
+order: 40
 section: overlays
 ---
 
 <script lang="ts">
+	import CompositionTree from '../../presentation/composition-tree.svelte';
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
+	import archiveIcon from '$lib/assets/emotions/angry.png';
+	import archiveIllustration from '$lib/assets/flavorartwork/alabasta.jpg';
 	import { SmallDialogView, Field, FieldLabel, Input } from '$lib';
 	let open = $state(false);
-	let title = $state('Weekend reading');
-	let saved = $state('Weekend reading');
+	let title = $state('Weekend notes');
+	let saved = $state('Weekend notes');
 
+let retryOpen = $state(false);
+let retryNote = $state('mint needs its own pot');
+let retrySaving = $state(false);
+let retryError = $state('');
+let retryAttempts = $state(0);
+let retrySaved = $state('');
+async function saveRetryNote(event: SubmitEvent) {
+	event.preventDefault();
+	if (retrySaving) return;
+	retrySaving = true; retryError = '';
+	await new Promise(resolve => setTimeout(resolve, 400));
+	retryAttempts += 1;
+	if (retryAttempts === 1) retryError = 'the demo save failed. your note is still here; try again.';
+	else { retrySaved = retryNote; retryOpen = false; }
+	retrySaving = false;
+}
+	const reference0 = [
+		{"name": "id", "type": "string", "default": "—", "description": "unique ID used by the component and its control relationships.", "required": true, "bindable": false},
+		{"name": "open", "type": "boolean", "default": "true", "description": "whether the dialog is open.", "required": false, "bindable": true},
+		{"name": "emoticon", "type": "Emotion", "default": "undefined", "description": "registered decorative artwork name.", "required": false, "bindable": false},
+		{"name": "icon", "type": "SmallDialogIcons", "default": "undefined", "description": "built-in warning artwork key.", "required": false, "bindable": false},
+		{"name": "iconSrc", "type": "string", "default": "undefined", "description": "the decorative icon image.", "required": false, "bindable": false},
+		{"name": "Icon", "type": "Component", "default": "undefined", "description": "a Svelte icon component.", "required": false, "bindable": false},
+		{"name": "illustrationSrc", "type": "string", "default": "undefined", "description": "illustration image above the message panel.", "required": false, "bindable": false},
+		{"name": "Illustration", "type": "Component", "default": "undefined", "description": "illustration component above the message panel.", "required": false, "bindable": false},
+		{"name": "iconContent", "type": "Snippet", "default": "undefined", "description": "custom passive header artwork.", "required": false, "bindable": false},
+		{"name": "illustrationContent", "type": "Snippet", "default": "undefined", "description": "custom artwork above the message panel.", "required": false, "bindable": false},
+		{"name": "children", "type": "Snippet", "default": "undefined", "description": "custom body content.", "required": false, "bindable": false},
+		{"name": "footer", "type": "Snippet<[() => void]>", "default": "undefined", "description": "custom footer receiving the close function; replaces configured buttons.", "required": false, "bindable": false},
+		{"name": "title", "type": "string", "default": "''", "description": "the visible heading.", "required": false, "bindable": false},
+		{"name": "bodyText", "type": "string", "default": "''", "description": "the main message text.", "required": false, "bindable": false},
+		{"name": "bodySubText", "type": "string", "default": "''", "description": "secondary message text.", "required": false, "bindable": false},
+		{"name": "buttons", "type": "DialogButton[]", "default": "undefined", "description": "configured footer actions when no custom footer is supplied.", "required": false, "bindable": false},
+		{"name": "dismissible", "type": "boolean", "default": "true", "description": "allows ordinary Escape and backdrop dismissal.", "required": false, "bindable": false},
+		{"name": "managed", "type": "boolean", "default": "false", "description": "marks a helper-managed view; leave false for a direct view.", "required": false, "bindable": false},
+		{"name": "leftAligned", "type": "boolean", "default": "false", "description": "left-aligns the message content.", "required": false, "bindable": false},
+		{"name": "onClose", "type": "() => void", "default": "undefined", "description": "called when normal closing finishes.", "required": false, "bindable": false},
+		{"name": "close", "type": "() => void", "default": "() => {}", "description": "the container-provided function for normal animated closing.", "required": false, "bindable": true},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the dialog wrapper.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the dialog wrapper.", "required": false, "bindable": false},
+		{"name": "aria-label", "type": "string", "default": "undefined", "description": "an explicit accessible name.", "required": false, "bindable": false},
+	];
+	let artworkOpen = $state(false);
+	let archiveChoice = $state('the collection is still active.');
 </script>
 
 # SmallDialogView
 
 SmallDialogView provides a title, optional message and footer around a modal task. render it directly when the dialog's form state belongs to the surrounding component.
 
-<button type="button" onclick={() => open = true}>Rename collection</button>
-<SmallDialogView id="rename-collection" title="Rename collection" bind:open leftAligned>
+<button type="button" onclick={() => open = true}>rename collection</button>
+<SmallDialogView id="rename-collection" title="Rename this collection" bind:open leftAligned>
 	<form id="rename-collection-form" onsubmit={event => {
 		event.preventDefault(); saved = title; open = false;
 	}}>
 		<Field>
-			<FieldLabel htmlFor="rename-title">Collection title</FieldLabel>
+			<FieldLabel htmlFor="rename-title">Collection name</FieldLabel>
 			<Input id="rename-title" bind:value={title} required />
 		</Field>
 	</form>
 	{#snippet footer(close)}
-		<button type="button" onclick={close}>Cancel</button>
-		<button type="submit" form="rename-collection-form">Save title</button>
+		<button type="button" onclick={close}>cancel</button>
+		<button type="submit" form="rename-collection-form">save name</button>
 	{/snippet}
 </SmallDialogView>
-<p>Collection: {saved}</p>
+<p>collection: {saved}</p>
+
+## usage
 
 ```svelte
 <script>
 	import { SmallDialogView, Field, FieldLabel, Input } from '@ciabi/loafkit-ui';
 	let open = $state(false);
-	let title = $state('Weekend reading');
-	let saved = $state('Weekend reading');
+	let title = $state('Weekend notes');
+	let saved = $state('Weekend notes');
 </script>
 
-<button type="button" onclick={() => open = true}>Rename collection</button>
-<SmallDialogView id="rename-collection" title="Rename collection" bind:open leftAligned>
+<button type="button" onclick={() => open = true}>rename collection</button>
+<SmallDialogView id="rename-collection" title="Rename this collection" bind:open leftAligned>
 	<form id="rename-collection-form" onsubmit={event => {
 		event.preventDefault(); saved = title; open = false;
 	}}>
 		<Field>
-			<FieldLabel htmlFor="rename-title">Collection title</FieldLabel>
+			<FieldLabel htmlFor="rename-title">Collection name</FieldLabel>
 			<Input id="rename-title" bind:value={title} required />
 		</Field>
 	</form>
 	{#snippet footer(close)}
-		<button type="button" onclick={close}>Cancel</button>
-		<button type="submit" form="rename-collection-form">Save title</button>
+		<button type="button" onclick={close}>cancel</button>
+		<button type="submit" form="rename-collection-form">save name</button>
 	{/snippet}
 </SmallDialogView>
-<p>Collection: {saved}</p>
+<p>collection: {saved}</p>
 ```
 
-the custom footer receives the dialog's close function. the form owns its native validation, and the save action only updates local example state. replace that assignment with your app's actual save request.
 
-## direct view props
+## composition
 
-`id` is required. `open` defaults to true and is bindable; start it at false for a triggered dialog. `close` is also bindable. `title`, `bodyText` and `bodySubText` default to empty. `leftAligned`, `dismissible`, `onClose`, `class`, `style` and `aria-label` are supported.
 
-`children` adds body content. `footer(close)` replaces the generated `buttons` footer. use a custom footer for a form, pending state or inline validation rather than forcing it into a button action that closes automatically.
+<CompositionTree pieces={[{"name": "SmallDialogView", "children": [{"name": "iconContent()", "optional": true}, {"name": "illustrationContent()", "optional": true}, {"name": "children", "optional": true}, {"name": "footer(close) or buttons", "optional": true}]}]} />
+
 
 ## artwork
 
-the view accepts registered `emoticon`, the built-in `icon="warn-red"`, `iconSrc`, `Icon`, `illustrationSrc`, `Illustration`, `iconContent` and `illustrationContent`. named emotions need registration, and image/component artwork belongs to your app. see [app artwork](/docs/foundations/app-artwork/) for the shared rules.
+named emotions need registration; direct artwork belongs to your app. see [app artwork](/docs/foundations/app-artwork/) for registration and receiving-component rules.
 
 for app-wide messages without local view ownership, use [createDialog](/docs/components/dialogs/) with `type: 'small'` instead. don't pass that discriminator to a direct SmallDialogView.
+
+
+## keep a failed save editable
+
+this demo fails the first save so you can correct or retry it.
+
+<button type="button" onclick={() => { retryAttempts = 0; retryError = ''; retryOpen = true; }}>edit garden note</button>
+<SmallDialogView id="retry-note-dialog" title="save a garden note" bind:open={retryOpen} dismissible={!retrySaving} leftAligned>
+	<form id="retry-note-form" onsubmit={saveRetryNote} aria-busy={retrySaving}>
+		<Field><FieldLabel htmlFor="retry-note">garden note</FieldLabel>
+			<Input id="retry-note" multiline bind:value={retryNote} disabled={retrySaving} required aria-describedby="retry-note-error" />
+		</Field>
+		<p id="retry-note-error" role="status">{retryError}</p>
+	</form>
+	{#snippet footer(close)}
+		<button type="button" disabled={retrySaving} onclick={close}>cancel</button>
+		<button type="submit" form="retry-note-form" disabled={retrySaving}>{retrySaving ? 'saving…' : 'save note'}</button>
+	{/snippet}
+</SmallDialogView>
+{#if retrySaved}<p role="status">saved note: {retrySaved}</p>{/if}
+
+```svelte
+<script lang="ts">
+import { SmallDialogView, Field, FieldLabel, Input } from '@ciabi/loafkit-ui';
+let retryOpen = $state(false);
+let retryNote = $state('mint needs its own pot');
+let retrySaving = $state(false);
+let retryError = $state('');
+let retryAttempts = $state(0);
+let retrySaved = $state('');
+async function saveRetryNote(event: SubmitEvent) {
+	event.preventDefault();
+	if (retrySaving) return;
+	retrySaving = true; retryError = '';
+	await new Promise(resolve => setTimeout(resolve, 400));
+	retryAttempts += 1;
+	if (retryAttempts === 1) retryError = 'the demo save failed. your note is still here; try again.';
+	else { retrySaved = retryNote; retryOpen = false; }
+	retrySaving = false;
+}
+</script>
+
+<button type="button" onclick={() => { retryAttempts = 0; retryError = ''; retryOpen = true; }}>edit garden note</button>
+<SmallDialogView id="retry-note-dialog" title="save a garden note" bind:open={retryOpen} dismissible={!retrySaving} leftAligned>
+	<form id="retry-note-form" onsubmit={saveRetryNote} aria-busy={retrySaving}>
+		<Field><FieldLabel htmlFor="retry-note">garden note</FieldLabel>
+			<Input id="retry-note" multiline bind:value={retryNote} disabled={retrySaving} required aria-describedby="retry-note-error" />
+		</Field>
+		<p id="retry-note-error" role="status">{retryError}</p>
+	</form>
+	{#snippet footer(close)}
+		<button type="button" disabled={retrySaving} onclick={close}>cancel</button>
+		<button type="submit" form="retry-note-form" disabled={retrySaving}>{retrySaving ? 'saving…' : 'save note'}</button>
+	{/snippet}
+</SmallDialogView>
+{#if retrySaved}<p role="status">saved note: {retrySaved}</p>{/if}
+```
+
+
+## artwork and configured actions
+
+<button type="button" onclick={() => artworkOpen = true}>review archive choice</button>
+<SmallDialogView id="artwork-archive" bind:open={artworkOpen} title="archive this collection?"
+	bodyText="you can bring it back when you need it." leftAligned
+	buttons={[{label:'cancel'},{label:'archive locally',main:true,action:() => archiveChoice = 'the demo collection is archived.'}]}>
+	{#snippet iconContent()}<img src={archiveIcon} alt="" style="width: 1.25rem; height: 1.25rem; object-fit: cover;" />{/snippet}
+	{#snippet illustrationContent()}<img src={archiveIllustration} alt="" style="width: 4rem; height: 4rem; object-fit: cover; border-radius: 50%;" />{/snippet}
+</SmallDialogView>
+<p role="status">{archiveChoice}</p>
+
+```svelte
+<script lang="ts">
+	import { SmallDialogView } from '@ciabi/loafkit-ui';
+	import archiveIcon from '$lib/assets/emotions/angry.png';
+	import archiveIllustration from '$lib/assets/flavorartwork/alabasta.jpg';
+	let artworkOpen = $state(false);
+	let archiveChoice = $state('the collection is still active.');
+</script>
+
+<button type="button" onclick={() => artworkOpen = true}>review archive choice</button>
+<SmallDialogView id="artwork-archive" bind:open={artworkOpen} title="archive this collection?"
+	bodyText="you can bring it back when you need it." leftAligned
+	buttons={[{label:'cancel'},{label:'archive locally',main:true,action:() => archiveChoice = 'the demo collection is archived.'}]}>
+	{#snippet iconContent()}<img src={archiveIcon} alt="" style="width: 1.25rem; height: 1.25rem; object-fit: cover;" />{/snippet}
+	{#snippet illustrationContent()}<img src={archiveIllustration} alt="" style="width: 4rem; height: 4rem; object-fit: cover; border-radius: 50%;" />{/snippet}
+</SmallDialogView>
+<p role="status">{archiveChoice}</p>
+```
+
+
+## API reference
+
+
+<ApiReference id="small-dialog-view-props" title="SmallDialogView" entries={reference0} />

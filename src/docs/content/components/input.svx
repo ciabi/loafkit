@@ -1,17 +1,50 @@
 ---
-title: Input and field composition
+title: Input
 description: build a labelled field with hints, validation, and a useful reading-list action.
 order: 12
 section: forms-and-choices
 ---
 
 <script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { Field, FieldLabel, FieldDescription, Input } from '$lib';
 	let title = $state('');
 	let touched = $state(false);
 	let invalid = $derived(touched && !title.trim());
 
+let longNote = $state('mint needs its own pot.');
+let savedLongNote = $state('');
+	const reference0 = [
+		{"name": "placeholder", "type": "not declared", "default": "undefined", "description": "suggested content shown when empty; not a label.", "required": false, "bindable": false},
+		{"name": "value", "type": "not declared", "default": "''", "description": "the bindable native control value.", "required": false, "bindable": true},
+		{"name": "Icon", "type": "not declared", "default": "null", "description": "optional leading Svelte icon.", "required": false, "bindable": false},
+		{"name": "width", "type": "not declared", "default": "'100%'", "description": "CSS width for the wrapper.", "required": false, "bindable": false},
+		{"name": "minWidth", "type": "not declared", "default": "'0'", "description": "CSS minimum width for the wrapper.", "required": false, "bindable": false},
+		{"name": "id", "type": "not declared", "default": "null", "description": "unique ID used by the component and its control relationships.", "required": false, "bindable": false},
+		{"name": "type", "type": "not declared", "default": "'text'", "description": "native input type when multiline is false.", "required": false, "bindable": false},
+		{"name": "multiline", "type": "not declared", "default": "false", "description": "uses a four-row textarea instead of an input.", "required": false, "bindable": false},
+		{"name": "name", "type": "not declared", "default": "undefined", "description": "the native form field name.", "required": false, "bindable": false},
+		{"name": "autocomplete", "type": "not declared", "default": "undefined", "description": "native autocomplete hint.", "required": false, "bindable": false},
+		{"name": "disabled", "type": "not declared", "default": "false", "description": "makes the control unavailable.", "required": false, "bindable": false},
+		{"name": "required", "type": "not declared", "default": "false", "description": "uses native required-value validation.", "required": false, "bindable": false},
+		{"name": "inputMode", "type": "not declared", "default": "undefined", "description": "native keyboard input-mode hint.", "required": false, "bindable": false},
+		{"name": "min", "type": "not declared", "default": "undefined", "description": "native minimum value.", "required": false, "bindable": false},
+		{"name": "max", "type": "not declared", "default": "undefined", "description": "native maximum value.", "required": false, "bindable": false},
+		{"name": "step", "type": "not declared", "default": "undefined", "description": "native value increment.", "required": false, "bindable": false},
+		{"name": "spellcheck", "type": "not declared", "default": "undefined", "description": "native spelling-check preference.", "required": false, "bindable": false},
+		{"name": "minLength", "type": "not declared", "default": "undefined", "description": "native minimum text length.", "required": false, "bindable": false},
+		{"name": "maxLength", "type": "not declared", "default": "undefined", "description": "native maximum text length.", "required": false, "bindable": false},
+		{"name": "aria-label", "type": "not declared", "default": "undefined", "description": "an explicit accessible name.", "required": false, "bindable": false},
+		{"name": "aria-describedby", "type": "not declared", "default": "undefined", "description": "IDs of supporting descriptions.", "required": false, "bindable": false},
+		{"name": "aria-invalid", "type": "not declared", "default": "undefined", "description": "explicit native invalid state; validation belongs to your app.", "required": false, "bindable": false},
+		{"name": "onValueInput", "type": "not declared", "default": "undefined", "description": "receives the native input event.", "required": false, "bindable": false},
+		{"name": "onValueBlur", "type": "not declared", "default": "undefined", "description": "receives the native blur event.", "required": false, "bindable": false},
+		{"name": "class", "type": "not declared", "default": "''", "description": "extra classes on the input wrapper.", "required": false, "bindable": false},
+		{"name": "style", "type": "not declared", "default": "undefined", "description": "inline styles on the input wrapper.", "required": false, "bindable": false},
+	];
+	import SearchMark from '../../examples/search-mark.svelte';
+	let searchTerm = $state('');
 </script>
 
 # Input
@@ -24,9 +57,11 @@ Input wraps a native input or textarea with Loafkit's focus treatment and option
 		aria-describedby="article-title-help" aria-invalid={invalid}
 		onValueBlur={() => touched = true} placeholder="The balcony garden" />
 	<FieldDescription id="article-title-help">
-		{invalid ? 'Add a title so you can find this later.' : 'Use a title you will recognize in your reading list.'}
+		{invalid ? 'add a title so you can find it later.' : 'pick a title you will spot in your reading list.'}
 	</FieldDescription>
 </Field>
+
+## usage
 
 ```svelte
 <script>
@@ -42,27 +77,73 @@ Input wraps a native input or textarea with Loafkit's focus treatment and option
 		aria-describedby="article-title-help" aria-invalid={invalid}
 		onValueBlur={() => touched = true} placeholder="The balcony garden" />
 	<FieldDescription id="article-title-help">
-		{invalid ? 'Add a title so you can find this later.' : 'Use a title you will recognize in your reading list.'}
+		{invalid ? 'add a title so you can find it later.' : 'pick a title you will spot in your reading list.'}
 	</FieldDescription>
 </Field>
 ```
 
-the example keeps the hint attached with `aria-describedby` and waits until blur to show the empty-value error. a placeholder can suggest content, but it doesn't replace the label.
 
 ## values and events
 
-`value` is bindable and defaults to an empty string. `onValueInput` and `onValueBlur` receive the native event, not a bare value. use `event.currentTarget.value` when you need the entered text in a callback. `multiline={true}` selects a four-row textarea; `type` defaults to `text` for the input branch.
+the callbacks receive native events, not bare values. use `event.currentTarget.value` when you need the entered text.
 
-## supported props
-
-| props | where they go |
-| --- | --- |
-| `id`, `name`, `autocomplete`, `disabled`, `required`, `placeholder` | native control |
-| `inputMode`, `minLength`, `maxLength` | native lowercase attributes |
-| `min`, `max`, `step`, `spellcheck` | input branch |
-| `aria-label`, `aria-describedby`, `aria-invalid` | native control |
-| `Icon` | Svelte component before the control |
-| `width`, `minWidth` | wrapper dimensions, default `100%` and `0` |
-| `class`, `style` | wrapper |
 
 Input forwards this explicit list rather than arbitrary attributes. use [Field, FieldLabel and FieldDescription](/docs/components/field/) for composition. native `required` handles required-value validity; your app still owns submission, server errors and saved data.
+
+
+## write a longer note
+
+
+<Field><FieldLabel htmlFor="input-long-note">garden note</FieldLabel>
+	<Input id="input-long-note" multiline bind:value={longNote} placeholder="what do you want to remember?" />
+</Field>
+<button type="button" disabled={!longNote.trim()} onclick={() => savedLongNote = longNote}>keep note</button>
+{#if savedLongNote}<p role="status">kept: {savedLongNote}</p>{/if}
+
+```svelte
+<script lang="ts">
+import { Input, Field, FieldLabel } from '@ciabi/loafkit-ui';
+let longNote = $state('mint needs its own pot.');
+let savedLongNote = $state('');
+</script>
+
+<Field><FieldLabel htmlFor="input-long-note">garden note</FieldLabel>
+	<Input id="input-long-note" multiline bind:value={longNote} placeholder="what do you want to remember?" />
+</Field>
+<button type="button" disabled={!longNote.trim()} onclick={() => savedLongNote = longNote}>keep note</button>
+{#if savedLongNote}<p role="status">kept: {savedLongNote}</p>{/if}
+```
+
+
+## a leading icon
+
+create `SearchMark.svelte` beside your example:
+
+```svelte
+<span aria-hidden="true">⌕</span>
+```
+
+<Field>
+	<FieldLabel htmlFor="article-search">find an article</FieldLabel>
+	<Input id="article-search" placeholder="title or topic" Icon={SearchMark} bind:value={searchTerm} />
+</Field>
+
+```svelte
+<script lang="ts">
+	import { Input, Field, FieldLabel } from '@ciabi/loafkit-ui';
+	import SearchMark from './SearchMark.svelte';
+	let searchTerm = $state('');
+</script>
+
+<Field>
+	<FieldLabel htmlFor="article-search">find an article</FieldLabel>
+	<Input id="article-search" placeholder="title or topic" Icon={SearchMark} bind:value={searchTerm} />
+</Field>
+```
+
+
+## API reference
+
+
+
+<ApiReference id="input-props" title="Input" entries={reference0} />

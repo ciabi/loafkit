@@ -1,7 +1,7 @@
 ---
 title: DialogHolder
 description: Remove the deprecated holder and open dialogs with createDialog.
-order: 34
+order: 43
 section: overlays
 ---
 
@@ -20,6 +20,8 @@ DialogHolder is a deprecated compatibility export that renders nothing. remove i
 	bodyText: 'The helper mounted this dialog.', buttons: [{ label: 'Close', main: true }]
 })}>Open a message</button>
 
+## usage
+
 ```svelte
 <script>
 	import { createDialog } from '@ciabi/loafkit-ui';
@@ -31,6 +33,5 @@ DialogHolder is a deprecated compatibility export that renders nothing. remove i
 })}>Open a message</button>
 ```
 
-you don't need another overlay host to make this work. call the helper in the browser, and use its callbacks for app actions. its default mount target is `document.body`; the optional second argument accepts a different target.
 
 for a dialog that belongs to a specific form, render a [direct view](/docs/components/small-dialog-view/) and bind its open state. the [dialog guide](/docs/components/dialogs/) explains when each ownership model fits.

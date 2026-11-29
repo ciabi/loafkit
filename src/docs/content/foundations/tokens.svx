@@ -1,7 +1,7 @@
 ---
 title: Design tokens
 description: Choose shared palette and layout variables, inspect their defaults and scope overrides safely.
-order: 40
+order: 49
 section: customization
 ---
 
@@ -17,6 +17,8 @@ Loafkit's tokens are CSS variables. use the semantic name for the role you're st
 
 ## palette pairs
 
+<div class="docs-table" tabindex="0" role="region" aria-label="scrollable reference table">
+
 | token | base value or role |
 | --- | --- |
 | `--loaf-surface` | `#ffffff`, primary surface |
@@ -31,11 +33,13 @@ Loafkit's tokens are CSS variables. use the semantic name for the role you're st
 | `--loaf-nav-bg`, `--loaf-nav-hover-bg` | navigation backgrounds |
 | `--loaf-nav-highlight`, `--loaf-nav-active-highlight` | navigation emphasis |
 
+</div>
+
 these are stylesheet defaults, not a promise that a named flavor uses those colors. set foreground and background together when overriding a surface.
 
 ## scope an override
 
-<section style="--loaf-surface: #FFFDF7; --loaf-surface-secondary: #EEE9DD; --loaf-text: #292720; --loaf-accent: #566B3A; --loaf-text-on-accent: #FFFFFF; color: var(--loaf-text)">
+<section style="--loaf-surface: #FFFDF7; --loaf-surface-secondary: #EEE9DD; --loaf-text: #292720; --loaf-accent: #566B3A; --loaf-text-on-accent: #FFFFFF; --loaf-card-background: var(--loaf-surface); color: var(--loaf-text)">
 	<Card title="Paper preview">
 		<p>This section owns its palette.</p>
 		<button type="button" class="loaf-primary">Keep reading</button>
@@ -47,7 +51,7 @@ these are stylesheet defaults, not a promise that a named flavor uses those colo
 	import { Card } from '@ciabi/loafkit-ui';
 </script>
 
-<section style="--loaf-surface: #FFFDF7; --loaf-surface-secondary: #EEE9DD; --loaf-text: #292720; --loaf-accent: #566B3A; --loaf-text-on-accent: #FFFFFF; color: var(--loaf-text)">
+<section style="--loaf-surface: #FFFDF7; --loaf-surface-secondary: #EEE9DD; --loaf-text: #292720; --loaf-accent: #566B3A; --loaf-text-on-accent: #FFFFFF; --loaf-card-background: var(--loaf-surface); color: var(--loaf-text)">
 	<Card title="Paper preview">
 		<p>This section owns its palette.</p>
 		<button type="button" class="loaf-primary">Keep reading</button>
@@ -55,9 +59,11 @@ these are stylesheet defaults, not a promise that a named flavor uses those colo
 </section>
 ```
 
-the variables stay inside the section. registering a global flavor is a separate task; see [flavors](/docs/foundations/flavors/). a local override won't update `flavor` or `flavorType` for you.
+the variables stay inside the section. set the Card background hook locally too, so it resolves against this section rather than inheriting a value computed at the root. registering a global flavor is a separate task; see [flavors](/docs/foundations/flavors/).
 
 ## spacing, shape and depth
+
+<div class="docs-table" tabindex="0" role="region" aria-label="scrollable reference table">
 
 | family | defaults |
 | --- | --- |
@@ -68,6 +74,8 @@ the variables stay inside the section. registering a global flavor is a separate
 | `--loaf-border-color` | subtle border derived from text |
 | `--loaf-focus-ring` | accent by default |
 | `--loaf-text-font`, `--loaf-code-font` | system stacks until font setup overrides them |
+
+</div>
 
 each abbreviated family entry means the full shared prefix, such as `--loaf-spacing-md`. component hooks include `--loaf-card-background`, `--loaf-card-stroke`, `--loaf-card-box-shadow`, `--loaf-button-default-background`, `--loaf-button-box-shadow`, `--loaf-popover-bg` and `--loaf-popup-padding`.
 

@@ -1,12 +1,27 @@
 ---
 title: Flavors and customization
 description: register app-owned palettes, choose a global flavor and opt into browser persistence.
-order: 37
+order: 46
 section: customization
 ---
 
 <script>
-	import { Codeblock } from '$lib';
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Codeblock, FlavorPicker, Card } from '$lib';
+	let selected = $state('paper');
+	let articleSaved = $state(false);
+	const previewFlavors = [
+		{ name: 'paper', description: 'a light reading room', isDark: false, cssVariables: { '--loaf-surface': '#FFFDF7', '--loaf-text': '#292720', '--loaf-accent': '#566B3A', '--loaf-text-on-accent': '#FFFFFF' } },
+		{ name: 'ink', description: 'a dark reading room', isDark: true, cssVariables: { '--loaf-surface': '#191D20', '--loaf-text': '#F1EEE5', '--loaf-accent': '#B5CA8A', '--loaf-text-on-accent': '#1D2810' } }
+	];
+	let active = $derived(previewFlavors.find(item => item.name === selected) ?? previewFlavors[0]);
+	const flavorFields = [
+		{"name": "name", "type": "string", "description": "unique registration and selection name.", "required": true, "default": "—"},
+		{"name": "description", "type": "string", "description": "supporting text displayed by the picker.", "required": true, "default": "—"},
+		{"name": "iconSrc", "type": "string", "description": "app-owned picker image.", "required": false, "default": "undefined"},
+		{"name": "isDark", "type": "boolean", "description": "whether this palette uses dark surfaces.", "required": true, "default": "—"},
+		{"name": "cssVariables", "type": "Record<string, string>", "description": "semantic CSS variable names and values; at least one entry.", "required": true, "default": "—"},
+	];
 </script>
 
 # flavors
@@ -59,11 +74,34 @@ then initialize the app in its root component. the initializer can read browser 
 
 the picker uses the registered definitions. choosing one updates the public `flavor` store. for your own control, call `flavor.set('ink')` from a browser action after registration.
 
-## definition contract
+## try a local palette
 
-`FlavorDefinition` requires `name`, `description`, `isDark` and `cssVariables`. `iconSrc` is optional. names must contain non-whitespace text, and the variable map must contain at least one entry. a repeated name replaces that definition. registration copies the variable map; use registration again when replacing a definition rather than mutating a returned copy.
+global selection changes the document root. a preview can use the same definitions without registration or persistence: own the selection and apply its variables to one container.
 
-`registerFlavor` registers one definition; `registerFlavors` loops over several. `getFlavor(name)` returns a copy or undefined, `listFlavors()` returns copies, and `unregisterFlavor(name)` returns whether one was removed. bulk registration isn't an atomic transaction: an invalid later definition doesn't roll back earlier ones.
+<FlavorPicker pickerOnly flavors={previewFlavors} {selected} onSelect={item => selected = item.name} title="reading room" description="try a palette without changing the docs" />
+<div style={`${Object.entries(active.cssVariables).map(([key,value]) => `${key}: ${value}`).join(';')}; --loaf-card-background: var(--loaf-surface); color: var(--loaf-text)`}>
+	<Card title="Weekend reading"><p>one article to come back to.</p><button type="button" class="loaf-primary" aria-pressed={articleSaved} onclick={() => articleSaved = !articleSaved}>{articleSaved ? 'saved for later' : 'save for later'}</button></Card>
+</div>
+
+```svelte
+<script>
+	import { FlavorPicker, Card } from '@ciabi/loafkit-ui';
+	let selected = $state('paper');
+	let articleSaved = $state(false);
+	const previewFlavors = [
+		{ name: 'paper', description: 'a light reading room', isDark: false, cssVariables: { '--loaf-surface': '#FFFDF7', '--loaf-text': '#292720', '--loaf-accent': '#566B3A', '--loaf-text-on-accent': '#FFFFFF' } },
+		{ name: 'ink', description: 'a dark reading room', isDark: true, cssVariables: { '--loaf-surface': '#191D20', '--loaf-text': '#F1EEE5', '--loaf-accent': '#B5CA8A', '--loaf-text-on-accent': '#1D2810' } }
+	];
+	let active = $derived(previewFlavors.find(item => item.name === selected) ?? previewFlavors[0]);
+</script>
+
+<FlavorPicker pickerOnly flavors={previewFlavors} {selected} onSelect={item => selected = item.name} title="reading room" description="try a palette without changing the docs" />
+<div style={`${Object.entries(active.cssVariables).map(([key,value]) => `${key}: ${value}`).join(';')}; --loaf-card-background: var(--loaf-surface); color: var(--loaf-text)`}>
+	<Card title="Weekend reading"><p>one article to come back to.</p><button type="button" class="loaf-primary" aria-pressed={articleSaved} onclick={() => articleSaved = !articleSaved}>{articleSaved ? 'saved for later' : 'save for later'}</button></Card>
+</div>
+```
+
+the local `--loaf-card-background` hook makes Card use this container's surface. derived custom properties inherited from the root don't automatically resolve again against a nested palette. this example applies only its own color pairs; a full app palette should also check secondary surfaces, navigation and status colors in the [token reference](/docs/foundations/tokens/).
 
 ## selection and persistence
 
@@ -78,3 +116,11 @@ the `flavor` store starts as an empty string and `flavorType` starts as `light`.
 pass `flavors`, `selected` and `onSelect` to [FlavorPicker](/docs/components/flavor-picker/) when editing a local draft. that mode doesn't register definitions or change the app's selected flavor for you. apply preview variables to the preview container and keep its foreground/background pairs together. don't call the root flavor helper for a preview that should stay isolated.
 
 registries and stores are module-level state. don't set request-specific user selections during server rendering. use static shared definitions and initialize browser selection in the app. CSS [tokens](/docs/foundations/tokens/) provide defaults before initialization.
+
+## definition contract
+
+names must contain non-whitespace text, and the variable map must contain at least one entry. a repeated name replaces that definition. registration copies the variable map; use registration again when replacing a definition rather than mutating a returned copy.
+
+`registerFlavor` registers one definition; `registerFlavors` loops over several. `getFlavor(name)` returns a copy or undefined, `listFlavors()` returns copies, and `unregisterFlavor(name)` returns whether one was removed. bulk registration isn't an atomic transaction: an invalid later definition doesn't roll back earlier ones.
+
+<ApiReference id="flavor-definition" title="FlavorDefinition" entries={flavorFields} />

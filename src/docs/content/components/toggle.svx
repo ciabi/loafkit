@@ -1,15 +1,29 @@
 ---
 title: Toggle
 description: control a boolean setting with a labelled switch and an app-owned update callback.
-order: 17
+order: 19
 section: forms-and-choices
 ---
 
 <script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { Toggle } from '$lib';
 	let reminders = $state(false);
 
+	const reference0 = [
+		{"name": "checked", "type": "boolean", "default": "false", "description": "the app-owned on/off state.", "required": false, "bindable": false},
+		{"name": "label", "type": "string", "default": "''", "description": "the visible control name.", "required": false, "bindable": false},
+		{"name": "disabled", "type": "boolean", "default": "false", "description": "makes the control unavailable.", "required": false, "bindable": false},
+		{"name": "fullWidth", "type": "boolean", "default": "false", "description": "fills the available width.", "required": false, "bindable": false},
+		{"name": "id", "type": "string", "default": "undefined", "description": "unique ID used by the component and its control relationships.", "required": false, "bindable": false},
+		{"name": "aria-label", "type": "string", "default": "undefined", "description": "an explicit accessible name.", "required": false, "bindable": false},
+		{"name": "aria-describedby", "type": "string", "default": "undefined", "description": "IDs of supporting descriptions.", "required": false, "bindable": false},
+		{"name": "aria-invalid", "type": "boolean", "default": "undefined", "description": "explicit native invalid state.", "required": false, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+		{"name": "onclick", "type": "( event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement } ) => void | Promise<void>", "default": "async () => {}", "description": "receives the button event; update checked in your handler.", "required": false, "bindable": false},
+	];
 </script>
 
 # Toggle
@@ -18,7 +32,9 @@ Toggle displays a boolean setting as a switch. your app owns `checked` and updat
 
 <Toggle label="Weekly reading reminder" checked={reminders}
 	onclick={() => reminders = !reminders} aria-describedby="reminder-detail" />
-<p id="reminder-detail">{reminders ? 'Your app can now schedule a reminder.' : 'No reminder is scheduled.'}</p>
+<p id="reminder-detail">{reminders ? 'reminders are on in this demo.' : 'reminders are off in this demo.'}</p>
+
+## usage
 
 ```svelte
 <script>
@@ -28,11 +44,15 @@ Toggle displays a boolean setting as a switch. your app owns `checked` and updat
 
 <Toggle label="Weekly reading reminder" checked={reminders}
 	onclick={() => reminders = !reminders} aria-describedby="reminder-detail" />
-<p id="reminder-detail">{reminders ? 'Your app can now schedule a reminder.' : 'No reminder is scheduled.'}</p>
+<p id="reminder-detail">{reminders ? 'reminders are on in this demo.' : 'reminders are off in this demo.'}</p>
 ```
 
-`checked` defaults to false. `label` defaults to empty, so supply a visible label for an ordinary setting. if you intentionally omit it, provide `aria-label` and enough surrounding context to explain what changes.
+give the setting a visible label. if you omit it, provide `aria-label` and enough surrounding context to explain what changes.
 
-`disabled` and `fullWidth` default to false. `id`, `aria-describedby`, `aria-invalid`, `class` and `style` are supported. `onclick` receives the button's mouse event and can return a promise.
 
 Toggle renders `button type="button"` with `role="switch"` and `aria-checked`. Enter and Space use native button activation. it has no `name` prop and doesn't submit a form value by itself. bind your app state into submission or persistence separately.
+
+## API reference
+
+
+<ApiReference id="toggle-props" title="Toggle" entries={reference0} />

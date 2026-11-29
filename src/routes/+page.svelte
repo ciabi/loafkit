@@ -4,7 +4,7 @@
 	import Emoticon from '$lib/components/misc/Emoticon.svelte';
 	import AiConversation from '$lib/site/ai-conversation.svelte';
 	import MediaDownloader from '$lib/site/media-downloader.svelte';
-	import TaskBoard from '$lib/site/task-board.svelte';
+	import EventForm from '$lib/site/plan-an-event.svelte';
 	import HabitGrid from '$lib/site/habit-grid.svelte';
 	import RecipeKitchen from '$lib/site/recipe-kitchen.svelte';
 	import StudioShop from '$lib/site/studio-shop.svelte';
@@ -76,7 +76,7 @@
 						<Emoticon emotion={mood} alt={mood} size="small" />
 						<Selector
 							id="home-emotion"
-							label="emotion"
+							label="mood"
 							aria-label="choose an emotion"
 							selected={mood}
 							options={$emotionDefinitions.map((item) => ({
@@ -102,7 +102,7 @@
 				</Card>
 
 				<Card class="home__tasks" variant="elevated" style="background: transparent">
-					<TaskBoard compact />
+					<EventForm compact />
 				</Card>
 
 				<Card class="home__habits" variant="elevated" style="background: transparent">

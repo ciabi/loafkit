@@ -323,7 +323,6 @@
 	}
 	.flavor-picker__row--expanded .flavor-picker__cover {
 		opacity: 1;
-		animation: flavor-picker-pan 18s ease-in-out infinite alternate;
 	}
 	.flavor-picker__row--expanded .flavor-picker__scrim {
 		opacity: 1;
@@ -372,14 +371,7 @@
 	.flavor-picker__palette i:nth-child(3) {
 		background: var(--loaf-surface-secondary);
 	}
-	@keyframes flavor-picker-pan {
-		from {
-			transform: scale(1.08) translateY(-2%);
-		}
-		to {
-			transform: scale(1.18) translateY(3%);
-		}
-	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.flavor-picker__row,
 		.flavor-picker__thumbnail {
@@ -407,5 +399,11 @@
 		width: 100%;
 		height: 100%;
 		box-sizing: border-box;
+	}
+
+	@media screen and (max-width: 37.5rem) {
+		:global(.flavor-picker__popover) {
+			width: 100%;
+		}
 	}
 </style>

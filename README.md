@@ -20,11 +20,11 @@ npm install @ciabi/loafkit-ui
 
 <Card title="A place for good articles">
 	<Field>
-		<FieldLabel htmlFor="collection-title">Collection name</FieldLabel>
+		<FieldLabel htmlFor="collection-title">collection name</FieldLabel>
 		<Input id="collection-title" bind:value={title} />
 	</Field>
-	<button type="button" onclick={() => saved = title}>Save collection</button>
-	{#if saved}<p role="status">Saved {saved}</p>{/if}
+	<button type="button" onclick={() => saved = title}>save collection</button>
+	{#if saved}<p role="status">saved {saved}</p>{/if}
 </Card>
 ```
 
@@ -47,7 +47,7 @@ native buttons and links already have shared styling. you can use individual com
 
 the documentation site has its own examples, illustrations and flavor definitions. those aren't all package exports. register the definitions your app needs rather than assuming the site's artwork arrives with the library.
 
-the internal Slider isn't currently exported from the package root. DialogHolder remains exported for compatibility but renders nothing; `createDialog` mounts its own view. current prop contracts and exact identifier casing are documented in the component pages and rooted in [src/lib/index.ts](src/lib/index.ts).
+Slider is available from the package root. DialogHolder remains exported for compatibility but renders nothing; `createDialog` mounts its own view. current prop contracts and exact identifier casing are documented in the component pages and rooted in [src/lib/index.ts](src/lib/index.ts).
 
 ## working on this repository
 

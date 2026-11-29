@@ -1,11 +1,12 @@
 ---
 title: On this page
 description: Heading links with a draggable reading position rail.
-order: 28
-section: navigation
+order: 36
+section: core-app-structure
 ---
 
 <script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { OnThisPage } from '$lib';
 	let scrollContainer = $state<HTMLDivElement>();
@@ -15,6 +16,21 @@ section: navigation
 		{ id: 'reading-plan-notes', text: 'Keep a note' }
 	];
 
+	const reference0 = [
+		{"name": "headings", "type": "PageHeading[]", "default": "—", "description": "headings to link to; their IDs must already exist in the document.", "required": true, "bindable": false},
+		{"name": "scrollContainer", "type": "HTMLElement | null", "default": "undefined", "description": "the element that scrolls; when unset, the document element is used.", "required": false, "bindable": false},
+		{"name": "content", "type": "HTMLElement", "default": "undefined", "description": "content element to observe for size changes.", "required": false, "bindable": false},
+		{"name": "title", "type": "string", "default": "'On this page'", "description": "the visible heading.", "required": false, "bindable": false},
+		{"name": "viewport", "type": "() => { top: number; bottom: number }", "default": "undefined", "description": "returns visible top/bottom bounds when chrome reduces the reading area.", "required": false, "bindable": false},
+		{"name": "onNavigate", "type": "(id: string) => void", "default": "undefined", "description": "called with the chosen heading ID.", "required": false, "bindable": false},
+		{"name": "class", "type": "HTMLAttributes<HTMLElement>['class']", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "HTMLAttributes<HTMLElement>['style']", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+	];
+	const reference1 = [
+		{"name": "id", "type": "string", "default": "—", "description": "unique ID of an existing heading.", "required": true, "bindable": false},
+		{"name": "text", "type": "string", "default": "—", "description": "visible destination label.", "required": true, "bindable": false},
+		{"name": "depth", "type": "number", "default": "undefined", "description": "heading level; depth 3 receives nested presentation.", "required": false, "bindable": false},
+	];
 </script>
 
 # OnThisPage
@@ -30,6 +46,8 @@ OnThisPage links to headings and shows the visible span of a long article. the r
 		<p style="min-height: 12rem;">Write down the detail you want to remember.</p>
 	</div>
 </div>
+
+## usage
 
 ```svelte
 <script lang="ts">
@@ -55,14 +73,18 @@ OnThisPage links to headings and shows the visible span of a long article. the r
 
 the small example uses an explicit scroll container. in a full Loaf shell, look up `#loaf` after mounting and pass that element instead. the default is the document element, which is only right when the document itself scrolls.
 
-## props
+## connect the reading area
 
-`headings` is a required `PageHeading[]` of unique `id` and `text` values, with optional `depth`. depth 3 gets nested presentation. these IDs must exist in the rendered document; OnThisPage doesn't generate the headings for you.
+the IDs in your headings data must already exist in the rendered document. OnThisPage doesn't create headings for you.
 
-`scrollContainer` accepts an element or null. `content` lets the widget observe content resizing. `title` defaults to `On this page`. `viewport()` can provide custom top and bottom measurement bounds. `onNavigate(id)` runs when a heading link is selected. HTML attributes, including `class` and `style`, reach the nav.
 
 ## navigation
 
 selecting a heading updates the hash, scrolls it into view and focuses it. the range control supports arrows, Page Up and Page Down, Home and End. it is disabled when there is no scroll range.
 
-give IDs a page-specific prefix in reusable examples. duplicate IDs make heading lookup ambiguous even when the two widgets have different scroll containers.
+
+## API reference
+
+
+<ApiReference id="on-this-page-props" title="On this page" entries={reference0} />
+<ApiReference id="page-heading" title="PageHeading" entries={reference1} />

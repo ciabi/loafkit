@@ -255,6 +255,7 @@
 	}
 	.conversation__settings {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 0.75rem;
 		padding-block: 0.75rem;
 		border-block: 1px solid var(--loaf-border-color);

@@ -1,13 +1,14 @@
 ---
 title: Dialog state and configuration
 description: use the exact public dialog helpers, configuration types, button actions and picker items.
-order: 33
+order: 42
 section: overlays
 ---
 
 <script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
-	import { createDialog, killDialog } from '$lib';
+	import { createDialog } from '$lib';
 	let collection = $state('Weekend reading');
 	function moveArticle() {
 		createDialog({
@@ -16,11 +17,79 @@ section: overlays
 			items: [{ label: 'Weekend reading' }, { label: 'Garden notes' }],
 			onSelect: item => {
 				collection = item.label ?? '';
-				killDialog('api-move-article');
-			}
+			},
+			buttons: [{ label: 'done', main: true }]
 		});
 	}
 
+
+let archiveResult = $state('demo collection is active');
+function openArchiveDemo() {
+	createDialog({
+		id:'archive-example', type:'small', title:'archive the demo collection?', icon:'warn-red',
+		bodyText:'this only changes local example state. your real collections stay as they are.',
+		buttons:[
+			{label:'cancel'},
+			{label:'archive demo',color:'red',timeout:1000,action:async () => {
+				archiveResult = 'archiving demo…';
+				await new Promise(resolve => setTimeout(resolve,400));
+				archiveResult = 'demo collection archived';
+			}}
+		]
+	});
+}
+	const sharedFields = [
+		{"name": "id", "type": "string", "description": "unique managed dialog ID.", "required": true, "default": "—"},
+		{"name": "dismissible", "type": "boolean", "description": "allows ordinary backdrop and Escape dismissal.", "required": false, "default": "undefined"},
+		{"name": "onClose", "type": "() => void", "description": "called after normal closing, not guaranteed on forced disposal.", "required": false, "default": "undefined"},
+		{"name": "class", "type": "string", "description": "classes passed to the view.", "required": false, "default": "undefined"},
+		{"name": "style", "type": "string", "description": "styles passed to the view.", "required": false, "default": "undefined"},
+		{"name": "aria-label", "type": "string", "description": "fallback accessible name.", "required": false, "default": "undefined"},
+		{"name": "children", "type": "Snippet", "description": "custom body content.", "required": false, "default": "undefined"},
+	];
+	const smallDialogFields = [
+		{"name": "type", "type": "'small'", "description": "the managed view kind.", "required": true, "default": "—"},
+		{"name": "emoticon", "type": "Emotion", "description": "registered decorative artwork name.", "required": false, "default": "undefined"},
+		{"name": "icon", "type": "SmallDialogIcons", "description": "built-in warning artwork key (warn-red).", "required": false, "default": "undefined"},
+		{"name": "iconSrc", "type": "string", "description": "header icon image.", "required": false, "default": "undefined"},
+		{"name": "Icon", "type": "Component", "description": "header Svelte icon.", "required": false, "default": "undefined"},
+		{"name": "illustrationSrc", "type": "string", "description": "illustration image above the message panel.", "required": false, "default": "undefined"},
+		{"name": "Illustration", "type": "Component", "description": "illustration component above the message panel.", "required": false, "default": "undefined"},
+		{"name": "iconContent", "type": "Snippet", "description": "custom passive header artwork.", "required": false, "default": "undefined"},
+		{"name": "illustrationContent", "type": "Snippet", "description": "custom artwork above the message panel.", "required": false, "default": "undefined"},
+		{"name": "footer", "type": "Snippet<[() => void]>", "description": "custom footer receiving the normal close function.", "required": false, "default": "undefined"},
+		{"name": "title", "type": "string", "description": "visible heading.", "required": false, "default": "undefined"},
+		{"name": "bodyText", "type": "string", "description": "primary body message.", "required": false, "default": "undefined"},
+		{"name": "bodySubText", "type": "string", "description": "secondary body message.", "required": false, "default": "undefined"},
+		{"name": "buttons", "type": "DialogButton[]", "description": "configured footer actions.", "required": false, "default": "undefined"},
+		{"name": "leftAligned", "type": "boolean", "description": "left-aligns message content.", "required": false, "default": "undefined"},
+	];
+	const pickerDialogFields = [
+		{"name": "type", "type": "'picker'", "description": "the managed view kind.", "required": true, "default": "—"},
+		{"name": "title", "type": "string", "description": "visible heading.", "required": false, "default": "undefined"},
+		{"name": "description", "type": "string", "description": "supporting picker text.", "required": false, "default": "undefined"},
+		{"name": "iconSrc", "type": "string", "description": "header icon image.", "required": false, "default": "undefined"},
+		{"name": "Icon", "type": "Component", "description": "header Svelte icon.", "required": false, "default": "undefined"},
+		{"name": "iconContent", "type": "Snippet", "description": "custom passive header artwork.", "required": false, "default": "undefined"},
+		{"name": "itemContent", "type": "Snippet<[DialogPickerItem, number]>", "description": "passive visual content within each choice button; number is one-based.", "required": false, "default": "undefined"},
+		{"name": "footer", "type": "Snippet<[() => void]>", "description": "custom footer receiving the normal close function.", "required": false, "default": "undefined"},
+		{"name": "items", "type": "DialogPickerItem[]", "description": "the picker choices.", "required": false, "default": "undefined"},
+		{"name": "buttons", "type": "DialogButton[]", "description": "configured footer actions.", "required": false, "default": "undefined"},
+		{"name": "onSelect", "type": "(item: DialogPickerItem) => void", "description": "called with the chosen item; does not close automatically.", "required": false, "default": "undefined"},
+	];
+	const mountFields = [
+		{"name": "target", "type": "HTMLElement", "description": "mount target; otherwise document.body is used.", "required": false, "default": "undefined"},
+	];
+	const buttonFields = [
+		{"name": "label", "type": "string", "description": "visible action name.", "required": true, "default": "—"},
+		{"name": "color", "type": "'red'", "description": "destructive action treatment.", "required": false, "default": "undefined"},
+		{"name": "main", "type": "boolean", "description": "emphasizes the primary action.", "required": false, "default": "undefined"},
+		{"name": "timeout", "type": "number", "description": "milliseconds of initial disabled countdown for buttons.", "required": false, "default": "undefined"},
+		{"name": "action", "type": "() => unknown | Promise<unknown>", "description": "callback awaited before a button closes normally.", "required": false, "default": "undefined"},
+		{"name": "href", "type": "string", "description": "renders a link instead of a button.", "required": false, "default": "undefined"},
+		{"name": "class", "type": "string", "description": "classes on the action.", "required": false, "default": "undefined"},
+		{"name": "style", "type": "string", "description": "styles on the action.", "required": false, "default": "undefined"},
+	];
 </script>
 
 # dialog API
@@ -32,7 +101,7 @@ section: overlays
 
 ```svelte
 <script>
-	import { createDialog, killDialog } from '@ciabi/loafkit-ui';
+	import { createDialog } from '@ciabi/loafkit-ui';
 	let collection = $state('Weekend reading');
 	function moveArticle() {
 		createDialog({
@@ -41,7 +110,8 @@ section: overlays
 			items: [{ label: 'Weekend reading' }, { label: 'Garden notes' }],
 			onSelect: item => {
 				collection = item.label ?? '';
-			}
+			},
+			buttons: [{ label: 'done', main: true }]
 		});
 	}
 </script>
@@ -50,34 +120,56 @@ section: overlays
 <p role="status">Saved in {collection}</p>
 ```
 
-## shared configuration
 
-both types support `dismissible`, `onClose`, `class`, `style`, `aria-label` and a `children` snippet. `DialogMountOptions` contains optional `target: HTMLElement`; without it the helper mounts in the body. it returns void and throws when called outside the browser.
 
-`killDialog()` disposes the current managed view immediately. `killDialog(id)` only acts if the ID matches. replacement and forced disposal aren't the same as the normal view close path; don't rely on `onClose` as a guaranteed cleanup callback for every replacement or kill.
+## delay availability, then await the action
 
-## small messages
+the archive button becomes available after a short countdown. its action finishes before the dialog closes.
 
-`type: 'small'` accepts `title`, `bodyText`, `bodySubText`, `buttons` and `leftAligned`. optional artwork fields are `emoticon`, `icon`, `iconSrc`, `Icon`, `illustrationSrc`, `Illustration`, `iconContent` and `illustrationContent`. the only built-in `SmallDialogIcons` value is `warn-red`.
+<button type="button" onclick={openArchiveDemo}>try a delayed archive action</button>
+<p role="status">{archiveResult}</p>
 
-`footer(close)` replaces the generated buttons. see [SmallDialogView](/docs/components/small-dialog-view/) for a direct form example using that boundary.
+```svelte
+<script lang="ts">
+import { createDialog } from '@ciabi/loafkit-ui';
+let archiveResult = $state('demo collection is active');
+function openArchiveDemo() {
+	createDialog({
+		id:'archive-example', type:'small', title:'archive the demo collection?', icon:'warn-red',
+		bodyText:'this only changes local example state. your real collections stay as they are.',
+		buttons:[
+			{label:'cancel'},
+			{label:'archive demo',color:'red',timeout:1000,action:async () => {
+				archiveResult = 'archiving demo…';
+				await new Promise(resolve => setTimeout(resolve,400));
+				archiveResult = 'demo collection archived';
+			}}
+		]
+	});
+}
+</script>
 
-## pickers
+<button type="button" onclick={openArchiveDemo}>try a delayed archive action</button>
+<p role="status">{archiveResult}</p>
+```
 
-`type: 'picker'` accepts `title`, `description`, `items`, `onSelect`, `buttons`, header `iconSrc`, `Icon`, `iconContent`, and `itemContent(item, number)`. `footer(close)` can replace the button footer. selection invokes `onSelect` without closing automatically.
+the timeout delays availability; it never confirms automatically. resolved actions close normally regardless of their return value. rejected actions prevent normal closing but do not supply error or loading UI. use the custom-footer save example for recoverable form work.
 
-`DialogPickerItem` supports `type`, `label`, `imageSrc`, `thumbnailSrc`, `iconSrc` and `Icon`. the default type is photo, and thumbnail rendering needs an image source. item content receives the item and its one-based number.
+## closing and ownership
 
-## DialogButton
+`killDialog()` disposes the current managed view immediately. `killDialog(id)` only acts if the ID matches. replacement and forced disposal aren't the normal close path; don't rely on `onClose` for every replacement or kill.
 
-| field | behavior |
-| --- | --- |
-| `label` | required visible action name |
-| `action` | optional sync or async callback, awaited before normal closing |
-| `href` | renders a link instead of a button |
-| `main` | emphasizes the primary action |
-| `color` | optional `red` treatment |
-| `timeout` | milliseconds of initial disabled countdown |
-| `class`, `style` | applied to the action |
+for recoverable forms use [SmallDialogView's custom footer](/docs/components/small-dialog-view/#keep-a-failed-save-editable). for passive custom items and image thumbnails, use [PickerDialogView](/docs/components/picker-dialog-view/). its canonical [DialogPickerItem reference](/docs/components/picker-dialog-view/#dialog-picker-item) owns that shape.
 
-a resolved button action closes the dialog regardless of its return value. a rejected button action prevents that normal closing path, but doesn't supply an app-specific error message or loading UI. link actions aren't awaited and don't use the disabled timeout treatment. use a custom footer for a save operation that needs validation, pending state and recovery. the timeout delays button availability; it isn't an automatic confirm timer.
+## configuration reference
+
+SmallDialog and PickerDialog combine the shared fields with their respective fields below. DialogInfo is their union, selected by `type`. these configuration types do not expose the direct view's open/close bindings or managed flag.
+
+
+<ApiReference id="shared-dialog-fields" title="shared dialog fields" entries={sharedFields} />
+<ApiReference id="small-dialog" title="SmallDialog" entries={smallDialogFields} />
+<ApiReference id="picker-dialog" title="PickerDialog" entries={pickerDialogFields} />
+<ApiReference id="dialog-mount-options" title="DialogMountOptions" entries={mountFields} />
+<ApiReference id="dialog-button" title="DialogButton" entries={buttonFields} />
+
+link actions are not awaited and do not use the disabled countdown. rejected button actions prevent normal closing but supply no loading/error UI. use a custom footer for pending state and recovery.

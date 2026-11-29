@@ -1,30 +1,40 @@
 ---
 title: Profile
 description: Show a profile image and page-level name using the existing fixed profile composition.
-order: 28
+order: 37
 section: content
 ---
 
 <script>
+	import profileArtwork from '$lib/assets/emotions/strawhat.png';
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
+	const reference0 = [
+		{"name": "name", "type": "string", "default": "—", "description": "profile name rendered as a page-level heading.", "required": true, "bindable": false},
+		{"name": "src", "type": "string", "default": "—", "description": "profile image source.", "required": true, "bindable": false},
+	];
 </script>
 
 # Profile
 
 Profile displays an image followed by a page-level name. use it as the heading of a person's profile page, rather than as a compact avatar in every row.
 
+<iframe title="Profile example" src="/docs/component-preview/?component=Profile" style="width: 100%; height: 22rem; border: 0; border-radius: var(--loaf-radius-md);"></iframe>
+
+
+## usage
+
 ```svelte
 <script>
 	import { Profile } from '@ciabi/loafkit-ui';
+	import strawhat from '$lib/assets/emotions/strawhat.png';
 </script>
 
-<Profile name="Mina's reading room" src="/images/mina.webp" />
+<Profile name="reading room" src={strawhat} />
 ```
 
-put your own image at that URL or replace it with your asset URL. the documentation site's images aren't part of the package.
 
-## fixed composition
+## API reference
 
-`name` and `src` are required strings. the current component renders a fixed profile composition with an h1; it doesn't accept size, children, `class` or `style` props. check the image's role and the surrounding heading structure when placing it.
 
-for a conversation avatar, use [ChatMessage](/docs/components/chat-message/). for a small image inside another composition, native `img` gives you explicit sizing and alternative text without adding another page heading.
+<ApiReference id="profile-props" title="Profile" entries={reference0} />

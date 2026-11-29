@@ -73,14 +73,14 @@
 
 <div
 	bind:this={popover}
-	id={id + '-popover'}
+	id={id + '__popover'}
 	class="popover-container {className}"
 	{style}
 	aria-hidden={!expanded}
 	inert={!expanded}
 	class:expanded
 >
-	<div id={id + '-header'} class="popover-header">
+	<div id={id + '__header'} class="popover-header">
 		{#if title}
 			<h3>{title}</h3>
 		{/if}

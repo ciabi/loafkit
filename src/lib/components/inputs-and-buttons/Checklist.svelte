@@ -102,6 +102,8 @@
 		overflow-wrap: anywhere;
 	}
 	.checklist__item input {
+				cursor: pointer;
+
 		position: absolute;
 		opacity: 0;
 		width: 1.5rem;
