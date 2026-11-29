@@ -78,7 +78,6 @@
 <div class="docs">
 	<a class="docs__skip" href="#guide-content">skip section navigation</a>
 	<aside class="docs__sidebar">
-		<Link href="/docs/">loafkit ui docs</Link>
 		<SubNav items={sectionLinks} currentPath={data.doc.href} label="Documentation" />
 	</aside>
 	<div class="docs__reading" bind:this={reading}>
@@ -110,13 +109,12 @@
 			</div>
 			<nav class="docs__breadcrumbs" aria-label="breadcrumb">
 				<ol>
-					<li><a href="/"><Tags tags={[{ name: 'home' }]} /></a></li>
 					<li><a href="/docs/introduction/"><Tags tags={[{ name: 'docs' }]} /></a></li>
-					{#if sectionEntry && sectionEntry.href !== data.doc.href}<li>
+					<li>
 							<a href={sectionEntry.href}
 								><Tags tags={[{ name: sectionTitle(data.doc.section) }]} /></a
 							>
-						</li>{/if}
+						</li>
 					<li aria-current="page"><Tags tags={[{ name: data.doc.title }]} /></li>
 				</ol>
 			</nav>
