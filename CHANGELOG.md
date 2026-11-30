@@ -20,8 +20,10 @@ before updating an existing app.
   fields, shared CSS classes and tokens to the names in the migration guide.
 - let URLButton discover a destination image or favicon when `imageSrc` isn't supplied.
   destination CORS rules can limit metadata discovery.
-- refresh the docs with connected examples, grouped API references, content search and heading
-  navigation. expand the gallery and workshop with event planning and anime/manga tracking workflows.
+- add a documentation site with connected examples, grouped API references, content search and
+  heading navigation.
+- add a workshop for trying components and customizing flavors.
+- expand the gallery with event planning and anime/manga tracking workflows.
 - include the required native Hugeicons and their MIT notice with the library. keep the full icon
   catalog in site development dependencies and omit site compositions from published packages.
 
