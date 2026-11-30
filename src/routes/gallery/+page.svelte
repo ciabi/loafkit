@@ -776,12 +776,14 @@
 					<h3 id="slider">Slider · bulky ticks, default ticks and continuous</h3>
 					<p id="gallery-slider-help">
 						check both ends at 0% and 100%, including thumb hover and press, without horizontal
-						scrolling. ticked sliders choose the nearest destination as you press or move; the continuous slider follows the range directly.
+						scrolling. ticked sliders choose the nearest destination as you press or move; the volume field stays in sync while you drag or type.
 					</p>
 
-					<label for="gallery-slider">Volume: {Math.round(sliderValue)}%</label>
+					<output for="gallery-slider">Volume: {Math.round(sliderValue)}%</output>
 					<Slider
 						id="gallery-slider"
+						label="Volume"
+						showInput
 						aria-describedby="gallery-slider-help"
 						bind:value={sliderValue}
 						min={0}
@@ -851,6 +853,9 @@
 							required
 							name="projectAccent"
 						/>
+						<FieldDescription id="gallery-color-help">
+							open the picker to edit the accent. press Escape to close it and return focus here.
+						</FieldDescription>
 					</Field>
 					<p role="status">current accent: <code>{galleryColor}</code></p>
 					<p>
@@ -1197,7 +1202,7 @@
 						<button
 							type="button"
 							aria-expanded={popoverVisible}
-							aria-controls="gallery-popover-popover"
+							aria-controls="gallery-popover__popover"
 							onclick={() => { popoverVisible = !popoverVisible; }}
 						>
 							{popoverVisible ? 'close popover' : 'open popover'}
@@ -1568,7 +1573,7 @@
 				class="gallery-toc-toggle"
 				aria-label="on this page"
 				aria-expanded={tocOpen}
-				aria-controls="gallery-toc-panel-popover"
+				aria-controls="gallery-toc-panel__popover"
 				onclick={() => { tocOpen = !tocOpen; }}
 			><ChevronLeft /></button>
 			<Popover

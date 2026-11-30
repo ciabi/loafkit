@@ -55,6 +55,7 @@ it('tracks one pointer from empty-track touch through moves and release', async 
 	const events: [string, number][] = [];
 	flushSync(() => instances.push(mount(Slider, { target, props: {
 		value: 0, min: 0, max: 100, step: 25,
+		ticks: [{ value: 0 }, { value: 25 }, { value: 50 }, { value: 75 }, { value: 100 }],
 		oninput: (event) => events.push(['input', event.currentTarget.valueAsNumber]),
 		onchange: (event) => events.push(['change', event.currentTarget.valueAsNumber])
 	} })));
@@ -71,14 +72,14 @@ it('tracks one pointer from empty-track touch through moves and release', async 
 	expect(events).toEqual([['input', 50]]);
 	pointerAt(input, 'pointermove', 7, 150);
 	await tick();
-	expect(input.valueAsNumber).toBe(70);
+	expect(input.valueAsNumber).toBe(75);
 	pointerAt(input, 'pointermove', 7, 210);
 	await tick();
 	expect(input.valueAsNumber).toBe(100);
 	pointerAt(window, 'pointerup', 7, 210);
 	await tick();
 	expect(input.valueAsNumber).toBe(100);
-	expect(events).toEqual([['input', 50], ['input', 70], ['input', 100], ['change', 100]]);
+	expect(events).toEqual([['input', 50], ['input', 75], ['input', 100], ['change', 100]]);
 });
 
 it('tracks pointer moves after empty-track touch and commits the final value on cancellation', async () => {
@@ -87,6 +88,7 @@ it('tracks pointer moves after empty-track touch and commits the final value on 
 	const events: [string, number][] = [];
 	flushSync(() => instances.push(mount(Slider, { target, props: {
 		value: 0, min: 0, max: 100, step: 25,
+		ticks: [{ value: 0 }, { value: 25 }, { value: 50 }, { value: 75 }, { value: 100 }],
 		oninput: (event) => events.push(['input', event.currentTarget.valueAsNumber]),
 		onchange: (event) => events.push(['change', event.currentTarget.valueAsNumber])
 	} })));
@@ -103,7 +105,7 @@ it('tracks pointer moves after empty-track touch and commits the final value on 
 	window.dispatchEvent(cancel);
 	await tick();
 	expect(input.valueAsNumber).toBe(75);
-	expect(events).toEqual([['input', 50], ['input', 80], ['input', 75], ['change', 75]]);
+	expect(events).toEqual([['input', 50], ['input', 75], ['change', 75]]);
 });
 
 it('restores native numeric steps and bounds without ticks, including cancellation', async () => {

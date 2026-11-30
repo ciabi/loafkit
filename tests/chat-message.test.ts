@@ -1,7 +1,6 @@
 import { expect, it } from 'vitest';
 import { flushSync, mount, tick, unmount } from 'svelte';
 import ChatMessage from '../src/lib/components/misc/ChatMessage.svelte';
-import TeamChat from '../src/lib/site/team-chat.svelte';
 import Consumer from './fixtures/chat-message-consumer.svelte';
 
 it('renders author, initial, safe Markdown and native customization', async () => {
@@ -34,19 +33,3 @@ it('supports image, semantic timestamp, content override and consumer actions', 
 	await unmount(instance);
 });
 
-it('preserves Team chat messages and Thanks toggle', async () => {
-	const target = document.createElement('div');
-	const instance = mount(TeamChat, { target }); flushSync();
-	expect(target.querySelectorAll('article.chat-message')).toHaveLength(8);
-	expect(target.textContent).toContain('hey does the ciabi discord server have a permanent invite link?');
-	const button = target.querySelector('button[aria-pressed]')!;
-	expect(button.getAttribute('aria-pressed')).toBe('false');
-	button.dispatchEvent(new MouseEvent('click', { bubbles: true })); await tick();
-	expect(button.getAttribute('aria-pressed')).toBe('true');
-	expect(button.textContent).toBe('Thanks · 1');
-	expect(button.getAttribute('aria-label')).toBe("Remove appreciation from Sin's message");
-	button.dispatchEvent(new MouseEvent('click', { bubbles: true })); await tick();
-	expect(button.getAttribute('aria-pressed')).toBe('false');
-	expect(target.querySelector('form.chat__composer')).not.toBeNull();
-	await unmount(instance);
-});

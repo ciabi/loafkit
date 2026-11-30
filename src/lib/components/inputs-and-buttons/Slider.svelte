@@ -110,7 +110,18 @@
 
 	function finishPointer() {
 		if (pointerId === null) return;
+		if (validRange && Number.isFinite(input.valueAsNumber)) {
+			const current = input.valueAsNumber;
+			const nearestTick = visibleTicks.reduce<number | undefined>((best, tick) =>
+				best === undefined || Math.abs(tick.value - current) < Math.abs(best - current) ? tick.value : best, undefined
+			);
+			const next = nearestTick ?? (typeof step === 'number' && step > 0
+				? min + Math.round((current - min) / step) * step
+				: current);
+			commit(Math.max(min, Math.min(max, next)));
+		}
 		pointerId = null;
+		input.step = String(nativeStep);
 		if (pointerChanged) {
 			input.dispatchEvent(new Event('change', { bubbles: true }));
 		}
@@ -164,10 +175,11 @@
 			if (event.defaultPrevented || rest.disabled || rest.readonly || event.button !== 0 || !event.isPrimary) return;
 			pointerId = event.pointerId;
 			pointerChanged = false;
+			input.step = 'any';
 			if (!visibleTicks.length) return;
 			event.preventDefault();
 			input.focus();
-			input.setPointerCapture(event.pointerId);
+			input.setPointerCapture?.(event.pointerId);
 			const bounds = input.getBoundingClientRect();
 			if (bounds.width > 0) moveToNearestTick(event.clientX, bounds);
 		}}

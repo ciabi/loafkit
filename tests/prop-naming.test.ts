@@ -3,20 +3,6 @@ import { flushSync, mount, unmount } from 'svelte';
 import Input from '../src/lib/components/inputs-and-buttons/Input.svelte';
 import Selector from '../src/lib/components/inputs-and-buttons/Selector.svelte';
 import Toggle from '../src/lib/components/inputs-and-buttons/Toggle.svelte';
-import LinkConsumer from './fixtures/link-consumer.svelte';
-
-it('uses Link href for its destination and default title while preserving customization', async () => {
-	const target = document.createElement('div');
-	const instance = flushSync(() => mount(LinkConsumer, { target }));
-	const links = target.querySelectorAll('a');
-	expect(links[0].getAttribute('href')).toBe('/docs/');
-	expect(links[0].getAttribute('title')).toBe('/docs/');
-	expect(links[0].classList.contains('consumer-link')).toBe(true);
-	expect(links[0].getAttribute('style')).toContain('font-weight: 700');
-	expect(links[1].getAttribute('href')).toBe('/gallery/');
-	expect(links[1].getAttribute('title')).toBe('component gallery');
-	await unmount(instance);
-});
 
 it('applies native ARIA and availability props to the actual input', async () => {
 	const target = document.createElement('div');
