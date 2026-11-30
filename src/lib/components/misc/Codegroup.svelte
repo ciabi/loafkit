@@ -12,7 +12,7 @@
 
 	let {
 		entries = [],
-		'aria-label': ariaLabel = 'Code examples',
+		'aria-label': ariaLabel,
 		class: className = '',
 		style
 	}: {
@@ -53,7 +53,7 @@
 
 {#if entries.length}
 	<div class="codegroup {className}" {style}>
-		<div class="codegroup__tabs" role="tablist" aria-label={ariaLabel}>
+		<div class="codegroup__tabs" role="tablist" aria-label={ariaLabel === undefined ? 'Code examples' : ariaLabel}>
 			{#each entries as entry, index (index)}
 				<button
 					type="button"
