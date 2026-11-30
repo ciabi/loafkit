@@ -81,4 +81,4 @@ use `description` for shared help beneath the group. its generated ID joins any 
 ## API reference
 
 
-<ApiReference id="switcher-props" title="Switcher" entries={reference0} />
+<ApiReference id="switcher-props" title="Switcher" kind="Component" entries={reference0} />

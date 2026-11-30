@@ -124,4 +124,4 @@ Callout itself is not an alert. its icon is decorative, so the title and message
 ## API reference
 
 
-<ApiReference id="callout-props" title="Callout" entries={reference0} />
+<ApiReference id="callout-props" title="Callout" kind="Component" entries={reference0} />

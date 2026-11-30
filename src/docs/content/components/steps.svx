@@ -210,5 +210,5 @@ disabled does not validate inputs or block app-owned navigation. the submit hand
 ## API reference
 
 
-<ApiReference id="steps-props" title="Steps" entries={reference0} />
-<ApiReference id="step" title="Step" entries={reference1} />
+<ApiReference id="steps-props" title="Steps" kind="Component" entries={reference0} />
+<ApiReference id="step" title="Step" kind="Type" description="one step supplied to Steps." entries={reference1} />

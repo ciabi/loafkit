@@ -14,6 +14,7 @@ it('tracks only the namespaced selected button and moves the highlight on select
 	document.body.append(target);
 	globalThis.ResizeObserver = class {
 		observe() {}
+		unobserve() {}
 		disconnect() {}
 	};
 	const instance = mount(SwitcherConsumer, { target });

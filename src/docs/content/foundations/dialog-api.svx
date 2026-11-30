@@ -166,10 +166,10 @@ for recoverable forms use [SmallDialogView's custom footer](/docs/components/sma
 SmallDialog and PickerDialog combine the shared fields with their respective fields below. DialogInfo is their union, selected by `type`. these configuration types do not expose the direct view's open/close bindings or managed flag.
 
 
-<ApiReference id="shared-dialog-fields" title="shared dialog fields" entries={sharedFields} />
-<ApiReference id="small-dialog" title="SmallDialog" entries={smallDialogFields} />
-<ApiReference id="picker-dialog" title="PickerDialog" entries={pickerDialogFields} />
-<ApiReference id="dialog-mount-options" title="DialogMountOptions" entries={mountFields} />
-<ApiReference id="dialog-button" title="DialogButton" entries={buttonFields} />
+<ApiReference id="shared-dialog-fields" title="Dialog (shared fields)" kind="Type" description="shared fields of SmallDialog and PickerDialog; the base Dialog type is not exported." entries={sharedFields} />
+<ApiReference id="small-dialog" title="SmallDialog" kind="Type" description="the small variant of DialogInfo, combined with the shared fields." entries={smallDialogFields} />
+<ApiReference id="picker-dialog" title="PickerDialog" kind="Type" description="the picker variant of DialogInfo, combined with the shared fields." entries={pickerDialogFields} />
+<ApiReference id="dialog-mount-options" title="DialogMountOptions" kind="Type" description="mount options passed to createDialog." entries={mountFields} />
+<ApiReference id="dialog-button" title="DialogButton" kind="Type" description="one configured dialog action." entries={buttonFields} />
 
 link actions are not awaited and do not use the disabled countdown. rejected button actions prevent normal closing but supply no loading/error UI. use a custom footer for pending state and recovery.

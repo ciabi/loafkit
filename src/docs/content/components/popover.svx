@@ -74,4 +74,4 @@ opening doesn't automatically move focus or trap it. keep the trigger and conten
 ## API reference
 
 
-<ApiReference id="popover-props" title="Popover" entries={reference0} />
+<ApiReference id="popover-props" title="Popover" kind="Component" entries={reference0} />

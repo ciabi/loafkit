@@ -161,10 +161,10 @@
 {#snippet toggle()}<Toggle
 		label="weekly reading reminder"
 		{checked}
-		onclick={() => (checked = !checked)}
+		onclick={() => { checked = !checked; }}
 	/>{/snippet}
 {#snippet switcher()}<Switcher aria-label="reading density"
-		>{#each ['roomy', 'compact'] as mode}<button
+		>{#each ['roomy', 'compact'] as mode (mode)}<button
 				type="button"
 				class:loaf-active={density === mode}
 				aria-pressed={density === mode}
@@ -317,13 +317,13 @@
 		type="button"
 		aria-expanded={expanded}
 		aria-controls="chooser-popover-popover"
-		onclick={() => (expanded = !expanded)}>reading filters</button
+		onclick={() => { expanded = !expanded; }}>reading filters</button
 	><Popover
 		id="chooser-popover"
 		{expanded}
 		title="show articles"
 		onDismiss={() => (expanded = false)}
-		><Toggle label="unread only" {checked} onclick={() => (checked = !checked)} /></Popover
+		><Toggle label="unread only" {checked} onclick={() => { checked = !checked; }} /></Popover
 	>{/snippet}
 
 <nav class="chooser__categories" aria-label="component categories">
@@ -338,44 +338,45 @@
 	these previews have their own document. Basket and Loaf use the existing host shell; page headings
 	stay inside their card.
 </p>
-<div class="chooser__grid">
-	{#each [['Basket', 'basket'], ['Loaf', 'loaf'], ['PageContainer', 'page-container'], ['Profile', 'profile']] as [name, slug]}
-		<Card variant="bordered"
-			><div class="chooser__card">
-							<h3>{name}</h3>
 
+{#snippet componentCard(name: string, slug: string, preview: Snippet | undefined = undefined)}
+	{@const href = `/docs/components/${slug.includes('#') ? slug : slug + '/'}`}
+	<Card variant="bordered">
+		<div class="chooser__card">
+			<h3>{name}</h3>
+			{#if preview}
+				<div class="chooser__preview">{@render preview()}</div>
+			{:else}
 				<iframe
 					title={`${name} component preview`}
 					src={`/docs/component-preview/?component=${name}`}
 				></iframe>
-				
-			</div><a class="loaf-button" href={`/docs/components/${slug.includes('#') ? slug : slug + '/'}`}
-					>use {name}</a
-				></Card
-		>
+			{/if}
+		</div>
+		<a class="loaf-button doclink" {href}>use {name}</a>
+	</Card>
+{/snippet}
+
+<div class="chooser__grid">
+	{#each [['Basket', 'basket'], ['Loaf', 'loaf'], ['PageContainer', 'page-container'], ['Profile', 'profile']] as [name, slug] (slug)}
+		{@render componentCard(name, slug)}
 	{/each}
 </div>
 
-{#each groups as group}
+{#each groups as group (group.id)}
 	<h2 id={`chooser-${group.id}`}>{group.title}</h2>
 	<div class="chooser__grid">
-		{#each group.items as [name, slug, preview]}
-			<Card variant="bordered">
-				<div class="chooser__card">
-					<h3>{name}</h3>
-					<div class="chooser__preview">{@render preview()}</div>
-					
-				</div>
-				<a class="loaf-button" href={`/docs/components/${slug.includes('#') ? slug : slug + '/'}`}
-						>use {name}</a
-					>
-			</Card>
-			
+		{#each group.items as [name, slug, preview] (slug)}
+			{@render componentCard(name, slug, preview)}
 		{/each}
 	</div>
 {/each}
 
 <style>
+	.doclink {
+		margin-top: 0.5rem;
+	}
+
 	.chooser__categories {
 		display: flex;
 		flex-wrap: wrap;

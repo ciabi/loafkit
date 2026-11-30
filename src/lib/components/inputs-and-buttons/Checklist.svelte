@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLFieldsetAttributes } from 'svelte/elements';
-	import CheckmarkIcon from '@iconify-svelte/hugeicons/tick-02';
+	import CheckmarkIcon from '../icons/tick-02.svelte';
 
 	export interface ChecklistItem {
 		id: string;

@@ -63,4 +63,4 @@ the marker appears when `required` is true and `value.trim()` is empty. this is 
 ## API reference
 
 
-<ApiReference id="form-field-props" title="FormField" entries={reference0} />
+<ApiReference id="form-field-props" title="FormField" kind="Component" entries={reference0} />

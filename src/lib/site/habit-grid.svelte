@@ -12,7 +12,7 @@
 	const completed = $derived(completedHabits.length);
 </script>
 
-<section class="workflow" aria-label="daily habits">
+<section class="workflow habits" class:habits--compact={compact} aria-label="daily habits">
 	<div class="workflow__heading">
 		
 		<span>{completed} / {habits.length}</span>

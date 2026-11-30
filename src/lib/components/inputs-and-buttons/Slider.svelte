@@ -42,16 +42,10 @@
 	const numberId = `slider-${generatedId}-value`;
 	let pointerId = $state<number | null>(null);
 	let pointerChanged = false;
-	let suppressNativeChange = false;
 	const dragging = $derived(pointerId !== null && !rest.disabled);
 	$effect(() => {
 		if (!numberEditing) numberDraft = String(value);
 	});
-	// Only an explicitly selected off-grid tick needs an exception to the native step.
-	const offStepTick = $derived(typeof step === 'number' && step > 0 &&
-		visibleTicks.some((tick) => tick.value === value) &&
-		Math.abs((value - min) / step - Math.round((value - min) / step)) > 1e-8);
-	const nativeStep = $derived(offStepTick ? 'any' : step);
 
 	const progress = $derived(
 		validRange && Number.isFinite(value) ? Math.max(0, Math.min(1, (value - min) / (max - min))) : 0
@@ -64,6 +58,13 @@
 				)
 			: []
 	);
+
+	// Only an explicitly selected off-grid tick needs an exception to the native step.
+	const offStepTick = $derived(typeof step === 'number' && step > 0 &&
+		visibleTicks.some((tick) => tick.value === value) &&
+		Math.abs((value - min) / step - Math.round((value - min) / step)) > 1e-8);
+	const nativeStep = $derived(offStepTick ? 'any' : step);
+
 
 	function commit(next: number, change = false, syncDraft = true) {
 		const previous = value;
@@ -111,7 +112,6 @@
 		if (pointerId === null) return;
 		pointerId = null;
 		if (pointerChanged) {
-			suppressNativeChange = true;
 			input.dispatchEvent(new Event('change', { bubbles: true }));
 		}
 	}
@@ -137,7 +137,7 @@
 				<label class="slider__number-label" for={numberId}>{label ?? rest['aria-label'] ?? 'Value'}</label>
 				<input class="input slider__number" id={numberId} type="number" value={numberDraft}
 					min={validRange ? min : undefined} max={validRange ? max : undefined} step={step}
-					disabled={!!rest.disabled} readonly={!!rest.readOnly}
+					disabled={!!rest.disabled} readonly={!!rest.readonly}
 					aria-label={label ? `${label} value` : rest['aria-label'] ? `${rest['aria-label']} value` : 'Slider value'}
 					onfocus={() => numberEditing = true}
 					oninput={(event) => {
@@ -161,10 +161,9 @@
 		style:touch-action={visibleTicks.length ? 'none' : undefined}
 		onpointerdown={(event) => {
 			rest.onpointerdown?.(event);
-			if (event.defaultPrevented || rest.disabled || rest.readOnly || event.button !== 0 || !event.isPrimary) return;
+			if (event.defaultPrevented || rest.disabled || rest.readonly || event.button !== 0 || !event.isPrimary) return;
 			pointerId = event.pointerId;
 			pointerChanged = false;
-			suppressNativeChange = false;
 			if (!visibleTicks.length) return;
 			event.preventDefault();
 			input.focus();
@@ -180,7 +179,6 @@
 			rest.onpointermove?.(event);
 		}}
 		onkeydown={(event) => {
-			suppressNativeChange = false;
 			rest.onkeydown?.(event);
 			if (!event.defaultPrevented && !dragging &&
 				['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) {

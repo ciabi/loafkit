@@ -44,7 +44,7 @@ if you want the reset and font setup too, replace the stylesheet import with `@c
 	<p>your reading list is ready for its first article.</p>
 </Card>
 
-you should see a titled card with the same rounded surface as the preview. if the surface or button looks unstyled, check that the root stylesheet import is running. if an import fails, check its exact exported name in the [component chooser](/docs/foundations/component-chooser/). don't import source files from the repository into a consumer app.
+you should see a titled card with the same rounded surface as the preview. if the surface or button looks unstyled, check that the root stylesheet import is running. if an import fails, check its exact exported name in the [component chooser](/docs/foundations/choose-a-component/). don't import source files from the repository into a consumer app.
 
 ## add only the setup you need
 

@@ -118,5 +118,5 @@ let reviewSubmitted = $state('');
 ## API reference
 
 
-<ApiReference id="checklist-props" title="Checklist" entries={reference0} />
-<ApiReference id="checklist-item" title="ChecklistItem" entries={reference1} />
+<ApiReference id="checklist-props" title="Checklist" kind="Component" entries={reference0} />
+<ApiReference id="checklist-item" title="ChecklistItem" kind="Type" description="one item in Checklist.items." entries={reference1} />

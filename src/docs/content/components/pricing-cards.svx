@@ -120,6 +120,6 @@ let chosenGroup = $state('');
 ## API reference
 
 
-<ApiReference id="pricing-cards-props" title="PricingCards" entries={reference0} />
-<ApiReference id="pricing-plan" title="PricingPlan" entries={reference1} />
-<ApiReference id="feature" title="Feature" entries={reference2} />
+<ApiReference id="pricing-cards-props" title="PricingCards" kind="Component" entries={reference0} />
+<ApiReference id="pricing-plan" title="PricingPlan" kind="Type" description="one plan supplied to PricingCards." entries={reference1} />
+<ApiReference id="feature" title="Feature" kind="Type" description="one feature within a PricingPlan." entries={reference2} />

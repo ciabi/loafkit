@@ -37,4 +37,4 @@ Profile displays an image followed by a page-level name. use it as the heading o
 ## API reference
 
 
-<ApiReference id="profile-props" title="Profile" entries={reference0} />
+<ApiReference id="profile-props" title="Profile" kind="Component" entries={reference0} />

@@ -10,12 +10,12 @@
 		rgbToHex
 	} from './color';
 	import Popover from '../misc/Popover.svelte';
+	import { createToast } from '../../state/toasts.js';
 	import Input from './Input.svelte';
 	import Selector from './Selector.svelte';
 	import Slider from './Slider.svelte';
-	import CopyIcon from '@iconify-svelte/hugeicons/copy-01';
-	import PipetteIcon from '@iconify-svelte/hugeicons/pipette';
-	import CloseIcon from '@iconify-svelte/hugeicons/cancel-01';
+	import CopyIcon from '../icons/copy-01.svelte';
+	import PipetteIcon from '../icons/pipette.svelte';
 
 	interface Props {
 		value?: string;
@@ -74,7 +74,7 @@
 	const [hue, saturation, brightness] = $derived(rgbToHsb(currentRgb));
 
 	function refreshChannelDrafts(color: RGBColor, nextFormat: 'picker' | ColorFormat = format) {
-		if (nextFormat === 'picker') {
+		if (nextFormat === 'picker' || nextFormat === 'hex') {
 			channels = [];
 			channelDrafts = [];
 			return;
@@ -242,7 +242,7 @@
 	}
 
 	function setFromPointer(event: PointerEvent) {
-		const bounds = event.currentTarget.getBoundingClientRect();
+		const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
 		if (!bounds.width || !bounds.height) return;
 		const sat = ((event.clientX - bounds.left) / bounds.width) * 100;
 		const bright = (1 - (event.clientY - bounds.top) / bounds.height) * 100;
@@ -276,9 +276,9 @@
 		try {
 			if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable.');
 			await navigator.clipboard.writeText(currentValue);
-			setStatus(`${currentValue} copied.`);
+			createToast(`${currentValue} copied.`, { type: 'success', duration: 2000, id: 'color-copy' });
 		} catch {
-			setStatus('Could not copy the color. Select the hex value and copy it instead.');
+			createToast('could not copy the color. select the hex value and copy it yourself.', { type: 'error', duration: Infinity, id: 'color-copy' });
 		}
 	}
 
@@ -417,7 +417,7 @@
 						maxLength={7}
 						aria-invalid={!!hexError}
 						aria-describedby={`${triggerId}-hex-help ${hexError ? `${triggerId}-hex-error` : ''}`}
-						onValueInput={(event) => editHex((event.currentTarget as HTMLInputElement).value)}
+						onValueInput={(event: Event) => editHex((event.currentTarget as HTMLInputElement).value)}
 						onValueBlur={finishHexEdit}
 					/>
 				</label>

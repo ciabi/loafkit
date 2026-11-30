@@ -7,6 +7,8 @@ export default defineConfig({
 	},
 	plugins: [sveltekit()],
 	test: {
+		include: ['tests/**/*.test.ts'],
+		maxWorkers: 2,
 		environment: 'jsdom',
 		setupFiles: ['./tests/setup.ts']
 	},

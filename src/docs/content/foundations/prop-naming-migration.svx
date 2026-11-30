@@ -14,7 +14,7 @@ section: customization
 
 # public prop names
 
-use the semantic prop names in the current public components. similar-looking controls don't all own state the same way, so check both the prop spelling and the update contract when moving an existing example.
+use the semantic prop names in the current public components. similar-looking controls don't all own state the same way, so check both the prop spelling and the update contract when moving an existing example. the packaged [migration guide](https://github.com/ciabi/loafkit/blob/HEAD/MIGRATING.md) maps the previous props, dialog setup and CSS names to this update.
 
 ## values and callbacks
 
@@ -58,6 +58,6 @@ the handler updates app state rather than expecting the visual control to mutate
 
 ## package boundaries
 
-replace old dialog-holder setup with [createDialog](/docs/components/dialog-holder/), or directly render a dialog view with an open binding. only import names exported from the package root; the repository's [Slider](/docs/components/slider/) remains internal.
+replace old dialog-holder setup with [createDialog](/docs/components/dialog-holder/), or directly render a dialog view with an open binding. [Slider](/docs/components/slider/) and the new components are exported from the package root. repository aliases such as `$lib` aren't consumer import paths.
 
-this page records current targets rather than inventing a universal mapping from every older release. use your installed version's types and the component's guide to resolve a specific old prop. native HTML attributes keep native spelling unless a documented component prop explicitly maps them, as Input does for `inputMode` and `minLength`.
+use your installed version's types and the component's guide alongside the migration table. native HTML attributes keep native spelling unless a documented component prop explicitly maps them, as Input does for `inputMode` and `minLength`.

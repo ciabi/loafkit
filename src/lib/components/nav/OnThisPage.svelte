@@ -15,6 +15,28 @@
 	let progress = $state(0);
 	let visibleSpan = $state<[number, number]>([-1, -1]);
 	let hasScrollRange = $state(false);
+	let headingList: HTMLUListElement;
+	function keepVisibleSpanInList(span: [number, number]) {
+		if (!headingList || span[0] < 0) return;
+		const first = headingList.children[span[0]] as HTMLElement | undefined;
+		const last = headingList.children[span[1]] as HTMLElement | undefined;
+		if (!first || !last) return;
+		const firstTop = first.offsetTop - headingList.offsetTop;
+		const lastBottom = last.offsetTop + last.offsetHeight - headingList.offsetTop;
+		const visibleTop = headingList.scrollTop;
+		const visibleBottom = visibleTop + headingList.clientHeight;
+		if (firstTop < visibleTop) {
+			headingList.scrollTop = Math.max(0, firstTop - 2);
+		} else if (
+			lastBottom > visibleBottom &&
+			lastBottom - firstTop <= headingList.clientHeight
+		) {
+			headingList.scrollTop = Math.min(
+				lastBottom - headingList.clientHeight + 2,
+				headingList.scrollHeight - headingList.clientHeight
+			);
+		}
+	}
 	function syncProgress() {
 		if (!scroller) return;
 		const range = scroller.scrollHeight - scroller.clientHeight;
@@ -27,7 +49,7 @@
 			bounds.top + scroller.clientTop + scroller.clientHeight
 		);
 		if (viewport) ({ top, bottom } = viewport());
-		visibleSpan = visibleHeadingSpan(
+		const nextSpan = visibleHeadingSpan(
 			headings.map(
 				(heading) =>
 					document.getElementById(heading.id)?.getBoundingClientRect() ?? {
@@ -38,14 +60,19 @@
 			top,
 			bottom
 		);
+		if (nextSpan[0] !== visibleSpan[0] || nextSpan[1] !== visibleSpan[1]) {
+			visibleSpan = nextSpan;
+			keepVisibleSpanInList(nextSpan);
+		}
 	}
 	// Each rendered TOC measures its own rows, including wrapping and touch target sizes.
 	function indicator(node: HTMLDivElement, span: [number, number]) {
+		const list = node.querySelector<HTMLUListElement>('.on-this-page__list');
 		function measure() {
 			const rows = node.querySelectorAll<HTMLElement>('.on-this-page__list li');
 			const first = rows[span[0]];
 			const last = rows[span[1]];
-			node.style.setProperty('--indicator-top', `${first?.offsetTop ?? 0}px`);
+			node.style.setProperty('--indicator-top', `${(first?.offsetTop ?? 0) - (list?.scrollTop ?? 0)}px`);
 			node.style.setProperty(
 				'--indicator-height',
 				`${first && last ? last.offsetTop + last.offsetHeight - first.offsetTop : 0}px`
@@ -53,6 +80,7 @@
 		}
 		const observer = new ResizeObserver(measure);
 		observer.observe(node);
+		list?.addEventListener('scroll', measure, { passive: true });
 		measure();
 		return {
 			update(next: [number, number]) {
@@ -61,6 +89,7 @@
 			},
 			destroy() {
 				observer.disconnect();
+				list?.removeEventListener('scroll', measure);
 			}
 		};
 	}
@@ -108,7 +137,7 @@
 		});
 	}
 	$effect(() => {
-		headings;
+		void headings;
 		const root = scrollContainer ?? document.documentElement;
 		scroller = root;
 		const target = root === document.documentElement ? window : root;
@@ -150,7 +179,7 @@
 			oninput={(event) => scrollToProgress(event.currentTarget.valueAsNumber)}
 			onkeydown={progressKey}
 		/>
-		<ul class="on-this-page__list">
+		<ul class="on-this-page__list" bind:this={headingList}>
 		{#each headings as heading (heading.id)}<li class:on-this-page__nested={heading.depth === 3}><a href={`#${heading.id}`} onclick={selectHeading}>{heading.text}</a></li>{/each}
 	</ul>
 	</div>

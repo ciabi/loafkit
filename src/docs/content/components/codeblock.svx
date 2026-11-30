@@ -42,4 +42,4 @@ console.log(readingList.length);`;
 ## API reference
 
 
-<ApiReference id="codeblock-props" title="Codeblock" entries={reference0} />
+<ApiReference id="codeblock-props" title="Codeblock" kind="Component" entries={reference0} />

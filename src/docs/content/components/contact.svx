@@ -50,4 +50,4 @@ Contact links to a social profile with its icon. the icon wrapper supplies the l
 
 ## API reference
 
-<ApiReference id="contact-props" title="Contact" entries={reference0} />
+<ApiReference id="contact-props" title="Contact" kind="Component" entries={reference0} />

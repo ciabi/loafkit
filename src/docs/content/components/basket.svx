@@ -51,4 +51,4 @@ Basket uses a fixed ID and doesn't accept arbitrary HTML attributes, `class` or 
 
 ## API reference
 
-<ApiReference id="basket-props" title="Basket" entries={reference0} />
+<ApiReference id="basket-props" title="Basket" kind="Component" entries={reference0} />

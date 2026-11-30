@@ -71,5 +71,5 @@ this isn't a bindable selected-value API. keep a separate app value when the cho
 ## API reference
 
 
-<ApiReference id="carousel-props" title="Carousel" entries={reference0} />
-<ApiReference id="carousel-item-type" title="CarouselItemType" entries={reference1} />
+<ApiReference id="carousel-props" title="Carousel" kind="Component" entries={reference0} />
+<ApiReference id="carousel-item-type" title="CarouselItemType" kind="Type" description="one item in Carousel.items." entries={reference1} />

@@ -115,4 +115,4 @@ let reviewResult = $state('not reviewed');
 ## API reference
 
 
-<ApiReference id="dialog-container-props" title="DialogContainer" entries={reference0} />
+<ApiReference id="dialog-container-props" title="DialogContainer" kind="Component" entries={reference0} />

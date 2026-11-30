@@ -257,7 +257,7 @@
 					<Field>
 						<FieldLabel id={`${id}-visibility`}>visibility</FieldLabel>
 						<Switcher aria-labelledby={`${id}-visibility`} fullWidth>
-							{#each ['public', 'unlisted', 'private'] as option}
+							{#each ['public', 'unlisted', 'private'] as option (option)}
 								<button
 									type="button"
 									class:loaf-active={visibility === option}
@@ -292,7 +292,7 @@
 					<Toggle
 						label="send reminders"
 						checked={reminders}
-						onclick={() => (reminders = !reminders)}
+						onclick={() => { reminders = !reminders; }}
 						fullWidth
 					/>
 				</section>
@@ -311,7 +311,7 @@
 	{#if events.length}
 		<section class="event__events" aria-label="events added here">
 			<h3>events</h3>
-			{#each events as event}{@render eventCard(event)}{/each}
+			{#each events as event (event)}{@render eventCard(event)}{/each}
 		</section>
 	{/if}
 </section>

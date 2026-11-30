@@ -105,4 +105,4 @@ let submittedAccent = $state('');
 ## API reference
 
 
-<ApiReference id="color-picker-props" title="ColorPicker" entries={reference0} />
+<ApiReference id="color-picker-props" title="ColorPicker" kind="Component" entries={reference0} />

@@ -64,4 +64,4 @@ import { URLButton } from '@ciabi/loafkit-ui';
 ## API reference
 
 
-<ApiReference id="url-button-props" title="URLButton" entries={reference0} />
+<ApiReference id="url-button-props" title="URLButton" kind="Component" entries={reference0} />

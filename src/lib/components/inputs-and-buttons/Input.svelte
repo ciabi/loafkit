@@ -1,7 +1,7 @@
 <script>
 	let isFocused = $state(false);
 	let {
-		placeholder,
+		placeholder = '',
 		value = $bindable(''),
 		Icon = null,
 		width = '100%',

@@ -98,7 +98,7 @@
 				</Card>
 
 				<Card class="home__projects" variant="elevated" style="background: transparent">
-					<ProjectCollection compact />
+					<ProjectCollection />
 				</Card>
 
 				<Card class="home__tasks" variant="elevated" style="background: transparent">

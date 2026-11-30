@@ -6,7 +6,6 @@
 	import Selector from '../components/inputs-and-buttons/Selector.svelte';
 	import Toggle from '../components/inputs-and-buttons/Toggle.svelte';
 	import Markdown from '../components/misc/Markdown.svelte';
-	import Emoticon from '../components/misc/Emoticon.svelte';
 	import { onMount, onDestroy, tick } from 'svelte';
 
 	let { compact = false } = $props<{ compact?: boolean }>();
@@ -144,6 +143,7 @@
 				/>
 			</div></SmallDialog
 		>{/if}
+	<p role="status" class="loaf-subtext">{replyStatus}</p>
 	<div
 		class="conversation__thread"
 		bind:this={thread}

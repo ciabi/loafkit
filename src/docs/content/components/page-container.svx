@@ -52,4 +52,4 @@ use a section or div for another panel within this page. nesting PageContainer w
 ## API reference
 
 
-<ApiReference id="page-container-props" title="PageContainer" entries={reference0} />
+<ApiReference id="page-container-props" title="PageContainer" kind="Component" entries={reference0} />

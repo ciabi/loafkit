@@ -111,7 +111,7 @@
 				<ol>
 					<li><a href="/docs/introduction/"><Tags tags={[{ name: 'docs' }]} /></a></li>
 					<li>
-							<a href={sectionEntry.href}
+							<a href={sectionEntry?.href ?? '/docs/'}
 								><Tags tags={[{ name: sectionTitle(data.doc.section) }]} /></a
 							>
 						</li>

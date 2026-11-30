@@ -7,7 +7,7 @@
 	import Input from '../components/inputs-and-buttons/Input.svelte';
 	import DialogContainer from '../components/dialog/DialogContainer.svelte';
 
-	let { compact = false } = $props<{ compact?: boolean }>();
+	
 const visibilityOptions = [
 		{ value: 'Personal', label: 'Personal' },
 		{ value: 'Shared', label: 'Shared' }

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
-	import GithubIcon from '@iconify-svelte/hugeicons/github';
+	import GithubIcon from '../icons/github.svelte';
 	interface Props extends Omit<HTMLAnchorAttributes, 'href' | 'children'> {
 		repository: string;
 		count?: number | null;

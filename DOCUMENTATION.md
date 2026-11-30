@@ -78,10 +78,12 @@ use unique heading, group and property anchors. preserve established URLs and us
 
 these are docs-only helpers, not package exports:
 
-- [ApiReference](src/docs/presentation/api-reference.svelte) accepts `id`, `title` and `entries`. each entry has `name`, `type`, `default` and `description`, plus optional `required` and `bindable` booleans.
+- [ApiReference](src/docs/presentation/api-reference.svelte) requires `kind="Type"`, `kind="Function"` or `kind="Component"` alongside `id`, `title` and `entries`. classify the actual subject: Type entries are fields or allowed values, Function entries are parameters with a `returns` object (`type`, `description`), and Component entries are props. optional `description` explains a relationship. each entry has `name`, `type`, `default` and `description`, plus optional `required` and `bindable` booleans. function-typed props remain props.
 - [CompositionTree](src/docs/presentation/composition-tree.svelte) accepts `pieces` and an optional accessible `label` (default `public composition`). each piece has `name`, optional `optional`, and optional recursive `children`.
 
 ApiReference renders one bordered Card per group, with fine dividers between entries. each entry has a bold property name, a muted `.loaf-subtext` Default line only when meaningful, actual Loafkit Tags for required/optional, exact type text and bindable metadata, then a short purpose. types must wrap on narrow screens. don't replace Tags with plain dot-separated text or homemade pills, hide ordinary properties in accordions, or turn descriptions into tutorials.
+
+use `allowedValue: true` for union cases instead of object fields; those entries omit required/optional badges. keep established `id` anchors when correcting a card's title or kind.
 
 ### real helper authoring
 
@@ -110,7 +112,7 @@ this is valid authoring markup for a file under `src/docs/content/components/`. 
 	] }
 ]} />
 
-<ApiReference id="field-props" title="Field" entries={fieldProps} />
+<ApiReference id="field-props" title="Field" kind="Component" entries={fieldProps} />
 ```
 
 CompositionTree supplies the bordered card and nested reading order. don't wrap it in another Card for the same surface. its recursive list is a small presentation tool, not a schema, validator, component registry or layout engine.

@@ -10,7 +10,7 @@
 
 {#snippet branches(items: Piece[])}
 	<ul class="composition-tree__branches">
-		{#each items as piece}
+		{#each items as piece (piece)}
 			<li>{piece.name}{#if piece.optional} <span class="loaf-subtext">(optional)</span>{/if}
 				{#if piece.children?.length}{@render branches(piece.children)}{/if}
 			</li>

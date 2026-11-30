@@ -13,7 +13,7 @@
 	import GalleryIcon from '@iconify-svelte/hugeicons/grid-view';
 
 	import FlavorPicker from '$components/nav/FlavorPicker.svelte';
-	import { registerFlavor, registerFlavors } from '$lib/state/flavor-registry';
+	import { registerFlavors } from '$lib/state/flavor-registry';
 	import { registerEmotions } from '$lib/state/emotion-registry';
 	import { initializeFlavors } from '$lib/state/flavors';
 	import { onMount } from 'svelte';

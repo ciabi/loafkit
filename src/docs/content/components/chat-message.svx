@@ -96,4 +96,4 @@ let messageTasks = $state<string[]>([]);
 ## API reference
 
 
-<ApiReference id="chat-message-props" title="ChatMessage" entries={reference0} />
+<ApiReference id="chat-message-props" title="ChatMessage" kind="Component" entries={reference0} />

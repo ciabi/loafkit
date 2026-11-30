@@ -1,7 +1,6 @@
 <script lang="ts">
-	import { onDestroy } from 'svelte';
-	import CopyIcon from '@iconify-svelte/hugeicons/copy-01';
-	import CheckIcon from '@iconify-svelte/hugeicons/tick-02';
+	import { createToast } from '../../state/toasts.js';
+	import CopyIcon from '../icons/copy-01.svelte';
 	import { highlightCode } from '../../state/shiki.js';
 
 	let {
@@ -12,13 +11,9 @@
 		style
 	}: { code?: string; language?: string; title?: string; class?: string; style?: string } = $props();
 
-	let copyText = $state('Copy code');
 	let highlighted = $state('');
-	let copyTimer: ReturnType<typeof setTimeout> | undefined;
-	onDestroy(() => clearTimeout(copyTimer));
 
 	async function copyCode() {
-		clearTimeout(copyTimer);
 		try {
 			if (navigator.clipboard?.writeText) {
 				await navigator.clipboard.writeText(code);
@@ -45,11 +40,9 @@
 					for (const range of ranges) selection?.addRange(range);
 				}
 			}
-			copyText = 'Copied!';
-			clearTimeout(copyTimer);
-			copyTimer = setTimeout(() => (copyText = 'Copy code'), 2000);
+			createToast('code copied.', { type: 'success', duration: 2000, id: 'code-copy' });
 		} catch (err) {
-			copyText = 'Copy failed. Select and copy the code manually.';
+			createToast('could not copy the code. select it and copy it yourself.', { type: 'error', duration: Infinity, id: 'code-copy' });
 			console.error('Failed to copy: ', err);
 		}
 	}
@@ -78,21 +71,16 @@
 		<button
 			class="copy-btn loaf-elevated"
 			type="button"
-			aria-label={copyText}
-			title={copyText}
+			aria-label="Copy code"
+			title="Copy code"
 			onclick={copyCode}
 		>
-			<span class="copy-icon" class:copied={copyText === 'copied!'} aria-hidden="true">
-				<CheckIcon width="1.25rem" height="1.25rem" aria-hidden="true" />
+			<span class="copy-icon" aria-hidden="true">
 				<CopyIcon width="1.25rem" height="1.25rem" aria-hidden="true" />
 			</span>
 			<span>copy</span>
-			<span class="copy-status" role="status">{copyText === 'copy code' ? '' : copyText}</span>
 		</button>
 	</div>
-	{#if copyText.startsWith('Copy failed')}
-		<p role="alert">{copyText}</p>
-	{/if}
 	<div class="block-container">
 		{#if highlighted}
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -- Shiki escapes source code and returns highlighted markup. -->
@@ -163,35 +151,13 @@
 			opacity 160ms ease,
 			transform 160ms ease;
 	}
-	.copy-icon :global(svg:first-child) {
-		opacity: 0;
-		transform: scale(0.65);
-	}
-	.copy-icon.copied :global(svg:first-child) {
-		opacity: 1;
-		transform: scale(1);
-	}
-	.copy-icon.copied :global(svg:last-child) {
-		opacity: 0;
-		transform: scale(0.65);
-	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.copy-icon :global(svg) {
 			transition: none;
 		}
 	}
 
-	.copy-status {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		padding: 0;
-		margin: -1px;
-		overflow: hidden;
-		clip: rect(0, 0, 0, 0);
-		white-space: nowrap;
-		border: 0;
-	}
 
 	@media (pointer: coarse) {
 		.copy-btn {

@@ -119,5 +119,5 @@ let submittedShelf = $state('');
 ## API reference
 
 
-<ApiReference id="selector-props" title="Selector" entries={reference0} />
-<ApiReference id="select-option" title="SelectOption" entries={reference1} />
+<ApiReference id="selector-props" title="Selector" kind="Component" entries={reference0} />
+<ApiReference id="select-option" title="SelectOption" kind="Type" description="one option supplied to Selector; this local shape is not a package export." entries={reference1} />

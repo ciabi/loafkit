@@ -27,6 +27,17 @@ move from the old usage to the new one.
 
 ## each release
 
+the next release is `1.0.0`, the first stable version. it includes breaking prop and CSS
+migrations from `0.2.1`; see `MIGRATING.md`. don't move or reuse the existing `v0.2.1` tag.
+the changelog stays marked “unreleased” until the release is published. after 1.0, breaking
+public API changes require a new major version.
+
+`MIGRATING.md` ships with both packages. stage only after rebuilding the library; old `.release/`
+directories don't establish that the current source is packed. check the individual native icons,
+their Hugeicons notice, declarations, style exports and both package names in the consumer smoke.
+the full icon catalog belongs to site development dependencies. site compositions, bundled site
+artwork and the site's flavor presets are excluded; consumers supply their own registrations.
+
 1. check the published versions with `npm view @ciabi/loafkit-ui versions --json` and
    `npm view @ciabi/loaf-web versions --json`. update the root version, lockfile and changelog.
    use a version higher than every published version under **both** names.

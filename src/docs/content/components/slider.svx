@@ -57,5 +57,5 @@ use a visible label and units that fit the task. the range input submits its val
 
 Tick describes the local object shape, not a separately exported type. native input attributes other than type/value/min/max/step are forwarded to the range; class/style affect the wrapper.
 
-<ApiReference id="slider-props" title="Slider" entries={sliderProps} />
-<ApiReference id="tick" title="Tick" entries={tickProps} />
+<ApiReference id="slider-props" title="Slider" kind="Component" entries={sliderProps} />
+<ApiReference id="tick" title="Tick" kind="Type" description="one tick supplied to Slider; this local shape is not a package export." entries={tickProps} />

@@ -48,6 +48,9 @@ export { default as DialogContainer } from './components/dialog/DialogContainer.
 export { default as SmallDialogView } from './components/dialog/SmallDialog.svelte';
 export { default as PickerDialogView } from './components/dialog/PickerDialog.svelte';
 export { createDialog, killDialog } from './state/dialogs.js';
+export { createToast, createToaster, toaster, toastEntries } from './state/toasts.js';
+export type { ToastType, ToastPosition, ToastContent, ToastOptions, ToastEntry, ToasterOptions, ToastHandle, ToastController, ToastPromiseMessages } from './state/toasts.js';
+export { default as Toasts } from './components/misc/Toasts.svelte';
 export type { DialogMountOptions } from './state/dialogs.js';
 export {
 	getEmotion,

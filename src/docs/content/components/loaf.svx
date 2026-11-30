@@ -55,4 +55,4 @@ Loaf isn't a main landmark and doesn't constrain reading width. add PageContaine
 ## API reference
 
 
-<ApiReference id="loaf-props" title="Loaf" entries={reference0} />
+<ApiReference id="loaf-props" title="Loaf" kind="Component" entries={reference0} />

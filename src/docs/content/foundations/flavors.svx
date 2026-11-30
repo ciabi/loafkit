@@ -123,4 +123,4 @@ names must contain non-whitespace text, and the variable map must contain at lea
 
 `registerFlavor` registers one definition; `registerFlavors` loops over several. `getFlavor(name)` returns a copy or undefined, `listFlavors()` returns copies, and `unregisterFlavor(name)` returns whether one was removed. bulk registration isn't an atomic transaction: an invalid later definition doesn't roll back earlier ones.
 
-<ApiReference id="flavor-definition" title="FlavorDefinition" entries={flavorFields} />
+<ApiReference id="flavor-definition" title="FlavorDefinition" kind="Type" description="the definition accepted by the flavor registry." entries={flavorFields} />

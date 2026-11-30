@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import CheckCircleIcon from '@iconify-svelte/hugeicons/checkmark-circle-02';
-	import Card from '$components/misc/Card.svelte';
+	import CheckCircleIcon from '../icons/checkmark-circle-02.svelte';
+	import Card from '../misc/Card.svelte';
 	export interface Feature {
 		name: string;
 		description?: string;
@@ -46,7 +46,7 @@
 				</div>
 			{/if}
 				<ul class="plan-card__features">
-					{#each plan.features as feature}
+					{#each plan.features as feature (feature.name)}
 						<li>
 							<span class="plan-card__feature-name">
 								<span class="plan-card__feature-icon" aria-hidden="true"><CheckCircleIcon /></span>
@@ -69,22 +69,32 @@
 </div>
 
 <style>
-    .plans {
-        display: flex;
-        flex-direction: row;
-        gap: 1rem;
-		flex-wrap: wrap;
-    }
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  width: 100%;
+}
 
-    /* Force the Card's native inner container to flex vertically */
-	.plans > :global(.plan-card),
-	.plans > :global(.plan-card > div) { 
-		display: flex;
-		flex-direction: column;
-		flex: 1 0 350px;
-	}
+.plans > :global(.plan-card) {
+  display: flex;
+  flex-direction: column;
+  width: auto; 
+  min-width: 0; 
+}
 
-	/* Force the body container to expand and occupy all remaining space */
+.plans > :global(.plan-card > div) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.plan-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
 	.plans > .plan-card__body {
 		flex: 1;
 		display: flex;
@@ -93,20 +103,20 @@
 
     .plan-card__actions {
         display: flex;
-        flex-direction: row; /* Layout actions in a row side-by-side */
+        flex-direction: row;
         flex-wrap: wrap;
         gap: 0.5rem;
-        align-items: stretch; /* Forces children to stretch to matching heights */
+        align-items: stretch; 
         text-align: center;
         margin-top: auto; 
-        width: 100%; /* Ensures the action container takes up the full card width */
+        width: 100%; 
     }
 
 	.plan-card__actions :global(button),
-	.plan-card__actions :global(a) { /* Added 'a' in case your buttons are component links */
-		flex: 1;          /* Forces buttons to divide row space equally */
-		min-width: 100px; /* Prevents buttons from crushing too small on narrow screens */
-        width: 100%;      /* Tells the element to expand fully */
+	.plan-card__actions :global(a) { 
+		flex: 1;         
+		min-width: 100px; 
+        width: 100%;     
 	}
     
     .plan-card__features > li {

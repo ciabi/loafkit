@@ -55,4 +55,4 @@ Toggle renders `button type="button"` with `role="switch"` and `aria-checked`. E
 ## API reference
 
 
-<ApiReference id="toggle-props" title="Toggle" entries={reference0} />
+<ApiReference id="toggle-props" title="Toggle" kind="Component" entries={reference0} />

@@ -141,7 +141,7 @@ let previewShelf = $state('weekend reading');
 ## API reference
 
 
-<ApiReference id="picker-dialog-view" title="PickerDialogView" entries={pickerProps} />
-<ApiReference id="dialog-picker-item" title="DialogPickerItem" entries={itemProps} />
+<ApiReference id="picker-dialog-view" title="PickerDialogView" kind="Component" entries={pickerProps} />
+<ApiReference id="dialog-picker-item" title="DialogPickerItem" kind="Type" description="one choice supplied to a picker dialog." entries={itemProps} />
 
 footer action fields are documented in the [dialog API guide](/docs/foundations/dialog-api/).

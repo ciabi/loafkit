@@ -82,9 +82,11 @@ the IDs in your headings data must already exist in the rendered document. OnThi
 
 selecting a heading updates the hash, scrolls it into view and focuses it. the range control supports arrows, Page Up and Page Down, Home and End. it is disabled when there is no scroll range.
 
+when the heading list is height-limited, OnThisPage keeps the visible section in view as you scroll the reading area. the list still scrolls independently when you explore it.
+
 
 ## API reference
 
 
-<ApiReference id="on-this-page-props" title="On this page" entries={reference0} />
-<ApiReference id="page-heading" title="PageHeading" entries={reference1} />
+<ApiReference id="on-this-page-props" title="OnThisPage" kind="Component" entries={reference0} />
+<ApiReference id="page-heading" title="PageHeading" kind="Type" description="one heading supplied to OnThisPage." entries={reference1} />

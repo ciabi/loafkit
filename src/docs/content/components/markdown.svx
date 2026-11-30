@@ -89,4 +89,4 @@ try **mint** in its own pot.`);
 
 
 
-<ApiReference id="markdown-props" title="Markdown" entries={reference0} />
+<ApiReference id="markdown-props" title="Markdown" kind="Component" entries={reference0} />

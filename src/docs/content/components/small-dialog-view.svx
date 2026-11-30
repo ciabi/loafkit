@@ -216,4 +216,4 @@ async function saveRetryNote(event: SubmitEvent) {
 ## API reference
 
 
-<ApiReference id="small-dialog-view-props" title="SmallDialogView" entries={reference0} />
+<ApiReference id="small-dialog-view-props" title="SmallDialogView" kind="Component" entries={reference0} />

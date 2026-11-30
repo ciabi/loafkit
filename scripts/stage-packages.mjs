@@ -27,12 +27,18 @@ for (const name of ['loafkit-ui', 'loaf-web']) {
 	const destination = join(stageRoot, name);
 	rmSync(destination, { recursive: true, force: true });
 	mkdirSync(destination, { recursive: true });
-	for (const entry of ['dist', 'CHANGELOG.md', 'LICENSE']) {
-		cpSync(join(projectRoot, entry), join(destination, entry), { recursive: true });
+	for (const entry of ['dist', 'CHANGELOG.md', 'MIGRATING.md', 'LICENSE']) {
+		cpSync(join(projectRoot, entry), join(destination, entry), {
+			recursive: true,
+			filter: (source) =>
+				!['site', 'assets', 'flavors'].some((directory) => source === join(projectRoot, 'dist', directory))
+		});
 	}
 	cpSync(join(projectRoot, 'package', 'README.md'), join(destination, 'README.md'));
 	const stagedManifest = { ...manifest, name: `@ciabi/${name}` };
 	delete stagedManifest.scripts;
+	delete stagedManifest.devDependencies;
+	delete stagedManifest.overrides;
 	writeFileSync(
 		join(destination, 'package.json'),
 		`${JSON.stringify(stagedManifest, null, '\t')}\n`

@@ -146,4 +146,4 @@ create `SearchMark.svelte` beside your example:
 
 
 
-<ApiReference id="input-props" title="Input" entries={reference0} />
+<ApiReference id="input-props" title="Input" kind="Component" entries={reference0} />

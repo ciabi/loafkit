@@ -3,9 +3,11 @@
 	import ApiReference from '../../docs/presentation/api-reference.svelte';
 	import CompositionTree from '../../docs/presentation/composition-tree.svelte';
 	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
 	import ChevronLeft from '$components/icons/arrow-left.svelte';
 	import FormField from '$components/misc/FormField.svelte';
 	import DialogContainer from '$components/dialog/DialogContainer.svelte';
+	import skypieaArt from '$lib/assets/flavorartwork/skypiea.gif';
 	let containerVisible = $state(false);
 	let closeContainer = $state<() => void>(() => {});
 	let loafScroller = $state<HTMLElement | null>(null);
@@ -27,7 +29,6 @@
 	});
 	function jumpToComponent(id: string) {
 		if (!id) return;
-		tocOpen = false;
 		const target = document.getElementById(id);
 		target?.scrollIntoView({ block: 'start', behavior: 'instant' });
 		target?.setAttribute('tabindex', '-1');
@@ -35,14 +36,13 @@
 		history.replaceState(history.state, '', `#${id}`);
 	}
 	const galleryHeadings = [
-		{ id: 'docs-reference-gallery', text: 'Docs reference and composition' },
 		{
 			id: 'buttons',
 			text: 'Buttons and links'
 		},
 		{
 			id: 'links',
-			text: 'URLButton, Contact, Link + GitHubStars',
+			text: 'URLButton, Contact + GitHubStars',
 			depth: 3
 		},
 		{
@@ -56,7 +56,7 @@
 		},
 		{
 			id: 'markdown-input',
-			text: 'Long Input + live Markdown',
+			text: 'Input + live Markdown',
 			depth: 3
 		},
 		{
@@ -119,8 +119,11 @@
 			text: 'Dialogs and Popover'
 		},
 		{
+			id: 'toast', text: 'createToast', depth: 3
+		},
+		{
 			id: 'dialog-views',
-			text: 'Dialog Views',
+			text: 'SmallDialogView and PickerDialogView',
 			depth: 3
 		},
 		{
@@ -183,7 +186,7 @@
 			depth: 3
 		},
 		{
-			id: 'flavor-picker',
+			id: 'gallery-flavor-picker',
 			text: 'FlavorPicker',
 			depth: 3
 		},
@@ -194,12 +197,9 @@
 		{
 			id: 'workflows',
 			text: 'Composed workflows'
-		}
+		},
+		{ id: 'docs-reference-gallery', text: 'Docs reference and composition' }
 	];
-	const galleryGroups = galleryHeadings
-		.filter((heading) => heading.depth !== 3)
-		.map((heading) => ({ label: heading.text, href: `#${heading.id}` }));
-
 	import Checklist from '$components/inputs-and-buttons/Checklist.svelte';
 	import Steps from '$components/misc/Steps.svelte';
 	import GitHubStars from '$components/nav/GithubStars.svelte';
@@ -254,9 +254,26 @@
 	import NavbarLogo from '$components/nav/NavbarLogo.svelte';
 	import NavTab from '$components/nav/NavTab.svelte';
 	import { createDialog } from '$lib/state/dialogs';
+	import { createToast, toaster, type ToastPosition, type ToastEntry } from '$lib/state/toasts';
+	import PinIcon from '@iconify-svelte/hugeicons/pin';
+	import PinOffIcon from '@iconify-svelte/hugeicons/pin-off';
+	const toastSettings = toaster.settings;
+	let toastSpacing = $state(String(get(toastSettings).spacing ?? 8));
+	function editToastSpacing(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		toastSpacing = input.value;
+		if (input.value !== '' && input.validity.valid) {
+			toaster.configure({ spacing: input.valueAsNumber });
+		}
+	}
+	function saveToastNote() {
+		void createToast.promise(() => new Promise<string>((resolve) => setTimeout(() => resolve('garden-notes'), 10000)), {
+			loading: 'saving your note…', success: (name) => `${name} is saved.`, error: 'could not save the note.'
+		}, { id: 'gallery-save', error: { duration: Infinity } });
+	}
 	import SmallDialogView from '$components/dialog/SmallDialog.svelte';
 	import PickerDialogView from '$components/dialog/PickerDialog.svelte';
-	import { flavorDefinitions, getFlavor, registerFlavor } from '$lib/state/flavor-registry';
+	import { flavorDefinitions } from '$lib/state/flavor-registry';
 	import { flavor } from '$lib/state/flavors';
 	import { emotionDefinitions, registerEmotion } from '$lib/state/emotion-registry';
 	import Slider from '$components/inputs-and-buttons/Slider.svelte';
@@ -280,7 +297,6 @@
 		'right-top',
 		'right-bottom'
 	] as const;
-	const isHexColor = (value: string) => /^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value.trim());
 
 	const flavorItems = $derived(
 		$flavorDefinitions.map((definition) => ({
@@ -305,26 +321,7 @@
 	let popoverVisible = $state(false);
 	let composedDialogVisible = $state(false);
 	let customPickerVisible = $state(false);
-	let closeComposedDialog = $state<() => void>(() => {});
-	let closeCustomPicker = $state<() => void>(() => {});
 	let dialogInput = $state('');
-	let flavorFormVisible = $state(false);
-	let closeFlavorDialog = $state<() => void>(() => {});
-	let flavorSubmitted = $state(false);
-	let flavorName = $state('');
-	let flavorDescription = $state('');
-	let flavorIconPath = $state('');
-	let flavorMode = $state('');
-	let flavorColorKeys = $state<string[]>([]);
-	let flavorColors = $state<Record<string, string>>({});
-	let flavorNameInvalid = $derived(
-		flavorSubmitted &&
-			(!flavorName.trim() ||
-				$flavorDefinitions.some(
-					(definition) => definition.name.toLowerCase() === flavorName.trim().toLowerCase()
-				))
-	);
-	let flavorModeInvalid = $derived(flavorSubmitted && !flavorMode);
 	let galleryEmotionAdded = $state(false);
 	let cardClicks = $state(0);
 	let pricingActionMessage = $state('Choose an option to preview a consumer action.');
@@ -399,54 +396,9 @@
 			title: 'your own artwork',
 			bodyText: 'pass image paths or Svelte components for dialog visuals.',
 			iconSrc: '/favicon/favicon.svg',
-			illustrationSrc: '/flavor_icons/rain.png',
+			illustrationSrc: skypieaArt,
 			buttons: [{ label: 'got it', main: true }]
 		});
-	};
-
-	const openGalleryFlavorForm = () => {
-		const currentFlavor = getFlavor($flavor);
-		flavorColorKeys = Object.entries(currentFlavor?.cssVariables ?? {})
-			.filter(([, value]) => isHexColor(value))
-			.map(([key]) => key);
-		flavorName = '';
-		flavorDescription = '';
-		flavorIconPath = '';
-		flavorMode = '';
-		flavorColors = Object.fromEntries(
-			flavorColorKeys.map((key) => [key, currentFlavor?.cssVariables[key] ?? ''])
-		);
-		flavorSubmitted = false;
-		flavorFormVisible = true;
-	};
-
-	const addGalleryFlavor = (event: SubmitEvent) => {
-		event.preventDefault();
-		flavorSubmitted = true;
-		const name = flavorName.trim();
-		if (
-			!name ||
-			flavorColorKeys.length === 0 ||
-			$flavorDefinitions.some(
-				(definition) => definition.name.toLowerCase() === name.toLowerCase()
-			) ||
-			!flavorMode ||
-			flavorColorKeys.some((key) => !isHexColor(flavorColors[key] ?? ''))
-		) {
-			return;
-		}
-
-		registerFlavor({
-			name,
-			description: flavorDescription.trim() || `custom ${flavorMode} flavor`,
-			iconSrc: flavorIconPath.trim() || '/favicon/favicon-96x96.png',
-			isDark: flavorMode === 'dark',
-			cssVariables: Object.fromEntries(
-				flavorColorKeys.map((key) => [key, flavorColors[key].trim()])
-			)
-		});
-		flavor.set(name);
-		closeFlavorDialog();
 	};
 
 	const addGalleryEmotion = () => {
@@ -474,7 +426,15 @@
 </svelte:head>
 
 {#snippet contents()}
-	
+	<OnThisPage
+		class="gallery-page-toc"
+		title="Component gallery"
+		headings={galleryHeadings}
+		scrollContainer={loafScroller}
+		content={galleryContent}
+		viewport={readingViewport}
+		onNavigate={() => (tocOpen = false)}
+	/>
 {/snippet}
 
 <div class="loaf-paragraph-text">
@@ -487,14 +447,6 @@
 			<Tags tags={[{ name: 'svelte 5' }, { name: 'responsive' }, { name: 'interactive' }]} />
 		</header>
 		<div class="gallery-layout">
-			<aside class="gallery-index">
-				<strong>component groups</strong>
-				<SubNav
-					items={galleryGroups}
-					currentPath={page.url.hash}
-					label="Gallery component groups"
-				/>
-			</aside>
 			<nav class="gallery-jump" aria-label="gallery jump navigation">
 				
 				<Selector id="gallery-jump" label="Jump to component" onValueChange = {(value) => jumpToComponent(value)} options={galleryHeadings.map(heading =>({
@@ -503,9 +455,9 @@
 				}))}></Selector>
 			</nav>
 			<div class="gallery-examples" bind:this={galleryContent}>
-				<section class="gallery-section" id="buttons">
+				<section class="gallery-section">
 					<div class="section-heading loaf-paragraph-text">
-						<h2>buttons and links</h2>
+						<h2 id="buttons">buttons and links</h2>
 					</div>
 					<div class="component-row">
 						<button>default</button>
@@ -530,7 +482,7 @@
 						<div class="effect-samples__item effect-samples__item--shadow">shadow only</div>
 						<div class="effect-samples__item effect-samples__item--both">border and shadow</div>
 					</div>
-					<h3 id="links">urlbutton, contact, link and githubstars</h3>
+					<h3 id="links">URLButton, Contact and GitHubStars</h3>
 					<GitHubStars repository="ciabi/loafkit" />
 					<div class="component-row">
 						<URLButton
@@ -558,7 +510,7 @@
 						<p>selected controls use white on blue and black on yellow. explicit text colors still win.</p>
 					</div>
 					<div class="component-row">
-						{#each [{ name: 'blue', color: '#2277d3' }, { name: 'yellow', color: '#ffd166' }] as sample}
+						{#each [{ name: 'blue', color: '#2277d3' }, { name: 'yellow', color: '#ffd166' }] as sample (sample.name)}
 							<div class="stack" data-contrast-sample={sample.name} style={`--loaf-accent: ${sample.color}; --loaf-text-on-accent: initial;`}>
 								<h3>{sample.name}</h3>
 								<Tags tags={[{ name: 'automatic', color: sample.color }, { name: 'explicit red', color: sample.color, textColor: '#b91c1c' }]} />
@@ -573,9 +525,9 @@
 					</div>
 				</section>
 
-				<section class="gallery-section" id="inputs">
+				<section class="gallery-section">
 					<div class="section-heading loaf-paragraph-text">
-						<h2>inputs and controls</h2>
+						<h2 id="inputs">inputs and controls</h2>
 						<p>text entry, segmented controls, and toggle states.</p>
 					</div>
 					<div class="stack">
@@ -583,7 +535,7 @@
 							selectors: open → arrows/home/end → enter/space to select; escape cancels, tab or
 							outside press dismisses. selection returns focus to the trigger.
 						</p>
-						<h3 id="input">input and field · icon, required and validation</h3>
+						<h3 id="input">Input and Field · icon, required and validation</h3>
 						<Field>
 							<FieldLabel htmlFor="gallery-text-input">text input</FieldLabel>
 							<Input
@@ -621,7 +573,7 @@
 								placeholder="shrinks beside an action"
 							/><button>action</button>
 						</div>
-						<h3 id="markdown-input">input · long form with live markdown</h3>
+						<h3 id="markdown-input">Input · long form with live Markdown</h3>
 						<Input
 							aria-label="live markdown source"
 							placeholder="enter markdown here"
@@ -631,7 +583,7 @@
 						<p>live markdown preview — edit the text above.</p>
 						<Markdown source={longInput} />
 						<Input aria-label="disabled text input" placeholder="disabled input" disabled />
-						<h3 id="switcher">switcher · compact, full width and validation</h3>
+						<h3 id="switcher">Switcher · compact, full width and validation</h3>
 						<Field>
 							<FieldLabel id="gallery-switcher-label">reading mode</FieldLabel>
 							<Switcher
@@ -680,7 +632,7 @@
 							>
 						</Switcher>
 
-						<h3 id="selector">selector · full, compact and clipped menus</h3>
+						<h3 id="selector">Selector · full, compact and clipped menus</h3>
 						<Field>
 							<FieldLabel htmlFor="gallery-selector">preferred option</FieldLabel>
 
@@ -739,7 +691,7 @@
 								label="include a code example"
 								checked={toggleEnabled}
 								fullWidth
-								onclick={() => (toggleEnabled = !toggleEnabled)}
+								onclick={() => { toggleEnabled = !toggleEnabled; }}
 							/>
 						</div>
 						<div class="selector-clipping-demo">
@@ -768,7 +720,7 @@
 								/>
 							</div>
 						</div>
-						<h3 id="toggle">toggle · bare, labeled, locked and full width</h3>
+						<h3 id="toggle">Toggle · bare, labeled, locked and full width</h3>
 						<div class="component-row">
 							<Field>
 								<FieldLabel htmlFor="gallery-toggle">enable backups</FieldLabel>
@@ -819,9 +771,9 @@
 					</div>
 				</section>
 
-				<section class="gallery-section" id="ranges">
-					<h2>sliders and colors</h2>
-					<h3 id="slider">slider · bulky ticks, default ticks and continuous</h3>
+				<section class="gallery-section">
+					<h2 id="ranges">sliders and colors</h2>
+					<h3 id="slider">Slider · bulky ticks, default ticks and continuous</h3>
 					<p id="gallery-slider-help">
 						check both ends at 0% and 100%, including thumb hover and press, without horizontal
 						scrolling. ticked sliders choose the nearest destination as you press or move; the continuous slider follows the range directly.
@@ -886,7 +838,7 @@
 						bind:value={sliderValue}
 					/>
 					<h3 id="color-picker">
-						colorpicker · visual, hex, hsb / hsv, hsl, rgb, cmyk, lab and disabled
+						ColorPicker · visual, hex, hsb / hsv, hsl, rgb, cmyk, lab and disabled
 					</h3>
 					<Field>
 						<FieldLabel htmlFor="gallery-color">project accent</FieldLabel>
@@ -913,13 +865,13 @@
 					/>
 				</section>
 
-				<section class="gallery-section" id="checklist-and-steps">
-					<h2>checklists and steps</h2>
+				<section class="gallery-section">
+					<h2 id="checklist-and-steps">checklists and steps</h2>
 					<p>
 						one walk plan compares all three steps variants with shared input, selector and
 						checklist state.
 					</p>
-					<h3 id="steps">steps · focused, list and horizontal</h3>
+					<h3 id="steps">Steps · focused, list and horizontal</h3>
 					{#snippet packingDetail()}<Card
 							title="water bottle"
 							description="Refill before leaving."
@@ -966,7 +918,7 @@
 							{ value: 'ready', label: 'ready' }
 						]}
 					/>
-					{#each ['focused', 'list', 'horizontal'] as variant}
+					{#each ['focused', 'list', 'horizontal'] as variant (variant)}
 						<h3>{variant}</h3>
 						<Steps
 							steps={[
@@ -980,16 +932,16 @@
 							aria-label={`${variant} walk preparation`}
 						/>
 					{/each}
-					<h3 id="checklist">checklist · independent instance</h3>
+					<h3 id="checklist">Checklist · independent instance</h3>
 					<Checklist
 						legend="A separate checklist"
 						items={[{ id: 'water', label: 'refill the bottle' }]}
 					/>
 				</section>
 
-				<section class="gallery-section" id="cards">
+				<section class="gallery-section">
 					<div class="section-heading loaf-paragraph-text">
-						<h2>cards</h2>
+						<h2 id="cards">Card examples</h2>
 						<p>variants, interactions, and custom slotted content.</p>
 					</div>
 
@@ -1052,7 +1004,7 @@
 						<h3>make cards your own</h3>
 						<p>put whatever you want inside a card: images, videos, or even more cards.</p>
 					</div>
-					<Card variant="bordered" padded={false} onclick={() => (episodePlaying = !episodePlaying)}>
+					<Card variant="bordered" padded={false} onclick={() => { episodePlaying = !episodePlaying; }}>
 						<div class="episode-card">
 							<img
 								class="episode-card__artwork"
@@ -1107,10 +1059,10 @@
 					<hr class="loaf-large" />
 				</section>
 
-				<section class="gallery-section" id="pricing">
-					<h2>PricingCards</h2>
+				<section class="gallery-section">
+					<h2 id="pricing">PricingCards</h2>
 					<div class="section-heading loaf-paragraph-text">
-						<h3>pricing cards</h3>
+						<h3>PricingCards</h3>
 						<p>checkmarked plan features, optional content, and consumer supplied actions.</p>
 					</div>
 					{#snippet pricingDetails()}
@@ -1171,8 +1123,8 @@
 					<p class="loaf-subtext" aria-live="polite">{pricingActionMessage}</p>
 				</section>
 
-				<section class="gallery-section loaf-paragraph-text" id="section-navigation">
-					<h2>callout · info, tip, warning and danger</h2>
+				<section class="gallery-section loaf-paragraph-text">
+					<h2 id="section-navigation">Callout · info, tip, warning and danger</h2>
 					<div class="card-grid">
 						{#each ['info', 'tip', 'warning', 'danger'] as variant (variant)}
 							<Callout variant={variant as 'info' | 'tip' | 'warning' | 'danger'} title={variant}>
@@ -1187,13 +1139,50 @@
 					</Callout>
 				</section>
 
-				<section class="gallery-section" id="dialogs">
+				<section class="gallery-section">
 					<div class="section-heading loaf-paragraph-text">
-						<h2>dialogs and popovers</h2>
+						<h2 id="dialogs">Dialogs and Popover</h2>
 						<p>open a dialog or try the popover.</p>
 					</div>
+					<h3 id="toast">createToast</h3>
+					<div class="component-row">
+						<button onclick={() => createToast.success('your note is saved.')}>show confirmation</button>
+						<button onclick={() => createToast.error('could not copy the link. try again.', { duration: Infinity, id: 'gallery-copy-error' })}>show copy failure</button>
+						<button onclick={() => createToast('the link is ready.', { dismissible: true })}>show with dismiss button</button>
+						<button onclick={saveToastNote}>save note with promise</button>
+						<button onclick={() => createToast.custom(noteToast, { announcement: 'your note is ready to share.', duration: 8000 })}>show custom note</button>
+						<button onclick={() => createToast('your note is pinned.', { id: 'gallery-pin', icon: pinnedToastIcon, iconTheme: { primary: 'var(--loaf-accent)', secondary: 'var(--loaf-surface-secondary)' } })}>pin note · stable id</button>
+						<button onclick={() => createToast('your note is unpinned.', { id: 'gallery-pin', icon: unpinnedToastIcon })}>update pinned note</button>
+						<button onclick={() => createToast.dismiss()}>dismiss default toasts</button>
+						<button onclick={() => createToast.remove()}>remove default toasts now</button>
+					</div>
+					{#snippet pinnedToastIcon()}<PinIcon width="1.25rem" height="1.25rem" />{/snippet}
+					{#snippet unpinnedToastIcon()}<PinOffIcon width="1.25rem" height="1.25rem" />{/snippet}
+					{#snippet noteToast(entry: ToastEntry)}
+						<Card variant="elevated">
+							<div class="component-row"><span>your note is ready to share.</span><button onclick={entry.dismiss}>keep editing</button></div>
+						</Card>
+					{/snippet}
+					<div class="component-row">
+						<Selector
+							label="placement"
+							aria-label="toast placement"
+							fullWidth={false}
+							selected={$toastSettings.position ?? 'bottom-right'}
+							options={['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'].map((position) => ({ value: position, label: position }))}
+							onValueChange={(position) => toaster.configure({ position: position as ToastPosition })}
+						/>
+						<div>
+							<label for="gallery-toast-spacing">spacing</label>
+							<Input id="gallery-toast-spacing" placeholder="8" type="number" min={0} max={32} step={1}
+								width="7rem" value={toastSpacing} onValueInput={editToastSpacing}
+								onValueBlur={() => toastSpacing = String(get(toastSettings).spacing ?? 8)} />
+						</div>
+						<label><input type="checkbox" checked={$toastSettings.reverseOrder ?? false}
+							onchange={(event) => toaster.configure({ reverseOrder: event.currentTarget.checked })} /> oldest first</label>
+					</div>
 					<h3 id="dialog-views">
-						Dialog Views
+						SmallDialogView and PickerDialogView
 					</h3>
 					<div class="component-row">
 						<button onclick={openSmallDialog}>open small dialog</button>
@@ -1209,7 +1198,7 @@
 							type="button"
 							aria-expanded={popoverVisible}
 							aria-controls="gallery-popover-popover"
-							onclick={() => (popoverVisible = !popoverVisible)}
+							onclick={() => { popoverVisible = !popoverVisible; }}
 						>
 							{popoverVisible ? 'close popover' : 'open popover'}
 						</button>
@@ -1222,12 +1211,12 @@
 							onClose={() => (containerVisible = false)}
 						>
 							<Card variant="elevated">
-								<h3>formfield · label, hint and required state</h3>
+								<h3>FormField · label, hint and required state</h3>
 								<FormField
 									id="gallery-legacy-field"
 									label="Workspace name"
 									hint="Shared with the composed dialog preview."
-									minHeight={false}
+									long={false}
 									required
 									value={dialogInput}
 								>
@@ -1274,7 +1263,7 @@
 					
 					<p class="l">last picker selection: <Tags tags={[{name: selectedPickerItem, color: 'var(--loaf-accent)'}]} /></p>
 
-					<h3 id="popover">popover · actions and dismissal</h3>
+					<h3 id="popover">Popover · actions and dismissal</h3>
 					<div class="popover-stage loaf-paragraph-text">
 						<Popover
 							id="gallery-popover"
@@ -1289,12 +1278,12 @@
 					</div>
 				</section>
 
-				<section class="gallery-section" id="content">
+				<section class="gallery-section">
 					<div class="section-heading loaf-paragraph-text">
-						<h2>content</h2>
+						<h2 id="content">content</h2>
 						<p>tags, markdown, code, images and carousel.</p>
 					</div>
-					<h3 id="tags">tags · default and custom colors</h3>
+					<h3 id="tags">Tags · default and custom colors</h3>
 					<Tags
 						class="gallery-customized"
 						style="--gallery-customization: tags"
@@ -1307,7 +1296,7 @@
 						]}
 					/>
 
-					<h3 id="emoticon">emoticon and profile · registered images and component artwork</h3>
+					<h3 id="emoticon">Emoticon and Profile · registered images and component artwork</h3>
 					<button type="button" onclick={addGalleryEmotion} disabled={galleryEmotionAdded}>
 						{galleryEmotionAdded ? 'component emotion added' : 'register a component emotion'}
 					</button>
@@ -1332,11 +1321,11 @@
 						{#snippet actions()}<Link href="https://ciabi.dev/egghead">open invite</Link>{/snippet}
 					</ChatMessage>
 					<TeamChat />
-					<h3 id="markdown">markdown · formatted text, links and lists</h3>
+					<h3 id="markdown">Markdown · formatted text, links and lists</h3>
 					<Markdown source={markdownExample} />
 
-					<button onclick={() => (alternateCode = !alternateCode)}>switch code source</button>
-					<h3 id="codegroup">codegroup · independent tab groups</h3>
+					<button onclick={() => { alternateCode = !alternateCode; }}>switch code source</button>
+					<h3 id="codegroup">Codegroup · independent tab groups</h3>
 					<Codegroup
 						aria-label="install loafkit"
 						entries={[
@@ -1360,7 +1349,7 @@
 							{ label: 'pnpm', code: 'pnpm dev', language: 'bash' }
 						]}
 					/>
-					<h3 id="codeblock">codeblock · dynamic source, copy and bounded scrolling</h3>
+					<h3 id="codeblock">Codeblock · dynamic source, copy and bounded scrolling</h3>
 					<Codeblock
 						class="gallery-customized"
 						style="--gallery-customization: code"
@@ -1371,7 +1360,7 @@
 				
 					<h3>native progress and icon actions</h3>
 					
-					<button type="button" onclick={() => (downloadComplete = !downloadComplete)}>
+					<button type="button" onclick={() => { downloadComplete = !downloadComplete; }}>
 						<DownloadIcon width="1.25rem" height="1.25rem" aria-hidden="true" />
 						{downloadComplete ? 'Restart download preview' : 'Complete download preview'}
 					</button>
@@ -1399,12 +1388,12 @@
 					</div>
 				</section>
 
-				<section class="gallery-section" id="navigation">
+				<section class="gallery-section">
 					<div class="section-heading loaf-paragraph-text">
-						<h2>navigation</h2>
+						<h2 id="navigation">navigation</h2>
 					</div>
 
-					<h3 id="navbar">navbar, navbarlogo and navtab · positions and overflow</h3>
+					<h3 id="navbar">Navbar, NavbarLogo and NavTab · positions and overflow</h3>
 					<div class="nav-previews">
 						<label
 							><input type="checkbox" bind:checked={galleryNavbarVisible} /> show app navbar (actual
@@ -1459,7 +1448,7 @@
 							<NavTab label="fifth" Icon={GridIcon} href="/gallery/#navigation" />
 						</Navbar>
 					</div>
-					<h3 id="on-this-page">onthispage · independent scroll region</h3>
+					<h3 id="on-this-page">OnThisPage · independent scroll region</h3>
 					<div class="gallery-reading">
 						<OnThisPage
 							title="walk notes"
@@ -1480,7 +1469,7 @@
 						</div>
 					</div>
 
-					<h3 id="subnav">subnav · nested and collapsible groups</h3>
+					<h3 id="subnav">SubNav · nested and collapsible groups</h3>
 					<SubNav
 						label="Gallery section example"
 						currentPath="/gallery/"
@@ -1507,11 +1496,11 @@
 					/>
 
 					<p><a href="/docs/introduction/">open the guide</a> to try its contents navigation.</p>
-					<h3 id="carousel">carousel</h3>
+					<h3 id="carousel">Carousel</h3>
 				
 					<Carousel id="gallery-carousel" items={flavorItems} />
 
-					<h3 id="flavor-picker">flavorpicker</h3>
+					<h3 id="gallery-flavor-picker">FlavorPicker</h3>
 				
 					<FlavorPicker
 						pickerOnly
@@ -1523,13 +1512,13 @@
 					/>
 				</section>
 
-				<section class="gallery-section" id="tracker-composition" aria-label="tracker composition">
-					<h2>anime &amp; manga tracker</h2>
+				<section class="gallery-section" aria-label="tracker composition">
+					<h2 id="tracker-composition">anime &amp; manga tracker</h2>
 					<div style="max-width: 24rem;"><AnimeManga compact /></div>
 				</section>
 
-				<section class="gallery-section" id="workflows">
-					<h2>composed workflows</h2>
+				<section class="gallery-section">
+					<h2 id="workflows">composed workflows</h2>
 					<h3>example workflows</h3>
 					<p class="loaf-subtext">choose a workflow to try. changes are local simulations.</p>
 					<Selector
@@ -1548,8 +1537,8 @@
 					</div>
 				</section>
 
-				<section class="gallery-section" id="docs-reference-gallery" aria-labelledby="docs-reference-heading">
-					<h2 id="docs-reference-heading">docs reference and composition</h2>
+				<section class="gallery-section" aria-labelledby="docs-reference-gallery">
+					<h2 id="docs-reference-gallery"><span id="docs-reference-heading"></span>docs reference and composition</h2>
 					<h3 id="docs-search-gallery">docs search</h3>
 					<DocsSearch shortcut={false} entries={[
 						{ title: 'Field', section: 'forms-and-choices', heading: '', href: '/docs/components/field/', text: 'A field groups a label and input, then connects help and errors with aria-describedby.' },
@@ -1557,7 +1546,7 @@
 						{ title: 'Flavors', section: 'customization', heading: '', href: '/docs/foundations/flavors/', text: 'register a custom flavor with semantic color tokens such as --loaf-accent.' }
 					]} />
 					<CompositionTree pieces={[{name:'Field',children:[{name:'FieldLabel'},{name:'Input'},{name:'FieldDescription',optional:true}]}]} />
-					<ApiReference id="gallery-reference" title="reference layout sample" entries={[
+					<ApiReference id="gallery-reference" title="reference layout sample" kind="Component" description="illustrative component props for testing this layout; not a public component." entries={[
 						{name:'itemContent',default:'undefined',type:'Snippet<[DialogPickerItem, number]>',description:'custom content inside the choice button.'},
 						{name:'open',default:'true',type:'boolean',bindable:true,description:'whether the example dialog is open.'},
 						{name:'id',default:'—',type:'string',required:true,description:'unique example ID.'},
@@ -1573,6 +1562,23 @@
 				</section>
 			</div>
 			<aside class="gallery-toc">{@render contents()}</aside>
+		</div>
+		<div class="gallery-side-toc">
+			<button
+				class="gallery-toc-toggle"
+				aria-label="on this page"
+				aria-expanded={tocOpen}
+				aria-controls="gallery-toc-panel-popover"
+				onclick={() => { tocOpen = !tocOpen; }}
+			><ChevronLeft /></button>
+			<Popover
+				id="gallery-toc-panel"
+				class="gallery-toc-panel"
+				expanded={tocOpen}
+				onDismiss={() => (tocOpen = false)}
+			>
+				{@render contents()}
+			</Popover>
 		</div>
 	</PageContainer>
 </div>
@@ -1600,28 +1606,30 @@
 	}
 	.gallery-layout {
 		display: grid;
-		grid-template-columns: 13rem minmax(0, 1fr) 12rem;
+		grid-template-columns: minmax(0, 1fr) 12rem;
 		gap: 2rem;
 		align-items: start;
 	}
-	.gallery-index,
 	.gallery-toc {
 		position: sticky;
 		top: 1rem;
-		max-height: calc(100dvh - 3rem);
-		overflow-y: auto;
 	}
-	.gallery-index {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
+	:global(.gallery-page-toc) {
+		max-height: calc(100dvh - 2rem);
+	}
+	:global(.gallery-page-toc .on-this-page__list) {
+		min-height: 0;
+		max-height: calc(100dvh - 5rem);
+		padding-block-end: 0.125rem;
+		overflow-y: auto;
+		overscroll-behavior: contain;
 	}
 	.gallery-side-toc {
 		display: none;
 	}
 	@media (max-width: 1200px) {
 		.gallery-layout {
-			grid-template-columns: 13rem minmax(0, 1fr);
+			grid-template-columns: minmax(0, 1fr);
 		}
 		.gallery-toc {
 			display: none;
@@ -1633,11 +1641,17 @@
 			top: calc(40% - 3rem);
 			z-index: 4;
 		}
-		.gallery-side-toc > button {
+		.gallery-toc-toggle {
 			margin-top: 3rem;
 			min-width: 2.75rem;
 			min-height: 2.75rem;
 			border-radius: var(--loaf-radius-md) 0 0 var(--loaf-radius-md);
+		}
+		.gallery-toc-toggle :global(svg) {
+			transition: transform 200ms var(--loaf-ease-fluid);
+		}
+		.gallery-toc-toggle[aria-expanded='true'] :global(svg) {
+			transform: rotate(180deg);
 		}
 		:global(.popover-container.gallery-toc-panel) {
 			position: absolute;
@@ -1645,9 +1659,16 @@
 			top: 0;
 			width: min(17rem, calc(100vw - 9rem));
 			max-width: none;
+			min-height: 0;
 			max-height: min(24rem, 48dvh);
-			overflow-y: auto;
-			overscroll-behavior: contain;
+			padding: 0.75rem;
+			overflow: hidden;
+		}
+		:global(.gallery-toc-panel .gallery-page-toc) {
+			max-height: calc(min(24rem, 48dvh) - 4rem);
+		}
+		:global(.gallery-toc-panel .gallery-page-toc .on-this-page__list) {
+			max-height: calc(min(24rem, 48dvh) - 6.5rem);
 		}
 	}
 	.gallery-examples {
@@ -1665,9 +1686,6 @@
 	@media (max-width: 850px) {
 		.gallery-layout {
 			display: block;
-		}
-		.gallery-index {
-			display: none;
 		}
 		.gallery-jump {
 			display: flex;
@@ -1694,6 +1712,11 @@
 	@media (max-width: 600px) {
 		:global(.popover-container.gallery-toc-panel) {
 			width: min(17rem, calc(100vw - 5rem));
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.gallery-toc-toggle :global(svg) {
+			transition: none;
 		}
 	}
 	.selector-clipping-demo {

@@ -43,7 +43,7 @@ the button belongs to your app, so you decide what saving means. Card handles th
 
 [install the package](/docs/getting-started/installation/), then choose the [layout](/docs/getting-started/layout/) your app needs. you can also use individual components inside an existing layout.
 
-the [component chooser](/docs/foundations/component-chooser/) lets you try the public components. [flavors](/docs/foundations/flavors/) and [app artwork](/docs/foundations/app-artwork/) cover customization once the basic screen works.
+the [component chooser](/docs/foundations/choose-a-component/) lets you try the public components. [flavors](/docs/foundations/flavors/) and [app artwork](/docs/foundations/app-artwork/) cover customization once the basic screen works.
 
 ## what you're installing
 

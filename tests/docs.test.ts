@@ -80,7 +80,7 @@ describe('documentation content', () => {
 			'/docs/introduction/',
 			'/docs/getting-started/installation/',
 			'/docs/getting-started/layout/',
-			'/docs/foundations/component-chooser/'
+			'/docs/foundations/choose-a-component/'
 		]);
 	});
 

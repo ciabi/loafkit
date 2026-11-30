@@ -6,7 +6,7 @@
 	import type { FlavorDefinition } from '../../types/flavor-definition.js';
 	import { flavorDefinitions } from '../../state/flavor-registry.js';
 	import { flavor } from '../../state/flavors.js';
-	import Input from '$components/inputs-and-buttons/Input.svelte';
+	import Input from '../inputs-and-buttons/Input.svelte';
 	let {
 		title = 'flavors',
 		description = 'pick your favorite',

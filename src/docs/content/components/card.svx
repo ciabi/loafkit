@@ -114,4 +114,4 @@ let chosenCard = $state('none');
 ## API reference
 
 
-<ApiReference id="card-props" title="Card" entries={reference0} />
+<ApiReference id="card-props" title="Card" kind="Component" entries={reference0} />

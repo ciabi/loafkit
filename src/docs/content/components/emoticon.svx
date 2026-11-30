@@ -106,4 +106,4 @@ supply emotion, src or Component; at least one visual source is required by the 
 ## API reference
 
 
-<ApiReference id="emoticon-props" title="Emoticon" entries={reference0} />
+<ApiReference id="emoticon-props" title="Emoticon" kind="Component" entries={reference0} />

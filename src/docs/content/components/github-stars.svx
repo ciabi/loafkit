@@ -43,4 +43,4 @@ anchor attributes other than `href` and `children` are supported, including `cla
 ## API reference
 
 
-<ApiReference id="github-stars-props" title="GitHub stars" entries={reference0} />
+<ApiReference id="github-stars-props" title="GitHubStars" kind="Component" entries={reference0} />

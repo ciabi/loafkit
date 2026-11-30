@@ -68,5 +68,5 @@ labels are keyed within each list, so keep sibling labels unique.
 ## API reference
 
 
-<ApiReference id="sub-nav-props" title="SubNav" entries={reference0} />
-<ApiReference id="section-link" title="SectionLink" entries={reference1} />
+<ApiReference id="sub-nav-props" title="SubNav" kind="Component" entries={reference0} />
+<ApiReference id="section-link" title="SectionLink" kind="Type" description="one item supplied to SubNav." entries={reference1} />

@@ -36,7 +36,7 @@ the example saves local state. connect the action to your database or service wh
 
 - use [the setup guide](src/docs/content/getting-started/installation.svx) for stylesheet choices and the first import.
 - use [the layout guide](src/docs/content/getting-started/layout.svx) for Basket, Loaf and a sibling Navbar.
-- use [the component chooser](src/docs/content/foundations/component-chooser.svx) to find the public pieces for a screen.
+- use [the component chooser](src/docs/content/foundations/choose-a-component.svx) to find the public pieces for a screen.
 - use [flavors](src/docs/content/foundations/flavors.svx) for app-owned palettes and optional browser persistence.
 - use [app artwork](src/docs/content/foundations/app-artwork.svx) for images, visual components and named emotions.
 - use [dialogs](src/docs/content/components/dialogs.svx) for managed messages or component-owned modal forms.

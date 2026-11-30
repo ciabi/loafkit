@@ -48,7 +48,7 @@ Navbar positions the main app destinations at a viewport edge. NavTab supplies e
 
 <Navbar test position="bottom">
 	<NavTab href="/docs/introduction/" label="Start" active />
-	<NavTab href="/docs/foundations/component-chooser/" label="Components" />
+	<NavTab href="/docs/foundations/choose-a-component/" label="Components" />
 </Navbar>
 
 ## usage
@@ -60,7 +60,7 @@ Navbar positions the main app destinations at a viewport edge. NavTab supplies e
 
 <Navbar test position="bottom">
 	<NavTab href="/docs/introduction/" label="Start" active />
-	<NavTab href="/docs/foundations/component-chooser/" label="Components" />
+	<NavTab href="/docs/foundations/choose-a-component/" label="Components" />
 </Navbar>
 ```
 
@@ -132,6 +132,6 @@ let navDestination = $state('reading');
 ## API reference
 
 
-<ApiReference id="navbar-props" title="Navbar" entries={reference0} />
-<ApiReference id="nav-tab" title="NavTab" entries={reference1} />
-<ApiReference id="navbar-logo" title="NavbarLogo" entries={reference2} />
+<ApiReference id="navbar-props" title="Navbar" kind="Component" entries={reference0} />
+<ApiReference id="nav-tab" title="NavTab" kind="Component" entries={reference1} />
+<ApiReference id="navbar-logo" title="NavbarLogo" kind="Component" entries={reference2} />

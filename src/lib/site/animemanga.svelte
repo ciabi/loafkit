@@ -1,21 +1,15 @@
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
 	import './examples.css';
 	import Card from '../components/misc/Card.svelte';
 	import Input from '../components/inputs-and-buttons/Input.svelte';
 	import Selector from '../components/inputs-and-buttons/Selector.svelte';
-	import Navbar from '../components/nav/Navbar.svelte';
-	import NavTab from '../components/nav/NavTab.svelte';
 	import SubNav from '../components/nav/SubNav.svelte';
 	import Field from '../components/misc/field.svelte';
 	import FieldLabel from '../components/misc/field-label.svelte';
 	import DialogContainer from '../components/dialog/DialogContainer.svelte';
-	import DialogButton from '../components/dialog/DialogButton.svelte';
 	import StarIcon from '@iconify-svelte/hugeicons/star';
 	import { createDialog } from '../state/dialogs';
 	import {
-		fallbackCatalog,
-		enrichEntries,
 		validEntry,
 		type Entry,
 		type Kind
@@ -139,10 +133,7 @@
 	let feedback = $state('');
 	let draft = $state<Entry | null>(null);
 	let error = $state('');
-	let confirming = $state(false);
 	let close = $state<() => void>(() => {});
-	let cancelDelete = $state<HTMLButtonElement>();
-	let deleteAction = $state<HTMLButtonElement>();
 	const unit = $derived(kind === 'anime' ? 'Episodes' : 'Chapters');
 	const statuses = $derived([
 		{ value: 'active', label: kind === 'anime' ? 'Watching' : 'Reading' },
@@ -170,7 +161,6 @@
 	function edit(item: Entry) {
 		draft = { ...item };
 		error = '';
-		confirming = false;
 	}
 
 	function save(event: SubmitEvent) {
@@ -291,8 +281,7 @@
 		bind:close
 		onClose={() => {
 			draft = null;
-			confirming = false;
-		}}
+			}}
 	>
 		<form class="dialog-body tracker__dialog" onsubmit={save}>
 			<h2 id={`${id}-title`}>{draft.title}</h2>
@@ -341,7 +330,7 @@
 						min={0}
 						max={10}
 						step="any"
-						value={draft.rating ?? ''}
+						value={draft.rating === null ? '' : String(draft.rating)}
 						onValueInput={(event: Event) => {
 							const input = event.target as HTMLInputElement;
 							draft!.rating = input.value === '' ? null : input.valueAsNumber;
@@ -359,7 +348,8 @@
 						max={draft.total ?? undefined}
 						step={1}
 						required
-						bind:value={draft.progress}
+						value={String(draft.progress)}
+						onValueInput={(event: Event) => { if (draft) draft.progress = (event.currentTarget as HTMLInputElement).valueAsNumber; }}
 					/></Field
 				>
 				<Field
@@ -372,7 +362,8 @@
 						min={0}
 						step={1}
 						required
-						bind:value={draft.repeats}
+						value={String(draft.repeats)}
+						onValueInput={(event: Event) => { if (draft) draft.repeats = (event.currentTarget as HTMLInputElement).valueAsNumber; }}
 					/></Field
 				>
 				<Field

@@ -21,7 +21,7 @@ Loafkit styles native buttons. you don't need a Button component for an ordinary
 	await new Promise(resolve => setTimeout(resolve,400));
 	saved = true; saving = false;
 }}>{saving ? 'saving…' : saved ? 'save again' : 'save collection'}</button>
-<a class="loaf-button" href="/docs/foundations/component-chooser/">Browse components</a>
+<a class="loaf-button" href="/docs/foundations/choose-a-component/">Browse components</a>
 {#if saved}<p role="status">collection saved in this demo.</p>{/if}
 
 ```svelte
@@ -35,7 +35,7 @@ Loafkit styles native buttons. you don't need a Button component for an ordinary
 	await new Promise(resolve => setTimeout(resolve,400));
 	saved = true; saving = false;
 }}>{saving ? 'saving…' : saved ? 'save again' : 'save collection'}</button>
-<a class="loaf-button" href="/docs/foundations/component-chooser/">Browse components</a>
+<a class="loaf-button" href="/docs/foundations/choose-a-component/">Browse components</a>
 {#if saved}<p role="status">collection saved in this demo.</p>{/if}
 ```
 

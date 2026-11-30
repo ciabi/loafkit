@@ -97,6 +97,6 @@ validation, `aria-invalid` and announcements belong to your app. FieldDescriptio
 ## API reference
 
 
-<ApiReference id="field" title="Field" entries={fieldProps} />
-<ApiReference id="field-label" title="FieldLabel" entries={labelProps} />
-<ApiReference id="field-description" title="FieldDescription" entries={descriptionProps} />
+<ApiReference id="field" title="Field" kind="Component" entries={fieldProps} />
+<ApiReference id="field-label" title="FieldLabel" kind="Component" entries={labelProps} />
+<ApiReference id="field-description" title="FieldDescription" kind="Component" entries={descriptionProps} />

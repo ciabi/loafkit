@@ -16,13 +16,6 @@ section: customization
 		{ name: 'Component', type: 'Component', default: 'undefined', required: false, description: 'a Svelte visual; provide this or src.' },
 		{ name: 'alt', type: 'string', default: 'undefined', required: false, description: 'accessible text used when the named visual is rendered.' }
 	];
-	const registryFunctions = [
-		{ name: 'registerEmotion', type: '(definition: EmotionDefinition) => void', default: '—', required: true, description: 'adds a definition or replaces the same name.' },
-		{ name: 'registerEmotions', type: '(definitions: EmotionDefinition[]) => void', default: '—', required: true, description: 'registers definitions in order; earlier entries remain if a later one throws.' },
-		{ name: 'getEmotion', type: '(name: Emotion) => EmotionDefinition | undefined', default: '—', required: true, description: 'returns a shallow copy, or undefined when the name is unknown.' },
-		{ name: 'listEmotions', type: '() => EmotionDefinition[]', default: '—', required: true, description: 'returns shallow copies of registered definitions.' },
-		{ name: 'unregisterEmotion', type: '(name: Emotion) => boolean', default: '—', required: true, description: 'removes a name and reports whether one existed.' }
-	];
 </script>
 
 # app artwork
@@ -92,7 +85,21 @@ For a one-off visual, pass an imported image to `src` instead of registering a n
 
 The registry rejects empty names and definitions without a visual. `Emotion` is a string alias. `EmotionDefinition` requires a name and exactly one visual source; its `src` branch takes an image URL, and its `Component` branch takes a Svelte component.
 
-<ApiReference id="emotion-registry-functions" title="Registry functions" entries={registryFunctions} />
-<ApiReference id="emotion-definition" title="EmotionDefinition" entries={emotionFields} />
+<h3 id="emotion-registry-functions">registry functions</h3>
+<ApiReference id="emotion-registry-functions-registerEmotion" title="registerEmotion(definition)" kind="Function"
+	entries={[{ name: 'definition', type: 'EmotionDefinition', default: '—', required: true, description: 'adds or replaces this named visual.' }]}
+	returns={{ type: 'void', description: 'registers the definition; invalid definitions throw.' }} />
+<ApiReference id="emotion-registry-functions-registerEmotions" title="registerEmotions(definitions)" kind="Function"
+	entries={[{ name: 'definitions', type: 'EmotionDefinition[]', default: '—', required: true, description: 'definitions to register in order.' }]}
+	returns={{ type: 'void', description: 'registers each definition; earlier entries remain if a later one throws.' }} />
+<ApiReference id="emotion-registry-functions-getEmotion" title="getEmotion(name)" kind="Function"
+	entries={[{ name: 'name', type: 'string', default: '—', required: true, description: 'registered visual name.' }]}
+	returns={{ type: 'EmotionDefinition | undefined', description: 'a shallow copy, or undefined for an unknown name.' }} />
+<ApiReference id="emotion-registry-functions-listEmotions" title="listEmotions()" kind="Function" entries={[]}
+	returns={{ type: 'EmotionDefinition[]', description: 'shallow copies of all registered definitions.' }} />
+<ApiReference id="emotion-registry-functions-unregisterEmotion" title="unregisterEmotion(name)" kind="Function"
+	entries={[{ name: 'name', type: 'string', default: '—', required: true, description: 'registered visual to remove.' }]}
+	returns={{ type: 'boolean', description: 'whether a matching definition was removed.' }} />
+<ApiReference id="emotion-definition" title="EmotionDefinition" kind="Type" description="a registered visual definition." entries={emotionFields} />
 
 See [Emoticon](/docs/components/emoticon/) for its direct visual props and [dialogs](/docs/components/dialogs/) for dialog configuration.
