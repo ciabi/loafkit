@@ -1,6 +1,6 @@
 # Loafkit UI
 
-Loafkit UI is a Svelte 5 component library for apps with their own colors, artwork and data. it gives you fields, choices, content surfaces, navigation and dialogs that fit together. flavors change the shared palette without making every component a separate theming project.
+Loafkit UI is a cozy accessible Svelte 5 component library for apps with their own colors
 
 ## start with one component
 
@@ -14,11 +14,11 @@ npm install @ciabi/loafkit-ui
 <script>
 	import '@ciabi/loafkit-ui/styles.css';
 	import { Card, Input, Field, FieldLabel } from '@ciabi/loafkit-ui';
-	let title = $state('Weekend reading');
+	let title = $state('welcome to the bakery ');
 	let saved = $state('');
 </script>
 
-<Card title="A place for good articles">
+<Card title="add to your collection">
 	<Field>
 		<FieldLabel htmlFor="collection-title">collection name</FieldLabel>
 		<Input id="collection-title" bind:value={title} />
@@ -28,26 +28,8 @@ npm install @ciabi/loafkit-ui
 </Card>
 ```
 
-the example saves local state. connect the action to your database or service when you're ready; the component doesn't choose that part for you.
+`@ciabi/loaf-web` is the legacy package name for the same library build. it’s recommended you use the package `@ciabi/loafkit`, though both have the same code. Loafkit also includes an optional *Bricolage Grotesque* font
 
-`@ciabi/loaf-web` is the alternate package name for the same library build. pick one name and use it consistently. the package exposes its components and helpers from the root, plus `styles.css`, `reset.css`, `fonts.css` and `app.css` stylesheet subpaths. `app.css` combines all three sheets. the optional font sheet requests Bricolage Grotesque and Fira Mono from Google Fonts.
-
-## build the rest around the task
-
-- use [the setup guide](src/docs/content/getting-started/installation.svx) for stylesheet choices and the first import.
-- use [the layout guide](src/docs/content/getting-started/layout.svx) for Basket, Loaf and a sibling Navbar.
-- use [the component chooser](src/docs/content/foundations/choose-a-component.svx) to find the public pieces for a screen.
-- use [flavors](src/docs/content/foundations/flavors.svx) for app-owned palettes and optional browser persistence.
-- use [app artwork](src/docs/content/foundations/app-artwork.svx) for images, visual components and named emotions.
-- use [dialogs](src/docs/content/components/dialogs.svx) for managed messages or component-owned modal forms.
-
-native buttons and links already have shared styling. you can use individual components inside your current app layout; a full shell isn't required. your app owns submission, validation rules, asynchronous work and saved data.
-
-## know the package boundary
-
-the documentation site has its own examples, illustrations and flavor definitions. those aren't all package exports. register the definitions your app needs rather than assuming the site's artwork arrives with the library.
-
-Slider is available from the package root. DialogHolder remains exported for compatibility but renders nothing; `createDialog` mounts its own view. current prop contracts and exact identifier casing are documented in the component pages and rooted in [src/lib/index.ts](src/lib/index.ts).
 
 ## working on this repository
 
