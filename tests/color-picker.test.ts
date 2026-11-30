@@ -21,17 +21,19 @@ it('reanchors above the trigger when the panel shrinks to HEX and grows to Picke
 	document.body.append(target);
 	flushSync(() => instances.push(mount(ColorPicker, { target, props: { id: 'resize-accent' } })));
 	const trigger = target.querySelector<HTMLButtonElement>('#resize-accent')!;
-	const panel = target.querySelector<HTMLElement>('#resize-accent-popover')!;
+	trigger.click();
+	await tick();
+	await tick();
+	const panel = target.querySelector<HTMLElement>('#resize-accent__popover')!;
 	vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({ top: 650, bottom: 700, left: 20 } as DOMRect);
 	vi.stubGlobal('innerHeight', 800);
 	Object.defineProperty(panel, 'offsetHeight', {
 		get: () => target.querySelector('.color-picker__plane') ? 440 : 245
 	});
-	trigger.click();
-	await tick();
+	resizePanel();
 	await tick();
 	expect(panel.style.top).toBe('202px');
-	for (const [mode, top] of [['HEX', '397px'], ['Picker', '202px']]) {
+	for (const [mode, top] of [['RGB', '397px'], ['Picker', '202px']]) {
 		target.querySelector<HTMLButtonElement>('#resize-accent-format')!.click();
 		await tick();
 		[...target.querySelectorAll<HTMLButtonElement>('[role="option"]')]
@@ -40,7 +42,7 @@ it('reanchors above the trigger when the panel shrinks to HEX and grows to Picke
 		resizePanel();
 		await tick();
 		expect(panel.style.top).toBe(top);
-		if (mode === 'HEX') expect(target.querySelector('#resize-accent-hex')).not.toBeNull();
+		if (mode === 'RGB') expect(target.querySelector('.color-picker__channels')).not.toBeNull();
 	}
 });
 

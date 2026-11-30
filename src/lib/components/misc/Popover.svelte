@@ -29,7 +29,7 @@
 		if (!expanded || !dismissible || !popover) return;
 
 		const doc = popover.ownerDocument;
-		const popoverId = `${id}-popover`;
+		const popoverId = `${id}__popover`;
 		const getTrigger = () =>
 			[...doc.querySelectorAll<HTMLElement>('[aria-controls]')].find((element) =>
 				element.getAttribute('aria-controls')?.split(/\s+/).includes(popoverId)

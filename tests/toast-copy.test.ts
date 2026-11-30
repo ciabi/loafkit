@@ -36,7 +36,9 @@ it.each([true, false])('Codeblock reports one copy outcome (success: %s)', async
 	flushSync(() => {
 		instance = mount(Codeblock, { target: document.body, props: { code: 'const note = 1;' } });
 	});
-	document.querySelector<HTMLButtonElement>('.copy-btn')!.click();
+	const copyButton = document.querySelector<HTMLButtonElement>('button[aria-label="Copy code"]');
+	expect(copyButton).not.toBeNull();
+	copyButton!.click();
 	await tick();
 	expect(writeText).toHaveBeenCalledWith('const note = 1;');
 	expect(createToast).toHaveBeenCalledExactlyOnceWith(
@@ -62,7 +64,9 @@ it.each([true, false])(
 		});
 		document.querySelector<HTMLButtonElement>('#toast-color')!.click();
 		await tick();
-		document.querySelector<HTMLButtonElement>('[aria-label="Copy color"]')!.click();
+		const copyButton = document.querySelector<HTMLButtonElement>('button[aria-label="Copy color"]');
+		expect(copyButton).not.toBeNull();
+		copyButton!.click();
 		await tick();
 		expect(writeText).toHaveBeenCalledWith('#4273FA');
 		expect(createToast).toHaveBeenCalledExactlyOnceWith(

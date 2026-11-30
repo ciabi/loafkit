@@ -49,7 +49,7 @@ it('renders pickerOnly inline, filters flavors and delegates controlled selectio
 	search.value = 'dark local';
 	search.dispatchEvent(new Event('input', { bubbles: true }));
 	await tick();
-	expect(rows().map((row) => row.getAttribute('aria-label'))).toEqual(['Select inline dark flavor']);
+	expect(rows().map((row) => row.getAttribute('aria-label'))).toEqual(['select inline dark flavor']);
 	search.value = 'missing';
 	search.dispatchEvent(new Event('input', { bubbles: true }));
 	await tick();
@@ -103,7 +103,7 @@ it('replaces registry choices with supplied definitions and never applies them g
 	search.dispatchEvent(new Event('input', { bubbles: true }));
 	await tick();
 	expect(rows()).toHaveLength(1);
-	expect(rows()[0].getAttribute('aria-label')).toBe('Select draft only flavor');
+	expect(rows()[0].getAttribute('aria-label')).toBe('select draft only flavor');
 	expect(rows()[0].getAttribute('aria-pressed')).toBe('true');
 	rows()[0].click();
 	await tick();
@@ -163,7 +163,7 @@ it('previews independently, applies touch choices once, and preserves palette/pe
 	expect(apply).toHaveBeenCalledExactlyOnceWith('test dark');
 	expect(localStorage.getItem('picker-test')).toBe('test dark');
 	expect(dark.getAttribute('aria-pressed')).toBe('true');
-	expect(document.querySelector('#flavor-picker-popover')?.getAttribute('aria-hidden')).toBe('false');
+	expect(document.querySelector('#flavor-picker__popover')?.getAttribute('aria-hidden')).toBe('false');
 	light.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Tab' })); light.focus(); await tick();
 	expect(light.classList.contains('flavor-picker__row--expanded')).toBe(true);
 	light.click(); await tick();

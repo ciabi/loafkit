@@ -47,7 +47,7 @@
 
 	const generatedId = $props.id();
 	const triggerId = $derived(id ?? `color-picker-${generatedId}`);
-	const dialogId = $derived(`${triggerId}-popover`);
+	const dialogId = $derived(`${triggerId}__popover`);
 	const formats: { value: ColorFormat; label: string }[] = [
 		{ value: 'hsb', label: 'HSV' },
 		{ value: 'hsl', label: 'HSL' },
