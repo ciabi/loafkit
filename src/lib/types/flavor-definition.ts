@@ -5,7 +5,7 @@
 export interface FlavorDefinition {
 	name: string /** Unique identifier for the flavor (also used as display name) */;
 	description: string;
-	iconPath: string;
+	iconSrc?: string;
 	isDark: boolean;
 	cssVariables: Record<string, string>;
 }

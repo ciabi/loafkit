@@ -1,0 +1,67 @@
+---
+title: URLButton
+description: Present an external destination with a name, shortened address and optional image.
+order: 35
+section: content
+---
+
+<script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Codeblock } from '$lib';
+	import { URLButton } from '$lib';
+	import imageSrc from '$lib/assets/flavorartwork/skypiea.gif';
+
+
+	const reference0 = [
+		{"name": "href", "type": "string", "default": "—", "description": "actual destination opened in a new tab.", "required": true, "bindable": false},
+		{"name": "displayUrl", "type": "string", "default": "—", "description": "short address shown beneath the label.", "required": true, "bindable": false},
+		{"name": "label", "type": "string", "default": "—", "description": "visible destination name and anchor accessible name.", "required": true, "bindable": false},
+		{"name": "imageSrc", "type": "string", "default": "undefined", "description": "explicit preview image, avoiding metadata discovery.", "required": false, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+	];
+</script>
+
+# URLButton
+
+URLButton presents a destination with a readable name and a shorter address. it opens the actual `href` in a new tab; `displayUrl` is only the text shown beneath the label.
+
+<URLButton href="https://github.com/ciabi/loafkit" displayUrl="github.com/ciabi/loafkit"
+	label="Loafkit source on GitHub" {imageSrc} />
+
+## usage
+
+```svelte
+<script>
+	import { URLButton } from '@ciabi/loafkit-ui';
+	import imageSrc from '$lib/assets/flavorartwork/skypiea.gif';
+</script>
+
+<URLButton href="https://github.com/ciabi/loafkit" displayUrl="github.com/ciabi/loafkit"
+	label="Loafkit source on GitHub" {imageSrc} />
+```
+
+
+## image discovery
+
+without `imageSrc`, URLButton attempts a browser fetch of the destination to find social metadata or icons, then tries a favicon fallback. cross-origin restrictions can prevent that metadata read. discovery is best-effort and doesn't guarantee a thumbnail.
+
+
+## let the destination supply its image
+
+
+<URLButton href="https://github.com/ciabi/loafkit" displayUrl="github.com/ciabi/loafkit" label="Loafkit repository preview" />
+
+```svelte
+<script lang="ts">
+import { URLButton } from '@ciabi/loafkit-ui';
+</script>
+
+<URLButton href="https://github.com/ciabi/loafkit" displayUrl="github.com/ciabi/loafkit" label="Loafkit repository preview" />
+```
+
+
+## API reference
+
+
+<ApiReference id="url-button-props" title="URLButton" kind="Component" entries={reference0} />

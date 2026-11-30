@@ -6,7 +6,7 @@ import { initializeFlavors, flavor, flavorType } from '../src/lib/state/flavors.
 const firstFlavor = {
 	name: 'test first',
 	description: 'first test flavor',
-	iconPath: '/first.png',
+	iconSrc: '/first.png',
 	isDark: true,
 	cssVariables: { '--loaf-accent': '#123456', '--loaf-test-only': '1rem' }
 };
@@ -14,7 +14,7 @@ const firstFlavor = {
 const secondFlavor = {
 	name: 'test second',
 	description: 'second test flavor',
-	iconPath: '/second.png',
+	iconSrc: '/second.png',
 	isDark: false,
 	cssVariables: { '--loaf-accent': '#abcdef' }
 };

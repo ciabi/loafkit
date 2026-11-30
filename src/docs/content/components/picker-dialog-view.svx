@@ -1,0 +1,147 @@
+---
+title: PickerDialogView
+description: offer media or named choices in a modal grid with explicit selection and footer behavior.
+order: 41
+section: overlays
+---
+
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import CompositionTree from '../../presentation/composition-tree.svelte';
+	import { PickerDialogView, type DialogPickerItem } from '$lib';
+	import coverOne from '$lib/assets/flavorartwork/skypiea.gif';
+	import coverTwo from '$lib/assets/flavorartwork/onigashima.jpg';
+	import coverThree from '$lib/assets/flavorartwork/romance-dawn.webp';
+	import headerArtwork from '$lib/assets/emotions/awkward.png';
+	let open = $state(false);
+	let selected = $state('weekend reading');
+	const items = [{ label: 'weekend reading' }, { label: 'garden notes' }, { label: 'recipes' }];
+	let mediaOpen = $state(false);
+	let selectedMedia = $state('none yet');
+	const mediaItems: DialogPickerItem[] = [
+		{label: 'cover one', type: 'photo', imageSrc: coverOne},
+		{label: 'cover two', type: 'video', imageSrc: coverTwo, thumbnailSrc: coverTwo},
+		{label: 'cover three', type: 'gif', imageSrc: coverThree, thumbnailSrc: coverThree}
+	];
+	let previewPickerOpen = $state(false);
+	let previewShelf = $state('weekend reading');
+	const pickerProps = [{"name": "id", "type": "string", "default": "—", "description": "unique dialog ID, also used for its title relationship.", "required": true, "bindable": false}, {"name": "open", "type": "boolean", "default": "true", "description": "whether the dialog is open.", "required": false, "bindable": true}, {"name": "title", "type": "string", "default": "'select an option'", "description": "the visible dialog heading.", "required": false, "bindable": false}, {"name": "description", "type": "string", "default": "'choose from the options below'", "description": "supporting text beneath the heading.", "required": false, "bindable": false}, {"name": "iconSrc", "type": "string", "default": "undefined", "description": "header image, used after iconContent and Icon.", "required": false, "bindable": false}, {"name": "Icon", "type": "Component", "default": "undefined", "description": "header component, used after iconContent.", "required": false, "bindable": false}, {"name": "iconContent", "type": "Snippet", "default": "undefined", "description": "custom passive header artwork.", "required": false, "bindable": false}, {"name": "itemContent", "type": "Snippet<[DialogPickerItem, number]>", "default": "undefined", "description": "custom visual content inside each choice button; receives the item and one-based number.", "required": false, "bindable": false}, {"name": "children", "type": "Snippet", "default": "undefined", "description": "content before the choice grid.", "required": false, "bindable": false}, {"name": "footer", "type": "Snippet<[() => void]>", "default": "undefined", "description": "custom footer receiving the close function; replaces buttons.", "required": false, "bindable": false}, {"name": "items", "type": "DialogPickerItem[]", "default": "undefined", "description": "choices to render in the grid.", "required": false, "bindable": false}, {"name": "buttons", "type": "DialogButton[]", "default": "undefined", "description": "footer actions when no footer snippet is supplied.", "required": false, "bindable": false}, {"name": "onSelect", "type": "(item: DialogPickerItem) => void", "default": "undefined", "description": "called with the chosen item.", "required": false, "bindable": false}, {"name": "dismissible", "type": "boolean", "default": "true", "description": "allows the container’s ordinary dismissal paths.", "required": false, "bindable": false}, {"name": "managed", "type": "boolean", "default": "false", "description": "marks a helper-managed view; leave false for a directly mounted picker.", "required": false, "bindable": false}, {"name": "onClose", "type": "() => void", "default": "undefined", "description": "called when the dialog closes.", "required": false, "bindable": false}, {"name": "close", "type": "() => void", "default": "() => {}", "description": "the container-provided close function.", "required": false, "bindable": true}, {"name": "class", "type": "string", "default": "''", "description": "extra classes passed to the dialog container.", "required": false, "bindable": false}, {"name": "style", "type": "string", "default": "undefined", "description": "inline styles passed to the dialog container.", "required": false, "bindable": false}, {"name": "aria-label", "type": "string", "default": "undefined", "description": "fallback accessible name when no visible title is supplied.", "required": false, "bindable": false}];
+	const itemProps = [{"name": "type", "type": "'photo' | 'video' | 'gif'", "default": "undefined", "description": "the media category; rendering falls back to photo when unset.", "required": false, "bindable": false}, {"name": "label", "type": "string", "default": "undefined", "description": "the visible name and choice button’s accessible name.", "required": false, "bindable": false}, {"name": "imageSrc", "type": "string", "default": "undefined", "description": "enables an image preview.", "required": false, "bindable": false}, {"name": "thumbnailSrc", "type": "string", "default": "undefined", "description": "preview image used instead of imageSrc; only used when imageSrc is present.", "required": false, "bindable": false}, {"name": "iconSrc", "type": "string", "default": "undefined", "description": "category icon image, used when Icon is absent.", "required": false, "bindable": false}, {"name": "Icon", "type": "Component", "default": "undefined", "description": "category icon component, taking precedence over iconSrc.", "required": false, "bindable": false}];
+</script>
+
+# PickerDialogView
+
+offer named choices or media in a modal grid. selection calls your callback; your app decides when to close.
+
+<button type="button" onclick={() => open = true}>move article</button>
+<PickerDialogView id="move-article" title="choose a collection" description="pick the shelf where you want to keep it."
+	bind:open {items} buttons={[{label: 'cancel'}]}
+	onSelect={item => { selected = item.label ?? ''; open = false; }} />
+<p role="status">article collection: {selected}</p>
+
+## usage
+
+```svelte
+<script lang="ts">
+	import { PickerDialogView } from '@ciabi/loafkit-ui';
+	let open = $state(false);
+	let selected = $state('weekend reading');
+	const items = [{ label: 'weekend reading' }, { label: 'garden notes' }, { label: 'recipes' }];
+</script>
+
+<button type="button" onclick={() => open = true}>move article</button>
+<PickerDialogView id="move-article" title="choose a collection" description="pick the shelf where you want to keep it."
+	bind:open {items} buttons={[{label: 'cancel'}]}
+	onSelect={item => { selected = item.label ?? ''; open = false; }} />
+<p role="status">article collection: {selected}</p>
+```
+
+
+## composition
+
+
+<CompositionTree pieces={[{name:'PickerDialogView',children:[{name:'iconContent()',optional:true},{name:'children',optional:true},{name:'items',optional:true,children:[{name:'itemContent(item, number)',optional:true}]},{name:'footer(close) or buttons',optional:true}]}]} />
+
+## custom items and confirmation
+
+
+<button type="button" onclick={() => previewPickerOpen = true}>preview destination shelf</button>
+<PickerDialogView id="preview-shelf-picker" title="where should this article go?" bind:open={previewPickerOpen}
+	items={[{label:'weekend reading'},{label:'garden notes'}]} onSelect={item => previewShelf = item.label ?? ''}>
+	{#snippet iconContent()}<img src={headerArtwork} alt="" style="width: 1.25rem; height: 1.25rem; object-fit: cover;" />{/snippet}
+	<p>choose a shelf to preview its contents.</p>
+	{#snippet itemContent(item, number)}
+		<strong>{number}. {item.label}</strong>
+		<span class="loaf-subtext">{item.label === 'garden notes' ? 'pots and plants' : 'long reads'}</span>
+	{/snippet}
+	{#snippet footer(close)}<p>previewing: {previewShelf}</p><button type="button" onclick={close}>done</button>{/snippet}
+</PickerDialogView>
+<p role="status">destination shelf: {previewShelf}</p>
+
+```svelte
+<script lang="ts">
+import { PickerDialogView } from '@ciabi/loafkit-ui';
+import headerArtwork from '$lib/assets/emotions/awkward.png';
+let previewPickerOpen = $state(false);
+let previewShelf = $state('weekend reading');
+</script>
+
+<button type="button" onclick={() => previewPickerOpen = true}>preview destination shelf</button>
+<PickerDialogView id="preview-shelf-picker" title="where should this article go?" bind:open={previewPickerOpen}
+	items={[{label:'weekend reading'},{label:'garden notes'}]} onSelect={item => previewShelf = item.label ?? ''}>
+	{#snippet iconContent()}<img src={headerArtwork} alt="" style="width: 1.25rem; height: 1.25rem; object-fit: cover;" />{/snippet}
+	<p>choose a shelf to preview its contents.</p>
+	{#snippet itemContent(item, number)}
+		<strong>{number}. {item.label}</strong>
+		<span class="loaf-subtext">{item.label === 'garden notes' ? 'pots and plants' : 'long reads'}</span>
+	{/snippet}
+	{#snippet footer(close)}<p>previewing: {previewShelf}</p><button type="button" onclick={close}>done</button>{/snippet}
+</PickerDialogView>
+<p role="status">destination shelf: {previewShelf}</p>
+```
+
+`itemContent` replaces the item visual and receives a one-based number. keep it passive: the picker already supplies the choice button. selection does not close automatically; this example uses an explicit done action.
+
+
+## media thumbnails
+
+
+<button type="button" onclick={() => mediaOpen = true}>choose flavor artwork</button>
+<PickerDialogView id="garden-media" title="choose flavor artwork" description="pick an image preview."
+	bind:open={mediaOpen} items={mediaItems}
+	onSelect={item => { selectedMedia = item.label ?? ''; mediaOpen = false; }} />
+<p role="status">chosen media: {selectedMedia}</p>
+
+```svelte
+<script lang="ts">
+	import { PickerDialogView, type DialogPickerItem } from '@ciabi/loafkit-ui';
+	import coverOne from '$lib/assets/flavorartwork/skypiea.gif';
+	import coverTwo from '$lib/assets/flavorartwork/onigashima.jpg';
+	import coverThree from '$lib/assets/flavorartwork/romance-dawn.webp';
+	import headerArtwork from '$lib/assets/emotions/awkward.png';
+	let mediaOpen = $state(false);
+	let selectedMedia = $state('none yet');
+	const mediaItems: DialogPickerItem[] = [
+		{label: 'cover one', type: 'photo', imageSrc: coverOne},
+		{label: 'cover two', type: 'video', imageSrc: coverTwo, thumbnailSrc: coverTwo},
+		{label: 'cover three', type: 'gif', imageSrc: coverThree, thumbnailSrc: coverThree}
+	];
+</script>
+
+<button type="button" onclick={() => mediaOpen = true}>choose flavor artwork</button>
+<PickerDialogView id="garden-media" title="choose flavor artwork" description="pick an image preview."
+	bind:open={mediaOpen} items={mediaItems}
+	onSelect={item => { selectedMedia = item.label ?? ''; mediaOpen = false; }} />
+<p role="status">chosen media: {selectedMedia}</p>
+```
+
+`thumbnailSrc` is used only when `imageSrc` is present. video choices display images, not a video player; gif choices use an image too. add a meaningful label so the accessible name doesn't fall back to the media type and number. `Icon` or `iconSrc` can replace the default category symbol.
+
+## API reference
+
+
+<ApiReference id="picker-dialog-view" title="PickerDialogView" kind="Component" entries={pickerProps} />
+<ApiReference id="dialog-picker-item" title="DialogPickerItem" kind="Type" description="one choice supplied to a picker dialog." entries={itemProps} />
+
+footer action fields are documented in the [dialog API guide](/docs/foundations/dialog-api/).

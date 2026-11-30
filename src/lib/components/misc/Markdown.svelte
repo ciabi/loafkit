@@ -8,7 +8,7 @@
 	const tokens = $derived(marked.lexer(source || ''));
 </script>
 
-<div class="markdown paragraph-text">
+<div class="markdown loaf-paragraph-text">
 	{#each tokens as token, index (`${token.type}-${index}`)}
 		{#if token.type === 'code'}
 			<Codeblock

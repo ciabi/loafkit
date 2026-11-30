@@ -1,0 +1,123 @@
+---
+title: Selector
+description: choose one named value from a compact dropdown with explicit selection state.
+order: 17
+section: forms-and-choices
+---
+
+<script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Codeblock } from '$lib';
+	import { Selector } from '$lib';
+	let shelf = $state('weekend');
+	const options = [
+		{ value: 'weekend', label: 'Weekend reading' },
+		{ value: 'garden', label: 'Garden notes' },
+		{ value: 'recipes', label: 'Recipes to try' }
+	];
+
+let formShelf = $state('');
+let shelfError = $state('');
+let submittedShelf = $state('');
+	const reference0 = [
+		{"name": "options", "type": "SelectOption[]", "default": "[]", "description": "distinct string values with visible labels.", "required": false, "bindable": false},
+		{"name": "label", "type": "string", "default": "''", "description": "text in the trigger.", "required": false, "bindable": false},
+		{"name": "disabled", "type": "boolean", "default": "false", "description": "makes the control unavailable.", "required": false, "bindable": false},
+		{"name": "fullWidth", "type": "boolean", "default": "true", "description": "fills the available width.", "required": false, "bindable": false},
+		{"name": "selected", "type": "string", "default": "''", "description": "the selected option value.", "required": false, "bindable": true},
+		{"name": "onValueChange", "type": "(value: string) => void", "default": "undefined", "description": "called with the selected string value.", "required": false, "bindable": false},
+		{"name": "id", "type": "string", "default": "undefined", "description": "unique ID used by the component and its control relationships.", "required": false, "bindable": false},
+		{"name": "aria-label", "type": "string", "default": "undefined", "description": "an explicit accessible name.", "required": false, "bindable": false},
+		{"name": "aria-describedby", "type": "string", "default": "undefined", "description": "IDs of supporting descriptions.", "required": false, "bindable": false},
+		{"name": "invalid", "type": "boolean", "default": "false", "description": "marks the visual invalid state; your app supplies validation.", "required": false, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+	];
+	const reference1 = [
+		{"name": "value", "type": "string", "default": "—", "description": "distinct app value returned on selection.", "required": true, "bindable": false},
+		{"name": "label", "type": "string", "default": "—", "description": "visible option text.", "required": true, "bindable": false},
+	];
+</script>
+
+# Selector
+
+Selector lets someone choose one string value from a dropdown. keep the selected value in your app and use the option labels for the words people see.
+
+<Selector label="Save to shelf" {options} bind:selected={shelf} />
+<p>New articles will go to {options.find(option => option.value === shelf)?.label}.</p>
+
+## usage
+
+```svelte
+<script>
+	import { Selector } from '@ciabi/loafkit-ui';
+	let shelf = $state('weekend');
+	const options = [
+		{ value: 'weekend', label: 'Weekend reading' },
+		{ value: 'garden', label: 'Garden notes' },
+		{ value: 'recipes', label: 'Recipes to try' }
+	];
+</script>
+
+<Selector label="Save to shelf" {options} bind:selected={shelf} />
+<p>New articles will go to {options.find(option => option.value === shelf)?.label}.</p>
+```
+
+## state and options
+
+
+the label appears inside the trigger. use `aria-label` for an explicit accessible name and `aria-describedby` for guidance. `invalid` adds a data attribute; it doesn't create a form validity rule.
+
+Selector has no `name` prop or hidden form input. include the selected value in app submission logic, or add a separate hidden input when using FormData.
+
+## keyboard and dismissal
+
+Enter or Space opens the list. arrows move through options; Home and End move to the edges. selecting returns focus to the trigger. Escape closes and returns focus, Tab closes while leaving normal tab navigation, and an outside pointer closes without stealing its target's focus.
+
+
+## submit an app-owned selection
+
+
+<form onsubmit={event => {
+	event.preventDefault();
+	if (!formShelf) { shelfError = 'choose a shelf first.'; return; }
+	shelfError = '';
+	submittedShelf = String(new FormData(event.currentTarget).get('shelf'));
+}}>
+	<Selector label="collection shelf" bind:selected={formShelf} invalid={!!shelfError} aria-describedby="selector-form-error"
+		options={[{value:'weekend',label:'weekend reading'},{value:'garden',label:'garden notes'}]} />
+	<input type="hidden" name="shelf" value={formShelf} />
+	<p id="selector-form-error" role="status">{shelfError}</p>
+	<button type="submit">save shelf</button>
+</form>
+{#if submittedShelf}<p role="status">submitted shelf: {submittedShelf}</p>{/if}
+
+```svelte
+<script lang="ts">
+import { Selector } from '@ciabi/loafkit-ui';
+let formShelf = $state('');
+let shelfError = $state('');
+let submittedShelf = $state('');
+</script>
+
+<form onsubmit={event => {
+	event.preventDefault();
+	if (!formShelf) { shelfError = 'choose a shelf first.'; return; }
+	shelfError = '';
+	submittedShelf = String(new FormData(event.currentTarget).get('shelf'));
+}}>
+	<Selector label="collection shelf" bind:selected={formShelf} invalid={!!shelfError} aria-describedby="selector-form-error"
+		options={[{value:'weekend',label:'weekend reading'},{value:'garden',label:'garden notes'}]} />
+	<input type="hidden" name="shelf" value={formShelf} />
+	<p id="selector-form-error" role="status">{shelfError}</p>
+	<button type="submit">save shelf</button>
+</form>
+{#if submittedShelf}<p role="status">submitted shelf: {submittedShelf}</p>{/if}
+```
+
+
+## API reference
+
+
+<ApiReference id="selector-props" title="Selector" kind="Component" entries={reference0} />
+<ApiReference id="select-option" title="SelectOption" kind="Type" description="one option supplied to Selector; this local shape is not a package export." entries={reference1} />

@@ -1,0 +1,118 @@
+---
+title: DialogContainer
+description: Build a custom modal on the native dialog wrapper with a bound close function.
+order: 44
+section: overlays
+---
+
+<script lang="ts">
+	import CompositionTree from '../../presentation/composition-tree.svelte';
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Codeblock } from '$lib';
+	import { DialogContainer } from '$lib';
+	let open = $state(false);
+	let close = $state(() => {});
+
+let reviewOpen = $state(false);
+let reviewClose = $state<() => void>(() => {});
+let reviewResult = $state('not reviewed');
+	const reference0 = [
+		{"name": "id", "type": "string", "default": "—", "description": "unique ID used by the component and its control relationships.", "required": true, "bindable": false},
+		{"name": "open", "type": "boolean", "default": "true", "description": "whether the dialog is open.", "required": false, "bindable": true},
+		{"name": "dismissible", "type": "boolean", "default": "true", "description": "allows ordinary Escape and backdrop dismissal.", "required": false, "bindable": false},
+		{"name": "managed", "type": "boolean", "default": "false", "description": "marks a helper-managed view; leave false for a direct view.", "required": false, "bindable": false},
+		{"name": "onClose", "type": "() => void", "default": "undefined", "description": "called when normal closing finishes.", "required": false, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the dialog wrapper.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the dialog wrapper.", "required": false, "bindable": false},
+		{"name": "aria-labelledby", "type": "string", "default": "undefined", "description": "ID of the visible dialog heading.", "required": false, "bindable": false},
+		{"name": "aria-label", "type": "string", "default": "undefined", "description": "an explicit accessible name.", "required": false, "bindable": false},
+		{"name": "close", "type": "() => void", "default": "() => {}", "description": "the container-provided function for normal animated closing.", "required": false, "bindable": true},
+		{"name": "children", "type": "Snippet", "default": "—", "description": "custom dialog body and its explicit actions.", "required": true, "bindable": false},
+	];
+</script>
+
+# DialogContainer
+
+DialogContainer is the native dialog wrapper behind Loafkit's views. use it when the task needs a custom body and you want to keep the library's opening, closing and backdrop behavior.
+
+<button type="button" onclick={() => open = true}>Review the collection</button>
+<DialogContainer id="review-collection" bind:open bind:close aria-labelledby="review-collection-title">
+	<section>
+		<h2 id="review-collection-title">Ready to share?</h2>
+		<p>Open the saved links once before sending the collection.</p>
+		<button type="button" onclick={() => close()}>Back to reading</button>
+	</section>
+</DialogContainer>
+
+## usage
+
+```svelte
+<script>
+	import { DialogContainer } from '@ciabi/loafkit-ui';
+	let open = $state(false);
+	let close = $state(() => {});
+</script>
+
+<button type="button" onclick={() => open = true}>Review the collection</button>
+<DialogContainer id="review-collection" bind:open bind:close aria-labelledby="review-collection-title">
+	<section>
+		<h2 id="review-collection-title">Ready to share?</h2>
+		<p>Open the saved links once before sending the collection.</p>
+		<button type="button" onclick={() => close()}>Back to reading</button>
+	</section>
+</DialogContainer>
+```
+
+
+## composition
+
+<CompositionTree pieces={[{"name": "DialogContainer", "children": [{"name": "custom body", "children": [{"name": "heading + content"}, {"name": "explicit close/cancel action"}]}]}]} />
+
+
+## props
+
+
+name a custom dialog with `aria-labelledby` pointing to its visible heading, or use `aria-label`.
+
+## keep the task usable
+
+native `showModal()` provides modal focus behavior. keep a clear close or cancel action inside, especially if dismissal is disabled. the container doesn't submit forms, save changes or validate fields. use [SmallDialogView](/docs/components/small-dialog-view/) when its title, body and footer structure already fits.
+
+
+## require an explicit decision
+
+
+<button type="button" onclick={() => reviewOpen = true}>review before sharing</button>
+<DialogContainer id="explicit-review" bind:open={reviewOpen} bind:close={reviewClose} dismissible={false} aria-labelledby="explicit-review-title">
+	<section><h2 id="explicit-review-title">share this collection?</h2>
+		<p>confirm this local example, or keep it private.</p>
+		<button type="button" onclick={() => { reviewResult = 'kept private'; reviewClose(); }}>keep private</button>
+		<button type="button" onclick={() => { reviewResult = 'sharing confirmed'; reviewClose(); }}>confirm sharing</button>
+	</section>
+</DialogContainer>
+<p role="status">{reviewResult}</p>
+
+```svelte
+<script lang="ts">
+import { DialogContainer } from '@ciabi/loafkit-ui';
+let reviewOpen = $state(false);
+let reviewClose = $state<() => void>(() => {});
+let reviewResult = $state('not reviewed');
+</script>
+
+<button type="button" onclick={() => reviewOpen = true}>review before sharing</button>
+<DialogContainer id="explicit-review" bind:open={reviewOpen} bind:close={reviewClose} dismissible={false} aria-labelledby="explicit-review-title">
+	<section><h2 id="explicit-review-title">share this collection?</h2>
+		<p>confirm this local example, or keep it private.</p>
+		<button type="button" onclick={() => { reviewResult = 'kept private'; reviewClose(); }}>keep private</button>
+		<button type="button" onclick={() => { reviewResult = 'sharing confirmed'; reviewClose(); }}>confirm sharing</button>
+	</section>
+</DialogContainer>
+<p role="status">{reviewResult}</p>
+```
+
+
+## API reference
+
+
+<ApiReference id="dialog-container-props" title="DialogContainer" kind="Component" entries={reference0} />

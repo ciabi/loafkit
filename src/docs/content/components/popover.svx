@@ -1,0 +1,77 @@
+---
+title: Popover
+description: Show a controlled floating surface while your app owns its trigger and dismissal.
+order: 45
+section: overlays
+---
+
+<script lang="ts">
+	import CompositionTree from '../../presentation/composition-tree.svelte';
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Codeblock } from '$lib';
+	import { Popover, Toggle } from '$lib';
+	let expanded = $state(false);
+	let unreadOnly = $state(false);
+
+	const reference0 = [
+		{"name": "expanded", "type": "boolean", "default": "—", "description": "whether the surface is expanded.", "required": true, "bindable": false},
+		{"name": "id", "type": "string", "default": "—", "description": "base ID; the surface uses this value plus __popover. header uses this value plus __header", "required": true, "bindable": false},
+		{"name": "title", "type": "string", "default": "undefined", "description": "the visible heading.", "required": false, "bindable": false},
+		{"name": "description", "type": "string", "default": "undefined", "description": "supporting text for the component.", "required": false, "bindable": false},
+		{"name": "dismissible", "type": "boolean", "default": "true", "description": "allows ordinary Escape and backdrop dismissal.", "required": false, "bindable": false},
+		{"name": "onDismiss", "type": "(reason: 'escape' | 'outside') => void", "default": "undefined", "description": "requests closing with escape or outside; update expanded in your handler.", "required": false, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+		{"name": "children", "type": "Snippet", "default": "—", "description": "custom content inside the component.", "required": true, "bindable": false},
+	];
+</script>
+
+# Popover
+
+Popover provides a floating surface while your app owns the trigger and expanded state. use it for a small set of local controls, not a modal task that needs a focus trap.
+
+<button type="button" aria-expanded={expanded} aria-controls="reading-filter-popover"
+	onclick={() => expanded = !expanded}>Reading filters</button>
+<Popover id="reading-filter" {expanded} title="Show articles" onDismiss={() => expanded = false}>
+	<Toggle label="Unread only" checked={unreadOnly} onclick={() => unreadOnly = !unreadOnly} />
+</Popover>
+<ul><li>the balcony garden · unread</li>{#if !unreadOnly}<li>the garden after rain · read</li>{/if}</ul>
+
+## usage
+
+```svelte
+<script>
+	import { Popover, Toggle } from '@ciabi/loafkit-ui';
+	let expanded = $state(false);
+	let unreadOnly = $state(false);
+</script>
+
+<button type="button" aria-expanded={expanded} aria-controls="reading-filter-popover"
+	onclick={() => expanded = !expanded}>Reading filters</button>
+<Popover id="reading-filter" {expanded} title="Show articles" onDismiss={() => expanded = false}>
+	<Toggle label="Unread only" checked={unreadOnly} onclick={() => unreadOnly = !unreadOnly} />
+</Popover>
+<ul><li>the balcony garden · unread</li>{#if !unreadOnly}<li>the garden after rain · read</li>{/if}</ul>
+```
+
+## composition
+
+
+<CompositionTree pieces={[{"name": "trigger + Popover", "children": [{"name": "Popover", "children": [{"name": "children"}]}]}]} />
+
+
+## state and dismissal
+
+
+`onDismiss(reason)` receives `escape` or `outside`, but your callback must actually set expanded to false. when Escape applies to this popover, focus returns to its associated trigger. outside dismissal leaves the clicked target's focus alone.
+
+## layout and focus
+
+Popover isn't the browser Popover API and doesn't choose an anchor position for you. it uses relative positioning, and your composition can add positioning when needed. collapsed content is inert and hidden from accessibility APIs.
+
+opening doesn't automatically move focus or trap it. keep the trigger and content in a sensible order. use [DialogContainer](/docs/components/dialog-container/) for a modal task with native dialog focus handling.
+
+## API reference
+
+
+<ApiReference id="popover-props" title="Popover" kind="Component" entries={reference0} />

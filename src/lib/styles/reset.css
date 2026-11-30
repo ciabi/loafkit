@@ -62,11 +62,14 @@ body {
 
 ::selection {
 	background: var(--loaf-accent);
-	color: var(--loaf-text-on-accent);
-	color: var(--loaf-text-on-accent, contrast-color(var(--loaf-accent)));
+	color: var(--loaf-text-on-accent, var(--loaf-text));
 }
 
-a:not(:has(img)):not(.button) {
+@supports (color: oklch(from white clamp(0, sign(0.7 - l), 1) 0 0 / 1)) {
+	::selection { color: var(--loaf-text-on-accent, oklch(from var(--loaf-accent) clamp(0, sign(0.7 - l), 1) 0 0 / 1)); }
+}
+
+a:not(:has(img)):not(.loaf-button) {
 	background-color: transparent;
 	color: var(--loaf-accent-secondary);
 	text-decoration-skip-ink: none;
@@ -74,14 +77,15 @@ a:not(:has(img)):not(.button) {
 	transition: filter 0.2s ease-in-out;
 }
 
-a:not(:has(img)):not(.button):not(.url-button):not([role='tab']):hover {
-	filter: brightness(1.25);
+a:not(:has(img)):not(.loaf-button):not(.url-button):not([role='tab']):hover {
+	filter: brightness(1.1);
 }
 
 input::placeholder,
 textarea::placeholder {
 	color: var(--loaf-text-muted);
 }
+
 
 img {
 	max-width: 100%;

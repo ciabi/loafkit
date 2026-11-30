@@ -1,0 +1,63 @@
+---
+title: Public prop naming migration
+description: check current semantic prop names, exact casing and state ownership when updating an app.
+order: 55
+section: customization
+---
+
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Toggle } from '$lib';
+	let quiet = $state(false);
+
+</script>
+
+# public prop names
+
+use the semantic prop names in the current public components. similar-looking controls don't all own state the same way, so check both the prop spelling and the update contract when moving an existing example. the packaged [migration guide](https://github.com/ciabi/loafkit/blob/HEAD/MIGRATING.md) maps the previous props, dialog setup and CSS names to this update.
+
+## values and callbacks
+
+<div class="docs-table" tabindex="0" role="region" aria-label="scrollable reference table">
+
+| component | current contract |
+| --- | --- |
+| Input | `bind:value`, `onValueInput(event)`, `onValueBlur(event)` |
+| Selector | `bind:selected`, `onValueChange(value)` |
+| ColorPicker | `bind:value`, `onValueChange(value)` |
+| Checklist | `bind:value` as string IDs, `onValueChange(value)` |
+| Toggle | `checked` plus app-owned `onclick` update |
+| Switcher | child buttons and app-owned `loaf-active` selection |
+| Carousel | `defaultSelected` index and `onSelect(item)` |
+| Steps | `bind:currentStep` |
+| Popover | `expanded` plus `onDismiss(reason)` |
+| direct dialogs | `bind:open`, optional `bind:close`, `onClose` |
+
+</div>
+
+don't replace every callback with `onchange`. Input's named callbacks receive native events, while Selector and ColorPicker callbacks receive values. Toggle's checked state isn't bindable.
+
+## semantic names and casing
+
+use FieldLabel's `htmlFor`, PageContainer's `pageId` and `maxWidth`, URLButton's `href`, `displayUrl` and `label`, and GitHubStars' `repository` and optional `count`. visual component props such as `Icon`, `Component`, `Illustration` and `ButtonIcon` retain their capital letters. image props such as `imageSrc` and `iconSrc` take URLs, not components.
+
+## update a toggle deliberately
+
+<Toggle label="Quiet reading mode" checked={quiet} onclick={() => quiet = !quiet} />
+
+```svelte
+<script>
+	import { Toggle } from '@ciabi/loafkit-ui';
+	let quiet = $state(false);
+</script>
+
+<Toggle label="Quiet reading mode" checked={quiet} onclick={() => quiet = !quiet} />
+```
+
+the handler updates app state rather than expecting the visual control to mutate it. apply the same ownership check before migrating another field.
+
+## package boundaries
+
+replace old dialog-holder setup with [createDialog](/docs/components/dialog-holder/), or directly render a dialog view with an open binding. [Slider](/docs/components/slider/) and the new components are exported from the package root. repository aliases such as `$lib` aren't consumer import paths.
+
+use your installed version's types and the component's guide alongside the migration table. native HTML attributes keep native spelling unless a documented component prop explicitly maps them, as Input does for `inputMode` and `minLength`.

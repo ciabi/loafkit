@@ -1,0 +1,105 @@
+---
+title: app artwork
+description: register app-owned images once and reuse them across Loafkit components.
+order: 54
+section: customization
+---
+
+<script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Codeblock, Emoticon } from '$lib';
+	import directArtwork from '$lib/assets/emotions/confused.png';
+
+	const emotionFields = [
+		{ name: 'name', type: 'string', default: '—', required: true, description: 'the name passed to Emoticon or a dialog.' },
+		{ name: 'src', type: 'string', default: 'undefined', required: false, description: 'the image source; provide this or Component.' },
+		{ name: 'Component', type: 'Component', default: 'undefined', required: false, description: 'a Svelte visual; provide this or src.' },
+		{ name: 'alt', type: 'string', default: 'undefined', required: false, description: 'accessible text used when the named visual is rendered.' }
+	];
+</script>
+
+# app artwork
+
+register names in the root layout when screens across your app reuse the same artwork. this page uses the `happy` and `confused` names already registered by the documentation site's layout.
+
+<p><Emoticon emotion="happy" alt="" size="small" /> saved to your reading list.</p>
+<p><Emoticon emotion="confused" alt="" size="small" /> waiting for review.</p>
+
+## register names in the root layout
+
+Add this setup to your existing `src/routes/+layout.svelte`. It shows where registration belongs and keeps Svelte's child rendering; merge it into your current layout and keep its shell and other setup.
+
+```svelte
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import { registerEmotions } from '@ciabi/loafkit-ui';
+	let { children }: { children: Snippet } = $props();
+
+	const emotionImages = import.meta.glob<string>('../lib/assets/emotions/*.png', {
+		eager: true,
+		query: '?url',
+		import: 'default'
+	});
+	registerEmotions(
+		Object.entries(emotionImages).map(([path, src]) => ({
+			name: path.split('/').pop()?.replace(/\.png$/, '') ?? path,
+			src
+		}))
+	);
+</script>
+
+{@render children()}
+```
+
+The glob imports each PNG and uses its filename without `.png` as the name, so `happy.png` is available as `emotion="happy"`. The snippet is a minimal layout shape, not a replacement for your existing app shell. For the two images used here, keep `happy.png` and `confused.png` in `src/lib/assets/emotions/` or adjust the glob to your app's asset folder.
+
+The registry is shared module state. Static artwork is fine to register for the app, but don't register request-specific user data during server rendering.
+
+## use registered names
+
+```svelte
+<script>
+	import { Emoticon } from '@ciabi/loafkit-ui';
+</script>
+
+<p><Emoticon emotion="happy" alt="" size="small" /> saved to your reading list.</p>
+<p><Emoticon emotion="confused" alt="" size="small" /> waiting for review.</p>
+```
+
+## use an image directly
+
+For a one-off visual, pass an imported image to `src` instead of registering a name. Empty alternative text works when nearby text already gives the image's meaning.
+
+<p><Emoticon src={directArtwork} alt="" size="small" /> waiting for review.</p>
+
+```svelte
+<script>
+	import { Emoticon } from '@ciabi/loafkit-ui';
+	import directArtwork from '$lib/assets/emotions/confused.png';
+</script>
+
+<p><Emoticon src={directArtwork} alt="" size="small" /> waiting for review.</p>
+```
+
+## API reference
+
+The registry rejects empty names and definitions without a visual. `Emotion` is a string alias. `EmotionDefinition` requires a name and exactly one visual source; its `src` branch takes an image URL, and its `Component` branch takes a Svelte component.
+
+<h3 id="emotion-registry-functions">registry functions</h3>
+<ApiReference id="emotion-registry-functions-registerEmotion" title="registerEmotion(definition)" kind="Function"
+	entries={[{ name: 'definition', type: 'EmotionDefinition', default: '—', required: true, description: 'adds or replaces this named visual.' }]}
+	returns={{ type: 'void', description: 'registers the definition; invalid definitions throw.' }} />
+<ApiReference id="emotion-registry-functions-registerEmotions" title="registerEmotions(definitions)" kind="Function"
+	entries={[{ name: 'definitions', type: 'EmotionDefinition[]', default: '—', required: true, description: 'definitions to register in order.' }]}
+	returns={{ type: 'void', description: 'registers each definition; earlier entries remain if a later one throws.' }} />
+<ApiReference id="emotion-registry-functions-getEmotion" title="getEmotion(name)" kind="Function"
+	entries={[{ name: 'name', type: 'string', default: '—', required: true, description: 'registered visual name.' }]}
+	returns={{ type: 'EmotionDefinition | undefined', description: 'a shallow copy, or undefined for an unknown name.' }} />
+<ApiReference id="emotion-registry-functions-listEmotions" title="listEmotions()" kind="Function" entries={[]}
+	returns={{ type: 'EmotionDefinition[]', description: 'shallow copies of all registered definitions.' }} />
+<ApiReference id="emotion-registry-functions-unregisterEmotion" title="unregisterEmotion(name)" kind="Function"
+	entries={[{ name: 'name', type: 'string', default: '—', required: true, description: 'registered visual to remove.' }]}
+	returns={{ type: 'boolean', description: 'whether a matching definition was removed.' }} />
+<ApiReference id="emotion-definition" title="EmotionDefinition" kind="Type" description="a registered visual definition." entries={emotionFields} />
+
+See [Emoticon](/docs/components/emoticon/) for its direct visual props and [dialogs](/docs/components/dialogs/) for dialog configuration.

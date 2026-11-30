@@ -1,5 +1,18 @@
 import { afterEach } from 'vitest';
 
+// jsdom doesn't implement media queries. Individual interaction tests can override matches.
+Object.defineProperty(window, 'matchMedia', {
+	configurable: true,
+	writable: true,
+	value: (media: string) => Object.assign(new EventTarget(), {
+		media,
+		matches: false,
+		onchange: null,
+		addListener() {},
+		removeListener() {}
+	})
+});
+
 Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
 	configurable: true,
 	value() {

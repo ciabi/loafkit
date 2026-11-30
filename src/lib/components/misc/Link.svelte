@@ -2,15 +2,17 @@
 	import ExternaLLinkIcon from '../icons/external-link.svelte';
 	import type { Snippet } from 'svelte';
 	interface Props {
-		url: string;
+		href: string;
 		title?: string;
 		children: Snippet;
+		class?: string;
+		style?: string;
 	}
 
-	let { url, title = url, children }: Props = $props();
+	let { href, title = href, children, class: className = '', style }: Props = $props();
 </script>
 
-<a href={url} class="link" {title}>
+<a {href} class="link {className}" {style} {title}>
 	<ExternaLLinkIcon aria-hidden="true" class="link__icon" />{@render children()}
 </a>
 

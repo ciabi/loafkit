@@ -1,76 +1,101 @@
 <script lang="ts">
 	/**
-	 * DialogContainer - Core dialog wrapper component
+	 * dialogcontainer - core dialog wrapper component
 	 *
-	 * This component provides the foundation for all dialogs in the application.
-	 * It handles the native HTML <dialog> element, manages open/close state,
+	 * this component provides the foundation for all dialogs in the application.
+	 * it handles the native html <dialog> element, manages open/close state,
 	 * and provides animation support.
 	 *
-	 * Features:
-	 * - Native HTML dialog element for accessibility
-	 * - Smooth open/close animations
-	 * - Backdrop click to close (when dismissable)
-	 * - Bindable close function for parent components
+	 * features:
+	 * - native html dialog element for accessibility
+	 * - smooth open/close animations
+	 * - backdrop click to close (when dismissible)
+	 * - bindable close function for parent components
 	 *
-	 * Usage:
+	 * usage:
 	 * ```svelte
-	 * <DialogContainer id="my-dialog" dismissable={true} bind:close={closeFunc}>
+	 * <DialogContainer id="my-dialog" dismissible={true} bind:close={closeFunc}>
 	 *   <div class="dialog-body">
-	 *     Dialog content here
+	 *     dialog content here
 	 *   </div>
 	 * </DialogContainer>
 	 * ```
 	 */
 
-	import { onDestroy, tick, type Snippet } from 'svelte';
+	import { onDestroy, tick, untrack, type Snippet } from 'svelte';
 	import DialogBackdropClose from './DialogBackdropClose.svelte';
 
 	// Props
 	let {
 		id,
-		dismissable = true,
+		open = $bindable(true),
+		dismissible = true,
 		managed = false,
 		onClose,
 		class: className = '',
 		style,
-		labelledBy,
-		ariaLabel,
+		'aria-labelledby': ariaLabelledBy,
+		'aria-label': ariaLabel,
 		close = $bindable(() => {}),
 		children
 	}: {
 		id: string;
-		dismissable?: boolean;
+		open?: boolean;
+		dismissible?: boolean;
 		managed?: boolean;
 		onClose?: () => void;
 		class?: string;
 		style?: string;
-		labelledBy?: string;
-		ariaLabel?: string;
+		'aria-labelledby'?: string;
+		'aria-label'?: string;
 		close?: () => void;
 		children: Snippet;
 	} = $props();
 
-	// State
+	// state
 	let dialogParent: HTMLDialogElement;
-	let open = $state(false);
+	let animatedOpen = $state(false);
 	let closing = $state(false);
 	let closeTimer: ReturnType<typeof setTimeout> | undefined;
-	/**
-	 * Closes the dialog with animation
-	 */
+	let opening = 0;
+
+	const finishClose = () => {
+		if (!closing && !animatedOpen) return;
+		clearTimeout(closeTimer);
+		closeTimer = undefined;
+		opening++;
+		open = false;
+		animatedOpen = false;
+		closing = false;
+		onClose?.();
+	};
+
 	const closeDialog = () => {
 		if (dialogParent?.open && !closing) {
+			opening++;
 			closing = true;
+			animatedOpen = false;
+			// Reflect intent immediately; native close waits for the exit animation.
 			open = false;
-
-			// Wait 150ms for the closing animation to finish
 			closeTimer = setTimeout(() => {
-				if (dialogParent) {
-					dialogParent.close();
-					onClose?.();
-				}
+				dialogParent.close();
+				finishClose();
 			}, 150);
 		}
+	};
+
+	const showDialog = () => {
+		if (dialogParent.open && !closing) return;
+		clearTimeout(closeTimer);
+		closeTimer = undefined;
+		const attempt = ++opening;
+		// Restart native focus handling when reopening during the exit animation.
+		if (closing) dialogParent.close();
+		closing = false;
+		dialogParent.showModal();
+		tick().then(() => {
+			if (attempt === opening && open && dialogParent.open) animatedOpen = true;
+		});
 	};
 
 	// Update the bindable close function
@@ -78,18 +103,15 @@
 		close = closeDialog;
 	});
 
-	// Show modal and trigger open animation when dialog element is ready
+	// Track desired state only, not the animation state changed by these functions.
 	$effect(() => {
-		if (dialogParent) {
-			dialogParent.showModal();
-			tick().then(() => {
-				open = true;
-			});
-		}
+		const desiredOpen = open;
+		if (dialogParent) untrack(() => desiredOpen ? showDialog() : closeDialog());
 	});
 
 	onDestroy(() => {
-		if (closeTimer) clearTimeout(closeTimer);
+		opening++;
+		clearTimeout(closeTimer);
 		if (dialogParent?.open) dialogParent.close();
 	});
 </script>
@@ -100,20 +122,27 @@
 	class="dialog-container {className}"
 	class:managed
 	class:closing
-	class:open
+	class:open={animatedOpen}
 	{style}
-	aria-labelledby={labelledBy}
+	aria-labelledby={ariaLabelledBy}
 	aria-label={ariaLabel}
+	onclose={() => {
+		if (!dialogParent.open) finishClose();
+	}}
 	oncancel={(event) => {
 		event.preventDefault();
-		if (dismissable) closeDialog();
+		if (dismissible) closeDialog();
 	}}
 >
 	{@render children()}
-	<DialogBackdropClose closeFunc={dismissable ? closeDialog : () => {}} />
+	<DialogBackdropClose closeFunc={dismissible ? closeDialog : () => {}} />
 </dialog>
 
 <style>
+	dialog:not([open]) {
+		display: none;
+	}
+
 	dialog {
 		display: flex;
 		color: var(--loaf-text);
@@ -131,18 +160,33 @@
 		border: none;
 		pointer-events: all;
 
-		inset-inline-start: unset;
-		inset-inline-end: unset;
-}
+		inset-inline-start: 0;
+		inset-inline-end: 0;
+	}
 
 	dialog:modal {
 		inset-block-start: 0;
 		inset-block-end: 0;
+
 	}
 
 	dialog:modal::backdrop {
 		background: var(--loaf-dialog-backdrop);
 		backdrop-filter: blur(0.4375rem);
+		/* Set default opacity to 0 and add smooth transition */
+		opacity: 0;
+		transition: opacity 0.1s ease;
+	}
+
+	/* Fade in backdrop when dialog is open */
+	dialog.open:modal::backdrop {
+		opacity: 1;
+	}
+
+	/* Fade out backdrop during close animation */
+	dialog.closing:modal::backdrop {
+		opacity: 0;
+		transition: opacity 0.15s ease;
 	}
 
 	dialog.managed:modal::backdrop {
@@ -160,11 +204,13 @@
 		box-shadow: 0 0 0 0.125rem var(--loaf-popup-stroke) inset;
 		border-radius: 1.8125rem;
 
-		filter: drop-shadow(0 0 2.5rem var(--loaf-button-default));
+		filter: drop-shadow(0 0 2.5rem var(--loaf-button-default-background));
 
 		padding: var(--loaf-popup-padding);
 
 		position: relative;
+		min-height: 0;
+		box-sizing: border-box;
 		will-change: transform, opacity, filter;
 	}
 
@@ -186,10 +232,14 @@
 
 		dialog.open :global(.dialog-body) {
 			animation: modal-in-mobile 0.4s;
+						width: 100%;
+
 		}
 
 		dialog :global(.dialog-body) {
-			margin-bottom: var(--loaf-padding-md) !important;
+			box-sizing: border-box;
+			max-width: calc(100vw - 2rem);
+			margin-bottom: var(--loaf-spacing-md) !important;
 			box-shadow: 0 0 0 0.125rem var(--loaf-popup-stroke) inset;
 		}
 	}

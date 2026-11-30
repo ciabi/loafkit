@@ -9,6 +9,7 @@
 
 	let {
 		id,
+		open = $bindable(true),
 		title = 'select an option',
 		description = 'choose from the options below',
 		iconSrc,
@@ -20,15 +21,16 @@
 		items = undefined,
 		buttons = undefined,
 		onSelect = undefined,
-		dismissable = true,
+		dismissible = true,
 		managed = false,
 		onClose,
 		close = $bindable(() => {}),
 		class: className = '',
 		style,
-		ariaLabel
+		'aria-label': ariaLabel
 	}: {
 		id: string;
+		open?: boolean;
 		title?: string;
 		description?: string;
 		iconSrc?: string;
@@ -40,26 +42,27 @@
 		items?: DialogPickerItem[];
 		buttons?: DialogButton[];
 		onSelect?: (item: DialogPickerItem) => void;
-		dismissable?: boolean;
+		dismissible?: boolean;
 		managed?: boolean;
 		onClose?: () => void;
 		close?: () => void;
 		class?: string;
 		style?: string;
-		ariaLabel?: string;
+		'aria-label'?: string;
 	} = $props();
 </script>
 
 <DialogContainer
 	{id}
-	{dismissable}
+	{dismissible}
 	{managed}
 	{onClose}
 	class={className}
 	{style}
-	{ariaLabel}
-	labelledBy={title ? `dialog-${id}-title` : undefined}
+	aria-label={ariaLabel}
+	aria-labelledby={title ? `dialog-${id}-title` : undefined}
 	bind:close
+	bind:open
 >
 	<div class="dialog-body picker-dialog" class:three-columns={items && items.length <= 3}>
 		<div class="popup-header">
@@ -73,7 +76,7 @@
 				{/if}
 				{#if title}<h2 id="dialog-{id}-title" class="popup-title">{title}</h2>{/if}
 			</div>
-			{#if description}<div class="subtext popup-description">{description}</div>{/if}
+			{#if description}<div class="loaf-subtext popup-description">{description}</div>{/if}
 		</div>
 		{#if children}
 			<div class="picker-content">{@render children()}</div>
@@ -88,7 +91,7 @@
 		{#if footer}
 			{@render footer(close)}
 		{:else if buttons}
-			<DialogButtons {buttons} closeFunc={close} />
+			<DialogButtons {buttons} active={open} closeFunc={close} />
 		{/if}
 	</div>
 </DialogContainer>
@@ -100,8 +103,7 @@
 			calc(
 				(
 						100dvw - var(--loaf-safe-area-left) - var(--loaf-safe-area-right) -
-							var(--loaf-popup-padding) - var(--loaf-popup-padding) - var(--picker-item-gap) -
-							var(--picker-item-gap)
+							var(--loaf-popup-padding) * 4 - var(--picker-item-gap) - var(--picker-item-gap)
 					) /
 					3
 			),
@@ -110,8 +112,9 @@
 		--picker-item-gap: 0.25rem;
 		--picker-item-area: calc(var(--picker-item-size) + var(--picker-item-gap));
 
-		gap: var(--loaf-padding-md);
-		max-height: 100%;
+		gap: var(--loaf-spacing-md);
+		max-height: calc(100% - 2rem);
+		max-width: calc(100% - 2rem);
 		width: auto;
 	}
 
@@ -127,7 +130,7 @@
 		display: flex;
 		flex-direction: row;
 		align-items: center;
-		gap: calc(var(--loaf-padding-md) / 2);
+		gap: calc(var(--loaf-spacing-md) / 2);
 		color: var(--loaf-text);
 	}
 
@@ -150,6 +153,9 @@
 	.picker-body {
 		min-height: 0;
 		overflow-y: auto;
+		padding: 0.75rem;
+		box-sizing: border-box;
+		overscroll-behavior: contain;
 		display: grid;
 		justify-items: center;
 		grid-template-columns: repeat(4, var(--picker-item-size));
@@ -160,6 +166,9 @@
 		width: 100%;
 		min-height: 0;
 		overflow-y: auto;
+		padding: 0.75rem;
+		box-sizing: border-box;
+		overscroll-behavior: contain;
 	}
 
 	.three-columns .picker-body {

@@ -1,0 +1,66 @@
+---
+title: FormField
+description: Use the existing convenience field wrapper and understand its required-value indicator.
+order: 24
+section: forms-and-choices
+---
+
+<script lang="ts">
+	import CompositionTree from '../../presentation/composition-tree.svelte';
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Codeblock } from '$lib';
+	import { FormField, Input } from '$lib';
+	let title = $state('');
+
+	const reference0 = [
+		{"name": "label", "type": "string", "default": "—", "description": "visible field label.", "required": true, "bindable": false},
+		{"name": "id", "type": "string", "default": "—", "description": "control ID used by the label.", "required": true, "bindable": false},
+		{"name": "hint", "type": "string", "default": "—", "description": "hint text; use an empty string when no hint is needed.", "required": true, "bindable": false},
+		{"name": "long", "type": "boolean", "default": "—", "description": "gives the child wrapper a minimum height.", "required": true, "bindable": false},
+		{"name": "required", "type": "boolean", "default": "—", "description": "shows a missing-value marker when value.trim() is empty.", "required": true, "bindable": false},
+		{"name": "value", "type": "string", "default": "—", "description": "the child control’s current string, used by the marker.", "required": true, "bindable": false},
+		{"name": "children", "type": "Snippet", "default": "—", "description": "the separately labelled and bound control.", "required": true, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+	];
+</script>
+
+# FormField
+
+FormField is a *legacy* convenience wrapper for an existing string-valued field. it combines the field family, a label, a hint and a visible required marker. pass the value separately from the child control so the marker can reflect it.
+
+<FormField label="Collection title" id="collection-title" hint="give this collection a name."
+	long={false} required={true} value={title}>
+	<Input id="collection-title" bind:value={title} required />
+</FormField>
+
+## usage
+
+```svelte
+<script>
+	import { FormField, Input } from '@ciabi/loafkit-ui';
+	let title = $state('');
+</script>
+
+<FormField label="Collection title" id="collection-title" hint="give this collection a name."
+	long={false} required={true} value={title}>
+	<Input id="collection-title" bind:value={title} required />
+</FormField>
+```
+
+## composition
+
+<CompositionTree pieces={[{"name": "FormField", "children": [{"name": "Input (or another string-valued control)"}]}]} />
+
+
+## the required-value marker
+
+
+the marker appears when `required` is true and `value.trim()` is empty. this is a display check, not native form validation. put `required` on the actual Input too if the browser should enforce it.
+
+`long` gives the child wrapper a minimum height; it doesn't turn the child into a textarea. use Input's `multiline` for that. the hint has no generated ID, so it isn't automatically linked with `aria-describedby`. choose the [field family](/docs/components/field/) when you need explicit hint and error relationships.
+
+## API reference
+
+
+<ApiReference id="form-field-props" title="FormField" kind="Component" entries={reference0} />

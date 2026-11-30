@@ -12,12 +12,14 @@
 		required: boolean;
 		value: string;
 		children: Snippet;
+		class?: string;
+		style?: string;
 	}
 
-	let { label, id, hint, long, required, value, children }: Props = $props();
+	let { label, id, hint, long, required, value, children, class: className = '', style }: Props = $props();
 </script>
 
-<Field>
+<Field class={className} style={style}>
 	{#if label}
 		<FieldLabel htmlFor={id}>{label}</FieldLabel>
 	{/if}

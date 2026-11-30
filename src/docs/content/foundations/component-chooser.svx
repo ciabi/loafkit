@@ -1,0 +1,28 @@
+---
+title: Choose a component
+description: try the public components and find the right piece for your screen.
+order: 4
+section: getting-started
+---
+
+<script>
+	import ComponentChooser from '../../examples/choose-a-component.svelte';
+</script>
+
+# choose a component
+
+try a small piece of the screen you're building, then open its guide for a complete example and API reference. these previews use local demo state. they don't save your data or change the site's flavor.
+
+<ComponentChooser />
+
+## helpers and compatibility
+
+[createDialog](/docs/components/dialogs/) opens a managed dialog from a browser action; it isn't a visual component. [DialogHolder](/docs/components/dialog-holder/) is still exported for compatibility but renders nothing, so there's no preview to show. you can remove it from new layouts.
+
+[Slider](/docs/components/slider/) supplies the library range control, tick destinations and numeric editor. native [buttons and links](/docs/foundations/buttons/) already receive Loafkit styling and don't need a component import.
+
+the gallery covers every current visual component exported by the package root. app-shell previews use separate documents; the other previews stay in the page. [flavor helpers](/docs/foundations/flavors/) and [artwork registries](/docs/foundations/app-artwork/) have their own setup guides.
+
+## public types
+
+the root exports `PageHeading`, `ChecklistItem`, `Step`, `CodegroupEntry`, `CarouselItemType`, `DialogMountOptions`, `DialogButton`, `DialogInfo`, `DialogPickerItem`, `PickerDialog`, `SmallDialog`, `SmallDialogIcons`, `Emotion`, `EmotionDefinition`, `FlavorDefinition` and `Tag`. use `import type` for these contracts. a type declared inside a source component isn't necessarily a root export.

@@ -1,0 +1,208 @@
+---
+title: Toasts
+description: timed feedback, promise updates and custom notifications.
+order: 43
+section: overlays
+---
+
+<script lang="ts">
+	import { Card, Codeblock, createToast, type ToastEntry } from '$lib';
+	import ApiReference from '../../presentation/api-reference.svelte';
+	async function saveNote(fail = false) {
+		try {
+			await createToast.promise(async () => {
+				await new Promise<void>(resolve => setTimeout(resolve, 600));
+				if (fail) throw new Error('could not save the note. try again.');
+				return 'garden-notes';
+			}, {
+				loading: 'saving your note…', success: name => `${name} is saved.`,
+				error: error => error instanceof Error ? error.message : 'could not save the note.'
+			}, { id: 'docs-note-save', error: { duration: Infinity } });
+		} catch {
+			return;
+		}
+	}
+	const parameters = [
+		{ name: 'message', type: 'ToastContent', default: '—', required: true, description: 'plain text or a Svelte snippet receiving the current entry.' },
+		{ name: 'options', type: 'ToastOptions', default: '{}', description: 'overrides instance and per-type defaults.' }
+	];
+	const options = [
+		{ name: 'id', type: 'string', default: 'generated', description: 'deduplicates within a controller. updates retain per-toast options and restart the timer.' },
+		{ name: 'type', type: "'blank' | 'success' | 'error' | 'loading' | 'custom'", default: "'blank'", description: 'sets the default icon, duration and surface treatment. custom has no default surface.' },
+		{ name: 'duration', type: 'number', default: 'by type', description: 'milliseconds before dismissal: blank/error/custom 4000, success 2000, loading Infinity. Infinity persists until dismissed.' },
+		{ name: 'removeDelay', type: 'number', default: '240', description: 'milliseconds retained after dismissal for the exit animation. remove() bypasses this delay.' },
+		{ name: 'dismissible', type: 'boolean', default: 'false for finite durations', description: 'shows a dismiss button. always true for persistent entries.' },
+		{ name: 'position', type: 'ToastPosition', default: "'bottom-right'", description: 'top-left, top-center, top-right, bottom-left, bottom-center or bottom-right.' },
+		{ name: 'icon', type: 'string | Snippet<[ToastEntry]> | null', default: 'by type', description: 'replaces the default success/error/loading icon. null hides it. blank and custom have no default icon.' },
+		{ name: 'iconTheme', type: '{ primary: string; secondary: string }', default: 'undefined', description: 'foreground and background colors for the icon wrapper.' },
+		{ name: 'class', type: 'string', default: 'undefined', description: 'extra classes on the animated item. use global CSS for caller-defined classes.' },
+		{ name: 'style', type: 'string', default: 'undefined', description: 'CSS declarations on the animated item.' },
+		{ name: 'ariaProps', type: 'ToastOptions["ariaProps"]', default: 'undefined', description: 'announcement role and priority. defaults to a polite status announcement.' },
+		{ name: 'announcement', type: 'string', default: 'undefined', description: 'announcement text for rich content. strings announce themselves; snippets otherwise use a content live region.' }
+	];
+	
+	const announcementOptions = [
+		{ name: 'role', type: "'status' | 'alert'", default: "'status'", description: 'role on the managed announcement region.' },
+		{ name: 'aria-live', type: "'polite' | 'assertive' | 'off'", default: "'polite' (or 'assertive' for alert)", description: 'announcement priority. off suppresses automatic announcements.' }
+	];
+	const instanceOptions = [
+		{ name: 'autoMount', type: 'boolean', default: 'true', description: 'mounts Toasts on document.body on first show. set false to render one Toasts yourself or subscribe headlessly.' },
+		{ name: 'position', type: 'ToastPosition', default: "'bottom-right'", description: 'placement for new and displayed entries that inherit the instance default.' },
+		{ name: 'spacing', type: 'number', default: '8', description: 'gap between entries in pixels.' },
+		{ name: 'reverseOrder', type: 'boolean', default: 'false', description: 'false places newest entries first in each stack; true places oldest first.' },
+		{ name: 'toastOptions', type: 'ToastOptions & Partial<Record<ToastType, ToastOptions>>', default: '{}', description: 'shared and per-type defaults. precedence: built-in, shared, type, per-toast.' }
+	];
+	const rendererOptions = [
+		{ name: 'toaster', type: 'ToastController', default: '—', required: true, description: 'the independent controller to render. mount one renderer per controller to avoid duplicate announcements.' },
+		{ name: 'children', type: 'Snippet<[ToastEntry]>', default: 'undefined', description: 'custom item rendering. retains layout, motion and persistent dismissal; supply announcement text for rich content.' },
+		{ name: 'class', type: 'string', default: "''", description: 'extra classes on each placement container.' },
+		{ name: 'style', type: 'string', default: 'undefined', description: 'CSS declarations on each placement container. set offsets or position: absolute inside a positioned parent.' }
+	];
+	const promiseMessages = [
+		{ name: 'loading', type: 'ToastContent', default: '—', required: true, description: 'content while the task runs.' },
+		{ name: 'success', type: 'string | ((value: T) => ToastContent)', default: '—', required: true, description: 'result text or a callback returning text or a snippet.' },
+		{ name: 'error', type: 'string | ((error: unknown) => ToastContent)', default: '—', required: true, description: 'failure text or a callback returning text or a snippet.' }
+	];
+</script>
+
+# Toasts
+
+<span id="toast-methods"></span>
+<span id="custom-content"></span>
+{#snippet noteToast(entry: ToastEntry)}
+	<Card variant="elevated">
+		<p>your note is ready to share.</p>
+		<button onclick={entry.dismiss}>keep editing</button>
+	</Card>
+{/snippet}
+<button id="toast-methods-success--error--loading--custom" onclick={() => createToast.loading('syncing your note…', { id: 'docs-note-sync' })}>start sync</button>
+<button onclick={() => createToast.success('your note is synced.', { id: 'docs-note-sync', duration: 2000 })}>finish sync</button>
+<button onclick={() => createToast.error('could not sync the note. try again.', { id: 'docs-note-sync', duration: Infinity })}>sync failed</button>
+<button id="toast-methods-promise" onclick={() => saveNote()}>save note</button>
+<button onclick={() => saveNote(true)}>try failed save</button>
+<button onclick={() => createToast.custom(noteToast, { announcement: 'your note is ready to share.' })}>show custom note</button>
+<button id="toast-methods-dismiss" onclick={() => createToast.dismiss()}>dismiss notifications</button>
+<button id="toast-methods-remove" onclick={() => createToast.remove()}>remove immediately</button>
+
+## usage
+
+```svelte
+<script lang="ts">
+	import { Card, createToast, type ToastEntry } from '@ciabi/loafkit-ui';
+	async function saveNote(fail = false) {
+		try {
+			await createToast.promise(async () => {
+				await new Promise<void>(resolve => setTimeout(resolve, 600));
+				if (fail) throw new Error('could not save the note. try again.');
+				return 'garden-notes';
+			}, {
+				loading: 'saving your note…', success: name => `${name} is saved.`,
+				error: error => error instanceof Error ? error.message : 'could not save the note.'
+			}, { id: 'docs-note-save', error: { duration: Infinity } });
+		} catch {
+			return;
+		}
+	}
+</script>
+
+{#snippet noteToast(entry: ToastEntry)}
+	<Card variant="elevated">
+		<p>your note is ready to share.</p>
+		<button onclick={entry.dismiss}>keep editing</button>
+	</Card>
+{/snippet}
+<button id="toast-methods-success--error--loading--custom" onclick={() => createToast.loading('syncing your note…', { id: 'docs-note-sync' })}>start sync</button>
+<button onclick={() => createToast.success('your note is synced.', { id: 'docs-note-sync', duration: 2000 })}>finish sync</button>
+<button onclick={() => createToast.error('could not sync the note. try again.', { id: 'docs-note-sync', duration: Infinity })}>sync failed</button>
+<button id="toast-methods-promise" onclick={() => saveNote()}>save note</button>
+<button onclick={() => saveNote(true)}>try failed save</button>
+<button onclick={() => createToast.custom(noteToast, { announcement: 'your note is ready to share.' })}>show custom note</button>
+<button id="toast-methods-dismiss" onclick={() => createToast.dismiss()}>dismiss notifications</button>
+<button id="toast-methods-remove" onclick={() => createToast.remove()}>remove immediately</button>
+```
+
+call from a browser event or `onMount`. timers pause on hover, keyboard focus and window blur. motion respects reduced-motion preferences. keep field validation beside its field, and feedback for native modal dialogs inside the dialog.
+
+## update or close one notification
+
+updates keep the same ID and retain earlier options.
+
+```svelte
+<script lang="ts">
+	import { createToast, type ToastHandle } from '@ciabi/loafkit-ui';
+	let notice = $state<ToastHandle>();
+</script>
+
+<button onclick={() => notice = createToast.loading('saving your note…', { duration: Infinity })}>start save</button>
+<button disabled={!notice} onclick={() => notice?.update('your note is saved.', {
+	type: 'success', duration: 2000 // replace the explicit Infinity override
+})}>finish save</button>
+<button disabled={!notice} onclick={() => notice?.()}>dismiss with animation</button>
+<button disabled={!notice} onclick={() => notice?.remove()}>remove immediately</button>
+<!-- the ID also works with createToast.dismiss(id) and createToast.remove(id). -->
+<p>save notification: {notice?.id ?? 'not started'}</p>
+```
+
+## configure shared and independent toasts
+
+`createToast` uses `toaster`; a controller you create has its own defaults and entries.
+
+```svelte
+<script>
+	import { onDestroy } from 'svelte';
+	import { createToast, toaster, createToaster } from '@ciabi/loafkit-ui';
+	const notes = createToaster({ position: 'top-left' });
+	onDestroy(() => notes.destroy()); // dispose only the controller this component owns
+
+	function configureShared() {
+		toaster.configure({ position: 'top-center', spacing: 12,
+			toastOptions: { success: { duration: 3000 } } });
+		// moves inherited placements and changes gaps; existing countdowns keep running.
+		// duration applies on the next show/update; supplied per-type objects replace earlier ones.
+	}
+</script>
+
+<button onclick={configureShared}>configure shared toasts</button>
+<button onclick={() => createToast.success('your note is saved.')}>shared confirmation</button>
+<button onclick={() => notes.success('your note is saved.')}>independent confirmation</button>
+```
+
+## or render a custom controller yourself
+
+set `autoMount: false` and supply one `Toasts` renderer. omitting it requires your own headless UI and announcements.
+
+```svelte
+<script>
+	import { onDestroy } from 'svelte';
+	import { Toasts, createToaster } from '@ciabi/loafkit-ui';
+	const notes = createToaster({ autoMount: false, position: 'top-left' });
+	const entries = notes.entries;
+	const settings = notes.settings;
+	onDestroy(() => notes.destroy());
+	// Svelte cleans up the $store subscriptions below on unmount.
+</script>
+
+<button onclick={() => notes.show('your note is ready.')}>show note</button>
+<button onclick={() => notes.pause('reading')}>pause timers</button>
+<button onclick={() => notes.resume('reading')}>resume timers</button>
+<!-- pause/resume reasons must match; exiting entries remain until removeDelay ends. -->
+<p>{$entries.filter(entry => entry.visible).length} visible · {$settings.position} stack</p>
+<Toasts toaster={notes} />
+```
+
+## API reference
+
+<ApiReference id="create-toast-api" title="createToast(message, options?)" kind="Function" entries={parameters}
+	returns={{ type: 'ToastHandle', description: 'callable dismiss function with id, update(message, options?) and remove().' }} />
+<ApiReference id="toast-content" title="ToastContent" kind="Type" description="a string or a Svelte snippet; used for toast messages and rich content." entries={[
+	{ name: 'string', type: 'string', default: '—', allowedValue: true, description: 'plain text to display and announce.' },
+	{ name: 'snippet', type: 'Snippet<[ToastEntry]>', default: '—', allowedValue: true, description: 'Svelte content receiving the current entry, including its dismiss function.' }
+]} />
+<ApiReference id="toast-options" title="ToastOptions" kind="Type" description="per-toast overrides and controller defaults." entries={options} />
+<ApiReference id="toast-announcement-options" title="ToastOptions['ariaProps']" kind="Type" description="announcement settings within ToastOptions." entries={announcementOptions} />
+<ApiReference id="toast-promise-messages" title="ToastPromiseMessages" kind="Type" description="messages passed to createToast.promise." entries={promiseMessages} />
+<ApiReference id="create-toaster-api" title="createToaster(options?)" kind="Function"
+	entries={[{ name: 'options', type: 'ToasterOptions', default: '{}', description: 'initial configuration for an independent controller.' }]}
+	returns={{ type: 'ToastController', description: 'independent state, show helpers, configuration and lifecycle methods. dispose it with destroy() when its owner unmounts.' }} />
+<ApiReference id="toaster-options" title="ToasterOptions" kind="Type" description="configuration passed to createToaster or configure." entries={instanceOptions} />
+<ApiReference id="toast-renderer" title="Toasts" kind="Component" entries={rendererOptions} />

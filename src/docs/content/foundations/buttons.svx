@@ -1,0 +1,56 @@
+---
+title: Buttons and Links
+description: Use native buttons, shared tokens, and ordinary links with the existing library styles.
+order: 23
+section: forms-and-choices
+---
+
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	let saved = $state(false);
+	let saving = $state(false);
+
+</script>
+
+# native buttons and links
+
+Loafkit styles native buttons. you don't need a Button component for an ordinary action, and there isn't a public Button export. use a button for an action and an anchor for a destination.
+
+<button type="button" class:loaf-primary={!saved} class:loaf-success={saved} disabled={saving} onclick={async () => {
+	saving = true; saved = false;
+	await new Promise(resolve => setTimeout(resolve,400));
+	saved = true; saving = false;
+}}>{saving ? 'saving…' : saved ? 'save again' : 'save collection'}</button>
+<a class="loaf-button" href="/docs/foundations/choose-a-component/">Browse components</a>
+{#if saved}<p role="status">collection saved in this demo.</p>{/if}
+
+```svelte
+<script>
+	let saved = $state(false);
+	let saving = $state(false);
+</script>
+
+<button type="button" class:loaf-primary={!saved} class:loaf-success={saved} disabled={saving} onclick={async () => {
+	saving = true; saved = false;
+	await new Promise(resolve => setTimeout(resolve,400));
+	saved = true; saving = false;
+}}>{saving ? 'saving…' : saved ? 'save again' : 'save collection'}</button>
+<a class="loaf-button" href="/docs/foundations/choose-a-component/">Browse components</a>
+{#if saved}<p role="status">collection saved in this demo.</p>{/if}
+```
+
+inside a form, a button submits by default. give local actions `type="button"` and use `type="submit"` only for the form's submit action. add `loaf-button` to an anchor when it needs the shared button presentation.
+
+## emphasis and state
+
+native buttons support `loaf-primary`, `loaf-success`, `loaf-danger`, `loaf-warning`, `loaf-active` and `loaf-elevated`. the status classes use semantic palette tokens; the primary class uses the accent. not every color class has an equivalent anchor selector, so don't assume adding one to a link creates the same treatment.
+
+use native `disabled` to disable a button. `loaf-disabled` is visual styling, not a replacement for disabled semantics or event handling. `loaf-active` is also a visual class; use the right state attribute such as `aria-pressed` when the action represents a persistent toggle.
+
+## color and focus
+
+supported buttons and components set their text color to contrast their background. 
+- explicit `--loaf-text-on-accent`, `--loaf-text-on-success`, `--loaf-text-on-error` and `--loaf-text-on-warning` override that choice. 
+- the fallback uses the Flavor's text color
+
+shared styles provide focus-visible outlines. keep them visible when composing controls. [Toggle](/docs/components/toggle/), [Selector](/docs/components/selector/) and [Switcher](/docs/components/switcher/) provide their own behavior when a plain button alone isn't enough.

@@ -1,0 +1,65 @@
+---
+title: Typography and utilities
+description: Use the exported stylesheets, readable text container and existing layout utilities.
+order: 48
+section: customization
+---
+
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import { Card } from '$lib';
+
+</script>
+
+# typography and utilities
+
+load Loafkit styles once at the app root, then let native elements and components use them. you can choose the base styles on their own or include the reset and font setup.
+
+<div class="docs-table" tabindex="0" role="region" aria-label="scrollable reference table">
+
+| import | includes |
+| --- | --- |
+| `@ciabi/loafkit-ui/styles.css` | tokens, native element styling and shared utilities |
+| `@ciabi/loafkit-ui/reset.css` | reset rules |
+| `@ciabi/loafkit-ui/fonts.css` | Google Fonts import and font tokens |
+| `@ciabi/loafkit-ui/app.css` | all three sheets above |
+
+</div>
+
+`fonts.css` requests Bricolage Grotesque and Fira Mono from Google Fonts; it doesn't bundle local font files. if your app needs self-hosted fonts or no external font request, use `styles.css` and set the font variables yourself.
+
+## readable content
+
+<Card>
+	<article class="loaf-paragraph-text">
+		<h2>A smaller reading list</h2>
+		<p>Keep the articles you want to return to. Archive the rest when the list stops being useful.</p>
+		<p class="loaf-subtext">You can always save another article later.</p>
+	</article>
+</Card>
+
+```svelte
+<script>
+	import { Card } from '@ciabi/loafkit-ui';
+</script>
+
+<Card>
+	<article class="loaf-paragraph-text">
+		<h2>A smaller reading list</h2>
+		<p>Keep the articles you want to return to. Archive the rest when the list stops being useful.</p>
+		<p class="loaf-subtext">You can always save another article later.</p>
+	</article>
+</Card>
+```
+
+`.loaf-paragraph-text` provides the reading treatment used for article content. use it around prose rather than adding it indiscriminately to compact controls. `.loaf-subtext` gives supporting text its smaller size and muted color; keep essential instructions readable.
+
+## layout utilities
+
+`loaf-two-column`, `loaf-full-width`, `loaf-actions`, `loaf-icon` and `loaf-hidden` are existing shared classes. `loaf-hidden` sets display none, so it removes content from layout and accessibility navigation. it isn't a visually hidden text utility.
+
+native buttons already receive button styling; `loaf-button` supplies it for suitable other elements such as links. use the [button guide](/docs/foundations/buttons/) for states and emphasis.
+
+## customization ownership
+
+change [tokens](/docs/foundations/tokens/) for a shared palette or font choice. use each component's supported props for its appearance. your page can add its own layout gaps, wrapping and container width without copying a component's internal styles.

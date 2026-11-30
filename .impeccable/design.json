@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 2,
+	"generatedAt": "2026-10-23T14:00:00Z",
+	"title": "Design System: Loafkit UI",
+	"extensions": {
+		"shadows": [
+			{ "name": "medium", "value": "var(--loaf-shadow-color) 0 10px 28px 0", "purpose": "Existing cards and controls" }
+		],
+		"motion": [
+			{ "name": "fluid", "value": "cubic-bezier(0.32, 0.72, 0, 1)", "purpose": "Existing layout and control easing" }
+		],
+		"breakpoints": [
+			{ "name": "discovery-stack", "value": "46rem" },
+			{ "name": "workshop-stack", "value": "45rem" }
+		]
+	},
+	"narrative": {
+		"northStar": "A cozy workshop for the web",
+		"overview": "Existing flavor-driven Loafkit components define the visual language.",
+		"keyCharacteristics": ["Rounded controls", "Semantic flavors", "App-owned artwork", "Soft surface depth"],
+		"dos": ["Use actual library components", "Keep draft preview isolated"],
+		"donts": ["Do not introduce a parallel page palette"]
+	}
+}

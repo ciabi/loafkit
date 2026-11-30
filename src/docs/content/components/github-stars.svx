@@ -1,0 +1,46 @@
+---
+title: GitHub stars
+description: Link to a repository with an optional real star count.
+order: 34
+section: content
+---
+
+<script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Codeblock } from '$lib';
+	import { GitHubStars } from '$lib';
+
+	const reference0 = [
+		{"name": "repository", "type": "string", "default": "—", "description": "repository path in owner/repository form.", "required": true, "bindable": false},
+		{"name": "count", "type": "number | null", "default": "undefined", "description": "a nonnegative safe-integer star count supplied by your app.", "required": false, "bindable": false},
+		{"name": "class", "type": "HTMLAnchorAttributes['class']", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "HTMLAnchorAttributes['style']", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+	];
+</script>
+
+# GitHubStars
+
+GitHubStars links to a repository and can show a star count you already have. it doesn't fetch GitHub data, so rendering the link doesn't need an API request or token.
+
+<GitHubStars repository="ciabi/loafkit" />
+
+## usage
+
+```svelte
+<script>
+	import { GitHubStars } from '@ciabi/loafkit-ui';
+</script>
+
+<GitHubStars repository="ciabi/loafkit" />
+```
+
+the component accepts letters, digits, dots, underscores and hyphens in each part, excluding `.` and `..` as whole parts. invalid input renders an explanatory span instead of a link.
+
+only a nonnegative safe integer is displayed; zero is a real count, while null, negative and noninteger values hide it. the visible number is formatted with `en-US` grouping.
+
+anchor attributes other than `href` and `children` are supported, including `class`, `style`, `target` and `rel`. the destination always comes from `repository`. if you load a current count in your app, handle caching and failed requests there and keep the repository link useful without it.
+
+## API reference
+
+
+<ApiReference id="github-stars-props" title="GitHubStars" kind="Component" entries={reference0} />

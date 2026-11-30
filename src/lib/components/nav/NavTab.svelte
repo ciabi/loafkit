@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { Component } from 'svelte';
+	import type { Component, ComponentType } from 'svelte';
 
 	interface Props {
-		Icon?: Component;
-		path: string;
-		name: string;
+		Icon?: Component | ComponentType;
+		href: string;
+		label: string;
 		layout?: 'vertical' | 'horizontal';
 		iconColor?: string;
 		active?: boolean;
@@ -16,8 +16,8 @@
 
 	let {
 		Icon,
-		path,
-		name,
+		href,
+		label,
 		layout,
 		iconColor,
 		active = false,
@@ -32,20 +32,20 @@
 		const tabList = ele.parentElement;
 
 		if (!tabList) return;
-
-		if (tabList.scrollWidth > tabList.clientWidth) {
-			tabList.scrollTo({
-				left: ele.offsetLeft - (tabList.clientWidth - ele.offsetWidth) / 2,
-				behavior: 'smooth'
-			});
-		}
-
-		if (tabList.scrollHeight > tabList.clientHeight) {
-			tabList.scrollTo({
-				top: ele.offsetTop - (tabList.clientHeight - ele.offsetHeight) / 2,
-				behavior: 'smooth'
-			});
-		}
+		const tabBounds = ele.getBoundingClientRect();
+		const listBounds = tabList.getBoundingClientRect();
+		const left = tabBounds.left < listBounds.left
+			? tabList.scrollLeft + tabBounds.left - listBounds.left
+			: tabBounds.right > listBounds.right
+				? tabList.scrollLeft + tabBounds.right - listBounds.right
+				: tabList.scrollLeft;
+		const top = tabBounds.top < listBounds.top
+			? tabList.scrollTop + tabBounds.top - listBounds.top
+			: tabBounds.bottom > listBounds.bottom
+				? tabList.scrollTop + tabBounds.bottom - listBounds.bottom
+				: tabList.scrollTop;
+		if (left !== tabList.scrollLeft || top !== tabList.scrollTop)
+			tabList.scrollTo({ left, top, behavior: 'smooth' });
 	};
 
 	$effect(() => {
@@ -61,9 +61,10 @@
 	draggable="false"
 	class:active
 	class="navbar-tab {className}"
-	href={path}
+	{href}
 	{target}
 	{rel}
+	onclick={() => scrollToTab(tab)}
 	aria-selected={active}
 	class:horizontal={layout === 'horizontal'}
 	style="--icon-color: {iconColor ?? 'currentColor'}; {style ?? ''}"
@@ -71,11 +72,12 @@
 >
 	{#if Icon}
 		<Icon
-			style="font-size: var(--loaf-icon-size-mobile); color: var(--active-icon-color, var(--icon-color));"
-			class="icon"
+			aria-hidden="true"
+			style="width: 1em; height: 1em; font-size: var(--loaf-icon-size-mobile); color: var(--active-icon-color, var(--icon-color));"
+			class="loaf-icon"
 		/>
 	{/if}
-	<span class="tab-title">{name}</span>
+	<span class="tab-title">{label}</span>
 </a>
 
 <style lang="css">
@@ -96,6 +98,11 @@
 		white-space: nowrap;
 	}
 
+	.navbar-tab:not(.active) > .tab-title,
+	.navbar-tab:not(.active) > :global(.icon) {
+		opacity: 0.75;
+	}
+
 	.navbar-tab {
 		transition: transform 250ms cubic-bezier(0.33, 1, 0.68, 1);
 		display: flex;
@@ -109,7 +116,6 @@
 		text-align: center;
 		color: var(--loaf-nav-highlight);
 		font-size: var(--loaf-navbar-font-size);
-		opacity: 0.75;
 		text-decoration: none;
 		touch-action: manipulation;
 		overflow-x: hidden;
@@ -131,8 +137,8 @@
 		:global(.navbar[data-position$='-top']) .navbar-tab,
 		:global(.navbar[data-position$='-bottom']) .navbar-tab {
 			height: fit-content;
-			padding-left: var(--loaf-padding-xs);
-			padding-right: var(--loaf-padding-xs);
+			padding-left: var(--loaf-spacing-xs);
+			padding-right: var(--loaf-spacing-xs);
 		}
 	}
 
@@ -154,7 +160,6 @@
 		--active-icon-color: var(--loaf-nav-active-highlight);
 		animation: 0.3s afterClick cubic-bezier(0.33, 1, 0.68, 1);
 		background: var(--loaf-accent-secondary);
-		opacity: 1;
 		cursor: default;
 		color: var(--loaf-nav-active-highlight);
 		--icon-color: var(--loaf-nav-active-highlight);

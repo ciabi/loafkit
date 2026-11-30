@@ -1,0 +1,61 @@
+---
+title: Slider
+description: choose a numeric value with a range, optional tick destinations and a numeric editor.
+order: 14
+section: forms-and-choices
+---
+
+<script lang="ts">
+	import { Codeblock } from '$lib';
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Slider } from '$lib';
+	let minutes = $state(20);
+	const sliderProps = [{"name": "value", "type": "number", "default": "0", "description": "the bindable numeric value.", "required": false, "bindable": true}, {"name": "min", "type": "number", "default": "0", "description": "the start of the range.", "required": false, "bindable": false}, {"name": "max", "type": "number", "default": "1", "description": "the end of the range; must exceed min.", "required": false, "bindable": false}, {"name": "step", "type": "number | 'any'", "default": "'any'", "description": "the value increment for native keyboard and numeric commits.", "required": false, "bindable": false}, {"name": "ticks", "type": "Tick[]", "default": "[]", "description": "visible destinations selected by the nearest pointer position.", "required": false, "bindable": false}, {"name": "variant", "type": "'default' | 'bulky'", "default": "'default'", "description": "the track presentation.", "required": false, "bindable": false}, {"name": "label", "type": "string", "default": "undefined", "description": "visible heading and range accessible name.", "required": false, "bindable": false}, {"name": "showInput", "type": "boolean", "default": "false", "description": "shows a numeric editor alongside the label.", "required": false, "bindable": false}, {"name": "background", "type": "string", "default": "undefined", "description": "custom track background; makes the progress background transparent.", "required": false, "bindable": false}, {"name": "class", "type": "HTMLInputAttributes['class']", "default": "''", "description": "extra classes on the slider wrapper.", "required": false, "bindable": false}, {"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the slider wrapper.", "required": false, "bindable": false}];
+	const tickProps = [{"name": "value", "type": "number", "default": "\u2014", "description": "the destination value, inside the range.", "required": true}, {"name": "label", "type": "string", "default": "undefined", "description": "tick button accessible name and tooltip; otherwise the numeric value names it.", "required": false}];
+	let sessionMinutes = $state(20);
+</script>
+
+# Slider
+
+choose a numeric value by moving the range or using its keyboard controls. add ticks for meaningful destinations, or a numeric editor when someone already knows the value.
+
+<Slider label="daily reading goal" name="minutes" min={5} max={60} step={5} bind:value={minutes} />
+<p role="status">{minutes} minutes</p>
+
+## usage
+
+```svelte
+<script lang="ts">
+	import { Slider } from '@ciabi/loafkit-ui';
+	let minutes = $state(20);
+</script>
+
+<Slider label="daily reading goal" name="minutes" min={5} max={60} step={5} bind:value={minutes} />
+<p role="status">{minutes} minutes</p>
+```
+
+use a visible label and units that fit the task. the range input submits its value under `name`; your app still owns the form and its saved result.
+
+## tick destinations and a numeric editor
+
+<Slider label="reading session minutes" variant="bulky" min={5} max={60} step={5}
+	showInput bind:value={sessionMinutes} ticks={[{value:5,label:'quick note'},{value:20,label:'one article'},{value:60,label:'a free hour'}]} />
+<p role="status">session: {sessionMinutes} minutes</p>
+
+```svelte
+<script lang="ts">
+	import { Slider } from '@ciabi/loafkit-ui';
+	let sessionMinutes = $state(20);
+</script>
+
+<Slider label="reading session minutes" variant="bulky" min={5} max={60} step={5}
+	showInput bind:value={sessionMinutes} ticks={[{value:5,label:'quick note'},{value:20,label:'one article'},{value:60,label:'a free hour'}]} />
+<p role="status">session: {sessionMinutes} minutes</p>
+```
+
+## API reference
+
+Tick describes the local object shape, not a separately exported type. native input attributes other than type/value/min/max/step are forwarded to the range; class/style affect the wrapper.
+
+<ApiReference id="slider-props" title="Slider" kind="Component" entries={sliderProps} />
+<ApiReference id="tick" title="Tick" kind="Type" description="one tick supplied to Slider; this local shape is not a package export." entries={tickProps} />

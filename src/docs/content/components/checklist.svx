@@ -1,0 +1,122 @@
+---
+title: Checklist
+description: Native checkboxes for ingredients, habits and small lists.
+order: 28
+section: forms-and-choices
+---
+
+<script lang="ts">
+	import CompositionTree from '../../presentation/composition-tree.svelte';
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Codeblock } from '$lib';
+	import { Checklist } from '$lib';
+	let done = $state([]);
+	const items = [
+		{ id: 'titles', label: 'Check the article titles' },
+		{ id: 'links', label: 'Open each saved link', description: 'Catch moved pages before you share.' },
+		{ id: 'intro', label: 'Add a short introduction' }
+	];
+
+let reviewChecks = $state<string[]>([]);
+let reviewSubmitted = $state('');
+	const reference0 = [
+		{"name": "items", "type": "ChecklistItem[]", "default": "—", "description": "the checkbox definitions.", "required": true, "bindable": false},
+		{"name": "value", "type": "string[]", "default": "[]", "description": "selected item IDs.", "required": false, "bindable": true},
+		{"name": "name", "type": "string", "default": "undefined", "description": "shared checkbox name; each checked input submits its item ID.", "required": false, "bindable": false},
+		{"name": "legend", "type": "string", "default": "—", "description": "the fieldset’s visible group name.", "required": true, "bindable": false},
+		{"name": "summary", "type": "boolean", "default": "false", "description": "shows a live count of completed items.", "required": false, "bindable": false},
+		{"name": "onValueChange", "type": "(value: string[]) => void", "default": "undefined", "description": "called with the updated value.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the fieldset.", "required": false, "bindable": false},
+		{"name": "class", "type": "HTMLFieldsetAttributes['class']", "default": "''", "description": "extra classes on the fieldset.", "required": false, "bindable": false},
+	];
+	const reference1 = [
+		{"name": "id", "type": "string", "default": "—", "description": "unique item ID, also used as its submitted value.", "required": true, "bindable": false},
+		{"name": "label", "type": "string", "default": "—", "description": "the checkbox label.", "required": true, "bindable": false},
+		{"name": "description", "type": "string", "default": "undefined", "description": "supporting text within the label.", "required": false, "bindable": false},
+		{"name": "disabled", "type": "boolean", "default": "undefined", "description": "makes this checkbox unavailable.", "required": false, "bindable": false},
+		{"name": "required", "type": "boolean", "default": "undefined", "description": "requires this specific checkbox, not one choice from the group.", "required": false, "bindable": false},
+		{"name": "content", "type": "Snippet", "default": "undefined", "description": "extra passive content inside the label.", "required": false, "bindable": false},
+	];
+</script>
+
+# Checklist
+
+Checklist turns independent choices into native checkboxes with one legend. use it for a packing list, ingredients or the small tasks before publishing a reading collection.
+
+<Checklist legend="Before you share the collection" {items} bind:value={done} summary name="ready" />
+
+## usage
+
+```svelte
+<script>
+	import { Checklist } from '@ciabi/loafkit-ui';
+	let done = $state([]);
+	const items = [
+		{ id: 'titles', label: 'Check the article titles' },
+		{ id: 'links', label: 'Open each saved link', description: 'Catch moved pages before you share.' },
+		{ id: 'intro', label: 'Add a short introduction' }
+	];
+</script>
+
+<Checklist legend="Before you share the collection" {items} bind:value={done} summary name="ready" />
+```
+
+## composition
+
+
+<CompositionTree pieces={[{"name": "Checklist", "children": [{"name": "items", "children": [{"name": "content()", "optional": true}]}]}]} />
+
+
+## data and value
+
+keep extra item content passive because it is rendered inside the checkbox label.
+
+
+`name` is shared by the checkbox inputs, so native FormData contains one entry per checked ID. an item's `required` means that particular checkbox must be checked, not that the group needs at least one choice. implement a group rule in your form logic if that's the task.
+
+
+## submit the checked item IDs
+
+
+{#snippet reviewHint()}<small>check the original page, not just its saved title.</small>{/snippet}
+<form onsubmit={event => {
+	event.preventDefault();
+	reviewSubmitted = new FormData(event.currentTarget).getAll('review').join(', ') || 'none';
+}}>
+	<Checklist legend="review before sharing" name="review" bind:value={reviewChecks} summary items={[
+		{id:'links',label:'open every link',required:true,content:reviewHint},
+		{id:'intro',label:'add an introduction'},
+		{id:'publish',label:'publish after review',disabled:true}
+	]} />
+	<button type="submit">check submission</button>
+</form>
+{#if reviewSubmitted}<p role="status">submitted review IDs: {reviewSubmitted}</p>{/if}
+
+```svelte
+<script lang="ts">
+import { Checklist } from '@ciabi/loafkit-ui';
+let reviewChecks = $state<string[]>([]);
+let reviewSubmitted = $state('');
+</script>
+
+{#snippet reviewHint()}<small>check the original page, not just its saved title.</small>{/snippet}
+<form onsubmit={event => {
+	event.preventDefault();
+	reviewSubmitted = new FormData(event.currentTarget).getAll('review').join(', ') || 'none';
+}}>
+	<Checklist legend="review before sharing" name="review" bind:value={reviewChecks} summary items={[
+		{id:'links',label:'open every link',required:true,content:reviewHint},
+		{id:'intro',label:'add an introduction'},
+		{id:'publish',label:'publish after review',disabled:true}
+	]} />
+	<button type="submit">check submission</button>
+</form>
+{#if reviewSubmitted}<p role="status">submitted review IDs: {reviewSubmitted}</p>{/if}
+```
+
+
+## API reference
+
+
+<ApiReference id="checklist-props" title="Checklist" kind="Component" entries={reference0} />
+<ApiReference id="checklist-item" title="ChecklistItem" kind="Type" description="one item in Checklist.items." entries={reference1} />

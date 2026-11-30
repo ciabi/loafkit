@@ -92,6 +92,8 @@
 		height: fit-content;
 		padding: var(--loaf-navbar-inner-padding);
 		justify-content: space-between;
+		overflow-x: auto;
+		overflow-y: hidden;
 		scrollbar-width: none;
 	}
 

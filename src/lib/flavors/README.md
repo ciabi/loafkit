@@ -37,7 +37,7 @@ import { registerFlavor } from '@ciabi/loafkit-ui';
 registerFlavor({
 	name: 'midnight',
 	description: '🌙 deep blue night theme',
-	iconPath: '/flavor_icons/midnight.png',
+	iconSrc: '/flavor_icons/midnight.png',
 	isDark: true,
 	cssVariables: {
 		'--loaf-surface': '#0f1419',
@@ -67,6 +67,8 @@ variables are:
 - `--loaf-surface`: Main background color
 - `--loaf-text`: Primary text color
 - `--loaf-text-on-accent`: Text color for elements on `--loaf-accent` backgrounds
+
+For accent-filled controls, including Codegroup, Checklist, SubNav and Switcher, supporting browsers choose white text below relative OKLCH lightness `0.7` and black otherwise. `--loaf-text-on-accent` overrides that choice. Tags evaluates its own tag background with the same threshold and uses per-tag `textColor` as its override instead. Browsers without relative-color support fall back to the flavor text color. This is a readability heuristic, not a WCAG contrast guarantee; check your palette.
 
 ### accents
 

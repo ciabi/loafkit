@@ -2,10 +2,44 @@
 
 ## Component test page
 
-- After adding or changing a UI component, prop, variant, interaction, or responsive behavior, update `src/routes/+page.svelte` in the same change.
+- After adding or changing a UI component, prop, variant, interaction, or responsive behavior, update `src/routes/gallery/+page.svelte` in the same change.
 - Add a focused example that visibly exercises the new behavior so the test page remains a complete component gallery and manual regression page.
 - Edit the existing test page in place. Do not delete and recreate it.
 - Keep examples concise and reuse the test page's existing sections, styles, and components when practical.
+
+## Before implementing
+
+- Read the relevant code before editing. Find the closest existing implementation of similar behavior and follow its structure and conventions.
+- Before adding a component, helper, dependency, or CSS pattern, check whether the project already provides one. Prefer extending or composing existing pieces over creating a parallel solution.
+- Follow the public prop naming conventions in `COMPONENTS.md`; preserve native HTML semantics and domain-specific names.
+- Match nearby naming, file organization, component APIs, styling, and error handling. Use existing shared tokens and utilities where appropriate.
+- Keep exploration proportional: inspect the relevant implementation, its callers, and representative examples—not the entire repository.
+- If an existing pattern doesn't fit, explain the concrete mismatch before introducing a different approach.
+- In your completion summary, briefly name the existing files or patterns you followed, and explain any intentional departure.
+
+## Writing and docs
+
+- Before any docs, README, API/reference or user-visible example-copy work, read [DOCUMENTATION.md](DOCUMENTATION.md). It is the canonical practical recipe for documentation structure, voice, examples, shared reference presentation and verification.
+- Use `write-as-wheatwhole` as the default voice guide for prose, including explanations, READMEs, docs and release notes. Use `technical-docs-writing` for documentation structure and completeness, not to override the personal voice. Follow an explicitly requested task-specific voice when one is supplied.
+- Ground claims in the current implementation and public exports. Report implementation/documentation mismatches rather than silently changing the library during a writing task.
+- Use a configured code graph for targeted navigation when available, then verify the relevant source. A local graph installation isn't required for every contributor.
+- Preserve executable identifiers and their casing. Lowercase prose never authorizes lowercasing code or API names.
+- A fresh rewrite means newly explaining and organizing the material, not just replacing a few sentences. Review representative prose early; changed files, syntax checks and voice scores alone don't establish that the requested rewrite is complete.
+- Keep content-only work separate from redesigns and API changes.
+
+## UI decision framework
+
+- Start with the user's task and the approved design direction in `DESIGN.md`, including its inspirations. Preserve intentional hierarchy, density, personality, and delight; simplicity is not a requirement to make everything visually minimal.
+- Find the closest working Loafkit composition and check the actual component APIs. Reuse components for the behavior they provide, not just their appearance. Existing patterns support the design direction rather than limit it; explain the concrete reason when a different approach fits better.
+- Respect styling ownership: built-in Loaf styles own native defaults, components own their internal appearance and spacing, and compositions own layout between them. Start with defaults and add only what is missing. Necessary gaps, alignment, wrapping, and container padding are legitimate composition styles; duplicating existing styling is not. Remove redundant structure or styles before adding compensating overrides.
+- Give visible elements a useful purpose, whether functional or expressive. Consolidate elements that display or control the same information when doing so remains clear—for example, an editable value can also be its readout. Prefer a better composition over merely shrinking padding or controls.
+- Provide accessible names and sufficient visible cues for controls. Use surrounding context where it clearly identifies their purpose; add labels, instructions, and feedback to resolve actual uncertainty rather than narrate obvious interactions. An accessible name alone does not guarantee enough context for sighted users. Preserve keyboard behavior, focus visibility, and usable targets when making layouts compact.
+- Explicit task requirements, component contracts, and accessibility requirements remain binding. This framework guides judgment; it does not replace them or authorize unrelated redesigns.
+
+### Design review
+
+- For repeated UI patterns, review one representative rendered composition before extending it across variants. Check that it follows the intended design direction, uses existing components appropriately, avoids duplicated information and styling, and lets the user complete the task clearly and efficiently.
+- Review the result as a whole, not just a checklist of included controls. Passing functional tests or importing the right component does not establish good composition. Keep verification proportional to the change; do not turn this review into a full-site audit.
 
 # Style Guide
 
@@ -24,8 +58,8 @@
 - Use camelCase for naming variables, functions, and classes
 - Use PascalCase for naming components
 - Use kebab-case for naming files
-- When creating components avoid hardcoding and make them as reusable as possible
-- Keep components as small as possible. If you need to add a lot of functionality, consider breaking it into smaller components
+- Design for the current use cases; reuse existing pieces and avoid speculative flexibility.
+- Keep components focused; split them when it creates a meaningful boundary, not merely to reduce file length.
   - If you start repeating yourself a lot, consider using components .\_.
 - Create seperate container components if its contents may vary a lot in size and form
   - For example Popovers could have anything in them so we use a Popover element with <slot></slot>.
@@ -35,4 +69,4 @@
 - Use the [BEM](https://en.bem.info/methodology/quick-start/) methodology for naming classes.
 - Don't use tailwind css
 - Keep your styles accessible
-- idk how to put this but use DRY code but for css. for example instead of creating dark variants of every "success" "warning" "error" button, just use a Darkness filter.
+- Reuse semantic color tokens for light and dark flavors. Keep foregrounds paired with their backgrounds and use explicit overrides where needed; see `DESIGN.md`.

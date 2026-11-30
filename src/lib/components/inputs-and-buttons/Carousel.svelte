@@ -9,12 +9,16 @@
 		id,
 		items = [],
 		onSelect,
-		defaultSelected = 0
+		defaultSelected = 0,
+		class: className = '',
+		style
 	}: {
 		id: string;
 		items?: CarouselItemType[];
 		onSelect?: (item: CarouselItemType) => void;
 		defaultSelected?: number;
+		class?: string;
+		style?: string;
 	} = $props();
 
 	let activeItem = $derived(defaultSelected);
@@ -58,7 +62,7 @@
 	};
 </script>
 
-<div class="carousel" {id}>
+	<div class="carousel {className}" {id} {style}>
 	<div class="carousel-items" bind:this={carousel} onscroll={updateScrollState}>
 		{#each items as item, index (item)}
 			<CarouselItem
@@ -75,20 +79,20 @@
 		<button
 			class="carousel-arrow left"
 			onclick={() => scroll('left')}
-			class:hidden={!showLeftScroll}
+			class:loaf-hidden={!showLeftScroll}
 			aria-disabled={activeItem === 0}
 			aria-label="previous"
 		>
-			<LeftArrow class="icon" />
+			<LeftArrow class="loaf-icon" />
 		</button>
 		<button
 			class="carousel-arrow right"
 			onclick={() => scroll('right')}
-			class:hidden={!showRightScroll}
+			class:loaf-hidden={!showRightScroll}
 			aria-disabled={activeItem === items.length - 1}
 			aria-label="next"
 		>
-			<RightArrow class="icon" />
+			<RightArrow class="loaf-icon" />
 		</button>
 	</div>
 </div>
@@ -110,7 +114,7 @@
 		flex-direction: row;
 		position: relative;
 		width: 100%;
-		gap: var(--loaf-padding-md);
+		gap: var(--loaf-spacing-md);
 		/* SO ITEMS DONT GET CUT OFF AT BEGINNING DAMN THIS TOOK LONG */
 		padding: 1rem 1.5rem;
 

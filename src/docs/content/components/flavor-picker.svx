@@ -1,0 +1,76 @@
+---
+title: FlavorPicker
+description: mount the global registered-flavor picker once and control its shared visibility.
+order: 47
+section: customization
+---
+
+<script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Codeblock } from '$lib';
+	import { FlavorPicker } from '$lib';
+	let selected = $state('paper');
+	const flavors = [
+		{ name: 'paper', description: 'Warm pages', isDark: false,
+			cssVariables: { '--loaf-surface': '#FFFDF7', '--loaf-text': '#292720', '--loaf-accent': '#566B3A' } },
+		{ name: 'ink', description: 'Evening reading', isDark: true,
+			cssVariables: { '--loaf-surface': '#191D20', '--loaf-text': '#F1EEE5', '--loaf-accent': '#B5CA8A' } }
+	];
+
+	const reference0 = [
+		{"name": "title", "type": "string", "default": "'flavors'", "description": "the picker heading.", "required": false, "bindable": false},
+		{"name": "description", "type": "string", "default": "'pick your favorite'", "description": "supporting text beneath the heading.", "required": false, "bindable": false},
+		{"name": "pickerOnly", "type": "boolean", "default": "false", "description": "renders picker content without the trigger and Popover.", "required": false, "bindable": false},
+		{"name": "flavors", "type": "FlavorDefinition[]", "default": "undefined", "description": "explicit local collection, without registering its definitions.", "required": false, "bindable": false},
+		{"name": "onSelect", "type": "(definition: FlavorDefinition) => void", "default": "undefined", "description": "takes ownership of selection with the chosen definition.", "required": false, "bindable": false},
+		{"name": "selected", "type": "string", "default": "undefined", "description": "the currently selected flavor name for a controlled picker.", "required": false, "bindable": false},
+		{"name": "ButtonIcon", "type": "Component", "default": "undefined", "description": "component visual for the trigger.", "required": false, "bindable": false},
+		{"name": "buttonIconSrc", "type": "string", "default": "undefined", "description": "trigger image when ButtonIcon is absent.", "required": false, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the picker root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the picker root.", "required": false, "bindable": false},
+	];
+</script>
+
+# FlavorPicker
+
+FlavorPicker displays flavor definitions and lets someone choose a palette. use the registered global collection for an app setting, or pass an explicit collection for a local draft preview.
+
+
+<FlavorPicker pickerOnly {flavors} {selected} title="Collection preview"
+	description="pick a palette for this draft." onSelect={definition => selected = definition.name} />
+<p>Draft palette: {selected}</p>
+
+## usage
+
+```svelte
+<script>
+	import { FlavorPicker } from '@ciabi/loafkit-ui';
+	let selected = $state('paper');
+	const flavors = [
+		{ name: 'paper', description: 'Warm pages', isDark: false,
+			cssVariables: { '--loaf-surface': '#FFFDF7', '--loaf-text': '#292720', '--loaf-accent': '#566B3A' } },
+		{ name: 'ink', description: 'Evening reading', isDark: true,
+			cssVariables: { '--loaf-surface': '#191D20', '--loaf-text': '#F1EEE5', '--loaf-accent': '#B5CA8A' } }
+	];
+</script>
+
+<FlavorPicker pickerOnly {flavors} {selected} title="Collection preview"
+	description="pick a palette for this draft." onSelect={definition => selected = definition.name} />
+<p>Draft palette: {selected}</p>
+```
+
+## global mode
+
+register your definitions and call `initializeFlavors` once in the app as shown in the [flavor guide](/docs/foundations/flavors/). with no `flavors` or `onSelect` prop, choosing an entry sets the global `flavor` store. no built-in collection is promised to package consumers.
+
+normal mode includes a trigger and Popover. `openFlavorPicker()` opens shared picker visibility, and `flavorPickerVisible.set(false)` closes it. mount one global picker so shared visibility doesn't open several copies.
+
+## controlled collection
+
+when `flavors` is supplied, the component calls `onSelect(definition)` instead of selecting globally. provide `selected` to reflect the current name and update it in your handler. supplying definitions doesn't register them. an `onSelect` without explicit flavors also takes ownership of selection.
+
+
+## API reference
+
+
+<ApiReference id="flavor-picker-props" title="FlavorPicker" kind="Component" entries={reference0} />

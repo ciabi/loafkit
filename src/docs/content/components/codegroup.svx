@@ -1,0 +1,63 @@
+---
+title: Codegroup
+description: Switch between labeled code examples and copy only the selected source.
+order: 32
+section: content
+---
+
+<script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Codeblock } from '$lib';
+	import { Codegroup } from '$lib';
+	const entries = [
+		{ label: 'npm', language: 'sh', code: 'npm install @ciabi/loafkit-ui' },
+		{ label: 'pnpm', language: 'sh', code: 'pnpm add @ciabi/loafkit-ui' }
+	];
+
+	const reference0 = [
+		{"name": "entries", "type": "readonly CodegroupEntry[]", "default": "[]", "description": "the alternative code examples, one tab per entry.", "required": false, "bindable": false},
+		{"name": "aria-label", "type": "string", "default": "'Code examples'", "description": "the tablist’s accessible name.", "required": false, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+	];
+	const reference1 = [
+		{"name": "label", "type": "string", "default": "—", "description": "tab label and fallback code-panel title.", "required": true, "bindable": false},
+		{"name": "code", "type": "string", "default": "—", "description": "literal source for this alternative.", "required": true, "bindable": false},
+		{"name": "language", "type": "string", "default": "undefined", "description": "highlighting language; Codeblock falls back to plaintext.", "required": false, "bindable": false},
+		{"name": "filename", "type": "string", "default": "undefined", "description": "code-panel title, replacing the entry label.", "required": false, "bindable": false},
+	];
+</script>
+
+# Codegroup
+
+Codegroup presents related code alternatives as tabs. use it when someone needs one version of the same step, rather than making them scroll past every package manager's command.
+
+<Codegroup {entries} aria-label="Install Loafkit" />
+
+## usage
+
+```svelte
+<script>
+	import { Codegroup } from '@ciabi/loafkit-ui';
+	const entries = [
+		{ label: 'npm', language: 'sh', code: 'npm install @ciabi/loafkit-ui' },
+		{ label: 'pnpm', language: 'sh', code: 'pnpm add @ciabi/loafkit-ui' }
+	];
+</script>
+
+<Codegroup {entries} aria-label="Install Loafkit" />
+```
+
+## entries
+
+
+name the tablist for the alternatives it contains. selection stays inside the component; there is no selected-entry binding.
+
+Left and Right arrows move between tabs, and Home and End reach the first and last. each tab controls its named panel. only the active entry mounts a Codeblock, whose copy action copies that entry's source.
+
+
+## API reference
+
+
+<ApiReference id="codegroup-props" title="Codegroup" kind="Component" entries={reference0} />
+<ApiReference id="codegroup-entry" title="CodegroupEntry" kind="Type" description="one entry supplied to Codegroup." entries={reference1} />

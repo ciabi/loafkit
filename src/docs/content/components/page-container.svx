@@ -1,0 +1,55 @@
+---
+title: PageContainer
+description: Give one page a main landmark, centered width and responsive padding.
+order: 7
+section: core-app-structure
+---
+
+<script>
+	import CompositionTree from '../../presentation/composition-tree.svelte';
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Codeblock } from '$lib';
+	const reference0 = [
+		{"name": "pageId", "type": "string", "default": "—", "description": "unique ID for the main landmark.", "required": true, "bindable": false},
+		{"name": "maxWidth", "type": "string", "default": "—", "description": "CSS maximum content width.", "required": true, "bindable": false},
+		{"name": "children", "type": "Snippet", "default": "—", "description": "the page contents.", "required": true, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+	];
+</script>
+
+# PageContainer
+
+PageContainer makes a centered page with a main landmark, responsive padding and a vertical gap between children. give it a unique `pageId` and a CSS length for `maxWidth`.
+
+<iframe title="PageContainer example" src="/docs/component-preview/?component=PageContainer" style="width: 100%; height: 22rem; border: 0; border-radius: var(--loaf-radius-md);"></iframe>
+
+
+## usage
+
+```svelte
+<script>
+	import { PageContainer, Card } from '@ciabi/loafkit-ui';
+</script>
+
+<PageContainer pageId="saved-articles" maxWidth="64rem">
+	<h1>saved articles</h1>
+	<Card title="A small reading list">
+		<p>start with the next thing you want to read.</p>
+	</Card>
+</PageContainer>
+```
+
+
+use a section or div for another panel within this page. nesting PageContainer would add another main landmark and another layer of padding. this example is copyable root-page code; it isn't mounted inside the documentation page's own main landmark.
+
+
+## composition
+
+
+<CompositionTree pieces={[{"name": "PageContainer", "children": [{"name": "page content"}]}]} />
+
+## API reference
+
+
+<ApiReference id="page-container-props" title="PageContainer" kind="Component" entries={reference0} />

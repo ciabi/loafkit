@@ -1,0 +1,58 @@
+---
+title: Loaf
+description: Put app content in the shell scroller and let the sibling Navbar reserve its own space.
+order: 6
+section: core-app-structure
+---
+
+<script>
+	import CompositionTree from '../../presentation/composition-tree.svelte';
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Codeblock } from '$lib';
+	const reference0 = [
+		{"name": "children", "type": "Snippet", "default": "—", "description": "the content of the app’s main scroller.", "required": true, "bindable": false},
+	];
+</script>
+
+# Loaf
+
+Loaf gives the app shell its content area and scrolling element. it renders `#loaf-wrapper` around `#loaf`, then your required `children` snippet inside.
+
+<iframe title="Loaf example" src="/docs/component-preview/?component=Loaf" style="width: 100%; height: 22rem; border: 0; border-radius: var(--loaf-radius-md);"></iframe>
+
+the preview has its own document and reuses the site shell. use the complete example below in your app.
+
+## usage
+
+```svelte
+<script>
+	import { Basket, Loaf, PageContainer } from '@ciabi/loafkit-ui';
+</script>
+
+<Basket>
+	<Loaf>
+		<PageContainer pageId="notes" maxWidth="50rem">
+			<h1>notes</h1>
+			<p>keep the note editor inside the content scroller.</p>
+		</PageContainer>
+	</Loaf>
+</Basket>
+```
+
+## composition
+
+<CompositionTree pieces={[{"name": "Loaf", "children": [{"name": "PageContainer (or page content)"}]}]} />
+
+
+## work with the existing scroller
+
+use one Loaf inside one [Basket](/docs/components/basket/). keep [Navbar](/docs/components/navbar/) as Loaf's sibling so the shell can reserve the right space. Loaf doesn't take `class`, `style` or an element binding; wrap your own content when it needs layout styles.
+
+`#loaf` is the element to pass to a scroll-aware widget such as [OnThisPage](/docs/components/on-this-page/). look it up after mounting, when the element exists. scrolling the document won't move content that is actually scrolling inside Loaf.
+
+Loaf isn't a main landmark and doesn't constrain reading width. add PageContainer when the content needs both. use normal containers for subpanels that shouldn't become another full app shell.
+
+## API reference
+
+
+<ApiReference id="loaf-props" title="Loaf" kind="Component" entries={reference0} />

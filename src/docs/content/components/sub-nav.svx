@@ -1,0 +1,72 @@
+---
+title: SubNav
+description: build in-flow section navigation with nested links, groups, and accessible disclosures.
+order: 11
+section: core-app-structure
+---
+
+<script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Codeblock } from '$lib';
+	import { SubNav } from '$lib';
+	const items = [
+		{ label: 'Get started', href: '/docs/introduction/' },
+		{ label: 'Customize', href: '/docs/foundations/flavors/', collapsible: true, children: [
+			{ label: 'Flavors', href: '/docs/foundations/flavors/' },
+			{ label: 'Artwork', href: '/docs/foundations/app-artwork/' }
+		] }
+	];
+
+	const reference0 = [
+		{"name": "items", "type": "SectionLink[]", "default": "—", "description": "recursive destination and disclosure definitions.", "required": true, "bindable": false},
+		{"name": "currentPath", "type": "string", "default": "''", "description": "pathname used to mark the current destination.", "required": false, "bindable": false},
+		{"name": "label", "type": "string", "default": "'Section navigation'", "description": "the navigation landmark’s accessible name.", "required": false, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+	];
+	const reference1 = [
+		{"name": "label", "type": "string", "default": "—", "description": "destination/group label; keep sibling labels unique.", "required": true, "bindable": false},
+		{"name": "href", "type": "string", "default": "undefined", "description": "destination URL; adds Overview inside a collapsible group.", "required": false, "bindable": false},
+		{"name": "children", "type": "SectionLink[]", "default": "undefined", "description": "nested destinations or groups.", "required": false, "bindable": false},
+		{"name": "collapsible", "type": "boolean", "default": "undefined", "description": "uses native details/summary for children.", "required": false, "bindable": false},
+		{"name": "open", "type": "boolean", "default": "undefined", "description": "initial disclosure state; otherwise current descendants open the group.", "required": false, "bindable": false},
+	];
+</script>
+
+# SubNav
+
+SubNav is in-flow navigation for a section of your app. it accepts nested links and native disclosure groups, so you can keep a documentation tree or account settings together without another fixed navbar.
+
+<SubNav {items} currentPath="/docs/foundations/flavors/" label="Reading room guides" />
+
+## usage
+
+```svelte
+<script>
+	import { SubNav } from '@ciabi/loafkit-ui';
+	const items = [
+		{ label: 'Get started', href: '/docs/introduction/' },
+		{ label: 'Customize', href: '/docs/foundations/flavors/', collapsible: true, children: [
+			{ label: 'Flavors', href: '/docs/foundations/flavors/' },
+			{ label: 'Artwork', href: '/docs/foundations/app-artwork/' }
+		] }
+	];
+</script>
+
+<SubNav {items} currentPath="/docs/foundations/flavors/" label="Reading room guides" />
+```
+
+
+## links and groups
+
+labels are keyed within each list, so keep sibling labels unique.
+
+
+`currentPath` controls `aria-current="page"`. matching ignores one trailing slash; it doesn't parse search parameters or determine your app's route automatically. pass the current pathname rather than a complete URL.
+
+
+## API reference
+
+
+<ApiReference id="sub-nav-props" title="SubNav" kind="Component" entries={reference0} />
+<ApiReference id="section-link" title="SectionLink" kind="Type" description="one item supplied to SubNav." entries={reference1} />

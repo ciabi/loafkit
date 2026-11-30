@@ -35,9 +35,11 @@
 	onclick={() => onSelect?.(item)}
 >
 	<div class="title">{item.title}</div>
-	<img src={item.image} alt={item.title} />
+	{#if item.imageSrc}
+		<img src={item.imageSrc} alt={item.title} />
+	{/if}
 	{#if item.description}
-		<div class="subtext">{item.description}</div>
+		<div class="loaf-subtext">{item.description}</div>
 	{/if}
 </button>
 
@@ -47,7 +49,7 @@
 		flex-direction: column;
 		flex: 0 0 auto; /* don’t shrink the item completely */
 
-		gap: calc(var(--loaf-padding-md) / 2);
+		gap: calc(var(--loaf-spacing-md) / 2);
 		z-index: 10;
 		background: none;
 		max-width: 8.125rem;

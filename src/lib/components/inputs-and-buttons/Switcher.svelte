@@ -4,22 +4,26 @@
 
 	let {
 		children,
-		full = false,
+		fullWidth = false,
 		description = '',
 		id,
-		ariaLabel,
-		ariaLabelledBy,
-		ariaDescribedBy,
-		invalid = false
+		'aria-label': ariaLabel,
+		'aria-labelledby': ariaLabelledBy,
+		'aria-describedby': ariaDescribedBy,
+		invalid = false,
+		class: className = '',
+		style
 	}: {
 		children?: Snippet;
-		full?: boolean;
+		fullWidth?: boolean;
 		description?: string;
 		id?: string;
-		ariaLabel?: string;
-		ariaLabelledBy?: string;
-		ariaDescribedBy?: string;
+		'aria-label'?: string;
+		'aria-labelledby'?: string;
+		'aria-describedby'?: string;
 		invalid?: boolean;
+		class?: string;
+		style?: string;
 	} = $props();
 
 	let switcherElement: HTMLDivElement;
@@ -36,7 +40,7 @@
 		const updateHighlight = () => {
 			cancelAnimationFrame(frame);
 			frame = requestAnimationFrame(() => {
-				const activeButton = switcherElement.querySelector('button.active');
+				const activeButton = switcherElement.querySelector('button.loaf-active');
 
 				if (!activeButton) {
 					highlightElement.hidden = true;
@@ -78,8 +82,9 @@
 <div class="switcher-parent">
 	<div
 		{id}
-		class="switcher"
-		class:full
+		class="switcher {className}"
+		{style}
+		class:full={fullWidth}
 		role={ariaLabel || ariaLabelledBy ? 'group' : undefined}
 		aria-label={ariaLabel}
 		aria-labelledby={ariaLabelledBy}
@@ -93,7 +98,7 @@
 		{/if}
 	</div>
 	{#if description}
-		<div class="subtext" id={descriptionId}>{description}</div>
+		<div class="loaf-subtext" id={descriptionId}>{description}</div>
 	{/if}
 </div>
 
@@ -126,7 +131,7 @@
 	}
 
 	.switcher {
-		background: var(--loaf-button-default);
+		background: var(--loaf-button-default-background);
 		border: var(--loaf-button-stroke) solid 0.0625rem;
 		box-shadow: var(--loaf-shadow-md);
 		padding: var(--loaf-switcher-padding);
@@ -137,11 +142,10 @@
 		border-color: var(--loaf-error);
 	}
 
-	.switcher :global(button.active) {
+	.switcher :global(button.loaf-active) {
 		pointer-events: none;
 		background-color: transparent;
-		color: var(--loaf-text-on-accent);
-		color: var(--loaf-text-on-accent, contrast-color(var(--loaf-accent)));
+		color: var(--loaf-text-on-accent, var(--loaf-text));
 	}
 
 	.switcher :global(button) {
@@ -160,16 +164,16 @@
 	}
 
 	@media (hover: hover) {
-		.switcher :global(button.active:hover) {
+		.switcher :global(button.loaf-active:hover) {
 			filter: none;
 		}
 
-		.switcher :global(button:not(.active):hover) {
+		.switcher :global(button:not(.loaf-active):hover) {
 			font-weight: 600;
 		}
 	}
 
-	.switcher :global(button:active:not(.active)) {
+	.switcher :global(button:active:not(.loaf-active)) {
 		border-color: var(--loaf-button-stroke);
 	}
 
@@ -185,5 +189,10 @@
 			transform 0.25s cubic-bezier(0.33, 1, 0.68, 1),
 			width 0.25s cubic-bezier(0.33, 1, 0.68, 1),
 			height 0.25s cubic-bezier(0.33, 1, 0.68, 1);
+	}
+	@supports (color: oklch(from white clamp(0, sign(0.7 - l), 1) 0 0 / 1)) {
+		.switcher :global(button.loaf-active) {
+			color: var(--loaf-text-on-accent, oklch(from var(--loaf-accent) clamp(0, sign(0.7 - l), 1) 0 0 / 1));
+		}
 	}
 </style>

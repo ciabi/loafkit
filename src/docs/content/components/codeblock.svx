@@ -1,0 +1,45 @@
+---
+title: Codeblock
+description: Display literal source with syntax highlighting and a clipboard action.
+order: 30
+section: content
+---
+
+<script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Codeblock } from '$lib';
+	const code = `const readingList = ["The balcony garden"];
+console.log(readingList.length);`;
+
+	const reference0 = [
+		{"name": "code", "type": "string", "default": "''", "description": "literal source to highlight and copy.", "required": false, "bindable": false},
+		{"name": "language", "type": "string", "default": "'plaintext'", "description": "syntax-highlighting language.", "required": false, "bindable": false},
+		{"name": "title", "type": "string", "default": "'code'", "description": "label in the code panel header.", "required": false, "bindable": false},
+		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
+	];
+</script>
+
+# Codeblock
+
+Codeblock displays literal source with syntax highlighting and a copy action. pass the source as a string so angle brackets and braces stay code rather than becoming part of your page.
+
+<Codeblock {code} language="javascript" title="reading-list.js" />
+
+## usage
+
+```svelte
+<script>
+	import { Codeblock } from '@ciabi/loafkit-ui';
+	const code = `const readingList = ["The balcony garden"];
+console.log(readingList.length);`;
+</script>
+
+<Codeblock {code} language="javascript" title="reading-list.js" />
+```
+
+
+## API reference
+
+
+<ApiReference id="codeblock-props" title="Codeblock" kind="Component" entries={reference0} />
