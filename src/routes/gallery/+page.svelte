@@ -2062,14 +2062,12 @@
 			-webkit-line-clamp: 3;
 		}
 
-		.component-row,
-		.actions {
+		.component-row {
 			align-items: stretch;
 			flex-direction: column;
 		}
 
-		.component-row > :global(*),
-		.actions > :global(*) {
+		.component-row > :global(*) {
 			width: 100%;
 		}
 	}
