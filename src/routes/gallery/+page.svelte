@@ -224,6 +224,7 @@
 
 	import Carousel from '$components/inputs-and-buttons/Carousel.svelte';
 	import FlavorPicker from '$components/nav/FlavorPicker.svelte';
+	import SiteFlavorIcon from '$lib/site/SiteFlavorIcon.svelte';
 	import Input from '$components/inputs-and-buttons/Input.svelte';
 	import PricingCards from '$components/inputs-and-buttons/PricingCards.svelte';
 	import Selector from '$components/inputs-and-buttons/Selector.svelte';
@@ -1509,6 +1510,7 @@
 				
 					<FlavorPicker
 						pickerOnly
+						ButtonIcon={SiteFlavorIcon}
 						flavors={$flavorDefinitions.slice(0, 2)}
 						title="choose a local preview"
 						description="This inline picker reports a choice without changing the site theme."
