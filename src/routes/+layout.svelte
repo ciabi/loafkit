@@ -13,6 +13,7 @@
 	import GalleryIcon from '@iconify-svelte/hugeicons/grid-view';
 
 	import FlavorPicker from '$components/nav/FlavorPicker.svelte';
+	import SiteFlavorIcon from '$lib/site/SiteFlavorIcon.svelte';
 	import { registerFlavors } from '$lib/state/flavor-registry';
 	import { registerEmotions } from '$lib/state/emotion-registry';
 	import { initializeFlavors } from '$lib/state/flavors';
@@ -1239,7 +1240,7 @@
 		<FlavorPicker
 			title="site flavors"
 			description="pick your favorite"
-			buttonIconSrc="/favicon/favicon.svg"
+			ButtonIcon={SiteFlavorIcon}
 		/>
 
 		<Loaf>

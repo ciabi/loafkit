@@ -1,11 +1,16 @@
 <script>
+	import { onMount } from 'svelte';
 	import { marked } from 'marked';
-	import DOMPurify from 'isomorphic-dompurify'; // 👈 Swapped here
 	import Codeblock from './Codeblock.svelte';
 
 	let { source } = $props();
+	let sanitize = $state();
 
 	const tokens = $derived(marked.lexer(source || ''));
+	onMount(async () => {
+		const { default: DOMPurify } = await import('isomorphic-dompurify');
+		sanitize = (html) => DOMPurify.sanitize(html);
+	});
 </script>
 
 <div class="markdown loaf-paragraph-text">
@@ -16,9 +21,11 @@
 				language={token.lang || 'plaintext'}
 				title={token.lang || 'code'}
 			/>
-		{:else}
+		{:else if sanitize}
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -- DOMPurify sanitizes Marked output before rendering. -->
-			{@html DOMPurify.sanitize(marked.parser([token]))}
+			{@html sanitize(marked.parser([token]))}
+		{:else}
+			{token.raw}
 		{/if}
 	{/each}
 </div>

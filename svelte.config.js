@@ -1,4 +1,5 @@
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+import adapter from '@sveltejs/adapter-cloudflare';
 import { mdsvex } from 'mdsvex';
 import { documentHeadings, codeFence } from './scripts/docs-markdown.mjs';
 
@@ -14,6 +15,7 @@ const config = {
 		})
 	],
 	kit: {
+		adapter: adapter(),
 		alias: {
 			'$components/*': './src/lib/components/*',
 			'$lib/*': './src/lib/*'
