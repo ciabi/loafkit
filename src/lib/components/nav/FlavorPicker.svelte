@@ -64,6 +64,7 @@
 			'--loaf-surface': '#ffffff',
 			'--loaf-text': '#282828',
 			'--loaf-accent': '#4273fa',
+			'--loaf-info': '#4273FA',
 			'--loaf-surface-secondary': '#eaeef5',
 			...definition.cssVariables
 		})

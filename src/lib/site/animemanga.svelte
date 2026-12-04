@@ -15,7 +15,7 @@
 		type Kind
 	} from './anime-manga-tracker.js';
 
-	let { compact = false } = $props<{ compact?: boolean }>();
+	let { compact = false }: { compact?: boolean } = $props();
 	const id = $props.id();
 	const storageKey = 'loafkit-anime-manga-v1';
 
@@ -214,7 +214,7 @@
 					]}
 				/>
 			</div>
-			<Selector
+			{#if !compact}<Selector
 				id={`${id}-filter`}
 				label="Status"
 				aria-label="Filter status"
@@ -227,8 +227,7 @@
 					placeholder="Search titles"
 					type="search"
 					bind:value={search}
-				/></Field
-			>
+			/></Field>{/if}
 		</aside>
 		<div class="tracker__groups">
 			{#each statuses as group (group.value)}
@@ -532,7 +531,7 @@
 	.tracker--compact .tracker__layout {
 		grid-template-columns: 1fr;
 	}
-	@media (max-width: 40rem) {
+	@media (max-width: 48rem) {
 		.tracker__layout,
 		.tracker__fields {
 			grid-template-columns: 1fr;

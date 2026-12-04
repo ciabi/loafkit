@@ -11,11 +11,11 @@ section: forms-and-choices
 	import { Carousel } from '$lib';
 	import alabastaArt from '$lib/assets/flavorartwork/alabasta.jpg';
 	import romanceDawnArt from '$lib/assets/flavorartwork/romance-dawn.webp';
-	import elbafArt from '$lib/assets/flavorartwork/elbaf.jpg';
+	import elbaphArt from '$lib/assets/flavorartwork/elbaph.jpg';
 	const items = [
 		{ title: 'alabasta', description: 'the desert kingdom', imageSrc: alabastaArt },
 		{ title: 'romance dawn', description: 'the beginning of the adventure', imageSrc: romanceDawnArt },
-		{ title: 'elbaph', description: 'the land of the giants', imageSrc: elbafArt }
+		{ title: 'elbaph', description: 'the land of the giants', imageSrc: elbaphArt }
 	];
 	let selected = $state('field notes');
 
@@ -48,11 +48,11 @@ Carousel puts illustrated choices in a horizontally scrolling row. use selection
 	import { Carousel } from '@ciabi/loafkit-ui';
 	import alabastaArt from '$lib/assets/flavorartwork/alabasta.jpg';
 	import romanceDawnArt from '$lib/assets/flavorartwork/romance-dawn.webp';
-	import elbafArt from '$lib/assets/flavorartwork/elbaf.jpg';
+	import elbaphArt from '$lib/assets/flavorartwork/elbaph.jpg';
 	const items = [
 		{ title: 'weekend reads', description: 'a few things to come back to', imageSrc: alabastaArt },
 		{ title: 'field notes', description: 'small details worth keeping', imageSrc: romanceDawnArt },
-		{ title: 'new arrivals', description: 'fresh additions to the shelf', imageSrc: elbafArt }
+		{ title: 'new arrivals', description: 'fresh additions to the shelf', imageSrc: elbaphArt }
 	];
 	let selected = $state('field notes');
 </script>

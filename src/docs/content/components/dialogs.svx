@@ -5,58 +5,166 @@ order: 39
 section: overlays
 ---
 
+
 <script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { createDialog } from '$lib';
-	let exported = $state(false);
-	function confirmExport() {
+	let collection = $state('Weekend reading');
+	function moveArticle() {
 		createDialog({
-			id: 'export-reading-list', type: 'small', title: 'Export this reading list?',
-			bodyText: 'make a local copy of the articles in this list.',
-			buttons: [
-				{ label: 'Cancel' },
-				{ label: 'prepare export', main: true, action: () => exported = true }
-			]
+			id: 'api-move-article', type: 'picker', title: 'Move article',
+			description: 'Choose where to keep this article.',
+			items: [{ label: 'Weekend reading' }, { label: 'Garden notes' }],
+			onSelect: item => {
+				collection = item.label ?? '';
+			},
+			buttons: [{ label: 'done', main: true }]
 		});
 	}
 
+
+let archiveResult = $state('demo collection is active');
+function openArchiveDemo() {
+	createDialog({
+		id:'archive-example', type:'small', title:'archive the demo collection?', icon:'warn-red',
+		bodyText:'this only changes local example state. your real collections stay as they are.',
+		buttons:[
+			{label:'cancel'},
+			{label:'archive demo',color:'red',timeout:1000,action:async () => {
+				archiveResult = 'archiving demo…';
+				await new Promise(resolve => setTimeout(resolve,400));
+				archiveResult = 'demo collection archived';
+			}}
+		]
+	});
+}
+	const sharedFields = [
+		{"name": "id", "type": "string", "description": "unique managed dialog ID.", "required": true, "default": "—"},
+		{"name": "dismissible", "type": "boolean", "description": "allows ordinary backdrop and Escape dismissal.", "required": false, "default": "undefined"},
+		{"name": "onClose", "type": "() => void", "description": "called after normal closing, not guaranteed on forced disposal.", "required": false, "default": "undefined"},
+		{"name": "class", "type": "string", "description": "classes passed to the view.", "required": false, "default": "undefined"},
+		{"name": "style", "type": "string", "description": "styles passed to the view.", "required": false, "default": "undefined"},
+		{"name": "aria-label", "type": "string", "description": "fallback accessible name.", "required": false, "default": "undefined"},
+		{"name": "children", "type": "Snippet", "description": "custom body content.", "required": false, "default": "undefined"},
+	];
+	const smallDialogFields = [
+		{"name": "type", "type": "'small'", "description": "the managed view kind.", "required": true, "default": "—"},
+		{"name": "emoticon", "type": "Emotion", "description": "registered decorative artwork name.", "required": false, "default": "undefined"},
+		{"name": "icon", "type": "SmallDialogIcons", "description": "built-in warning artwork key (warn-red).", "required": false, "default": "undefined"},
+		{"name": "iconSrc", "type": "string", "description": "header icon image.", "required": false, "default": "undefined"},
+		{"name": "Icon", "type": "Component", "description": "header Svelte icon.", "required": false, "default": "undefined"},
+		{"name": "illustrationSrc", "type": "string", "description": "illustration image above the message panel.", "required": false, "default": "undefined"},
+		{"name": "Illustration", "type": "Component", "description": "illustration component above the message panel.", "required": false, "default": "undefined"},
+		{"name": "iconContent", "type": "Snippet", "description": "custom passive header artwork.", "required": false, "default": "undefined"},
+		{"name": "illustrationContent", "type": "Snippet", "description": "custom artwork above the message panel.", "required": false, "default": "undefined"},
+		{"name": "footer", "type": "Snippet<[() => void]>", "description": "custom footer receiving the normal close function.", "required": false, "default": "undefined"},
+		{"name": "title", "type": "string", "description": "visible heading.", "required": false, "default": "undefined"},
+		{"name": "bodyText", "type": "string", "description": "primary body message.", "required": false, "default": "undefined"},
+		{"name": "bodySubText", "type": "string", "description": "secondary body message.", "required": false, "default": "undefined"},
+		{"name": "buttons", "type": "DialogButton[]", "description": "configured footer actions.", "required": false, "default": "undefined"},
+		{"name": "leftAligned", "type": "boolean", "description": "left-aligns message content.", "required": false, "default": "undefined"},
+	];
+	const pickerDialogFields = [
+		{"name": "type", "type": "'picker'", "description": "the managed view kind.", "required": true, "default": "—"},
+		{"name": "title", "type": "string", "description": "visible heading.", "required": false, "default": "undefined"},
+		{"name": "description", "type": "string", "description": "supporting picker text.", "required": false, "default": "undefined"},
+		{"name": "iconSrc", "type": "string", "description": "header icon image.", "required": false, "default": "undefined"},
+		{"name": "Icon", "type": "Component", "description": "header Svelte icon.", "required": false, "default": "undefined"},
+		{"name": "iconContent", "type": "Snippet", "description": "custom passive header artwork.", "required": false, "default": "undefined"},
+		{"name": "itemContent", "type": "Snippet<[DialogPickerItem, number]>", "description": "passive visual content within each choice button; number is one-based.", "required": false, "default": "undefined"},
+		{"name": "footer", "type": "Snippet<[() => void]>", "description": "custom footer receiving the normal close function.", "required": false, "default": "undefined"},
+		{"name": "items", "type": "DialogPickerItem[]", "description": "the picker choices.", "required": false, "default": "undefined"},
+		{"name": "buttons", "type": "DialogButton[]", "description": "configured footer actions.", "required": false, "default": "undefined"},
+		{"name": "onSelect", "type": "(item: DialogPickerItem) => void", "description": "called with the chosen item; does not close automatically.", "required": false, "default": "undefined"},
+	];
+	const mountFields = [
+		{"name": "target", "type": "HTMLElement", "description": "mount target; otherwise document.body is used.", "required": false, "default": "undefined"},
+	];
+	const buttonFields = [
+		{"name": "label", "type": "string", "description": "visible action name.", "required": true, "default": "—"},
+		{"name": "color", "type": "'red'", "description": "destructive action treatment.", "required": false, "default": "undefined"},
+		{"name": "main", "type": "boolean", "description": "emphasizes the primary action.", "required": false, "default": "undefined"},
+		{"name": "timeout", "type": "number", "description": "milliseconds of initial disabled countdown for buttons.", "required": false, "default": "undefined"},
+		{"name": "action", "type": "() => unknown | Promise<unknown>", "description": "callback awaited before a button closes normally.", "required": false, "default": "undefined"},
+		{"name": "href", "type": "string", "description": "renders a link instead of a button.", "required": false, "default": "undefined"},
+		{"name": "class", "type": "string", "description": "classes on the action.", "required": false, "default": "undefined"},
+		{"name": "style", "type": "string", "description": "styles on the action.", "required": false, "default": "undefined"},
+	];
 </script>
 
-# dialogs
+# Dialogs
 
-use `createDialog` for an app-wide message or picker opened from a browser action. it mounts the view itself, so you don't need DialogHolder in your layout.
+`createDialog(config, options?)` opens one managed message or picker. 
 
-<button type="button" onclick={confirmExport}>export reading list</button>
-{#if exported}<p role="status">export requested in this demo. no file was downloaded.</p>{/if}
+<button type="button" onclick={moveArticle}>Choose collection</button>
+<p role="status">Saved in {collection}</p>
 
 ```svelte
 <script>
 	import { createDialog } from '@ciabi/loafkit-ui';
-	let exported = $state(false);
-	function confirmExport() {
+	let collection = $state('Weekend reading');
+	function moveArticle() {
 		createDialog({
-			id: 'export-reading-list', type: 'small', title: 'Export this reading list?',
-			bodyText: 'make a local copy of the articles in this list.',
-			buttons: [
-				{ label: 'Cancel' },
-				{ label: 'prepare export', main: true, action: () => exported = true }
-			]
+			id: 'api-move-article', type: 'picker', title: 'Move article',
+			description: 'Choose where to keep this article.',
+			items: [{ label: 'Weekend reading' }, { label: 'Garden notes' }],
+			onSelect: item => {
+				collection = item.label ?? '';
+			},
+			buttons: [{ label: 'done', main: true }]
 		});
 	}
 </script>
 
-<button type="button" onclick={confirmExport}>export reading list</button>
-{#if exported}<p role="status">export requested in this demo. no file was downloaded.</p>{/if}
+<button type="button" onclick={moveArticle}>Choose collection</button>
+<p role="status">Saved in {collection}</p>
 ```
 
-## choose who owns the dialog
 
-managed dialogs have one current instance. calling `createDialog` replaces the previous managed instance. the helper returns void; callbacks carry the result of the action back into your app.
 
-for a form with local state, render [SmallDialogView](/docs/components/small-dialog-view/) or [PickerDialogView](/docs/components/picker-dialog-view/) directly and use `bind:open`. that makes the dialog part of your component's lifecycle. for a fully custom body, use [DialogContainer](/docs/components/dialog-container/).
+## delay availability
 
-## browser and mounting boundary
+the archive button becomes available after a short countdown. its action finishes before the dialog closes.
 
-call `createDialog` from a browser event or after mounting. it throws during server rendering. the default target is `document.body`; pass `{ target }` as its second argument when your dialog needs to inherit styles from a particular element. root flavor variables naturally reach the body.
+<button type="button" onclick={openArchiveDemo}>try a delayed archive action</button>
+<p role="status">{archiveResult}</p>
 
-`killDialog(id?)` immediately disposes the current managed instance, optionally only when its ID matches. direct views are controlled through their own open or close binding instead. see the [dialog API reference](/docs/foundations/dialog-api/) for button timing, action behavior and item data.
+```svelte
+<script lang="ts">
+import { createDialog } from '@ciabi/loafkit-ui';
+let archiveResult = $state('demo collection is active');
+function openArchiveDemo() {
+	createDialog({
+		id:'archive-example', type:'small', title:'archive the demo collection?', icon:'warn-red',
+		bodyText:'this only changes local example state. your real collections stay as they are.',
+		buttons:[
+			{label:'cancel'},
+			{label:'archive demo',color:'red',timeout:1000,action:async () => {
+				archiveResult = 'archiving demo…';
+				await new Promise(resolve => setTimeout(resolve,400));
+				archiveResult = 'demo collection archived';
+			}}
+		]
+	});
+}
+</script>
+
+<button type="button" onclick={openArchiveDemo}>try a delayed archive action</button>
+<p role="status">{archiveResult}</p>
+```
+
+the timeout delays when the user can click a button. 
+
+`killDialog()` disposes the current managed view immediately.
+
+## configuration reference
+
+
+<ApiReference id="shared-dialog-fields" title="Dialog (shared fields)" kind="Type" description="shared fields of SmallDialog and PickerDialog; the base Dialog type is not exported." entries={sharedFields} />
+<ApiReference id="small-dialog" title="SmallDialog" kind="Type" description="the small variant of DialogInfo, combined with the shared fields." entries={smallDialogFields} />
+<ApiReference id="picker-dialog" title="PickerDialog" kind="Type" description="the picker variant of DialogInfo, combined with the shared fields." entries={pickerDialogFields} />
+<ApiReference id="dialog-mount-options" title="DialogMountOptions" kind="Type" description="mount options passed to createDialog." entries={mountFields} />
+<ApiReference id="dialog-button" title="DialogButton" kind="Type" description="one configured dialog action." entries={buttonFields} />
+
+link actions are not awaited and do not use the disabled countdown. rejected button actions prevent normal closing but supply no loading/error UI. use a custom footer for pending state and recovery.

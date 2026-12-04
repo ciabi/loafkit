@@ -31,11 +31,10 @@ section: overlays
 Popover provides a floating surface while your app owns the trigger and expanded state. use it for a small set of local controls, not a modal task that needs a focus trap.
 
 <button type="button" aria-expanded={expanded} aria-controls="reading-filter-popover"
-	onclick={() => expanded = !expanded}>Reading filters</button>
-<Popover id="reading-filter" {expanded} title="Show articles" onDismiss={() => expanded = false}>
-	<Toggle label="Unread only" checked={unreadOnly} onclick={() => unreadOnly = !unreadOnly} />
+	onclick={() => expanded = !expanded}>open me</button>
+<Popover id="reading-filter" {expanded} title="hii" onDismiss={() => expanded = false}>
+	<button>you can put anything in a popover</button>
 </Popover>
-<ul><li>the balcony garden · unread</li>{#if !unreadOnly}<li>the garden after rain · read</li>{/if}</ul>
 
 ## usage
 
@@ -47,11 +46,10 @@ Popover provides a floating surface while your app owns the trigger and expanded
 </script>
 
 <button type="button" aria-expanded={expanded} aria-controls="reading-filter-popover"
-	onclick={() => expanded = !expanded}>Reading filters</button>
-<Popover id="reading-filter" {expanded} title="Show articles" onDismiss={() => expanded = false}>
-	<Toggle label="Unread only" checked={unreadOnly} onclick={() => unreadOnly = !unreadOnly} />
+	onclick={() => expanded = !expanded}>open me</button>
+<Popover id="reading-filter" {expanded} title="hii" onDismiss={() => expanded = false}>
+	<button>you can put anything in a popover</button>
 </Popover>
-<ul><li>the balcony garden · unread</li>{#if !unreadOnly}<li>the garden after rain · read</li>{/if}</ul>
 ```
 
 ## composition
@@ -65,11 +63,6 @@ Popover provides a floating surface while your app owns the trigger and expanded
 
 `onDismiss(reason)` receives `escape` or `outside`, but your callback must actually set expanded to false. when Escape applies to this popover, focus returns to its associated trigger. outside dismissal leaves the clicked target's focus alone.
 
-## layout and focus
-
-Popover isn't the browser Popover API and doesn't choose an anchor position for you. it uses relative positioning, and your composition can add positioning when needed. collapsed content is inert and hidden from accessibility APIs.
-
-opening doesn't automatically move focus or trap it. keep the trigger and content in a sensible order. use [DialogContainer](/docs/components/dialog-container/) for a modal task with native dialog focus handling.
 
 ## API reference
 

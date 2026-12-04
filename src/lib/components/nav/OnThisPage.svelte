@@ -187,14 +187,21 @@
 
 </nav>
 <style>
-	.on-this-page { font-size: 0.95rem; line-height: 1.4; }
+	.on-this-page {
+		font-size: 0.95rem;
+		line-height: 1.4;
+		display: flex;
+		flex-direction: column;
+		max-height: 100%;
+	}
 	.on-this-page__content {
 		position: relative;
 		display: flex;
-		overflow-x: hidden;
+		overflow: clip;
 		gap: 0.5rem;
 		margin-top: 0.75rem;
 		align-items: stretch;
+		min-height: 0;
 	}
 	.on-this-page__progress {
 		appearance: none;
@@ -257,6 +264,7 @@
 		}
 	}
 	.on-this-page__list {
+		position: relative;
 		list-style: none;
 		padding: 0;
 		margin: 0;
@@ -264,6 +272,8 @@
 		flex-direction: column;
 		gap: 0.125rem;
 		min-width: 0;
+		flex: 1;
+		overflow-y: auto;
 	}
 	.on-this-page__list a {
 		display: block;
@@ -281,5 +291,9 @@
 		margin-inline-start: 0.75rem;
 	}
 
-	@media (prefers-reduced-motion: reduce) { .on-this-page__indicator::after { transition: none; } }
+	@media (prefers-reduced-motion: reduce) {
+		.on-this-page__indicator::after {
+			transition: none;
+		}
+	}
 </style>

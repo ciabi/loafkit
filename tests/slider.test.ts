@@ -60,6 +60,7 @@ it('tracks one pointer from empty-track touch through moves and release', async 
 		onchange: (event) => events.push(['change', event.currentTarget.valueAsNumber])
 	} })));
 	const input = target.querySelector<HTMLInputElement>('input[type="range"]')!;
+	expect(input.style.touchAction).toBe('none');
 	vi.spyOn(input, 'getBoundingClientRect').mockReturnValue({ left: 10, width: 200 } as DOMRect);
 	function pointerAt(target: EventTarget, type: string, pointerId: number, clientX: number) {
 		const event = new Event(type, { bubbles: true });
@@ -68,6 +69,7 @@ it('tracks one pointer from empty-track touch through moves and release', async 
 	}
 	pointerAt(input, 'pointerdown', 7, 110);
 	await tick();
+	expect(input.parentElement?.classList.contains('slider--dragging')).toBe(true);
 	expect(input.valueAsNumber).toBe(50);
 	expect(events).toEqual([['input', 50]]);
 	pointerAt(input, 'pointermove', 7, 150);
@@ -78,6 +80,7 @@ it('tracks one pointer from empty-track touch through moves and release', async 
 	expect(input.valueAsNumber).toBe(100);
 	pointerAt(window, 'pointerup', 7, 210);
 	await tick();
+	expect(input.parentElement?.classList.contains('slider--dragging')).toBe(false);
 	expect(input.valueAsNumber).toBe(100);
 	expect(events).toEqual([['input', 50], ['input', 75], ['input', 100], ['change', 100]]);
 });
@@ -113,6 +116,7 @@ it('restores native numeric steps and bounds without ticks, including cancellati
 		value: 50, min: 0, max: 100, step: 25
 	} })));
 	const input = document.querySelector('input')!;
+	expect(input.style.touchAction).toBe('');
 	pointer(input, 'pointerdown');
 	input.value = '63.4';
 	input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -177,6 +181,23 @@ it('applies a custom track background and keeps the accent default', () => {
 	expect(custom.firstElementChild?.getAttribute('style')).toContain('--slider-progress-background: transparent');
 	expect(fallback.firstElementChild?.getAttribute('style')).toContain('--slider-track-background: var(--loaf-surface-secondary)');
 	expect(fallback.firstElementChild?.getAttribute('style')).toContain('--slider-progress-background: var(--loaf-accent)');
+});
+
+it('keeps disabled sliders inert when pointer and tick events are dispatched', async () => {
+	const target = document.createElement('div');
+	flushSync(() => instances.push(mount(Slider, {
+		target,
+		props: { value: 25, min: 0, max: 100, step: 25, disabled: true, ticks: [{ value: 25 }, { value: 75 }] }
+	})));
+	const input = target.querySelector<HTMLInputElement>('input[type="range"]')!;
+	const slider = input.parentElement!;
+	pointer(input, 'pointerdown');
+	target.querySelector<HTMLButtonElement>('.slider__tick')!.click();
+	await tick();
+	expect(input.disabled).toBe(true);
+	expect(slider.classList.contains('slider--disabled')).toBe(true);
+	expect(slider.classList.contains('slider--dragging')).toBe(false);
+	expect(input.value).toBe('25');
 });
 
 

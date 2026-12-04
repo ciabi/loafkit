@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { flushSync, mount, tick, unmount } from 'svelte';
+import { get } from 'svelte/store';
 import FlavorPicker from '../src/lib/components/nav/FlavorPicker.svelte';
 import { registerFlavor, unregisterFlavor } from '../src/lib/state/flavor-registry.js';
 import { flavor, initializeFlavors } from '../src/lib/state/flavors.js';
@@ -11,6 +12,31 @@ afterEach(async () => {
 	for (const name of ['test light', 'test dark', 'inline light', 'inline dark']) unregisterFlavor(name);
 	flavorPickerVisible.set(false);
 	vi.restoreAllMocks();
+});
+
+it('closes from its trigger and restores trigger focus on Escape without changing the selection', async () => {
+	registerFlavor({ name: 'test light', description: 'A registered palette', iconSrc: '', isDark: false, cssVariables: { '--loaf-surface': '#fafafa' } });
+	initializeFlavors({ defaultFlavor: 'test light', storageKey: 'picker-toggle-test' });
+	flushSync(() => { instance = mount(FlavorPicker, { target: document.body }); });
+	const trigger = document.querySelector<HTMLButtonElement>('#flavor-picker-button')!;
+	const popover = document.querySelector('#flavor-picker__popover')!;
+	trigger.click();
+	await tick();
+	expect(popover.getAttribute('aria-hidden')).toBe('false');
+	pointer(trigger, 'pointerdown', 'mouse');
+	trigger.click();
+	await tick();
+	expect(popover.getAttribute('aria-hidden')).toBe('true');
+	expect(get(flavor)).toBe('test light');
+
+	trigger.click();
+	await tick();
+	trigger.focus();
+	document.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }));
+	await tick();
+	expect(popover.getAttribute('aria-hidden')).toBe('true');
+	expect(document.activeElement).toBe(trigger);
+	expect(get(flavor)).toBe('test light');
 });
 
 it('renders pickerOnly inline, filters flavors and delegates controlled selection', async () => {

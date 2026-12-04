@@ -45,6 +45,7 @@ registerFlavor({
 		'--loaf-text-on-accent': '#ffffff',
 		'--loaf-accent': '#8ab4f8',
 		'--loaf-accent-secondary': '#aecbfa',
+		'--loaf-info': '#8ab4f8',
 		'--loaf-surface-secondary': '#202124',
 		'--loaf-success': '#81c995',
 		'--loaf-warning': '#fcc934',
@@ -78,6 +79,7 @@ For accent-filled controls, including Codegroup, Checklist, SubNav and Switcher,
 
 ### status colors
 
+- `--loaf-info`: Informational messages (blue by default)
 - `--loaf-success`: Success states (green by default)
 - `--loaf-warning`: Warning states (yellow by default)
 - `--loaf-error`: Error states (red by default)

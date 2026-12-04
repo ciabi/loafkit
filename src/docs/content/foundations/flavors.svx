@@ -11,8 +11,8 @@ section: customization
 	let selected = $state('paper');
 	let articleSaved = $state(false);
 	const previewFlavors = [
-		{ name: 'paper', description: 'a light reading room', isDark: false, cssVariables: { '--loaf-surface': '#FFFDF7', '--loaf-text': '#292720', '--loaf-accent': '#566B3A', '--loaf-text-on-accent': '#FFFFFF' } },
-		{ name: 'ink', description: 'a dark reading room', isDark: true, cssVariables: { '--loaf-surface': '#191D20', '--loaf-text': '#F1EEE5', '--loaf-accent': '#B5CA8A', '--loaf-text-on-accent': '#1D2810' } }
+		{ name: 'paper', description: 'a light reading room', isDark: false, cssVariables: { '--loaf-surface': '#FFFDF7', '--loaf-text': '#292720', '--loaf-accent': '#566B3A', '--loaf-text-on-accent': '#FFFFFF', '--loaf-info': '#566B3A' } },
+		{ name: 'ink', description: 'a dark reading room', isDark: true, cssVariables: { '--loaf-surface': '#191D20', '--loaf-text': '#F1EEE5', '--loaf-accent': '#B5CA8A', '--loaf-text-on-accent': '#1D2810', '--loaf-info': '#B5CA8A' } }
 	];
 	let active = $derived(previewFlavors.find(item => item.name === selected) ?? previewFlavors[0]);
 	const flavorFields = [
@@ -42,7 +42,7 @@ export const readingFlavors = [
 		cssVariables: {
 			'--loaf-surface': '#FFFDF7', '--loaf-surface-secondary': '#EEE9DD',
 			'--loaf-text': '#292720', '--loaf-accent': '#566B3A',
-			'--loaf-text-on-accent': '#FFFFFF'
+			'--loaf-text-on-accent': '#FFFFFF', '--loaf-info': '#566B3A'
 		}
 	},
 	{
@@ -50,7 +50,7 @@ export const readingFlavors = [
 		cssVariables: {
 			'--loaf-surface': '#191D20', '--loaf-surface-secondary': '#272F34',
 			'--loaf-text': '#F1EEE5', '--loaf-accent': '#B5CA8A',
-			'--loaf-text-on-accent': '#1D2810'
+			'--loaf-text-on-accent': '#1D2810', '--loaf-info': '#B5CA8A'
 		}
 	}
 ];
@@ -89,8 +89,8 @@ global selection changes the document root. a preview can use the same definitio
 	let selected = $state('paper');
 	let articleSaved = $state(false);
 	const previewFlavors = [
-		{ name: 'paper', description: 'a light reading room', isDark: false, cssVariables: { '--loaf-surface': '#FFFDF7', '--loaf-text': '#292720', '--loaf-accent': '#566B3A', '--loaf-text-on-accent': '#FFFFFF' } },
-		{ name: 'ink', description: 'a dark reading room', isDark: true, cssVariables: { '--loaf-surface': '#191D20', '--loaf-text': '#F1EEE5', '--loaf-accent': '#B5CA8A', '--loaf-text-on-accent': '#1D2810' } }
+		{ name: 'paper', description: 'a light reading room', isDark: false, cssVariables: { '--loaf-surface': '#FFFDF7', '--loaf-text': '#292720', '--loaf-accent': '#566B3A', '--loaf-text-on-accent': '#FFFFFF', '--loaf-info': '#566B3A' } },
+		{ name: 'ink', description: 'a dark reading room', isDark: true, cssVariables: { '--loaf-surface': '#191D20', '--loaf-text': '#F1EEE5', '--loaf-accent': '#B5CA8A', '--loaf-text-on-accent': '#1D2810', '--loaf-info': '#B5CA8A' } }
 	];
 	let active = $derived(previewFlavors.find(item => item.name === selected) ?? previewFlavors[0]);
 </script>

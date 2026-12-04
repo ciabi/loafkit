@@ -39,7 +39,10 @@
 			return Boolean(getTrigger()?.contains(target as Node));
 		};
 		const handlePointerDown = (event: PointerEvent) => {
-			if (!popover.contains(event.target as Node) && !isTriggerTarget(event.target)) {
+			const target = event.target as Element | null;
+			const owners = target?.closest<HTMLElement>('[data-popover-owners]')?.dataset.popoverOwners?.split(/\s+/) ?? [];
+			const ownedTopLayer = owners.includes(popoverId);
+			if (!popover.contains(event.target as Node) && !isTriggerTarget(event.target) && !ownedTopLayer) {
 				onDismiss?.('outside');
 			}
 		};

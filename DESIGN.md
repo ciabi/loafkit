@@ -26,7 +26,22 @@ spacing:
 
 ## Overview
 
-Loafkit's existing component system owns the visual language. The frontmatter colors are reference values for the rain palette. The site currently initializes `skypiea` as its default flavor; registered flavors replace semantic colors across the app.
+Loafkit's existing component system provides the visual foundation. The frontmatter colors are reference values for the rain palette. The site currently initializes `skypiea` as its default flavor; registered flavors replace semantic colors across the app.
+
+## Creative Direction and Inspirations
+
+Loafkit should feel cozy, creative and playful, with some retro and indie-web character. Keep useful density, expressive artwork, clear typography and interactions that feel considered. Don't flatten that into a generic corporate dashboard or assume that simpler always means more minimal.
+
+The user's reference sites inform different parts of that direction:
+
+- `folk.com/dashboard`: cozy, creative, playful UI. Don't copy its iOS-inspired heavier shadows and gradients.
+- `cobalt.tools`: typography, spacing, sizing and efficient design, with an indie-web feel.
+- meow: the same typography, spacing, efficiency and retro/indie-web reference. The original note spells its address `meow.camea`; confirm the address before treating it as a working URL rather than silently correcting it.
+- `ui.shadcn.com`: stable, well-implemented component-library features, not a replacement visual identity.
+- `heyclicky.com`: creative, playful UI.
+- [Purpl](https://tinyantproductions.com/purpl): creative, playful UI.
+
+Adapt the useful principles, not whole layouts or another system's palette and controls. Build on Loafkit's components, artwork and flavor tokens while giving each composition a presentation suited to its purpose. Copy follows [DOCUMENTATION.md](DOCUMENTATION.md): plain, conversational, mostly lowercase prose, with personality from useful details rather than forced jokes or marketing filler.
 
 ## Colors
 
@@ -50,16 +65,26 @@ Reuse the existing small, medium and large soft shadow tokens and Card variants.
 
 ## Shapes
 
-Keep the existing 8px, 12px and 24px radii and rounded control treatments. Dialog shapes and motion come from DialogContainer. Reduced-motion behavior remains supported.
+Use the existing radius tokens and control treatments as defaults, not a requirement that every element have the same silhouette or scale. Adapt shapes and sizing where the interaction benefits, keeping the result coherent with Loafkit. Preserve reduced-motion behavior.
 
 ## Components
 
-Compose actual Card, Field family, Input, Selector, Toggle, Switcher, Tags, Emoticon, PickerDialogView and DialogContainer APIs. Concrete site examples can be reused between discovery and preview. App artwork is registered by the app, not automatically supplied to package consumers.
+Compose the library's actual components and public contracts rather than treating a fixed component list as a recipe. Reuse existing behavior, and use purposeful CSS to make an element's presentation fit its role. Styling can change its scale, shape, arrangement or visual treatment without changing its semantics. Concrete site examples can be reused between discovery and preview. App artwork is registered by the app, not automatically supplied to package consumers.
+
+### Composed Examples
+
+- Keep examples focused but substantial enough to communicate a coherent use case. Choose controls, content and feedback that work together for that task rather than filling a card with an isolated widget.
+- Demonstrate varied, credible workflows. Let the scenario determine the composition instead of repeating a fixed template or restricting examples to one domain.
+- Don't substitute bare HTML controls or homemade labels when a Loafkit component provides that behavior.
+- Check actual component APIs before composing them. Importing a component isn't enough if its props, labels, validation or interaction are wrong.
+- Compact variants should prioritize the core workflow. Remove redundancy and secondary content before meaningful capabilities, and keep validation and feedback consistent with what's visible. Preserve other variants unless the task includes them.
+- Keep examples appropriate to their surface and audience. Adding an example in one place doesn't require registering it in every interactive tool.
+- Demo feedback should match what the implementation does. Make simulated behavior clear without implying real-world actions that haven't happened.
 
 ## Do's and Don'ts
 
 - Do preserve flavor semantics and app-owned artwork.
-- Do keep navigation and installation actions outside showcase examples.
+- Do distinguish real site navigation and setup actions from simulated example interactions.
 - Do keep generated setup tied to the same draft as the preview.
 - Don't apply playground draft variables to the site's root or persisted flavor store.
 - Don't import another library's palette or component system.

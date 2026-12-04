@@ -1,6 +1,6 @@
 {
 	"name": "@ciabi/loafkit-ui",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"description": "Loafkit UI, a cozy, extensible Svelte 5 component library.",
 	"author": "wheatwhole",
 	"license": "MIT",
@@ -73,10 +73,10 @@
 		"@eslint/compat": "^1.2.5",
 		"@eslint/js": "^9.18.0",
 		"@iconify-svelte/hugeicons": "https://gitlab.com/iconify-icons/svelte/-/archive/7899feb39859410aa38921a418d7cb461a8ffe9a/svelte-7899feb39859410aa38921a418d7cb461a8ffe9a.tar.gz",
-		"@sveltejs/adapter-cloudflare": "^7.2.10",
-		"@sveltejs/kit": "^2.70.3",
-		"@sveltejs/package": "^2.0.0",
-		"@sveltejs/vite-plugin-svelte": "^5.0.0",
+		"@sveltejs/adapter-cloudflare": "^8.0.2",
+		"@sveltejs/kit": "^3.4.1",
+		"@sveltejs/package": "^3.0.3",
+		"@sveltejs/vite-plugin-svelte": "^7.0.0",
 		"@types/dompurify": "^3.0.5",
 		"@types/node": "^24.3.0",
 		"eslint": "^9.18.0",
@@ -88,13 +88,13 @@
 		"prettier": "^3.4.2",
 		"prettier-plugin-svelte": "^3.3.3",
 		"publint": "^0.3.2",
-		"svelte": "^5.0.0",
+		"svelte": "^5.57.1",
 		"svelte-check": "^4.0.0",
-		"typescript": "^5.0.0",
+		"typescript": "^6.0.0",
 		"typescript-eslint": "^8.20.0",
-		"vite": "^6.2.6",
-		"vitest": "4.1.10",
-		"wrangler": "^4.170.0"
+		"vite": "^8.0.12",
+		"vitest": "^4.1.12",
+		"wrangler": "^4.118.0"
 	},
 	"keywords": [
 		"svelte",
@@ -102,15 +102,6 @@
 		"design-system",
 		"ui"
 	],
-	"overrides": {
-		"esbuild": "0.25.4",
-		"vite": {
-			"esbuild": "0.25.4"
-		},
-		"wrangler": {
-			"esbuild": "0.28.2"
-		}
-	},
 	"dependencies": {
 		"dompurify": "^3.4.15",
 		"isomorphic-dompurify": "^3.19.0",

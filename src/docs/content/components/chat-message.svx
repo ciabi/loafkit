@@ -29,13 +29,13 @@ let messageTasks = $state<string[]>([]);
 
 # ChatMessage
 
-ChatMessage displays one conversation entry: author, avatar, optional timestamp and content. your app owns the conversation, reactions and composer, so you can add only the actions that make sense for that message.
+ChatMessage displays one conversation entry: author, avatar, optional timestamp and content.
 
 <ChatMessage author="Mina" timestamp="9:42 AM" datetime="2026-11-17T09:42:00-05:00"
-	text="The **balcony garden** article has a useful list of shade-friendly herbs.">
+	text="join the coolest discord server at https://ciabi.dev/egghead">
 	{#snippet actions()}
 		<button type="button" aria-pressed={saved} onclick={() => saved = !saved}>
-			{saved ? 'Saved to Garden notes' : 'Save to Garden notes'}
+			{saved ? 'clicked' : 'example button'}
 		</button>
 	{/snippet}
 </ChatMessage>
@@ -49,10 +49,10 @@ ChatMessage displays one conversation entry: author, avatar, optional timestamp 
 </script>
 
 <ChatMessage author="Mina" timestamp="9:42 AM" datetime="2026-11-17T09:42:00-05:00"
-	text="The **balcony garden** article has a useful list of shade-friendly herbs.">
+	text="join the coolest discord server at https://ciabi.dev/egghead">
 	{#snippet actions()}
 		<button type="button" aria-pressed={saved} onclick={() => saved = !saved}>
-			{saved ? 'Saved to Garden notes' : 'Save to Garden notes'}
+			{saved ? 'clicked' : 'example button'}
 		</button>
 	{/snippet}
 </ChatMessage>
@@ -74,10 +74,9 @@ don't put a live-region role on every message by habit. decide how incoming mess
 
 
 <ChatMessage author="Mina" text="this fallback text is replaced by children">
-	<p>before we share the garden collection:</p>
-	<Checklist legend="collection review" items={[{id:'links',label:'open the saved links'},{id:'intro',label:'add an introduction'}]} bind:value={messageTasks} summary />
+	before we publish loafkit
+	<Checklist legend="package review" items={[{id:'links',label:'run quality checks'},{id:'intro',label:'do an installation test'}]} bind:value={messageTasks} summary />
 </ChatMessage>
-<p role="status">{messageTasks.length} review tasks done</p>
 
 ```svelte
 <script lang="ts">
@@ -86,10 +85,9 @@ let messageTasks = $state<string[]>([]);
 </script>
 
 <ChatMessage author="Mina" text="this fallback text is replaced by children">
-	<p>before we share the garden collection:</p>
-	<Checklist legend="collection review" items={[{id:'links',label:'open the saved links'},{id:'intro',label:'add an introduction'}]} bind:value={messageTasks} summary />
+	before we publish loafkit
+	<Checklist legend="package review" items={[{id:'links',label:'run quality checks'},{id:'intro',label:'do an installation test'}]} bind:value={messageTasks} summary />
 </ChatMessage>
-<p role="status">{messageTasks.length} review tasks done</p>
 ```
 
 

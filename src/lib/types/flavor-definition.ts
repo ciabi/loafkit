@@ -7,5 +7,6 @@ export interface FlavorDefinition {
 	description: string;
 	iconSrc?: string;
 	isDark: boolean;
+	/** CSS custom properties for this flavor, including semantic tokens such as --loaf-info. */
 	cssVariables: Record<string, string>;
 }

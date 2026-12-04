@@ -5,7 +5,7 @@
 	import Input from '../components/inputs-and-buttons/Input.svelte';
 	import Toggle from '../components/inputs-and-buttons/Toggle.svelte';
 	import Switcher from '../components/inputs-and-buttons/Switcher.svelte';
-	let { compact = false } = $props<{ compact?: boolean }>();
+	let { compact = false }: { compact?: boolean } = $props();
 	let name = $state('Wheat Whole');
 	let digest = $state(true);
 	let density = $state('Roomy');

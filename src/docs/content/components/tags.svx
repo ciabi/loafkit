@@ -51,11 +51,6 @@ Tags displays short category labels that wrap onto another line when needed. use
 <Tags {tags} />
 ```
 
-
-## colors and links
-
-the public `Tag` type also contains `description`, `href` and `iconSrc`, but Tags doesn't render those fields. an `href` in the data won't turn the label into a link. use ordinary anchors when categories should navigate, or [Checklist](/docs/components/checklist/) when people need to select several categories.
-
 ## API reference
 
 

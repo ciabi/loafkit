@@ -1,7 +1,7 @@
 <script lang="ts">
 	import './examples.css';
 	import Checklist from '../components/inputs-and-buttons/Checklist.svelte';
-	let { compact = false } = $props<{ compact?: boolean }>();
+	let { compact = false }: { compact?: boolean } = $props();
 	const habits = [
 		{ id: 'walk', label: 'walk outside', description: '20 minutes away from a screen' },
 		{ id: 'water', label: 'drink water', description: 'a glass before the next meeting' },

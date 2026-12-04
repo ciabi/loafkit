@@ -13,13 +13,16 @@ section: content
 		{"name": "name", "type": "string", "default": "—", "description": "profile name rendered as a page-level heading.", "required": true, "bindable": false},
 		{"name": "src", "type": "string", "default": "—", "description": "profile image source.", "required": true, "bindable": false},
 	];
+	import { Profile } from '$lib'
+	import { Callout } from '$lib'
+	import karoooo from '$lib/assets/karoooo.png';
 </script>
+
+
 
 # Profile
 
-Profile displays an image followed by a page-level name. use it as the heading of a person's profile page, rather than as a compact avatar in every row.
-
-<iframe title="Profile example" src="/docs/component-preview/?component=Profile" style="width: 100%; height: 22rem; border: 0; border-radius: var(--loaf-radius-md);"></iframe>
+<Profile name="Karoo" src={karoooo} />
 
 
 ## usage
@@ -27,12 +30,11 @@ Profile displays an image followed by a page-level name. use it as the heading o
 ```svelte
 <script>
 	import { Profile } from '@ciabi/loafkit-ui';
-	import strawhat from '$lib/assets/emotions/strawhat.png';
+	import karoooo from '$lib/assets/karoooo.png';
 </script>
 
-<Profile name="reading room" src={strawhat} />
+<Profile name="Karoo" src={strawhat} />
 ```
-
 
 ## API reference
 

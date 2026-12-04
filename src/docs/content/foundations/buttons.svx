@@ -43,9 +43,11 @@ inside a form, a button submits by default. give local actions `type="button"` a
 
 ## emphasis and state
 
-native buttons support `loaf-primary`, `loaf-success`, `loaf-danger`, `loaf-warning`, `loaf-active` and `loaf-elevated`. the status classes use semantic palette tokens; the primary class uses the accent. not every color class has an equivalent anchor selector, so don't assume adding one to a link creates the same treatment.
+native buttons support `loaf-primary`, `loaf-success`, `loaf-danger`, `loaf-warning`, `loaf-active` and `loaf-elevated` classes. 
+- the primary class uses the accent. 
+- not every color class has an equivalent anchor selector
 
-use native `disabled` to disable a button. `loaf-disabled` is visual styling, not a replacement for disabled semantics or event handling. `loaf-active` is also a visual class; use the right state attribute such as `aria-pressed` when the action represents a persistent toggle.
+use native `disabled` to visually disable a button. `loaf-active` is also a visual class
 
 ## color and focus
 

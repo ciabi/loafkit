@@ -9,6 +9,8 @@
 		id = null,
 		type = 'text',
 		multiline = false,
+		rows = 4,
+		cols = undefined,
 		name = undefined,
 		autocomplete = undefined,
 		disabled = false,
@@ -32,6 +34,7 @@
 
 <div
 	class="input-wrapper {className}"
+	class:input-wrapper--columns={multiline && cols !== undefined}
 	class:focused={isFocused}
 	style="--width: {width}; --min-width: {minWidth}; {style ?? ''}"
 >
@@ -66,7 +69,8 @@
 			aria-label={ariaLabel}
 			aria-describedby={ariaDescribedBy}
 			aria-invalid={ariaInvalid}
-			rows="4"
+			{rows}
+			{cols}
 		></textarea>
 	{:else}
 		<input
@@ -114,13 +118,21 @@
 		display: flex;
 		flex-direction: row;
 		gap: 0.3125rem;
-		padding: 0.625rem 0.9375rem;
+		padding: 0.75rem 1rem;
+
 		align-items: center;
 		transition: border-color 300ms cubic-bezier(1, 0, 0, 1), box-shadow 300ms cubic-bezier(1, 0, 0, 1);
 	}
 
 	.input-wrapper:has(textarea) {
-		border-radius: var(--loaf-radius-md) !important;
+		border-radius: var(--loaf-radius-lg);
+		padding: 1rem 1rem;
+
+	}
+
+	.input-wrapper--columns {
+		width: fit-content;
+		max-width: min(var(--width), 100%);
 	}
 
 	.input-wrapper.focused {
@@ -142,6 +154,10 @@
 		outline: none;
 		resize: none;
 		color: var(--loaf-text);
+	}
+
+	.input-wrapper--columns textarea.input {
+		width: auto;
 	}
 
 	@media (pointer: none), (pointer: coarse) {

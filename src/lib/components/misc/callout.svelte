@@ -14,16 +14,16 @@
 		children?: Snippet;
 	} = $props();
 	const colors = {
-		info: 'var(--loaf-accent)',
+		info: 'var(--loaf-info)',
 		tip: 'var(--loaf-success)',
 		warning: 'var(--loaf-warning)',
 		danger: 'var(--loaf-error)'
 	};
 	const labels = {
-		info: 'Note',
-		tip: 'Tip',
-		warning: 'Warning',
-		danger: 'Error'
+		info: 'note',
+		tip: 'tip',
+		warning: 'warning',
+		danger: 'error'
 	};
 	const tint = $derived(variant === 'warning' || variant === 'danger' ? '12%' : '7%');
 </script>

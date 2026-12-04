@@ -39,7 +39,6 @@
 	}: Props = $props();
 
 	let isOpen = $state(false);
-	let coarsePointer = $state(false);
 	const uniqueId = $props.id();
 	const listboxId = `${uniqueId}-listbox`;
 	let opensUpward = $state(false);
@@ -49,26 +48,31 @@
 	let activeIndex = $state(0);
 	let menuStyle = $state('');
 	let menuMaxHeight = $state(250);
-
-	$effect(() => {
-		const pointer = window.matchMedia('(pointer: coarse)');
-		const updatePointer = () => (coarsePointer = pointer.matches);
-		updatePointer();
-		pointer.addEventListener('change', updatePointer);
-		return () => pointer.removeEventListener('change', updatePointer);
-	});
+	let popoverOwnerId = $state('');
+	let menuInTopLayer = false;
 
 	function closeMenu(restoreFocus = false) {
 		isOpen = false;
+		if (menuInTopLayer) optionsMenu?.hidePopover();
+		menuInTopLayer = false;
 		if (restoreFocus) trigger?.focus();
 	}
 
 	async function openMenu(index = options.findIndex((option) => option.value === selected)) {
 		if (disabled || !options.length) return;
 		activeIndex = Math.max(0, index);
-		updateMenuPosition();
 		isOpen = true;
 		await tick();
+		popoverOwnerId = '';
+		let owner = selectorWrapper?.closest<HTMLElement>('.popover-container');
+		while (owner) {
+			popoverOwnerId += `${popoverOwnerId ? ' ' : ''}${owner.id}`;
+			owner = owner.parentElement?.closest<HTMLElement>('.popover-container');
+		}
+		if (typeof optionsMenu?.showPopover === 'function') {
+			optionsMenu.showPopover();
+			menuInTopLayer = true;
+		}
 		updateMenuPosition();
 		focusOption();
 	}
@@ -132,36 +136,36 @@
 		if (!selectorWrapper || !trigger) return;
 
 		const wrapperRect = selectorWrapper.getBoundingClientRect();
-		const dialogBody = selectorWrapper.closest<HTMLElement>('.dialog-body');
-		const dialogRect = dialogBody?.getBoundingClientRect();
-		const containingBlock = coarsePointer && dialogRect
-			? dialogRect
-			: { left: 0, top: 0, bottom: window.innerHeight };
 		const viewport = window.visualViewport;
 		const viewportHeight = viewport?.height ?? window.innerHeight;
 		const viewportTop = viewport?.offsetTop ?? 0;
+		const viewportLeft = viewport?.offsetLeft ?? 0;
+		const viewportWidth = viewport?.width ?? window.innerWidth;
 		const gap = 6;
-		let clipTop = viewportTop;
-		let clipBottom = viewportTop + viewportHeight;
-		if (!coarsePointer) {
-			for (let ancestor = selectorWrapper.parentElement; ancestor; ancestor = ancestor.parentElement) {
-				const overflowY = getComputedStyle(ancestor).overflowY;
-				if (!['auto', 'scroll', 'hidden', 'clip'].includes(overflowY)) continue;
-				const rect = ancestor.getBoundingClientRect();
-				const top = rect.top + ancestor.clientTop;
-				clipTop = Math.max(clipTop, top);
-				clipBottom = Math.min(clipBottom, top + ancestor.clientHeight);
-			}
-		}
-		const spaceBelow = Math.max(0, clipBottom - wrapperRect.bottom - gap);
-		const spaceAbove = Math.max(0, wrapperRect.top - clipTop - gap);
-		const naturalHeight = Math.min(optionsMenu?.scrollHeight ?? options.length * 36 + 12, 250);
+
+		const spaceBelow = Math.max(0, viewportTop + viewportHeight - wrapperRect.bottom - gap);
+		const spaceAbove = Math.max(0, wrapperRect.top - viewportTop - gap);
+		const naturalHeight = Math.min(optionsMenu?.scrollHeight || options.length * 36 + 12, 250);
+
 		opensUpward = spaceBelow < naturalHeight && spaceAbove > spaceBelow;
 		const availableSpace = opensUpward ? spaceAbove : spaceBelow;
 		menuMaxHeight = Math.max(0, Math.min(250, availableSpace));
-		menuStyle = coarsePointer
-			? `position: fixed; inset: auto; left: ${wrapperRect.left - containingBlock.left}px; width: ${wrapperRect.width}px; max-width: calc(100vw - 1rem); max-height: ${menuMaxHeight}px; ${opensUpward ? `bottom: ${containingBlock.bottom - wrapperRect.top + gap}px;` : `top: ${wrapperRect.bottom - containingBlock.top + gap}px;`}`
-			: `max-height: ${menuMaxHeight}px;`;
+
+		const left = Math.max(
+			viewportLeft + 8,
+			Math.min(wrapperRect.left, viewportLeft + viewportWidth - wrapperRect.width - 8)
+		);
+		const width = Math.min(wrapperRect.width, viewportWidth - 16);
+
+		if (menuInTopLayer) {
+			const vertical = opensUpward
+				? `bottom: ${Math.max(8, document.documentElement.clientHeight - wrapperRect.top + gap)}px;`
+				: `top: ${wrapperRect.bottom + gap}px;`;
+
+			menuStyle = `position: fixed; inset: auto; left: ${left}px; width: ${width}px; max-width: calc(100vw - 1rem); max-height: ${menuMaxHeight}px; ${vertical}`;
+		} else {
+			menuStyle = `max-height: ${menuMaxHeight}px;`;
+		}
 	}
 
 	function handleSelection(value: string) {
@@ -177,16 +181,21 @@
 			updateMenuPosition();
 		};
 		const dismiss = (event: PointerEvent) => {
-			if (!selectorWrapper?.contains(event.target as Node)) closeMenu();
+			const target = event.target as Node;
+			if (!selectorWrapper?.contains(target) && !optionsMenu?.contains(target)) closeMenu();
 		};
 		document.addEventListener('pointerdown', dismiss);
 		window.addEventListener('resize', handleViewportChange);
 		window.addEventListener('scroll', handleViewportChange, true);
+		window.visualViewport?.addEventListener('resize', handleViewportChange);
+		window.visualViewport?.addEventListener('scroll', handleViewportChange);
 
 		return () => {
 			document.removeEventListener('pointerdown', dismiss);
 			window.removeEventListener('resize', handleViewportChange);
 			window.removeEventListener('scroll', handleViewportChange, true);
+			window.visualViewport?.removeEventListener('resize', handleViewportChange);
+			window.visualViewport?.removeEventListener('scroll', handleViewportChange);
 		};
 	});
 
@@ -225,6 +234,8 @@
 		<ul
 			id={listboxId}
 			bind:this={optionsMenu}
+			popover="manual"
+			data-popover-owners={popoverOwnerId || undefined}
 			class={opensUpward ? 'options-menu options-menu--open-up' : 'options-menu'}
 			style={menuStyle}
 			role="listbox"
@@ -365,6 +376,10 @@
 		gap: calc(var(--loaf-switcher-padding) - 0.0938rem);
 	}
 
+	.options-menu:popover-open {
+		margin: 0;
+	}
+
 	@media (pointer: coarse) {
 		.options-menu {
 			overscroll-behavior-y: contain;
@@ -399,6 +414,8 @@
 		color: var(--loaf-text-on-accent, var(--loaf-text));
 	}
 	@supports (color: oklch(from white clamp(0, sign(0.7 - l), 1) 0 0 / 1)) {
-		.menu-item[aria-selected='true'] { color: var(--loaf-text-on-accent, oklch(from var(--loaf-accent) clamp(0, sign(0.7 - l), 1) 0 0 / 1)); }
+		.menu-item[aria-selected='true'] {
+			color: var(--loaf-text-on-accent, oklch(from var(--loaf-accent) clamp(0, sign(0.7 - l), 1) 0 0 / 1));
+		}
 	}
 </style>

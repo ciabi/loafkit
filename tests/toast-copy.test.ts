@@ -40,6 +40,7 @@ it.each([true, false])('Codeblock reports one copy outcome (success: %s)', async
 	expect(copyButton).not.toBeNull();
 	copyButton!.click();
 	await tick();
+	await tick();
 	expect(writeText).toHaveBeenCalledWith('const note = 1;');
 	expect(createToast).toHaveBeenCalledExactlyOnceWith(
 		success ? 'code copied.' : 'could not copy the code. select it and copy it yourself.',
@@ -47,6 +48,7 @@ it.each([true, false])('Codeblock reports one copy outcome (success: %s)', async
 			? { type: 'success', duration: 2000, id: 'code-copy' }
 			: { type: 'error', duration: Infinity, id: 'code-copy' }
 	);
+	expect(copyButton!.classList.contains('copy-btn--success')).toBe(success);
 	expect(document.querySelector('[role="alert"], [role="status"]')).toBeNull();
 	vi.restoreAllMocks();
 });
@@ -68,6 +70,7 @@ it.each([true, false])(
 		expect(copyButton).not.toBeNull();
 		copyButton!.click();
 		await tick();
+		await tick();
 		expect(writeText).toHaveBeenCalledWith('#4273FA');
 		expect(createToast).toHaveBeenCalledExactlyOnceWith(
 			success
@@ -77,6 +80,7 @@ it.each([true, false])(
 				? { type: 'success', duration: 2000, id: 'color-copy' }
 				: { type: 'error', duration: Infinity, id: 'color-copy' }
 		);
+		expect(copyButton!.classList.contains('color-picker__copy--success')).toBe(success);
 		expect(document.querySelector('.color-picker__status')?.textContent).toBe('');
 	}
 );

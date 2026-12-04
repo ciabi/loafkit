@@ -26,6 +26,7 @@ Loafkit's tokens are CSS variables. use the semantic name for the role you're st
 | `--loaf-text` | `#282828`, foreground |
 | `--loaf-accent` | `#4273fa`, primary emphasis |
 | `--loaf-accent-secondary` | `#455fa8`, secondary emphasis |
+| `--loaf-info` | `#4273FA`, informational messages |
 | `--loaf-success` | `#40d672` |
 | `--loaf-warning` | `#ffd63a` |
 | `--loaf-error` | `#f7374f` |

@@ -8,7 +8,7 @@
 	import Markdown from '../components/misc/Markdown.svelte';
 	import { onMount, onDestroy, tick } from 'svelte';
 
-	let { compact = false } = $props<{ compact?: boolean }>();
+	let { compact = false }: { compact?: boolean } = $props();
 	let prompt = $state('');
 	let tone = $state('concise');
 	let includeCode = $state(true);

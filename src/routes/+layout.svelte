@@ -7,6 +7,7 @@
 	let { children }: { children: Snippet } = $props();
 	import NavTab from '$components/nav/NavTab.svelte';
 	import { page } from '$app/state';
+	import { afterNavigate } from '$app/navigation';
 	import HomeIcon from '@iconify-svelte/hugeicons/home-01';
 	import DocsIcon from '@iconify-svelte/hugeicons/book-open-01';
 	import PaletteIcon from '@iconify-svelte/hugeicons/paint-board';
@@ -19,6 +20,22 @@
 	import { initializeFlavors } from '$lib/state/flavors';
 	import { onMount } from 'svelte';
 	let showNavbar = $state(true);
+	afterNavigate(({ from, to, type }) => {
+		if (type === 'enter') return;
+		if (
+			from && to &&
+			from.url.pathname === to.url.pathname &&
+			from.url.search === to.url.search
+		) return;
+    if ( to && to.url.pathname.startsWith('/docs') ) return;
+		requestAnimationFrame(() => {
+			const loaf = document.getElementById('loaf');
+			if (!loaf) return;
+			loaf.style.animation = 'none';
+			void loaf.offsetWidth;
+			loaf.style.removeProperty('animation');
+		});
+	});
 	onMount(() => {
 		const updateGalleryNavbar = (event: Event) => {
 			if (page.url.pathname.startsWith('/gallery'))
@@ -47,7 +64,7 @@
 	import alabastaArt from '$lib/assets/flavorartwork/alabasta.jpg';
 	import romanceDawnArt from '$lib/assets/flavorartwork/romance-dawn.webp';
 	import onigashimaArt from '$lib/assets/flavorartwork/onigashima.jpg';
-	import elbafArt from '$lib/assets/flavorartwork/elbaf.jpg';
+	import elbaphArt from '$lib/assets/flavorartwork/elbaph.jpg';
 
 
 	registerFlavors([
@@ -61,6 +78,7 @@
 				'--loaf-text': '#282828',
 				'--loaf-accent': '#4273fa',
 				'--loaf-accent-secondary': '#455fa8',
+				'--loaf-info': '#4273fa',
 				'--loaf-surface-secondary': '#eaeef5',
 				'--loaf-success': '#40d672',
 				'--loaf-warning': '#ffd63a',
@@ -78,8 +96,9 @@
 			cssVariables: {
 				'--loaf-surface': '#fffaee',
 				'--loaf-text': '#2d3748',
-				'--loaf-accent': '#000000',
+				'--loaf-accent': '#7b9268',
 				'--loaf-accent-secondary': '#3773F7',
+				'--loaf-info': '#578EF5',
 				'--loaf-surface-secondary': '#EBE2CC',
 				'--loaf-success': '#16a34a',
 				'--loaf-warning': '#F4BE38',
@@ -99,6 +118,7 @@
 				'--loaf-text': '#111111',
 				'--loaf-accent': '#578EF5',
 				'--loaf-accent-secondary': '#D24545',
+				'--loaf-info': '#578EF5',
 				'--loaf-surface-secondary': '#E8DAC3',
 				'--loaf-success': '#40d672',
 				'--loaf-warning': '#ffd63a',
@@ -118,6 +138,7 @@
 				'--loaf-text': '#fcefe3',
 				'--loaf-accent': '#d6453d',
 				'--loaf-accent-secondary': '#EDB308',
+				'--loaf-info': '#d6453d',
 				'--loaf-surface-secondary': '#442626',
 				'--loaf-success': '#67A424',
 				'--loaf-warning': '#f4b860',
@@ -128,15 +149,16 @@
 			}
 		},
 		{
-			name: 'elbaf',
+			name: 'elbaph',
 			description: '',
-			iconSrc: elbafArt,
+			iconSrc: elbaphArt,
 			isDark: false,
 			cssVariables: {
 				'--loaf-surface': '#ffffff',
 				'--loaf-text': '#000000',
-				'--loaf-accent': '#71951E',
+				'--loaf-accent': '#29674E',
 				'--loaf-accent-secondary': '#DE7272',
+				'--loaf-info': '#71951E',
 				'--loaf-surface-secondary': '#E2D6C3',
 				'--loaf-success': '#40d672',
 				'--loaf-warning': '#ffd63a',
@@ -159,6 +181,7 @@
       "--loaf-text": "#4c4f69",
       "--loaf-accent": "#dc8a78",
       "--loaf-accent-secondary": "#dc8a78",
+      "--loaf-info": "#dc8a78",
       "--loaf-surface-secondary": "#e6e9ef",
       "--loaf-success": "#40a02b",
       "--loaf-warning": "#df8e1d",
@@ -178,6 +201,7 @@
       "--loaf-text": "#4c4f69",
       "--loaf-accent": "#dd7878",
       "--loaf-accent-secondary": "#dd7878",
+      "--loaf-info": "#dd7878",
       "--loaf-surface-secondary": "#e6e9ef",
       "--loaf-success": "#40a02b",
       "--loaf-warning": "#df8e1d",
@@ -197,6 +221,7 @@
       "--loaf-text": "#4c4f69",
       "--loaf-accent": "#ea76cb",
       "--loaf-accent-secondary": "#ea76cb",
+      "--loaf-info": "#ea76cb",
       "--loaf-surface-secondary": "#e6e9ef",
       "--loaf-success": "#40a02b",
       "--loaf-warning": "#df8e1d",
@@ -216,6 +241,7 @@
       "--loaf-text": "#4c4f69",
       "--loaf-accent": "#8839ef",
       "--loaf-accent-secondary": "#8839ef",
+      "--loaf-info": "#8839ef",
       "--loaf-surface-secondary": "#e6e9ef",
       "--loaf-success": "#40a02b",
       "--loaf-warning": "#df8e1d",
@@ -235,6 +261,7 @@
       "--loaf-text": "#4c4f69",
       "--loaf-accent": "#d20f39",
       "--loaf-accent-secondary": "#d20f39",
+      "--loaf-info": "#d20f39",
       "--loaf-surface-secondary": "#e6e9ef",
       "--loaf-success": "#40a02b",
       "--loaf-warning": "#df8e1d",
@@ -254,6 +281,7 @@
       "--loaf-text": "#4c4f69",
       "--loaf-accent": "#e64553",
       "--loaf-accent-secondary": "#e64553",
+      "--loaf-info": "#e64553",
       "--loaf-surface-secondary": "#e6e9ef",
       "--loaf-success": "#40a02b",
       "--loaf-warning": "#df8e1d",
@@ -273,6 +301,7 @@
       "--loaf-text": "#4c4f69",
       "--loaf-accent": "#fe640b",
       "--loaf-accent-secondary": "#fe640b",
+      "--loaf-info": "#fe640b",
       "--loaf-surface-secondary": "#e6e9ef",
       "--loaf-success": "#40a02b",
       "--loaf-warning": "#df8e1d",
@@ -292,6 +321,7 @@
       "--loaf-text": "#4c4f69",
       "--loaf-accent": "#df8e1d",
       "--loaf-accent-secondary": "#df8e1d",
+      "--loaf-info": "#df8e1d",
       "--loaf-surface-secondary": "#e6e9ef",
       "--loaf-success": "#40a02b",
       "--loaf-warning": "#df8e1d",
@@ -311,6 +341,7 @@
       "--loaf-text": "#4c4f69",
       "--loaf-accent": "#40a02b",
       "--loaf-accent-secondary": "#40a02b",
+      "--loaf-info": "#40a02b",
       "--loaf-surface-secondary": "#e6e9ef",
       "--loaf-success": "#40a02b",
       "--loaf-warning": "#df8e1d",
@@ -330,6 +361,7 @@
       "--loaf-text": "#4c4f69",
       "--loaf-accent": "#179299",
       "--loaf-accent-secondary": "#179299",
+      "--loaf-info": "#179299",
       "--loaf-surface-secondary": "#e6e9ef",
       "--loaf-success": "#40a02b",
       "--loaf-warning": "#df8e1d",
@@ -349,6 +381,7 @@
       "--loaf-text": "#4c4f69",
       "--loaf-accent": "#04a5e5",
       "--loaf-accent-secondary": "#04a5e5",
+      "--loaf-info": "#04a5e5",
       "--loaf-surface-secondary": "#e6e9ef",
       "--loaf-success": "#40a02b",
       "--loaf-warning": "#df8e1d",
@@ -368,6 +401,7 @@
       "--loaf-text": "#4c4f69",
       "--loaf-accent": "#209fb5",
       "--loaf-accent-secondary": "#209fb5",
+      "--loaf-info": "#209fb5",
       "--loaf-surface-secondary": "#e6e9ef",
       "--loaf-success": "#40a02b",
       "--loaf-warning": "#df8e1d",
@@ -387,6 +421,7 @@
       "--loaf-text": "#4c4f69",
       "--loaf-accent": "#1e66f5",
       "--loaf-accent-secondary": "#1e66f5",
+      "--loaf-info": "#1e66f5",
       "--loaf-surface-secondary": "#e6e9ef",
       "--loaf-success": "#40a02b",
       "--loaf-warning": "#df8e1d",
@@ -406,6 +441,7 @@
       "--loaf-text": "#4c4f69",
       "--loaf-accent": "#7287fd",
       "--loaf-accent-secondary": "#7287fd",
+      "--loaf-info": "#7287fd",
       "--loaf-surface-secondary": "#e6e9ef",
       "--loaf-success": "#40a02b",
       "--loaf-warning": "#df8e1d",
@@ -425,6 +461,7 @@
       "--loaf-text": "#c6d0f5",
       "--loaf-accent": "#f2d5cf",
       "--loaf-accent-secondary": "#f2d5cf",
+      "--loaf-info": "#f2d5cf",
       "--loaf-surface-secondary": "#292c3c",
       "--loaf-success": "#a6d189",
       "--loaf-warning": "#e5c890",
@@ -444,6 +481,7 @@
       "--loaf-text": "#c6d0f5",
       "--loaf-accent": "#eebebe",
       "--loaf-accent-secondary": "#eebebe",
+      "--loaf-info": "#eebebe",
       "--loaf-surface-secondary": "#292c3c",
       "--loaf-success": "#a6d189",
       "--loaf-warning": "#e5c890",
@@ -463,6 +501,7 @@
       "--loaf-text": "#c6d0f5",
       "--loaf-accent": "#f4b8e4",
       "--loaf-accent-secondary": "#f4b8e4",
+      "--loaf-info": "#f4b8e4",
       "--loaf-surface-secondary": "#292c3c",
       "--loaf-success": "#a6d189",
       "--loaf-warning": "#e5c890",
@@ -482,6 +521,7 @@
       "--loaf-text": "#c6d0f5",
       "--loaf-accent": "#ca9ee6",
       "--loaf-accent-secondary": "#ca9ee6",
+      "--loaf-info": "#ca9ee6",
       "--loaf-surface-secondary": "#292c3c",
       "--loaf-success": "#a6d189",
       "--loaf-warning": "#e5c890",
@@ -501,6 +541,7 @@
       "--loaf-text": "#c6d0f5",
       "--loaf-accent": "#e78284",
       "--loaf-accent-secondary": "#e78284",
+      "--loaf-info": "#e78284",
       "--loaf-surface-secondary": "#292c3c",
       "--loaf-success": "#a6d189",
       "--loaf-warning": "#e5c890",
@@ -520,6 +561,7 @@
       "--loaf-text": "#c6d0f5",
       "--loaf-accent": "#ea999c",
       "--loaf-accent-secondary": "#ea999c",
+      "--loaf-info": "#ea999c",
       "--loaf-surface-secondary": "#292c3c",
       "--loaf-success": "#a6d189",
       "--loaf-warning": "#e5c890",
@@ -539,6 +581,7 @@
       "--loaf-text": "#c6d0f5",
       "--loaf-accent": "#ef9f76",
       "--loaf-accent-secondary": "#ef9f76",
+      "--loaf-info": "#ef9f76",
       "--loaf-surface-secondary": "#292c3c",
       "--loaf-success": "#a6d189",
       "--loaf-warning": "#e5c890",
@@ -558,6 +601,7 @@
       "--loaf-text": "#c6d0f5",
       "--loaf-accent": "#e5c890",
       "--loaf-accent-secondary": "#e5c890",
+      "--loaf-info": "#e5c890",
       "--loaf-surface-secondary": "#292c3c",
       "--loaf-success": "#a6d189",
       "--loaf-warning": "#e5c890",
@@ -577,6 +621,7 @@
       "--loaf-text": "#c6d0f5",
       "--loaf-accent": "#a6d189",
       "--loaf-accent-secondary": "#a6d189",
+      "--loaf-info": "#a6d189",
       "--loaf-surface-secondary": "#292c3c",
       "--loaf-success": "#a6d189",
       "--loaf-warning": "#e5c890",
@@ -596,6 +641,7 @@
       "--loaf-text": "#c6d0f5",
       "--loaf-accent": "#81c8be",
       "--loaf-accent-secondary": "#81c8be",
+      "--loaf-info": "#81c8be",
       "--loaf-surface-secondary": "#292c3c",
       "--loaf-success": "#a6d189",
       "--loaf-warning": "#e5c890",
@@ -615,6 +661,7 @@
       "--loaf-text": "#c6d0f5",
       "--loaf-accent": "#99d1db",
       "--loaf-accent-secondary": "#99d1db",
+      "--loaf-info": "#99d1db",
       "--loaf-surface-secondary": "#292c3c",
       "--loaf-success": "#a6d189",
       "--loaf-warning": "#e5c890",
@@ -634,6 +681,7 @@
       "--loaf-text": "#c6d0f5",
       "--loaf-accent": "#85c1dc",
       "--loaf-accent-secondary": "#85c1dc",
+      "--loaf-info": "#85c1dc",
       "--loaf-surface-secondary": "#292c3c",
       "--loaf-success": "#a6d189",
       "--loaf-warning": "#e5c890",
@@ -653,6 +701,7 @@
       "--loaf-text": "#c6d0f5",
       "--loaf-accent": "#8caaee",
       "--loaf-accent-secondary": "#8caaee",
+      "--loaf-info": "#8caaee",
       "--loaf-surface-secondary": "#292c3c",
       "--loaf-success": "#a6d189",
       "--loaf-warning": "#e5c890",
@@ -672,6 +721,7 @@
       "--loaf-text": "#c6d0f5",
       "--loaf-accent": "#babbf1",
       "--loaf-accent-secondary": "#babbf1",
+      "--loaf-info": "#babbf1",
       "--loaf-surface-secondary": "#292c3c",
       "--loaf-success": "#a6d189",
       "--loaf-warning": "#e5c890",
@@ -691,6 +741,7 @@
       "--loaf-text": "#cad3f5",
       "--loaf-accent": "#f4dbd6",
       "--loaf-accent-secondary": "#f4dbd6",
+      "--loaf-info": "#f4dbd6",
       "--loaf-surface-secondary": "#1e2030",
       "--loaf-success": "#a6da95",
       "--loaf-warning": "#eed49f",
@@ -710,6 +761,7 @@
       "--loaf-text": "#cad3f5",
       "--loaf-accent": "#f0c6c6",
       "--loaf-accent-secondary": "#f0c6c6",
+      "--loaf-info": "#f0c6c6",
       "--loaf-surface-secondary": "#1e2030",
       "--loaf-success": "#a6da95",
       "--loaf-warning": "#eed49f",
@@ -729,6 +781,7 @@
       "--loaf-text": "#cad3f5",
       "--loaf-accent": "#f5bde6",
       "--loaf-accent-secondary": "#f5bde6",
+      "--loaf-info": "#f5bde6",
       "--loaf-surface-secondary": "#1e2030",
       "--loaf-success": "#a6da95",
       "--loaf-warning": "#eed49f",
@@ -748,6 +801,7 @@
       "--loaf-text": "#cad3f5",
       "--loaf-accent": "#c6a0f6",
       "--loaf-accent-secondary": "#c6a0f6",
+      "--loaf-info": "#c6a0f6",
       "--loaf-surface-secondary": "#1e2030",
       "--loaf-success": "#a6da95",
       "--loaf-warning": "#eed49f",
@@ -767,6 +821,7 @@
       "--loaf-text": "#cad3f5",
       "--loaf-accent": "#ed8796",
       "--loaf-accent-secondary": "#ed8796",
+      "--loaf-info": "#ed8796",
       "--loaf-surface-secondary": "#1e2030",
       "--loaf-success": "#a6da95",
       "--loaf-warning": "#eed49f",
@@ -786,6 +841,7 @@
       "--loaf-text": "#cad3f5",
       "--loaf-accent": "#ee99a0",
       "--loaf-accent-secondary": "#ee99a0",
+      "--loaf-info": "#ee99a0",
       "--loaf-surface-secondary": "#1e2030",
       "--loaf-success": "#a6da95",
       "--loaf-warning": "#eed49f",
@@ -805,6 +861,7 @@
       "--loaf-text": "#cad3f5",
       "--loaf-accent": "#f5a97f",
       "--loaf-accent-secondary": "#f5a97f",
+      "--loaf-info": "#f5a97f",
       "--loaf-surface-secondary": "#1e2030",
       "--loaf-success": "#a6da95",
       "--loaf-warning": "#eed49f",
@@ -824,6 +881,7 @@
       "--loaf-text": "#cad3f5",
       "--loaf-accent": "#eed49f",
       "--loaf-accent-secondary": "#eed49f",
+      "--loaf-info": "#eed49f",
       "--loaf-surface-secondary": "#1e2030",
       "--loaf-success": "#a6da95",
       "--loaf-warning": "#eed49f",
@@ -843,6 +901,7 @@
       "--loaf-text": "#cad3f5",
       "--loaf-accent": "#a6da95",
       "--loaf-accent-secondary": "#a6da95",
+      "--loaf-info": "#a6da95",
       "--loaf-surface-secondary": "#1e2030",
       "--loaf-success": "#a6da95",
       "--loaf-warning": "#eed49f",
@@ -862,6 +921,7 @@
       "--loaf-text": "#cad3f5",
       "--loaf-accent": "#8bd5ca",
       "--loaf-accent-secondary": "#8bd5ca",
+      "--loaf-info": "#8bd5ca",
       "--loaf-surface-secondary": "#1e2030",
       "--loaf-success": "#a6da95",
       "--loaf-warning": "#eed49f",
@@ -881,6 +941,7 @@
       "--loaf-text": "#cad3f5",
       "--loaf-accent": "#91d7e3",
       "--loaf-accent-secondary": "#91d7e3",
+      "--loaf-info": "#91d7e3",
       "--loaf-surface-secondary": "#1e2030",
       "--loaf-success": "#a6da95",
       "--loaf-warning": "#eed49f",
@@ -900,6 +961,7 @@
       "--loaf-text": "#cad3f5",
       "--loaf-accent": "#7dc4e4",
       "--loaf-accent-secondary": "#7dc4e4",
+      "--loaf-info": "#7dc4e4",
       "--loaf-surface-secondary": "#1e2030",
       "--loaf-success": "#a6da95",
       "--loaf-warning": "#eed49f",
@@ -919,6 +981,7 @@
       "--loaf-text": "#cad3f5",
       "--loaf-accent": "#8aadf4",
       "--loaf-accent-secondary": "#8aadf4",
+      "--loaf-info": "#8aadf4",
       "--loaf-surface-secondary": "#1e2030",
       "--loaf-success": "#a6da95",
       "--loaf-warning": "#eed49f",
@@ -938,6 +1001,7 @@
       "--loaf-text": "#cad3f5",
       "--loaf-accent": "#b7bdf8",
       "--loaf-accent-secondary": "#b7bdf8",
+      "--loaf-info": "#b7bdf8",
       "--loaf-surface-secondary": "#1e2030",
       "--loaf-success": "#a6da95",
       "--loaf-warning": "#eed49f",
@@ -957,6 +1021,7 @@
       "--loaf-text": "#cdd6f4",
       "--loaf-accent": "#f5e0dc",
       "--loaf-accent-secondary": "#f5e0dc",
+      "--loaf-info": "#f5e0dc",
       "--loaf-surface-secondary": "#181825",
       "--loaf-success": "#a6e3a1",
       "--loaf-warning": "#f9e2af",
@@ -976,6 +1041,7 @@
       "--loaf-text": "#cdd6f4",
       "--loaf-accent": "#f2cdcd",
       "--loaf-accent-secondary": "#f2cdcd",
+      "--loaf-info": "#f2cdcd",
       "--loaf-surface-secondary": "#181825",
       "--loaf-success": "#a6e3a1",
       "--loaf-warning": "#f9e2af",
@@ -995,6 +1061,7 @@
       "--loaf-text": "#cdd6f4",
       "--loaf-accent": "#f5c2e7",
       "--loaf-accent-secondary": "#f5c2e7",
+      "--loaf-info": "#f5c2e7",
       "--loaf-surface-secondary": "#181825",
       "--loaf-success": "#a6e3a1",
       "--loaf-warning": "#f9e2af",
@@ -1014,6 +1081,7 @@
       "--loaf-text": "#cdd6f4",
       "--loaf-accent": "#cba6f7",
       "--loaf-accent-secondary": "#cba6f7",
+      "--loaf-info": "#cba6f7",
       "--loaf-surface-secondary": "#181825",
       "--loaf-success": "#a6e3a1",
       "--loaf-warning": "#f9e2af",
@@ -1033,6 +1101,7 @@
       "--loaf-text": "#cdd6f4",
       "--loaf-accent": "#f38ba8",
       "--loaf-accent-secondary": "#f38ba8",
+      "--loaf-info": "#f38ba8",
       "--loaf-surface-secondary": "#181825",
       "--loaf-success": "#a6e3a1",
       "--loaf-warning": "#f9e2af",
@@ -1052,6 +1121,7 @@
       "--loaf-text": "#cdd6f4",
       "--loaf-accent": "#eba0ac",
       "--loaf-accent-secondary": "#eba0ac",
+      "--loaf-info": "#eba0ac",
       "--loaf-surface-secondary": "#181825",
       "--loaf-success": "#a6e3a1",
       "--loaf-warning": "#f9e2af",
@@ -1071,6 +1141,7 @@
       "--loaf-text": "#cdd6f4",
       "--loaf-accent": "#fab387",
       "--loaf-accent-secondary": "#fab387",
+      "--loaf-info": "#fab387",
       "--loaf-surface-secondary": "#181825",
       "--loaf-success": "#a6e3a1",
       "--loaf-warning": "#f9e2af",
@@ -1090,6 +1161,7 @@
       "--loaf-text": "#cdd6f4",
       "--loaf-accent": "#f9e2af",
       "--loaf-accent-secondary": "#f9e2af",
+      "--loaf-info": "#f9e2af",
       "--loaf-surface-secondary": "#181825",
       "--loaf-success": "#a6e3a1",
       "--loaf-warning": "#f9e2af",
@@ -1109,6 +1181,7 @@
       "--loaf-text": "#cdd6f4",
       "--loaf-accent": "#a6e3a1",
       "--loaf-accent-secondary": "#a6e3a1",
+      "--loaf-info": "#a6e3a1",
       "--loaf-surface-secondary": "#181825",
       "--loaf-success": "#a6e3a1",
       "--loaf-warning": "#f9e2af",
@@ -1128,6 +1201,7 @@
       "--loaf-text": "#cdd6f4",
       "--loaf-accent": "#94e2d5",
       "--loaf-accent-secondary": "#94e2d5",
+      "--loaf-info": "#94e2d5",
       "--loaf-surface-secondary": "#181825",
       "--loaf-success": "#a6e3a1",
       "--loaf-warning": "#f9e2af",
@@ -1147,6 +1221,7 @@
       "--loaf-text": "#cdd6f4",
       "--loaf-accent": "#89dceb",
       "--loaf-accent-secondary": "#89dceb",
+      "--loaf-info": "#89dceb",
       "--loaf-surface-secondary": "#181825",
       "--loaf-success": "#a6e3a1",
       "--loaf-warning": "#f9e2af",
@@ -1166,6 +1241,7 @@
       "--loaf-text": "#cdd6f4",
       "--loaf-accent": "#74c7ec",
       "--loaf-accent-secondary": "#74c7ec",
+      "--loaf-info": "#74c7ec",
       "--loaf-surface-secondary": "#181825",
       "--loaf-success": "#a6e3a1",
       "--loaf-warning": "#f9e2af",
@@ -1185,6 +1261,7 @@
       "--loaf-text": "#cdd6f4",
       "--loaf-accent": "#89b4fa",
       "--loaf-accent-secondary": "#89b4fa",
+      "--loaf-info": "#89b4fa",
       "--loaf-surface-secondary": "#181825",
       "--loaf-success": "#a6e3a1",
       "--loaf-warning": "#f9e2af",
@@ -1204,6 +1281,7 @@
       "--loaf-text": "#cdd6f4",
       "--loaf-accent": "#b4befe",
       "--loaf-accent-secondary": "#b4befe",
+      "--loaf-info": "#b4befe",
       "--loaf-surface-secondary": "#181825",
       "--loaf-success": "#a6e3a1",
       "--loaf-warning": "#f9e2af",
@@ -1224,16 +1302,16 @@
 	<title>loafkit ui</title>
 	<script>
 	</script>
-	<link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
-	<link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
-	<link rel="shortcut icon" href="/favicon/favicon.ico" />
-	<link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+	<link rel="icon" type="image/png" href="/favicon/favicon-96x96.png?v=2" sizes="96x96" />
+	<link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg?v=2" />
+	<link rel="shortcut icon" href="/favicon/favicon.ico?v=2" />
+	<link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png?v=2" />
 	<meta name="apple-mobile-web-app-title" content="ciabi" />
-	<link rel="manifest" href="/favicon/site.webmanifest" />
+	<link rel="manifest" href="/favicon/site.webmanifest?v=2" />
 </svelte:head>
 
 <!-- acts as a "body" tag that we have more control over. Example: when a mobile user reaches end of scroll. then the page starts scrolling to make typing and scrolling easier -->
-{#if page.url.pathname.startsWith('/try-it-out/preview')}
+{#if page.url.pathname.startsWith('/try-it-out/preview') || /^\/banner\/?$/.test(page.url.pathname)}
 	{@render children()}
 {:else}
 	<Basket>

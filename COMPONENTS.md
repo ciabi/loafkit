@@ -6,7 +6,7 @@ These are contribution guidelines, not a claim that every existing component alr
 
 ## Shared CSS classes
 
-Every class utility defined by `src/lib/styles/loaf.css` uses the `loaf-` prefix (for example, `loaf-primary` and `loaf-medium`). Keep native element, attribute and pseudo selectors unchanged.
+Every class utility defined by `src/lib/styles/loaf.css` uses the `loaf-` prefix (for example, `loaf-primary` and `loaf-md`). Keep native element, attribute and pseudo selectors unchanged.
 
 ## Start with HTML
 

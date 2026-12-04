@@ -2,9 +2,9 @@
 
 Loafkit UI is a cozy accessible Svelte 5 component library for apps with their own colors
 
-## start with one component
+## installation
 
-you'll need a Svelte 5 app and a Node version compatible with the package's `^22.12.0 || >=24.0.0` engine range.
+you'll need a Svelte 5 app and a Node 24+
 
 ```sh
 npm install @ciabi/loafkit-ui

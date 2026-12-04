@@ -68,4 +68,4 @@ for asynchronous work, show pending, success and failure states where they help 
 
 some shell and dialog styles respond to reduced-motion preferences, but that isn't a library-wide guarantee for every transition or programmatic smooth scroll. check the components and motions your app actually uses with reduced motion enabled.
 
-test long labels, zoom, narrow widths and both palette types. the shared status foreground heuristic isn't a WCAG contrast guarantee. use explicit foreground tokens where the real palette needs them, and test keyboard focus on the final composition.
+test long labels, zoom, narrow widths and both palette types. use explicit foreground tokens where the real palette needs them, and test keyboard focus on the final composition.

@@ -89,6 +89,21 @@ it('renders message text without interpreting markup', async () => {
 	expect(document.querySelector('.toasts__item p')?.textContent).toContain('<img');
 });
 
+it('defaults new controllers and shared toasts to top-center while honoring explicit positions', async () => {
+	const toast = make();
+	toast.show('controller default');
+	toast.show('per-toast override', { position: 'bottom-left' });
+	await tick();
+	expect(get(toast.entries).map((entry) => entry.position)).toEqual(['top-center', 'bottom-left']);
+	const positioned = make({ position: 'bottom-right' });
+	positioned.show('controller position');
+	expect(get(positioned.entries)[0].position).toBe('bottom-right');
+
+	createToast('shared default');
+	await tick();
+	expect(get(toastEntries).at(-1)?.position).toBe('top-center');
+});
+
 it.each(['success', 'error', 'loading'] as const)(
 	'renders a decorative Hugeicons component for %s',
 	async (type) => {
@@ -151,10 +166,10 @@ it('pauses remaining time across overlapping hover, focus and window blur', asyn
 	toast.show('reading', { duration: 1000 });
 	await tick();
 	await vi.advanceTimersByTimeAsync(400);
-	document.querySelector('.toasts--bottom-right')!.dispatchEvent(new MouseEvent('mouseenter'));
+	document.querySelector('.toasts--top-center')!.dispatchEvent(new MouseEvent('mouseenter'));
 	window.dispatchEvent(new Event('blur'));
 	await vi.advanceTimersByTimeAsync(5000);
-	document.querySelector('.toasts--bottom-right')!.dispatchEvent(new MouseEvent('mouseleave'));
+	document.querySelector('.toasts--top-center')!.dispatchEvent(new MouseEvent('mouseleave'));
 	await vi.advanceTimersByTimeAsync(5000);
 	expect(get(toast.entries)[0].visible).toBe(true);
 	window.dispatchEvent(new Event('focus'));

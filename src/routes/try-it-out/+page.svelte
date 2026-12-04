@@ -32,6 +32,7 @@
 
 		['--loaf-accent', 'Accent'],
 		['--loaf-accent-secondary', 'Secondary accent'],
+		['--loaf-info', 'Info'],
 		['--loaf-success', 'Success'],
 		['--loaf-warning', 'Warning'],
 		['--loaf-error', 'Error'],
@@ -110,14 +111,22 @@
 					typeof value.description === 'string' &&
 					typeof value.iconSrc === 'string' &&
 					typeof value.isDark === 'boolean' &&
-					colors.every(([key]) => typeof value.cssVariables?.[key] === 'string')
+					colors.every(
+						([key]) => key === '--loaf-info' || typeof value.cssVariables?.[key] === 'string'
+					)
 				) {
+					const cssVariables = Object.fromEntries(
+						colors.map(([key]) => [key, value.cssVariables[key]])
+					);
+					if (typeof cssVariables['--loaf-info'] !== 'string') {
+						cssVariables['--loaf-info'] = '#4273FA';
+					}
 					draft = {
 						name: value.name.slice(0, 60),
 						description: value.description.slice(0, 160),
 						iconSrc: value.iconSrc,
 						isDark: value.isDark,
-						cssVariables: Object.fromEntries(colors.map(([key]) => [key, value.cssVariables[key]]))
+						cssVariables
 					};
 				}
 				if (typeof saved.navbar === 'boolean') navbar = saved.navbar;
@@ -490,7 +499,7 @@
 		height: 100%;
 		min-height: 0;
 	}
-	@media (max-width: 65rem) {
+	@media (max-width: 64rem) {
 		:global(#try-it-out) {
 			height: auto;
 		}

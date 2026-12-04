@@ -24,6 +24,8 @@ let savedLongNote = $state('');
 		{"name": "id", "type": "not declared", "default": "null", "description": "unique ID used by the component and its control relationships.", "required": false, "bindable": false},
 		{"name": "type", "type": "not declared", "default": "'text'", "description": "native input type when multiline is false.", "required": false, "bindable": false},
 		{"name": "multiline", "type": "not declared", "default": "false", "description": "uses a four-row textarea instead of an input.", "required": false, "bindable": false},
+		{"name": "rows", "type": "not declared", "default": "4", "description": "native textarea row count; the default stays four.", "required": false, "bindable": false},
+		{"name": "cols", "type": "not declared", "default": "undefined", "description": "native textarea column count; when set, the textarea sizes to those columns within its wrapper width.", "required": false, "bindable": false},
 		{"name": "name", "type": "not declared", "default": "undefined", "description": "the native form field name.", "required": false, "bindable": false},
 		{"name": "autocomplete", "type": "not declared", "default": "undefined", "description": "native autocomplete hint.", "required": false, "bindable": false},
 		{"name": "disabled", "type": "not declared", "default": "false", "description": "makes the control unavailable.", "required": false, "bindable": false},
@@ -95,7 +97,7 @@ Input forwards this explicit list rather than arbitrary attributes. use [Field, 
 
 
 <Field><FieldLabel htmlFor="input-long-note">garden note</FieldLabel>
-	<Input id="input-long-note" multiline bind:value={longNote} placeholder="what do you want to remember?" />
+	<Input id="input-long-note" multiline rows={6} cols={36} bind:value={longNote} placeholder="what do you want to remember?" />
 </Field>
 <button type="button" disabled={!longNote.trim()} onclick={() => savedLongNote = longNote}>keep note</button>
 {#if savedLongNote}<p role="status">kept: {savedLongNote}</p>{/if}
@@ -108,7 +110,7 @@ let savedLongNote = $state('');
 </script>
 
 <Field><FieldLabel htmlFor="input-long-note">garden note</FieldLabel>
-	<Input id="input-long-note" multiline bind:value={longNote} placeholder="what do you want to remember?" />
+	<Input id="input-long-note" multiline rows={6} cols={36} bind:value={longNote} placeholder="what do you want to remember?" />
 </Field>
 <button type="button" disabled={!longNote.trim()} onclick={() => savedLongNote = longNote}>keep note</button>
 {#if savedLongNote}<p role="status">kept: {savedLongNote}</p>{/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import type { Snippet } from 'svelte';
 	import {
 		Slider,
@@ -59,7 +60,7 @@
 			cssVariables: { '--loaf-surface': '#FFFDF7' }
 		}
 	];
-	import coverArt from '$lib/assets/flavorartwork/elbaf.jpg';
+	import coverArt from '$lib/assets/flavorartwork/elbaph.jpg';
 	import brandImage from '$lib/assets/emotions/strawhat.png';
 	const image = coverArt;
 	type PreviewGroup = { title: string; id: string; items: [string, string, Snippet][] };
@@ -222,8 +223,8 @@
 		source="**garden notes**\n\nstart with herbs that like shade."
 	/>{/snippet}
 {#snippet chat()}<ChatMessage
-		author="Mina"
-		text="the **balcony garden** article is worth saving."
+		author="wheat"
+		text="join the coolest discord server at https://ciabi.dev/egghead"
 		timestamp="9:42"
 	/>{/snippet}
 {#snippet codeblock()}<Codeblock
@@ -340,7 +341,7 @@
 </p>
 
 {#snippet componentCard(name: string, slug: string, preview: Snippet | undefined = undefined)}
-	{@const href = `/docs/components/${slug.includes('#') ? slug : slug + '/'}`}
+	{@const href = `docs/components/${slug.includes('#') ? slug : slug + '/'}` as const}
 	<Card variant="bordered">
 		<div class="chooser__card">
 			<h3>{name}</h3>
@@ -353,7 +354,7 @@
 				></iframe>
 			{/if}
 		</div>
-		<a class="loaf-button doclink" {href}>use {name}</a>
+		<a class="loaf-button doclink" href={resolve(href)}>use {name}</a>
 	</Card>
 {/snippet}
 

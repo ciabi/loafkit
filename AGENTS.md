@@ -1,5 +1,14 @@
 # Project instructions
 
+## Project context and handoffs
+
+- In a fresh chat, read [PROJECT-HANDOFF.md](PROJECT-HANDOFF.md) for current context, [DESIGN.md](DESIGN.md) for visual direction and inspirations, and [DOCUMENTATION.md](DOCUMENTATION.md) for voice and writing. The handoff is a snapshot, not authorization to resume old tasks.
+- Keep Loafkit-specific preferences, decisions and work status in the appropriate project Markdown file, not Mnemosyne. Update the existing guide when it owns the subject; use the handoff for temporary state and unresolved work.
+- Keep delegated work focused: give a short goal, scope and acceptance criteria, and reuse established tools or sessions where suitable. Let the worker inspect the relevant code instead of duplicating its investigation or rebuilding orchestration for routine work. Preserve existing tool configuration and permission boundaries.
+- Brainstorming is discussion, not permission to implement. Don't start a design process, edit files or launch a worker when the user is only bouncing ideas around.
+- Respect explicit code-only instructions: edits and source/diff review only, with no tests, lint/type checks, browser checks, servers, builds or packaging. State the verification limit honestly; this is not a permanent exemption for other tasks.
+- A code-change request does not authorize commits, pushes, tags, publication or deployment. Preserve unrelated and concurrent work.
+
 ## Component test page
 
 - After adding or changing a UI component, prop, variant, interaction, or responsive behavior, update `src/routes/gallery/+page.svelte` in the same change.
@@ -31,8 +40,10 @@
 
 - Start with the user's task and the approved design direction in `DESIGN.md`, including its inspirations. Preserve intentional hierarchy, density, personality, and delight; simplicity is not a requirement to make everything visually minimal.
 - Find the closest working Loafkit composition and check the actual component APIs. Reuse components for the behavior they provide, not just their appearance. Existing patterns support the design direction rather than limit it; explain the concrete reason when a different approach fits better.
-- Respect styling ownership: built-in Loaf styles own native defaults, components own their internal appearance and spacing, and compositions own layout between them. Start with defaults and add only what is missing. Necessary gaps, alignment, wrapping, and container padding are legitimate composition styles; duplicating existing styling is not. Remove redundant structure or styles before adding compensating overrides.
-- Give visible elements a useful purpose, whether functional or expressive. Consolidate elements that display or control the same information when doing so remains clear—for example, an editable value can also be its readout. Prefer a better composition over merely shrinking padding or controls.
+- Treat existing styles as a foundation, not a limit. Proactively use CSS to adapt an element's size, shape, layout, emphasis or imagery when that makes its purpose clearer or its interaction more intuitive. Preserve semantics, accessibility, theme coherence and component contracts; consistency doesn't require every use of an element to look identical.
+- Keep contextual styling with the composition and shared defaults with the component. Use existing styling hooks and tokens where appropriate. Avoid copying default declarations or piling on compensating overrides; custom styling should serve a clear purpose, not be restricted to layout alone.
+- Give visible elements a useful purpose, whether functional or expressive. Consolidate repeated information when doing so remains clear. Let the task determine the composition rather than treating a particular control arrangement or level of density as universally correct.
+- Treat examples as illustrations of a principle, not required patterns or an exhaustive list of acceptable designs, unless the user explicitly requests them.
 - Provide accessible names and sufficient visible cues for controls. Use surrounding context where it clearly identifies their purpose; add labels, instructions, and feedback to resolve actual uncertainty rather than narrate obvious interactions. An accessible name alone does not guarantee enough context for sighted users. Preserve keyboard behavior, focus visibility, and usable targets when making layouts compact.
 - Explicit task requirements, component contracts, and accessibility requirements remain binding. This framework guides judgment; it does not replace them or authorize unrelated redesigns.
 
@@ -61,8 +72,7 @@
 - Design for the current use cases; reuse existing pieces and avoid speculative flexibility.
 - Keep components focused; split them when it creates a meaningful boundary, not merely to reduce file length.
   - If you start repeating yourself a lot, consider using components .\_.
-- Create seperate container components if its contents may vary a lot in size and form
-  - For example Popovers could have anything in them so we use a Popover element with <slot></slot>.
+- Separate reusable container behavior from variable content when it creates a useful composition API. Follow the project's supported content-composition patterns rather than prescribing a particular component or markup example.
 
 ## CSS
 

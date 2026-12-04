@@ -34,10 +34,10 @@
 	] as const;
 	let reduced = $state(false);
 	let announced = $state<ToastEntry[]>([]);
-	const seen = new Map<string, ToastEntry>();
+	const seen: Record<string, ToastEntry> = Object.create(null);
 	$effect(() => {
 		const changed = $entries.filter((entry) => {
-			const previous = seen.get(entry.id);
+			const previous = seen[entry.id];
 			return (
 				entry.visible &&
 				(!previous ||
@@ -46,8 +46,8 @@
 					previous.type !== entry.type)
 			);
 		});
-		for (const entry of $entries) seen.set(entry.id, entry);
-		for (const id of seen.keys()) if (!$entries.some((entry) => entry.id === id)) seen.delete(id);
+		for (const entry of $entries) seen[entry.id] = entry;
+		for (const id of Object.keys(seen)) if (!$entries.some((entry) => entry.id === id)) delete seen[id];
 		if (changed.length) {
 			announced = [];
 			void tick().then(

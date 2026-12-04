@@ -34,12 +34,6 @@ GitHubStars links to a repository and can show a star count you already have. it
 <GitHubStars repository="ciabi/loafkit" />
 ```
 
-the component accepts letters, digits, dots, underscores and hyphens in each part, excluding `.` and `..` as whole parts. invalid input renders an explanatory span instead of a link.
-
-only a nonnegative safe integer is displayed; zero is a real count, while null, negative and noninteger values hide it. the visible number is formatted with `en-US` grouping.
-
-anchor attributes other than `href` and `children` are supported, including `class`, `style`, `target` and `rel`. the destination always comes from `repository`. if you load a current count in your app, handle caching and failed requests there and keep the repository link useful without it.
-
 ## API reference
 
 

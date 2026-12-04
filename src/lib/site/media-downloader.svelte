@@ -10,7 +10,7 @@
 	import FieldLabel from '../components/misc/field-label.svelte';
 	import Emoticon from '../components/misc/Emoticon.svelte';
 
-	let { compact = false } = $props<{ compact?: boolean }>();
+	let { compact = false }: { compact?: boolean } = $props();
 	const qualityLabelId = $props.id();
 	let url = $state('');
 	let mode = $state('auto');
@@ -213,7 +213,7 @@
 	.downloader__queue {
 		margin-top: 1rem;
 	}
-	@media (max-width: 34rem) {
+	@media (max-width: 48rem) {
 		.downloader__form {
 			flex-wrap: wrap;
 		}

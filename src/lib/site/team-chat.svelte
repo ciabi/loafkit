@@ -4,7 +4,7 @@
 	import SubNav from '../components/nav/SubNav.svelte';
 	import ChatMessage from '../components/misc/ChatMessage.svelte';
 	import { tick } from 'svelte';
-	let { compact = false } = $props<{ compact?: boolean }>();
+	let { compact = false }: { compact?: boolean } = $props();
 	let log: HTMLDivElement;
 	let channel = $state('lounge');
 	import Link from '$components/misc/Link.svelte';
@@ -214,7 +214,7 @@
 		box-shadow: none;
 		margin-top: 0.375rem;
 	}
-	@media (max-width: 42rem) {
+	@media (max-width: 48rem){
 		.chat__layout {
 			grid-template-columns: 1fr;
 			gap: 0.75rem;

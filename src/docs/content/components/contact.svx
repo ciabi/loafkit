@@ -5,31 +5,46 @@ order: 38
 section: content
 ---
 
+
 <script>
 	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock, Contact } from '$lib';
 	import GithubContactIcon from '../../examples/contact-mark.svelte';
+
 	const usage = [
 		'\u003cscript\u003e',
 		"\timport { Contact } from '@ciabi/loafkit-ui';",
-		"\timport GithubContactIcon from './GithubContactIcon.svelte';",
+		"\timport GithubIcon from '@iconify-svelte/hugeicons/github';",
 		'\u003c/script\u003e',
+		'',
+		'\u003cContact Icon={GithubContactIcon} href="https://github.com/ciabi/loafkit" /\u003e',
+		'',
+		'\u003c!-- Define the icon wrapper in the same file, or in its own module --\u003e',
+		'\u003c!--',
+		'  \u003cspan role="img" aria-label="GitHub" {style}\u003e',
+		'    \u003cGithubIcon aria-hidden="true" width="20" height="20" /\u003e',
+		'  \u003c/span\u003e',
+		'--\u003e'
+	].join('\n');
+
+	const singleFileUsage = [
+		'\u003cscript\u003e',
+		"\timport { Contact } from '@ciabi/loafkit-ui';",
+		"\timport GithubIcon from '@iconify-svelte/hugeicons/github';",
+		'\u003c/script\u003e',
+		'',
+		'{#snippet GithubContactIcon({ style = \'\' })}',
+		'\t\u003cspan role="img" aria-label="GitHub" {style}\u003e',
+		'\t\t\u003cGithubIcon aria-hidden="true" width="20" height="20" /\u003e',
+		'\t\u003c/span\u003e',
+		'{/snippet}',
 		'',
 		'\u003cContact Icon={GithubContactIcon} href="https://github.com/ciabi/loafkit" /\u003e'
 	].join('\n');
-	const iconUsage = [
-		'\u003cscript\u003e',
-		"	import GithubIcon from '@iconify-svelte/hugeicons/github';",
-		"	let { style = '' } = $props();",
-		'\u003c/script\u003e',
-		'',
-		'\u003cspan role="img" aria-label="GitHub" {style}\u003e',
-		'	\u003cGithubIcon aria-hidden="true" width="20" height="20" /\u003e',
-		'\u003c/span\u003e'
-	].join('\n');
+
 	const reference0 = [
-		{"name": "Icon", "type": "Component", "default": "—", "description": "the icon component rendered inside the link.", "required": true, "bindable": false},
-		{"name": "href", "type": "string", "default": "—", "description": "destination opened in a new tab.", "required": true, "bindable": false},
+		{"name": "Icon", "type": "Component | Snippet", "default": "\u2014", "description": "the icon component or snippet rendered inside the link.", "required": true, "bindable": false},
+		{"name": "href", "type": "string", "default": "\u2014", "description": "destination opened in a new tab.", "required": true, "bindable": false},
 		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
 		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
 	];
@@ -43,10 +58,7 @@ Contact links to a social profile with its icon. the icon wrapper supplies the l
 
 ## usage
 
-`GithubContactIcon.svelte` is the small wrapper used by this example. keep the icon decorative; the wrapper names the link.
-
-<Codeblock code={usage} language="svelte" title="GithubContact.svelte" />
-<Codeblock code={iconUsage} language="svelte" title="GithubContactIcon.svelte" />
+<Codeblock code={singleFileUsage} language="svelte" title="ContactMe.svelte" />
 
 ## API reference
 

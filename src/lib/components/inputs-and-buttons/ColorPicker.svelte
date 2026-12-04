@@ -70,6 +70,8 @@
 	let trigger: HTMLButtonElement;
 	let pointerId: number | null = null;
 	let statusTimer: ReturnType<typeof setTimeout> | undefined;
+	let copySuccess = $state(false);
+	let copyFeedbackTimer: ReturnType<typeof setTimeout> | undefined;
 	const currentRgb = $derived(parseHexColor(currentValue)!);
 	const [hue, saturation, brightness] = $derived(rgbToHsb(currentRgb));
 
@@ -142,6 +144,7 @@
 	});
 	onDestroy(() => {
 		if (statusTimer) clearTimeout(statusTimer);
+		if (copyFeedbackTimer) clearTimeout(copyFeedbackTimer);
 	});
 
 	type EyeDropperWindow = Window & {
@@ -276,8 +279,20 @@
 		try {
 			if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable.');
 			await navigator.clipboard.writeText(currentValue);
+			if (copyFeedbackTimer) clearTimeout(copyFeedbackTimer);
+			const play = () => {
+				copySuccess = true;
+				copyFeedbackTimer = setTimeout(() => (copySuccess = false), 700);
+			};
+			if (copySuccess) {
+				copySuccess = false;
+				requestAnimationFrame(play);
+			} else {
+				play();
+			}
 			createToast(`${currentValue} copied.`, { type: 'success', duration: 2000, id: 'color-copy' });
 		} catch {
+			copySuccess = false;
 			createToast('could not copy the color. select the hex value and copy it yourself.', { type: 'error', duration: Infinity, id: 'color-copy' });
 		}
 	}
@@ -448,7 +463,7 @@
 			{#if channelError}
 				<p class="color-picker__error" id={`${triggerId}-channel-error`} role="alert">{channelError}</p>
 			{/if}
-			<hr class="loaf-small loaf-full">
+			<hr class="loaf-sm loaf-full">
 			
 			<div class="color-picker__actions">
 				<div class="color-picker__format">
@@ -464,7 +479,7 @@
 				
 				
 				<button class="loaf-button" type="button" aria-label="Pick color from screen" title="Pick color from screen" onclick={sampleScreenColor} disabled={!eyeDropperAvailable}><PipetteIcon aria-hidden="true" /></button>
-				<button class="loaf-button" type="button" aria-label="Copy color" title="Copy color" onclick={copyColor}><CopyIcon aria-hidden="true" /></button>
+				<button class="loaf-button color-picker__copy" class:color-picker__copy--success={copySuccess} type="button" aria-label="Copy color" title="Copy color" onclick={copyColor}><CopyIcon aria-hidden="true" /></button>
 			</div>
 			{#if !eyeDropperAvailable}
 				<p class="color-picker__unavailable">Screen picking isn't available in this browser.</p>
@@ -475,6 +490,19 @@
 </div>
 
 <style>
+	.color-picker__copy--success :global(svg) {
+		animation: color-copy-success 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	@keyframes color-copy-success {
+		45% { transform: scale(1.25) rotate(-8deg); }
+		100% { transform: scale(1); }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.color-picker__copy--success :global(svg) {
+			animation: none;
+		}
+	}
+
 	.color-picker {
 		position: relative;
 		min-width: 0;

@@ -5,6 +5,7 @@
 	--loaf-text: #282828;
 	--loaf-accent: #4273fa;
 	--loaf-accent-secondary: #455fa8;
+	--loaf-info: #4273FA;
 	--loaf-success: #40d672;
 	--loaf-warning: #ffd63a;
 	--loaf-error: #f7374f;
@@ -153,16 +154,16 @@ hr {
 	width: 70%;
 }
 
-hr, hr.loaf-small {
+hr, hr.loaf-sm {
 	margin: 0.5rem 0;
 }
 
-hr.loaf-medium {
+hr.loaf-md {
 	margin: 2rem 0;
 }
 
-hr.loaf-large {
-	height: 4rem 0;
+hr.loaf-lg {
+	margin: 4rem 0;
 }
 
 hr.loaf-full {

@@ -28,7 +28,8 @@ try **mint** in its own pot.`);
 
 # Markdown
 
-Markdown renders a string at runtime. use it for an article description, a message body or another piece of content your app receives as text. it isn't a Svelte component compiler.
+this component renders rich markdown text. pretty obvious
+content is converted to HTML and sanitized with DOMPurify before rendering.
 
 <Markdown {source} />
 
@@ -48,18 +49,7 @@ Read the **balcony garden** guide, then make a list:
 
 <Markdown {source} />
 ```
-
-## what gets rendered
-
-the source is parsed with Marked; top-level fenced code tokens use [Codeblock](/docs/components/codeblock/), while other tokens are converted to HTML and sanitized with DOMPurify before rendering. an empty source produces no article content.
-
-Svelte imports, bindings and event handlers written inside the source string remain content rather than live components. use normal Svelte markup or a component snippet when you need interaction.
-
-## content is still your responsibility
-
-sanitization removes unsafe HTML according to the sanitizer's behavior. it doesn't make every link appropriate for your app or validate what the text claims. apply your own content and URL rules at the boundary where you accept data.
-
-Markdown supplies `.loaf-paragraph-text` reading styles. it doesn't accept a `class` or `style` prop, so wrap it when the surrounding layout needs a width or gap. [ChatMessage](/docs/components/chat-message/) already uses Markdown for its `text` prop.
+Markdown supplies `.loaf-paragraph-text` reading styles. it doesn't accept a `class` or `style` prop, so wrap it when the surrounding layout needs a width or gap. 
 
 
 ## edit text and see the result

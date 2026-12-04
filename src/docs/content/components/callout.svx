@@ -13,27 +13,15 @@ section: content
 	import calloutArtwork from '$lib/assets/emotions/surprised.png';
 
 import { Selector } from '$lib';
-let exportSituation = $state<'info' | 'tip' | 'warning' | 'danger'>('info');
-const exportMessages = {
-	info: { title: 'a local copy', text: 'the export includes articles saved in this browser.' },
-	tip: { title: 'check the links first', text: 'open each link once so you do not export a broken reading list.' },
-	warning: { title: 'three articles are missing titles', text: 'add their titles before sharing the collection.' },
-	danger: { title: 'the export could not be prepared', text: 'your saved articles are still here. try the export again.' }
-};
-	const reference0 = [
-		{"name": "variant", "type": "'info' | 'tip' | 'warning' | 'danger'", "default": "'info'", "description": "the message category and semantic color treatment.", "required": false, "bindable": false},
-		{"name": "title", "type": "string", "default": "undefined", "description": "overrides the category’s default heading.", "required": false, "bindable": false},
-		{"name": "icon", "type": "Snippet", "default": "undefined", "description": "replaces the decorative category symbol.", "required": false, "bindable": false},
-		{"name": "children", "type": "Snippet", "default": "undefined", "description": "the message body.", "required": false, "bindable": false},
-	];
+
 </script>
 
 # Callout
 
 use Callout for a short message that changes how someone approaches the surrounding task. give them the useful detail, not just a colored box.
 
-<Callout variant="warning" title="Keep a local copy">
-	<p>Export your reading list before clearing this browser's storage.</p>
+<Callout variant="warning" title="keep a local copy (callout example)">
+	we can only save your stuff for you in local storage. if your cache or history is cleared, your work may dissapear. be sure to backup your work locally
 </Callout>
 
 ## usage
@@ -44,8 +32,8 @@ use Callout for a short message that changes how someone approaches the surround
 	import calloutArtwork from '$lib/assets/emotions/surprised.png';
 </script>
 
-<Callout variant="warning" title="Keep a local copy">
-	<p>Export your reading list before clearing this browser's storage.</p>
+<Callout variant="warning" title="keep a local copy (callout example)">
+	we can only save your stuff for you in local storage. if your cache or history is cleared, your work may dissapear. be sure to backup your work locally
 </Callout>
 ```
 
@@ -56,47 +44,46 @@ use Callout for a short message that changes how someone approaches the surround
 
 ## message types
 
-<div class="docs-table" tabindex="0" role="region" aria-label="scrollable reference table">
+`info` uses `--loaf-info`, which defaults to `#4273FA`. Set it in a flavor's `cssVariables` to choose that flavor's informational color.
 
-| `variant` | default title | use |
-| --- | --- | --- |
-| `info` | Note | relevant context |
-| `tip` | Tip | an easier way to do the task |
-| `warning` | Warning | a condition to check before proceeding |
-| `danger` | Error | a failure or destructive consequence |
+<Callout variant="info" title="a local copy">
+	the export includes articles saved in this browser.
+</Callout>
 
-</div>
+<Callout variant="tip" title="check the links first">
+	open each link once so you do not export a broken reading list.
+</Callout>
 
-## match the message to the task
+<Callout variant="warning" title="three articles are missing titles">
+	add their titles before sharing the collection.
+</Callout>
 
-
-<Selector label="export situation" selected={exportSituation} onValueChange={value => exportSituation = value as typeof exportSituation}
-	options={Object.entries(exportMessages).map(([value,message]) => ({value,label:message.title}))} />
-<div aria-live="polite">
-	<Callout variant={exportSituation} title={exportMessages[exportSituation].title}>
-		<p>{exportMessages[exportSituation].text}</p>
-	</Callout>
-</div>
+<Callout variant="danger" title="the export could not be prepared">
+	your saved articles are still here. try the export again.
+</Callout>
 
 ```svelte
 <script lang="ts">
 import { Callout, Selector } from '@ciabi/loafkit-ui';
-let exportSituation = $state<'info' | 'tip' | 'warning' | 'danger'>('info');
-const exportMessages = {
-	info: { title: 'a local copy', text: 'the export includes articles saved in this browser.' },
-	tip: { title: 'check the links first', text: 'open each link once so you do not export a broken reading list.' },
-	warning: { title: 'three articles are missing titles', text: 'add their titles before sharing the collection.' },
-	danger: { title: 'the export could not be prepared', text: 'your saved articles are still here. try the export again.' }
-};
+
 </script>
 
-<Selector label="export situation" selected={exportSituation} onValueChange={value => exportSituation = value as typeof exportSituation}
-	options={Object.entries(exportMessages).map(([value,message]) => ({value,label:message.title}))} />
-<div aria-live="polite">
-	<Callout variant={exportSituation} title={exportMessages[exportSituation].title}>
-		<p>{exportMessages[exportSituation].text}</p>
-	</Callout>
-</div>
+<Callout variant="info" title="info">
+	the export includes articles saved in this browser.
+</Callout>
+
+<Callout variant="tip" title="tip">
+	open each link once so you do not export a broken reading list.
+</Callout>
+
+<Callout variant="warning" title="warning">
+	add their titles before sharing the collection.
+</Callout>
+
+<Callout variant="danger" title="error">
+	your saved articles are still here. try the export again.
+</Callout>
+
 ```
 
 Callout itself is not an alert. its icon is decorative, so the title and message need to carry the meaning.
@@ -105,7 +92,7 @@ Callout itself is not an alert. its icon is decorative, so the title and message
 
 <Callout variant="tip" title="keep one useful detail">
 	{#snippet icon()}<img src={calloutArtwork} alt="" style="width: 1.25rem; height: 1.25rem; object-fit: cover;" />{/snippet}
-	<p>a short note is easier to return to than another open tab.</p>
+	a short note is easier to return to than another open tab.
 </Callout>
 
 ```svelte
@@ -116,7 +103,7 @@ Callout itself is not an alert. its icon is decorative, so the title and message
 
 <Callout variant="tip" title="keep one useful detail">
 	{#snippet icon()}<img src={calloutArtwork} alt="" style="width: 1.25rem; height: 1.25rem; object-fit: cover;" />{/snippet}
-	<p>a short note is easier to return to than another open tab.</p>
+	a short note is easier to return to than another open tab.
 </Callout>
 ```
 
@@ -124,4 +111,4 @@ Callout itself is not an alert. its icon is decorative, so the title and message
 ## API reference
 
 
-<ApiReference id="callout-props" title="Callout" kind="Component" entries={reference0} />
+<ApiReference id="callout-props" title="Callout" kind="Component" />

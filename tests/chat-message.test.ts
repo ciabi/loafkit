@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { flushSync, mount, tick, unmount } from 'svelte';
 import ChatMessage from '../src/lib/components/misc/ChatMessage.svelte';
 import Consumer from './fixtures/chat-message-consumer.svelte';
@@ -12,7 +12,7 @@ it('renders author, initial, safe Markdown and native customization', async () =
 	flushSync();
 	expect(target.querySelector('.chat-message__avatar')?.textContent).toBe('S');
 	expect(target.querySelector('strong')?.textContent).toBe('Sin');
-	expect(target.querySelector('.markdown strong')?.textContent).toBe('hello');
+	await vi.waitFor(() => expect(target.querySelector('.markdown strong')?.textContent).toBe('hello'));
 	expect(target.querySelector('script, [onerror]')).toBeNull();
 	expect(target.querySelector('#message.custom')?.getAttribute('style')).toContain('max-width: 100%');
 	expect(target.querySelector('time')).toBeNull();

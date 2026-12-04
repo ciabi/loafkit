@@ -5,7 +5,7 @@
 	import Switcher from '../components/inputs-and-buttons/Switcher.svelte';
 	import Steps from '../components/misc/Steps.svelte';
 	import Tags from '../components/misc/Tags.svelte';
-	let { compact = false } = $props<{ compact?: boolean }>();
+	let { compact = false }: { compact?: boolean } = $props();
 	let recipe = $state('oats');
 	let servings = $state(2);
 	let checked = $state<string[]>([]);

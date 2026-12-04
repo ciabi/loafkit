@@ -178,7 +178,7 @@ export function createToaster(initial: ToasterOptions = {}) {
 			message,
 			visible: true,
 			duration,
-			position: merged.position ?? config.position ?? 'bottom-right',
+			position: merged.position ?? config.position ?? 'top-center',
 			removeDelay: Math.max(0, merged.removeDelay ?? 240),
 			// Persistent messages always retain an accessible dismissal route.
 			dismissible: !Number.isFinite(duration) || (merged.dismissible ?? false),

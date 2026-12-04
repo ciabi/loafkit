@@ -12,9 +12,9 @@ section: customization
 	let selected = $state('paper');
 	const flavors = [
 		{ name: 'paper', description: 'Warm pages', isDark: false,
-			cssVariables: { '--loaf-surface': '#FFFDF7', '--loaf-text': '#292720', '--loaf-accent': '#566B3A' } },
+			cssVariables: { '--loaf-surface': '#FFFDF7', '--loaf-text': '#292720', '--loaf-accent': '#566B3A', '--loaf-info': '#566B3A' } },
 		{ name: 'ink', description: 'Evening reading', isDark: true,
-			cssVariables: { '--loaf-surface': '#191D20', '--loaf-text': '#F1EEE5', '--loaf-accent': '#B5CA8A' } }
+			cssVariables: { '--loaf-surface': '#191D20', '--loaf-text': '#F1EEE5', '--loaf-accent': '#B5CA8A', '--loaf-info': '#B5CA8A' } }
 	];
 
 	const reference0 = [
@@ -48,9 +48,9 @@ FlavorPicker displays flavor definitions and lets someone choose a palette. use 
 	let selected = $state('paper');
 	const flavors = [
 		{ name: 'paper', description: 'Warm pages', isDark: false,
-			cssVariables: { '--loaf-surface': '#FFFDF7', '--loaf-text': '#292720', '--loaf-accent': '#566B3A' } },
+			cssVariables: { '--loaf-surface': '#FFFDF7', '--loaf-text': '#292720', '--loaf-accent': '#566B3A', '--loaf-info': '#566B3A' } },
 		{ name: 'ink', description: 'Evening reading', isDark: true,
-			cssVariables: { '--loaf-surface': '#191D20', '--loaf-text': '#F1EEE5', '--loaf-accent': '#B5CA8A' } }
+			cssVariables: { '--loaf-surface': '#191D20', '--loaf-text': '#F1EEE5', '--loaf-accent': '#B5CA8A', '--loaf-info': '#B5CA8A' } }
 	];
 </script>
 

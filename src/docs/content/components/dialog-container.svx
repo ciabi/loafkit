@@ -35,12 +35,12 @@ let reviewResult = $state('not reviewed');
 
 DialogContainer is the native dialog wrapper behind Loafkit's views. use it when the task needs a custom body and you want to keep the library's opening, closing and backdrop behavior.
 
-<button type="button" onclick={() => open = true}>Review the collection</button>
+<button type="button" onclick={() => open = true}>preview DialogContainer</button>
 <DialogContainer id="review-collection" bind:open bind:close aria-labelledby="review-collection-title">
 	<section>
-		<h2 id="review-collection-title">Ready to share?</h2>
-		<p>Open the saved links once before sending the collection.</p>
-		<button type="button" onclick={() => close()}>Back to reading</button>
+		<h2 id="review-collection-title">custom dialog container</h2>
+		<p>this raw dialog has no body and is meant to be fully styled by the user</p>
+		<button type="button" onclick={() => close()}>back</button>
 	</section>
 </DialogContainer>
 
@@ -53,12 +53,12 @@ DialogContainer is the native dialog wrapper behind Loafkit's views. use it when
 	let close = $state(() => {});
 </script>
 
-<button type="button" onclick={() => open = true}>Review the collection</button>
+<button type="button" onclick={() => open = true}>preview DialogContainer</button>
 <DialogContainer id="review-collection" bind:open bind:close aria-labelledby="review-collection-title">
 	<section>
-		<h2 id="review-collection-title">Ready to share?</h2>
-		<p>Open the saved links once before sending the collection.</p>
-		<button type="button" onclick={() => close()}>Back to reading</button>
+		<h2 id="review-collection-title">custom dialog container</h2>
+		<p>this raw dialog has no body and is meant to be fully styled by the user</p>
+		<button type="button" onclick={() => close()}>back</button>
 	</section>
 </DialogContainer>
 ```
@@ -73,10 +73,6 @@ DialogContainer is the native dialog wrapper behind Loafkit's views. use it when
 
 
 name a custom dialog with `aria-labelledby` pointing to its visible heading, or use `aria-label`.
-
-## keep the task usable
-
-native `showModal()` provides modal focus behavior. keep a clear close or cancel action inside, especially if dismissal is disabled. the container doesn't submit forms, save changes or validate fields. use [SmallDialogView](/docs/components/small-dialog-view/) when its title, body and footer structure already fits.
 
 
 ## require an explicit decision

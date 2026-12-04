@@ -10,7 +10,7 @@ section: content
 	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { Card, Input, Field, FieldLabel } from '$lib';
-	let note = $state('Check the balcony garden before Saturday.');
+	let note = $state('flashcard content');
 	let saved = $state('');
 
 import { Selector } from '$lib';
@@ -35,16 +35,20 @@ let chosenCard = $state('none');
 
 # Card
 
-Card groups related content on one surface. start with a passive card when the contents include their own controls. the reading list can keep a note and a save action together without making the entire surface a button.
+Card groups related content on one surface. they can have just about anything in them:
 
-<Card title="The balcony garden" description="A note for the weekend plan.">
+<Card title="create a flashcard" description="active recall">
 	<Field>
-		<FieldLabel htmlFor="card-note">Weekend note</FieldLabel>
+		<FieldLabel htmlFor="card-note">front</FieldLabel>
+		<Input id="card-note" bind:value={note} />
+	</Field>
+	<Field>
+		<FieldLabel htmlFor="card-note">back</FieldLabel>
 		<Input id="card-note" multiline bind:value={note} />
 	</Field>
-	<button type="button" onclick={() => saved = note}>save note</button>
 	{#if saved}<p role="status">saved: {saved}</p>{/if}
 </Card>
+	<button type="button" onclick={() => saved = note}>save flashcard</button>
 
 ## usage
 
@@ -55,12 +59,15 @@ Card groups related content on one surface. start with a passive card when the c
 	let saved = $state('');
 </script>
 
-<Card title="The balcony garden" description="A note for the weekend plan.">
+<Card title="create a flashcard" description="active recall">
 	<Field>
-		<FieldLabel htmlFor="card-note">Weekend note</FieldLabel>
+		<FieldLabel htmlFor="card-note">front</FieldLabel>
+		<Input id="card-note" bind:value={note} />
+	</Field>
+	<Field>
+		<FieldLabel htmlFor="card-note">back</FieldLabel>
 		<Input id="card-note" multiline bind:value={note} />
 	</Field>
-	<button type="button" onclick={() => saved = note}>save note</button>
 	{#if saved}<p role="status">saved: {saved}</p>{/if}
 </Card>
 ```
@@ -72,22 +79,31 @@ Card groups related content on one surface. start with a passive card when the c
 <CompositionTree pieces={[{"name": "Card", "children": [{"name": "children", "optional": true}]}]} />
 
 
-## compare surface emphasis
+## card types
 
 
-<Selector label="note surface" selected={cardSurface} onValueChange={value => cardSurface = value as typeof cardSurface}
-	options={['flat', 'bordered', 'elevated', 'ghost'].map(value => ({ value, label: value }))} />
-<Card variant={cardSurface} title="Garden notes"><p>check which herbs can stay outside overnight.</p></Card>
+<Card variant="flat" title="flat"><p>flat</p></Card>
 
 ```svelte
-<script lang="ts">
-import { Card, Selector } from '@ciabi/loafkit-ui';
-let cardSurface = $state<'flat' | 'bordered' | 'elevated' | 'ghost'>('bordered');
-</script>
+<Card title="flat" variant="flat"><p>flat</p></Card>
+```
 
-<Selector label="note surface" selected={cardSurface} onValueChange={value => cardSurface = value as typeof cardSurface}
-	options={['flat', 'bordered', 'elevated', 'ghost'].map(value => ({ value, label: value }))} />
-<Card variant={cardSurface} title="Garden notes"><p>check which herbs can stay outside overnight.</p></Card>
+<Card variant="bordered" title="bordered"><p>bordered</p></Card>
+
+```svelte
+<Card title="bordered" variant="bordered"><p>bordered</p></Card>
+```
+
+<Card variant="elevated" title="elevated"><p>elevated</p></Card>
+
+```svelte
+<Card title="elevated" variant="elevated"><p>elevated</p></Card>
+```
+
+<Card variant="ghost" title="ghost"><p>ghost</p></Card>
+
+```svelte
+<Card title="ghost" variant="ghost"><p>ghost</p></Card>
 ```
 
 

@@ -1,11 +1,33 @@
 import { sveltekit } from '@sveltejs/kit/vite';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+import adapter from '@sveltejs/adapter-cloudflare';
+import { mdsvex } from 'mdsvex';
+import { documentHeadings, codeFence } from './scripts/docs-markdown.mjs';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
 	resolve: {
 		conditions: ['browser']
 	},
-	plugins: [sveltekit()],
+	plugins: [
+		sveltekit({
+			extensions: ['.svelte', '.svx'],
+			preprocess: [
+				vitePreprocess(),
+				mdsvex({
+					extensions: ['.svx'],
+					remarkPlugins: [documentHeadings],
+					highlight: { highlighter: codeFence }
+				})
+			],
+			adapter: adapter(),
+			alias: {
+				'$components/*': './src/lib/components/*',
+				$lib: './src/lib',
+				'$lib/*': './src/lib/*'
+			}
+		})
+	],
 	test: {
 		include: ['tests/**/*.test.ts'],
 		maxWorkers: 2,
@@ -13,6 +35,7 @@ export default defineConfig({
 		setupFiles: ['./tests/setup.ts']
 	},
 	server: {
+		allowedHosts: ['kitchen.loafkit.ciabi.dev'],
 		hmr: true // Disables hot module replacement completely
 	}
 });

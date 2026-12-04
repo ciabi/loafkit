@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import DocsSearch from '../../../docs/presentation/docs-search.svelte';
 	import SubNav from '$components/nav/SubNav.svelte';
 	import Popover from '$lib/components/misc/Popover.svelte';
@@ -109,9 +110,9 @@
 			</div>
 			<nav class="docs__breadcrumbs" aria-label="breadcrumb">
 				<ol>
-					<li><a href="/docs/introduction/"><Tags tags={[{ name: 'docs' }]} /></a></li>
+					<li><a href={resolve('docs/introduction/')}><Tags tags={[{ name: 'docs' }]} /></a></li>
 					<li>
-							<a href={sectionEntry?.href ?? '/docs/'}
+							<a href={resolve((sectionEntry?.href ?? '/docs/').slice(1) as `docs/${string}`)}
 								><Tags tags={[{ name: sectionTitle(data.doc.section) }]} /></a
 							>
 						</li>
@@ -132,14 +133,14 @@
 		<nav class="docs__pagination" aria-label="previous and next guides">
 			{#if data.previous}<a
 					class="loaf-button loaf-elevated"
-					href={data.previous.href}
+					href={resolve(data.previous.href.slice(1) as `docs/${string}`)}
 					rel="prev"
 					aria-label={`Previous guide: ${data.previous.title}`}
 					><ChevronLeft /><span>{data.previous.title}</span></a
 				>{/if}
 			{#if data.next}<a
 					class="loaf-button loaf-elevated docs__next"
-					href={data.next.href}
+					href={resolve(data.next.href.slice(1) as `docs/${string}`)}
 					rel="next"
 					aria-label={`Next guide: ${data.next.title}`}
 					><span>{data.next.title}</span><ChevronRight /></a

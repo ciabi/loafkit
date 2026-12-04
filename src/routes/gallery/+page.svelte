@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import DocsSearch from '../../docs/presentation/docs-search.svelte';
 	import ApiReference from '../../docs/presentation/api-reference.svelte';
 	import CompositionTree from '../../docs/presentation/composition-tree.svelte';
@@ -27,14 +28,7 @@
 	onMount(() => {
 		loafScroller = document.getElementById('loaf');
 	});
-	function jumpToComponent(id: string) {
-		if (!id) return;
-		const target = document.getElementById(id);
-		target?.scrollIntoView({ block: 'start', behavior: 'instant' });
-		target?.setAttribute('tabindex', '-1');
-		target?.focus({ preventScroll: true });
-		history.replaceState(history.state, '', `#${id}`);
-	}
+
 	const galleryHeadings = [
 		{
 			id: 'buttons',
@@ -210,9 +204,12 @@
 	let tripName = $state('Weekend walk');
 	let sliderValue = $state(50);
 	let galleryColor = $state('#7654CD');
-	let selectorClipSelection = $state('choice-0');
+	let gallerySignupComplete = $state(false);
+	let gallerySignupEmail = $state('');
+	let gallerySignupTerms = $state<string[]>([]);
 	let inlineFlavorSelection = $state('');
 	import AnimeManga from '$lib/site/animemanga.svelte';
+	import EventForm from '$lib/site/plan-an-event.svelte';
 	import DownloadIcon from '@iconify-svelte/hugeicons/download-01';
 	import GalleryIcon from '@iconify-svelte/hugeicons/grid-view';
 	import { page } from '$app/state';
@@ -448,13 +445,7 @@
 			<Tags tags={[{ name: 'svelte 5' }, { name: 'responsive' }, { name: 'interactive' }]} />
 		</header>
 		<div class="gallery-layout">
-			<nav class="gallery-jump" aria-label="gallery jump navigation">
-				
-				<Selector id="gallery-jump" label="Jump to component" onValueChange = {(value) => jumpToComponent(value)} options={galleryHeadings.map(heading =>({
-					value: heading.id,
-					label: heading.text
-				}))}></Selector>
-			</nav>
+			
 			<div class="gallery-examples" bind:this={galleryContent}>
 				<section class="gallery-section">
 					<div class="section-heading loaf-paragraph-text">
@@ -467,12 +458,8 @@
 						<button class="loaf-warning">warning</button>
 						<button class="loaf-warning" style="--loaf-text-on-warning: var(--loaf-text)">warning · text override</button>
 						<button class="loaf-danger">danger</button>
-						<div class="contrast-demo">
-							<button class="loaf-primary">blue accent · hover turns green</button>
-							<button class="loaf-success" style="--loaf-success: #166534">green status</button>
-						</div>
-						<p class="loaf-subtext">text switches at oklch lightness 0.7. it helps with readability, but it can't guarantee wcag contrast. check your palette.</p>
-						<button class="loaf-primary" style="--loaf-accent: #000">local black accent · automatic text</button>
+					
+					
 						<button class="loaf-primary" style="--loaf-accent: #fff">local white accent · automatic text</button>
 						<button class="loaf-primary" style="--loaf-accent: #fff; --loaf-text-on-accent: rebeccapurple">white accent · explicit override</button>
 						<button class="loaf-elevated">elevated</button>
@@ -567,6 +554,23 @@
 								>validate controls</button
 							>
 						</Field>
+						<h3>signup · required terms acceptance</h3>
+						{#if gallerySignupComplete}
+							<p role="status">signup preview complete — no account was created and no email was sent.</p>
+						{:else}
+							<form class="gallery-signup" onsubmit={(event) => { event.preventDefault(); gallerySignupComplete = true; }}>
+								<Field>
+									<FieldLabel htmlFor="gallery-signup-email">email address</FieldLabel>
+									<Input id="gallery-signup-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" bind:value={gallerySignupEmail} required />
+								</Field>
+								<Field>
+									<FieldLabel>account agreement</FieldLabel>
+									<Checklist name="gallery-terms" legend="required to continue" items={[{ id: 'accepted', label: 'i agree to the terms and privacy policy', required: true }]} bind:value={gallerySignupTerms} />
+									<p class="loaf-subtext"><a href="#gallery-terms-of-service">terms of service</a> · <a href="#gallery-privacy-policy">privacy policy</a> (demo links)</p>
+								</Field>
+								<button class="loaf-button loaf-primary" type="submit">join the list</button>
+							</form>
+						{/if}
 
 						<div style="display: flex; gap: 0.75rem; align-items: center; max-width: 28rem">
 							<Input
@@ -579,6 +583,8 @@
 							aria-label="live markdown source"
 							placeholder="enter markdown here"
 							multiline
+							rows={6}
+							cols={32}
 							bind:value={longInput}
 						/>
 						<p>live markdown preview — edit the text above.</p>
@@ -695,32 +701,8 @@
 								onclick={() => { toggleEnabled = !toggleEnabled; }}
 							/>
 						</div>
-						<div class="selector-clipping-demo">
-							<p>scroll inside the box and open either menu near its clipping edge.</p>
-							<div class="selector-clipping-demo__scroller">
-								<Selector
-									label="Near the top"
-									aria-label="selection near the top of a clipped list"
-									selected={selectorClipSelection}
-									options={Array.from({ length: 7 }, (_, index) => ({
-										value: `choice-${index}`,
-										label: `Choice ${index + 1}`
-									}))}
-									onValueChange={(value) => (selectorClipSelection = value)}
-								/>
-								<div class="selector-clipping-demo__space">scroll to the second menu.</div>
-								<Selector
-									label="Near the bottom"
-									aria-label="selection near the bottom of a clipped list"
-									selected={selectorClipSelection}
-									options={Array.from({ length: 7 }, (_, index) => ({
-										value: `choice-${index}`,
-										label: `Choice ${index + 1}`
-									}))}
-									onValueChange={(value) => (selectorClipSelection = value)}
-								/>
-							</div>
-						</div>
+						
+					
 						<h3 id="toggle">Toggle · bare, labeled, locked and full width</h3>
 						<div class="component-row">
 							<Field>
@@ -777,7 +759,7 @@
 					<h3 id="slider">Slider · bulky ticks, default ticks and continuous</h3>
 					<p id="gallery-slider-help">
 						check both ends at 0% and 100%, including thumb hover and press, without horizontal
-						scrolling. ticked sliders choose the nearest destination as you press or move; the volume field stays in sync while you drag or type.
+						scrolling. touch screens get a 44px thumb grab target; it follows your finger while dragging, then snaps to the nearest tick on release. the volume field stays in sync while you drag or type.
 					</p>
 
 					<output for="gallery-slider">Volume: {Math.round(sliderValue)}%</output>
@@ -860,7 +842,7 @@
 					</Field>
 					<p role="status">current accent: <code>{galleryColor}</code></p>
 					<p>
-						<a href="/try-it-out/?example=tasks">try a saved palette on the event form</a>: edit a
+						<a href={resolve('try-it-out/?example=tasks')}>try a saved palette on the event form</a>: edit a
 						color, switch workflows, then reload to check your draft.
 					</p>
 					<ColorPicker
@@ -1061,8 +1043,8 @@
 						<p>use an hr directly, with optional medium or large thickness classes.</p>
 					</div>
 					<hr />
-					<hr class="loaf-medium" />
-					<hr class="loaf-large" />
+					<hr class="loaf-md" />
+					<hr class="loaf-lg" />
 				</section>
 
 				<section class="gallery-section">
@@ -1140,6 +1122,9 @@
 							</Callout>
 						{/each}
 					</div>
+					<div style="--loaf-info: #7c3aed">
+						<Callout variant="info" title="local info override">this message uses its local --loaf-info value.</Callout>
+					</div>
 					<Callout variant="warning">
 						without a custom title or icon, the variant supplies a clear label and symbol.
 					</Callout>
@@ -1174,7 +1159,7 @@
 							label="placement"
 							aria-label="toast placement"
 							fullWidth={false}
-							selected={$toastSettings.position ?? 'bottom-right'}
+							selected={$toastSettings.position ?? 'top-center'}
 							options={['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'].map((position) => ({ value: position, label: position }))}
 							onValueChange={(position) => toaster.configure({ position: position as ToastPosition })}
 						/>
@@ -1280,6 +1265,10 @@
 							style="max-width: 20rem"
 						>
 							<button class="loaf-primary">popover action</button>
+							<div class="gallery-nested-picker">
+								<p>open the color picker, then open Format to check its menu above the nested surfaces.</p>
+								<ColorPicker id="gallery-nested-color" aria-label="nested popover color" value="#6a5acd" />
+							</div>
 						</Popover>
 					</div>
 				</section>
@@ -1501,12 +1490,13 @@
 						]}
 					/>
 
-					<p><a href="/docs/introduction/">open the guide</a> to try its contents navigation.</p>
+					<p><a href={resolve('docs/introduction/')}>open the guide</a> to try its contents navigation.</p>
 					<h3 id="carousel">Carousel</h3>
 				
 					<Carousel id="gallery-carousel" items={flavorItems} />
 
 					<h3 id="gallery-flavor-picker">FlavorPicker</h3>
+					<p>use the site flavor button to open the picker, then choose it again to close it without changing your selection.</p>
 				
 					<FlavorPicker
 						pickerOnly
@@ -1519,6 +1509,12 @@
 					/>
 				</section>
 
+				<section class="gallery-section" aria-label="banner composition">
+					<h2>loafkit banner</h2>
+					<p>eight little app scenes using ChatMessage, ColorPicker, fields, and other Loafkit components in the five original flavors. <a href="/banner">open the banner</a> at a wide viewport to capture the full composition.</p>
+					<iframe title="loafkit banner with the ciabi logo, local flavors, and a fading landscape background" src="/banner" loading="lazy" style="width: 100%; height: 34rem; border: 0; border-radius: var(--loaf-radius-lg);"></iframe>
+				</section>
+
 				<section class="gallery-section" aria-label="tracker composition">
 					<h2 id="tracker-composition">anime &amp; manga tracker</h2>
 					<div style="max-width: 24rem;"><AnimeManga compact /></div>
@@ -1526,6 +1522,8 @@
 
 				<section class="gallery-section">
 					<h2 id="workflows">composed workflows</h2>
+					<h3>compact plan an event</h3>
+					<div style="max-width: 28rem;"><EventForm compact /></div>
 					<h3>example workflows</h3>
 					<p class="loaf-subtext">choose a workflow to try. changes are local simulations.</p>
 					<Selector

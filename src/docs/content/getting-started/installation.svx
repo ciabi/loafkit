@@ -13,39 +13,45 @@ section: getting-started
 
 # install Loafkit
 
-you'll need a Svelte 5 app. install one package name:
+you'll need a Svelte 5 app and Node.js 24 or higher
 
 ```sh
 npm install @ciabi/loafkit-ui
 ```
 
-use Svelte `^5.0.0` and Node.js `^22.12.0 || >=24.0.0`, matching the package requirements.
 
 ## add styles once
 
-import the stylesheet from your root component or layout. `styles.css` supplies tokens and native element styling. it doesn't load the reset or font setup.
+### full (recommended)
+if you want the reset and font setup too, **replace** the stylesheet import with `@ciabi/loafkit-ui/app.css`. 
+
+```svelte
+<script>
+	import '@ciabi/loafkit-ui/app.css';
+	import { Card } from '@ciabi/loafkit-ui';
+</script>
+```
+that file imports `styles.css`, `reset.css` and `fonts.css` together. 
+
+### or choose what to import
+you can choose to only import what you want
 
 ```svelte
 <script>
 	import '@ciabi/loafkit-ui/styles.css';
-	import { Card } from '@ciabi/loafkit-ui';
+	import '@ciabi/loafkit-ui/reset.css';
 </script>
 
-<Card title="A place to start">
-	<p>your reading list is ready for its first article.</p>
-</Card>
 ```
 
-if you want the reset and font setup too, replace the stylesheet import with `@ciabi/loafkit-ui/app.css`. that file imports `styles.css`, `reset.css` and `fonts.css` together. don't import both bundles just to be safe.
 
 ## check the result
 
-<Card title="A place to start">
-	<p>your reading list is ready for its first article.</p>
+<Card title="welcome to loafkit">
+	<p>cards can contain anything you want</p>
 </Card>
 
-you should see a titled card with the same rounded surface as the preview. if the surface or button looks unstyled, check that the root stylesheet import is running. if an import fails, check its exact exported name in the [component chooser](/docs/foundations/choose-a-component/). don't import source files from the repository into a consumer app.
-
+you should see a titled card with the same rounded surface as the preview. if the surface or button looks unstyled, check that the root stylesheet import is running. if an import fails, check its exact exported name in the [component chooser](/docs/foundations/choose-a-component/).
 ## add only the setup you need
 
 individual components don't require Basket, Navbar or a dialog holder. use the [app shell](/docs/getting-started/layout/) when you want Loafkit to manage the viewport layout. [register flavors](/docs/foundations/flavors/) when you want a named palette. [managed dialogs](/docs/components/dialogs/) mount themselves when opened from a browser event.

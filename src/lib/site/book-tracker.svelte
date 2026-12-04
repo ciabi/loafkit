@@ -3,7 +3,7 @@
 	import Selector from '../components/inputs-and-buttons/Selector.svelte';
 	import Tags from '../components/misc/Tags.svelte';
 	import Card from '../components/misc/Card.svelte';
-	let { compact = false } = $props<{ compact?: boolean }>();
+	let { compact = false }: { compact?: boolean } = $props();
 	let filter = $state('all');
 	let books = $state([
 		{ name: 'The Design of Everyday Things', author: 'Don Norman', pages: 368, page: 82 },
@@ -126,7 +126,7 @@
 		font-size: 0.65rem;
 		font-weight: 400;
 	}
-	@media (max-width: 38rem) {
+	@media (max-width: 48rem) {
 		.book {
 			grid-template-columns: 4.5rem minmax(0, 1fr);
 			gap: 0.75rem;

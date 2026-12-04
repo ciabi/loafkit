@@ -8,7 +8,7 @@ const firstFlavor = {
 	description: 'first test flavor',
 	iconSrc: '/first.png',
 	isDark: true,
-	cssVariables: { '--loaf-accent': '#123456', '--loaf-test-only': '1rem' }
+	cssVariables: { '--loaf-accent': '#123456', '--loaf-info': '#123abc', '--loaf-test-only': '1rem' }
 };
 
 const secondFlavor = {
@@ -16,7 +16,7 @@ const secondFlavor = {
 	description: 'second test flavor',
 	iconSrc: '/second.png',
 	isDark: false,
-	cssVariables: { '--loaf-accent': '#abcdef' }
+	cssVariables: { '--loaf-accent': '#abcdef', '--loaf-info': '#fedcba' }
 };
 
 afterEach(() => {
@@ -35,12 +35,14 @@ describe('flavor configuration', () => {
 		expect(get(flavor)).toBe(firstFlavor.name);
 		expect(get(flavorType)).toBe('dark');
 		expect(document.documentElement.style.getPropertyValue('--loaf-test-only')).toBe('1rem');
+		expect(document.documentElement.style.getPropertyValue('--loaf-info')).toBe('#123abc');
 		expect(localStorage.length).toBe(0);
 
 		flavor.set(secondFlavor.name);
 		expect(get(flavorType)).toBe('light');
 		expect(document.documentElement.style.getPropertyValue('--loaf-test-only')).toBe('');
 		expect(document.documentElement.style.getPropertyValue('--loaf-accent')).toBe('#abcdef');
+		expect(document.documentElement.style.getPropertyValue('--loaf-info')).toBe('#fedcba');
 	});
 
 	it('restores a saved flavor only when the app supplies a storage key', () => {

@@ -32,7 +32,8 @@
 			cssVariables: {
 				...base.cssVariables,
 				'--loaf-accent': accent,
-				'--loaf-accent-secondary': accent
+				'--loaf-accent-secondary': accent,
+				'--loaf-info': accent
 			}
 		});
 		flavor.set(name.trim());

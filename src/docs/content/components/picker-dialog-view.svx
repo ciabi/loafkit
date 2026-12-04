@@ -51,9 +51,7 @@ offer named choices or media in a modal grid. selection calls your callback; you
 </script>
 
 <button type="button" onclick={() => open = true}>move article</button>
-<PickerDialogView id="move-article" title="choose a collection" description="pick the shelf where you want to keep it."
-	bind:open {items} buttons={[{label: 'cancel'}]}
-	onSelect={item => { selected = item.label ?? ''; open = false; }} />
+<PickerDialogView 'cancel'}]} bind:open buttons="{[{label:" description="pick the shelf where you want to keep it." id="move-article" onSelect="{item" title="choose a collection" {items}> { selected = item.label ?? ''; open = false; }} />
 <p role="status">article collection: {selected}</p>
 ```
 
@@ -88,8 +86,7 @@ let previewShelf = $state('weekend reading');
 </script>
 
 <button type="button" onclick={() => previewPickerOpen = true}>preview destination shelf</button>
-<PickerDialogView id="preview-shelf-picker" title="where should this article go?" bind:open={previewPickerOpen}
-	items={[{label:'weekend reading'},{label:'garden notes'}]} onSelect={item => previewShelf = item.label ?? ''}>
+<PickerDialogView bind:open="{previewPickerOpen}" id="preview-shelf-picker" items="{[{label:'weekend" notes'}]} onSelect="{item" reading'},{label:'garden title="where should this article go?"> previewShelf = item.label ?? ''}>
 	{#snippet iconContent()}<img src={headerArtwork} alt="" style="width: 1.25rem; height: 1.25rem; object-fit: cover;" />{/snippet}
 	<p>choose a shelf to preview its contents.</p>
 	{#snippet itemContent(item, number)}
@@ -109,8 +106,8 @@ let previewShelf = $state('weekend reading');
 
 <button type="button" onclick={() => mediaOpen = true}>choose flavor artwork</button>
 <PickerDialogView id="garden-media" title="choose flavor artwork" description="pick an image preview."
-	bind:open={mediaOpen} items={mediaItems}
-	onSelect={item => { selectedMedia = item.label ?? ''; mediaOpen = false; }} />
+	bind:open={mediaOpen} items={mediaItems} buttons={[{label: 'done', main: true}]}
+	onSelect={item => selectedMedia = item.label ?? ''} />
 <p role="status">chosen media: {selectedMedia}</p>
 
 ```svelte
@@ -129,10 +126,11 @@ let previewShelf = $state('weekend reading');
 	];
 </script>
 
+
 <button type="button" onclick={() => mediaOpen = true}>choose flavor artwork</button>
 <PickerDialogView id="garden-media" title="choose flavor artwork" description="pick an image preview."
-	bind:open={mediaOpen} items={mediaItems}
-	onSelect={item => { selectedMedia = item.label ?? ''; mediaOpen = false; }} />
+	bind:open={mediaOpen} items={mediaItems} buttons={[{label: 'done', main: true}]}
+	onSelect={item => selectedMedia = item.label ?? ''} />
 <p role="status">chosen media: {selectedMedia}</p>
 ```
 

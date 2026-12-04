@@ -97,7 +97,7 @@ and `app.css` keep their package paths; `app.css` combines the other three.
 | `--loaf-button-elevated` | `--loaf-button-elevated-background` |
 
 classes provided by `loaf.css` now use the `loaf-` prefix. for example, `primary`, `button`,
-`medium` and `paragraph-text` become `loaf-primary`, `loaf-button`, `loaf-medium` and
+`medium` and `paragraph-text` become `loaf-primary`, `loaf-button`, `loaf-md` and
 `loaf-paragraph-text`. update Switcher child buttons from `class:active` to `class:loaf-active`.
 old shared-class aliases aren't retained. keep your own component classes and native selectors.
 

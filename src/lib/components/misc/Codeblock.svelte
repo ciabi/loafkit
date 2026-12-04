@@ -1,24 +1,41 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
+	import { scale } from 'svelte/transition';
 	import { createToast } from '../../state/toasts.js';
 	import CopyIcon from '../icons/copy-01.svelte';
 	import { highlightCode } from '../../state/shiki.js';
-
+	import CheckmarkIcon from '../icons/checkmark-circle-02.svelte';
 	let {
 		code = '',
 		language = 'plaintext',
 		title = 'code',
 		class: className = '',
 		style
-	}: { code?: string; language?: string; title?: string; class?: string; style?: string } = $props();
+	}: {
+		code?: string;
+		language?: string;
+		title?: string;
+		class?: string;
+		style?: string;
+	} = $props();
 
 	let highlighted = $state('');
+	let copySuccess = $state(false);
+	let copyFeedbackTimer: ReturnType<typeof setTimeout> | undefined;
+
+	onDestroy(() => clearTimeout(copyFeedbackTimer));
+
+	function showCopyFeedback() {
+		clearTimeout(copyFeedbackTimer);
+		copySuccess = true;
+		copyFeedbackTimer = setTimeout(() => (copySuccess = false), 1500);
+	}
 
 	async function copyCode() {
 		try {
 			if (navigator.clipboard?.writeText) {
 				await navigator.clipboard.writeText(code);
 			} else {
-				// HTTP previews may lack Clipboard API access. Keep this in the click activation.
 				const selection = window.getSelection();
 				const ranges = selection
 					? Array.from({ length: selection.rangeCount }, (_, index) => selection.getRangeAt(index))
@@ -40,9 +57,14 @@
 					for (const range of ranges) selection?.addRange(range);
 				}
 			}
-			createToast('code copied.', { type: 'success', duration: 2000, id: 'code-copy' });
+			showCopyFeedback();
 		} catch (err) {
-			createToast('could not copy the code. select it and copy it yourself.', { type: 'error', duration: Infinity, id: 'code-copy' });
+			copySuccess = false;
+			createToast('could not copy the code. select it and copy it yourself.', {
+				type: 'error',
+				duration: Infinity,
+				id: 'code-copy'
+			});
 			console.error('Failed to copy: ', err);
 		}
 	}
@@ -59,7 +81,6 @@
 		if (source === code && sourceLanguage === language) highlighted = result;
 	}
 
-	// Delay highlighting to avoid interfering with page loading animations
 	$effect(() => {
 		highlight();
 	});
@@ -71,14 +92,23 @@
 		<button
 			class="copy-btn loaf-elevated"
 			type="button"
-			aria-label="Copy code"
+			aria-label={copySuccess ? 'Copied' : 'Copy code'}
 			title="Copy code"
 			onclick={copyCode}
 		>
 			<span class="copy-icon" aria-hidden="true">
-				<CopyIcon width="1.25rem" height="1.25rem" aria-hidden="true" />
+				{#if copySuccess}
+									<span class="icon-slot" transition:scale={{ duration: 300, start: 0 }}>
+
+					<CheckmarkIcon   width="1.25rem" height="1.25rem" aria-hidden="true" color="var(--loaf-success);" />					</span>
+
+				{:else}
+					<span class="icon-slot" transition:scale={{ duration: 300, start: 0 }}>
+						<CopyIcon width="1.25rem" height="1.25rem" aria-hidden="true" />
+					</span>
+				{/if}
 			</span>
-			<span>copy</span>
+			<span>{copySuccess ? 'done' : 'copy'}</span>
 		</button>
 	</div>
 	<div class="block-container">
@@ -105,7 +135,6 @@
 	}
 	pre code {
 		background: transparent;
-
 	}
 
 	.block-wrapper {
@@ -134,30 +163,26 @@
 	}
 
 	.copy-btn {
-		min-width: 4.5rem;
+		min-width: 4.75rem;
 		min-height: 2rem;
 		padding: 0.125rem 0.5rem;
 		font-size: 0.8rem;
 		z-index: 2;
 	}
+
 	.copy-icon {
 		display: grid;
+		place-items: center;
 		width: 1.25rem;
 		height: 1.25rem;
 	}
-	.copy-icon :global(svg) {
+
+	.icon-slot {
 		grid-area: 1 / 1;
-		transition:
-			opacity 160ms ease,
-			transform 160ms ease;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
 	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.copy-icon :global(svg) {
-			transition: none;
-		}
-	}
-
 
 	@media (pointer: coarse) {
 		.copy-btn {
@@ -185,7 +210,6 @@
 	:global(.shiki code) {
 		background: transparent !important;
 		padding: 0;
-
 		border-radius: 0;
 		font-family: inherit;
 		font-size: inherit;

@@ -32,7 +32,7 @@ section: overlays
 		{ name: 'duration', type: 'number', default: 'by type', description: 'milliseconds before dismissal: blank/error/custom 4000, success 2000, loading Infinity. Infinity persists until dismissed.' },
 		{ name: 'removeDelay', type: 'number', default: '240', description: 'milliseconds retained after dismissal for the exit animation. remove() bypasses this delay.' },
 		{ name: 'dismissible', type: 'boolean', default: 'false for finite durations', description: 'shows a dismiss button. always true for persistent entries.' },
-		{ name: 'position', type: 'ToastPosition', default: "'bottom-right'", description: 'top-left, top-center, top-right, bottom-left, bottom-center or bottom-right.' },
+		{ name: 'position', type: 'ToastPosition', default: "'top-center'", description: 'top-left, top-center, top-right, bottom-left, bottom-center or bottom-right.' },
 		{ name: 'icon', type: 'string | Snippet<[ToastEntry]> | null', default: 'by type', description: 'replaces the default success/error/loading icon. null hides it. blank and custom have no default icon.' },
 		{ name: 'iconTheme', type: '{ primary: string; secondary: string }', default: 'undefined', description: 'foreground and background colors for the icon wrapper.' },
 		{ name: 'class', type: 'string', default: 'undefined', description: 'extra classes on the animated item. use global CSS for caller-defined classes.' },
@@ -47,7 +47,7 @@ section: overlays
 	];
 	const instanceOptions = [
 		{ name: 'autoMount', type: 'boolean', default: 'true', description: 'mounts Toasts on document.body on first show. set false to render one Toasts yourself or subscribe headlessly.' },
-		{ name: 'position', type: 'ToastPosition', default: "'bottom-right'", description: 'placement for new and displayed entries that inherit the instance default.' },
+		{ name: 'position', type: 'ToastPosition', default: "'top-center'", description: 'placement for new and displayed entries that inherit the instance default.' },
 		{ name: 'spacing', type: 'number', default: '8', description: 'gap between entries in pixels.' },
 		{ name: 'reverseOrder', type: 'boolean', default: 'false', description: 'false places newest entries first in each stack; true places oldest first.' },
 		{ name: 'toastOptions', type: 'ToastOptions & Partial<Record<ToastType, ToastOptions>>', default: '{}', description: 'shared and per-type defaults. precedence: built-in, shared, type, per-toast.' }
@@ -145,7 +145,7 @@ updates keep the same ID and retain earlier options.
 
 ## configure shared and independent toasts
 
-`createToast` uses `toaster`; a controller you create has its own defaults and entries.
+toasts from `createToast` and new controllers appear top-center by default. set a position on a controller or individual toast to place it elsewhere. a controller you create has its own defaults and entries.
 
 ```svelte
 <script>

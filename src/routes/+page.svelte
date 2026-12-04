@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import PageContainer from '$lib/components/misc/PageContainer.svelte';
 	import Card from '$lib/components/misc/Card.svelte';
 	import Emoticon from '$lib/components/misc/Emoticon.svelte';
@@ -17,9 +18,75 @@
 	import { page } from '$app/state';
 	import GithubStars from '$components/nav/GithubStars.svelte';
 	import FlavorPicker from '$components/nav/FlavorPicker.svelte';
-
+	import Codeblock from '$components/misc/Codeblock.svelte';
+	import Input from '$components/inputs-and-buttons/Input.svelte';
+	import Markdown from '$components/misc/Markdown.svelte';
+	import Checklist from '$components/inputs-and-buttons/Checklist.svelte';
+	import Toggle from '$components/inputs-and-buttons/Toggle.svelte';
+	import Slider from '$components/inputs-and-buttons/Slider.svelte';
+	import Switcher from '$components/inputs-and-buttons/Switcher.svelte';
+	import ChatMessage from '$components/misc/ChatMessage.svelte';
+	import Field from '$components/misc/field.svelte';
+	import FieldLabel from '$components/misc/field-label.svelte';
+	import FieldDescription from '$components/misc/field-description.svelte';
+	import Tags from '$components/misc/Tags.svelte';
 	let mood = $state('confused');
 	let homeFlavorChoice = $state('');
+	let signupName = $state('');
+	let signupEmail = $state('');
+	let signupTerms = $state<string[]>([]);
+	let signupComplete = $state(false);
+	let loginEmail = $state('');
+	let loginPassword = $state('');
+	let rememberLogin = $state(true);
+	let loginMessage = $state('');
+	let rsvpChoice = $state('yes');
+	let rsvpNeeds = $state<string[]>([]);
+	let rsvpMessage = $state('');
+	let readingTitle = $state('');
+	let readingFormat = $state('ebook');
+	let readingShelf = $state([{ title: 'the creative act', format: 'ebook' }]);
+	let groceryDraft = $state('');
+	let groceryItems = $state([{ id: 'lemons', label: 'lemons' }, { id: 'oats', label: 'rolled oats' }]);
+	let groceryChecked = $state<string[]>([]);
+	let expenseAmount = $state('84');
+	let expensePeople = $state(3);
+	let supportTopic = $state('delivery');
+	let supportPriority = $state('normal');
+	let supportDetails = $state('');
+	let supportSent = $state(false);
+	let tripTrail = $state('river');
+	let packedItems = $state(['water']);
+	let recipeName = $state('lentil soup');
+	let recipeServings = $state(4);
+	let recipeBaseServings = $state(4);
+	let noteTitle = $state('');
+	let noteBody = $state('a small update for the neighborhood garden.');
+	let noteChannel = $state('private');
+	let notePublished = $state(false);
+	let splitAmount = $derived((Number(expenseAmount || 0) / expensePeople).toFixed(2));
+	let scaledServings = $derived((recipeServings / Math.max(1, Number(recipeBaseServings) || 1)).toFixed(1));
+
+	function addReading() {
+		if (!readingTitle.trim()) return;
+		readingShelf = [...readingShelf, { title: readingTitle.trim(), format: readingFormat }];
+		readingTitle = '';
+	}
+
+	function addGroceryItem() {
+		const label = groceryDraft.trim();
+		if (!label) return;
+		groceryItems = [...groceryItems, { id: `${label}-${groceryItems.length}`, label }];
+		groceryDraft = '';
+	}
+	let markdown = $state(`## installation
+
+you'll need a Svelte 5 app and Node 24 or higher
+
+\`\`\`sh
+npm install @ciabi/loafkit-ui
+\`\`\`
+`)
 </script>
 
 <svelte:head>
@@ -40,15 +107,14 @@
 	<link rel="canonical" href={page.url.origin + '/'} />
 </svelte:head>
 
-<PageContainer pageId="home" maxWidth="78rem">
-	<div class="home">
+<PageContainer pageId="home" class="home">
 		<header class="home__hero">
 			<div class="home__intro">
-				<h1>the web in a cozy bread basket</h1>
-				<p>loafkit gives your svelte 5 app room to feel like yours</p>
+				<h1>add flavor to your site</h1>
+				<p><strong>loafkit</strong> is the web in a cozy bread basket</p>
 				<div class="home__actions">
-					<a class="loaf-button loaf-primary" href="/try-it-out/">try it out</a>
-					<a class="loaf-button" href="/docs/getting-started/installation/">docs & installation</a>
+					<a class="loaf-button loaf-primary" href={resolve('try-it-out/')}>try it out</a>
+					<a class="loaf-button" href={resolve('docs/getting-started/installation/')}>docs & installation</a>
 					<GithubStars repository="ciabi/loafkit"></GithubStars>
 				</div>
 			</div>
@@ -58,17 +124,17 @@
 			</div>
 		</header>
 
-		<p class="home__demo-note">
-			everything here is simulated for ui examples, nothing real happens
+		<p class="loaf-subtext" style="font-size: 0.95em;">
+			ℹ️ everything here is simulated for ui examples, nothing real happens
 		</p>
 
 		<section class="home__showcase" aria-label="interactive loafkit examples">
 			<div class="home__showcase-column">
-				<Card class="home__conversation" variant="elevated" style="background: transparent">
+				<Card class="home__conversation" variant="elevated" style="background: var(--loaf-surface)">
 					<AiConversation compact />
 				</Card>
 
-				<Card class="home__artwork" variant="elevated" style="background: transparent">
+				<Card class="home__artwork" variant="elevated" style="background: var(--loaf-surface)">
 					<div class="home__mood">
 						<div>
 							<h2>how are you feeling today?</h2>
@@ -88,7 +154,7 @@
 					</div>
 				</Card>
 
-				<Card variant="bordered">
+				<Card variant="elevated" style="background: var(--loaf-surface)">
 					<FlavorPicker
 						pickerOnly
 						title="flavor picker"
@@ -97,62 +163,76 @@
 					/>
 				</Card>
 
-				<Card class="home__projects" variant="elevated" style="background: transparent">
+				<Card class="home__projects" variant="elevated" style="background: var(--loaf-surface)">
 					<ProjectCollection />
 				</Card>
 
-				<Card class="home__tasks" variant="elevated" style="background: transparent">
+				<Card class="home__tasks" variant="elevated" style="background: var(--loaf-surface)">
 					<EventForm compact />
 				</Card>
 
-				<Card class="home__habits" variant="elevated" style="background: transparent">
+				<Card class="home__habits" variant="elevated" style="background: var(--loaf-surface)">
 					<HabitGrid compact />
 				</Card>
+
+<Card variant="elevated" style="background: var(--loaf-surface)">
+					<div style="">
+						<Input multiline  bind:value={markdown} rows={5} />
+						<hr class="loaf-md loaf-full" />
+						<Markdown source={markdown} />
+					</div>
+				</Card>
+
+				
 			</div>
 
 			<div class="home__showcase-column">
-				<Card class="home__downloader" variant="elevated" style="background: transparent">
+				<Card class="home__downloader" variant="elevated" style="background: var(--loaf-surface)">
 					<MediaDownloader compact />
 				</Card>
 
-				<Card class="home__recipes" variant="elevated" style="background: transparent">
+				<Card class="home__recipes" variant="elevated" style="background: var(--loaf-surface)">
 					<RecipeKitchen compact />
 				</Card>
 
-				<Card class="home__shop" variant="elevated" style="background: transparent">
+				<Card class="home__shop" variant="elevated" style="background: var(--loaf-surface)">
 					<StudioShop compact />
 				</Card>
 
-				<Card class="home__chat" variant="elevated" style="background: transparent">
+				<Card class="home__chat" variant="elevated" style="background: var(--loaf-surface)">
 					<TeamChat compact />
 				</Card>
 
-				<Card class="home__media" variant="elevated" style="background: transparent">
+				<Card class="home__media" variant="elevated" style="background: var(--loaf-surface)">
 					<AnimeManga compact />
 				</Card>
 
-				<Card class="home__books" variant="elevated" style="background: transparent">
+				<Card class="home__books" variant="elevated" style="background: var(--loaf-surface)">
 					<BookTracker compact />
 				</Card>
-			</div>
+
+				
 		</section>
 
 		<footer class="home__footer">
 			<a href="https://github.com/ciabi/loafkit">source on github</a>
-			<a href="/gallery/">component gallery</a>
-			<a href="/sitemap.xml">sitemap</a>
+			<a href={resolve('gallery/')}>component gallery</a>
+			<a href={resolve('sitemap.xml')}>sitemap</a>
 			<span>made with love by <a href="https://ciabi.dev">ciabi</a></span>
 		</footer>
-	</div>
 </PageContainer>
 
 <style>
-	.home {
-		padding-block: 2rem 3rem;
+	:global(#home) {
+		padding: 50px;
+		background: linear-gradient(180deg, var(--loaf-surface) 10%, var(--loaf-surface-secondary) 40%);
+				padding-block: 2rem 3rem;
+
 	}
+	
 	.home__hero {
 		display: flex;
-		justify-content: space-between;
+		justify-content: center;
 		align-items: center;
 		gap: 2rem;
 		padding: clamp(1rem, 3vw, 3rem) 0 4rem;
@@ -225,15 +305,14 @@
 		text-align: center;
 		gap: 0.625rem;
 	}
-	.home__mood h2 {
-		font-size: 1.25rem;
+	:global(.home__developer-showcase) h2 {
+		font-size: 1.1rem;
 		line-height: 1.3;
-		margin: 0;
+		margin: 0 0 0.75rem;
 	}
-	.home__mood p {
-		margin: 0.25rem 0 0;
-		font-size: 0.9rem;
-		line-height: 1.6;
+	.home__signup form {
+		display: grid;
+		gap: 0.5rem;
 	}
 	.home__footer {
 		display: flex;
@@ -244,13 +323,11 @@
 		margin-top: 2rem;
 		font-size: 0.9rem;
 	}
-	@media (max-width: 65rem) {
-		.home__welcome :global(.emotion) {
-			width: 10rem;
-			height: 10rem;
+
+	@media (max-width: 60rem) {
+		:global(#home) {
+			padding: 1rem;
 		}
-	}
-	@media (max-width: 46rem) {
 		.home__hero {
 			align-items: flex-start;
 			gap: 1rem;
@@ -259,11 +336,7 @@
 		.home__welcome {
 			display: none;
 		}
-		.home__demo-note {
-			font-size: 0.85rem;
-			line-height: 1.6;
-			margin-block: 0 1rem;
-		}
+	
 		.home__showcase {
 			grid-template-columns: minmax(0, 1fr);
 		}
