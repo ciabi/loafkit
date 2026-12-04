@@ -1,15 +1,22 @@
-# Loafkit UI
+<div align="center"><img width="1172" height="637" alt="image" src="https://github.com/user-attachments/assets/724369b5-13f6-4594-8a18-71dce84bdad5" /></div>
 
-Loafkit UI is a cozy accessible Svelte 5 component library for apps with their own colors
+<div align="center">loafkit is a comfy Svelte web package, with an emphasis on colors and components with personality. this web template isn't released yet, <b>though anyone can use the component library: loafkit-ui</b></div>
+
+<div align="center">explore loafkit-ui at https://loafkit.ciabi.dev</div>
+
 
 ## installation
 
-you'll need a Svelte 5 app and a Node 24+
+### installing loafkit-ui
+you'll need a Svelte 5 app and a Node 24 or higher
 
 ```sh
 npm install @ciabi/loafkit-ui
 ```
 
+### using loafkit-ui
+
+in +page.svelte:
 ```svelte
 <script>
 	import '@ciabi/loafkit-ui/styles.css';
@@ -28,7 +35,7 @@ npm install @ciabi/loafkit-ui
 </Card>
 ```
 
-`@ciabi/loaf-web` is the legacy package name for the same library build. it’s recommended you use the package `@ciabi/loafkit`, though both have the same code. Loafkit also includes an optional *Bricolage Grotesque* font
+`@ciabi/loaf-web` is the legacy package name for the same library build. it’s recommended you use the package `@ciabi/loafkit`, though both have the same code. loafkit also includes an optional *Bricolage Grotesque* font
 
 
 ## working on this repository
