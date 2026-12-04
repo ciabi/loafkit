@@ -1511,7 +1511,7 @@
 
 				<section class="gallery-section" aria-label="banner composition">
 					<h2>loafkit banner</h2>
-					<p>eight little app scenes using ChatMessage, ColorPicker, fields, and other Loafkit components in the five original flavors. <a href="/banner">open the banner</a> at a wide viewport to capture the full composition.</p>
+					<p>eight little app scenes using ChatMessage, ColorPicker, fields, and other Loafkit components in the five original flavors. <a href={resolve('/banner')}>open the banner</a> at a wide viewport to capture the full composition.</p>
 					<iframe title="loafkit banner with the ciabi logo, local flavors, and a fading landscape background" src="/banner" loading="lazy" style="width: 100%; height: 34rem; border: 0; border-radius: var(--loaf-radius-lg);"></iframe>
 				</section>
 

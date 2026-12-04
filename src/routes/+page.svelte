@@ -18,67 +18,12 @@
 	import { page } from '$app/state';
 	import GithubStars from '$components/nav/GithubStars.svelte';
 	import FlavorPicker from '$components/nav/FlavorPicker.svelte';
-	import Codeblock from '$components/misc/Codeblock.svelte';
 	import Input from '$components/inputs-and-buttons/Input.svelte';
 	import Markdown from '$components/misc/Markdown.svelte';
-	import Checklist from '$components/inputs-and-buttons/Checklist.svelte';
-	import Toggle from '$components/inputs-and-buttons/Toggle.svelte';
-	import Slider from '$components/inputs-and-buttons/Slider.svelte';
-	import Switcher from '$components/inputs-and-buttons/Switcher.svelte';
-	import ChatMessage from '$components/misc/ChatMessage.svelte';
-	import Field from '$components/misc/field.svelte';
-	import FieldLabel from '$components/misc/field-label.svelte';
-	import FieldDescription from '$components/misc/field-description.svelte';
-	import Tags from '$components/misc/Tags.svelte';
 	let mood = $state('confused');
 	let homeFlavorChoice = $state('');
-	let signupName = $state('');
-	let signupEmail = $state('');
-	let signupTerms = $state<string[]>([]);
-	let signupComplete = $state(false);
-	let loginEmail = $state('');
-	let loginPassword = $state('');
-	let rememberLogin = $state(true);
-	let loginMessage = $state('');
-	let rsvpChoice = $state('yes');
-	let rsvpNeeds = $state<string[]>([]);
-	let rsvpMessage = $state('');
-	let readingTitle = $state('');
-	let readingFormat = $state('ebook');
-	let readingShelf = $state([{ title: 'the creative act', format: 'ebook' }]);
-	let groceryDraft = $state('');
-	let groceryItems = $state([{ id: 'lemons', label: 'lemons' }, { id: 'oats', label: 'rolled oats' }]);
-	let groceryChecked = $state<string[]>([]);
-	let expenseAmount = $state('84');
-	let expensePeople = $state(3);
-	let supportTopic = $state('delivery');
-	let supportPriority = $state('normal');
-	let supportDetails = $state('');
-	let supportSent = $state(false);
-	let tripTrail = $state('river');
-	let packedItems = $state(['water']);
-	let recipeName = $state('lentil soup');
-	let recipeServings = $state(4);
-	let recipeBaseServings = $state(4);
-	let noteTitle = $state('');
-	let noteBody = $state('a small update for the neighborhood garden.');
-	let noteChannel = $state('private');
-	let notePublished = $state(false);
-	let splitAmount = $derived((Number(expenseAmount || 0) / expensePeople).toFixed(2));
-	let scaledServings = $derived((recipeServings / Math.max(1, Number(recipeBaseServings) || 1)).toFixed(1));
 
-	function addReading() {
-		if (!readingTitle.trim()) return;
-		readingShelf = [...readingShelf, { title: readingTitle.trim(), format: readingFormat }];
-		readingTitle = '';
-	}
-
-	function addGroceryItem() {
-		const label = groceryDraft.trim();
-		if (!label) return;
-		groceryItems = [...groceryItems, { id: `${label}-${groceryItems.length}`, label }];
-		groceryDraft = '';
-	}
+	
 	let markdown = $state(`## installation
 
 you'll need a Svelte 5 app and Node 24 or higher
@@ -107,7 +52,7 @@ npm install @ciabi/loafkit-ui
 	<link rel="canonical" href={page.url.origin + '/'} />
 </svelte:head>
 
-<PageContainer pageId="home" class="home">
+<PageContainer maxWidth="100%" pageId="home" class="home">
 		<header class="home__hero">
 			<div class="home__intro">
 				<h1>add flavor to your site</h1>

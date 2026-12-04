@@ -25,7 +25,6 @@
 	import art from '$lib/assets/flavorartwork/alabasta.jpg';
 	import albumArt from '$lib/assets/flavorartwork/onigashima.jpg';
 	import happy from '$lib/assets/emotions/happy.png';
-	import hello from '$lib/assets/emotions/hello.png';
 	import wheat from '$lib/assets/pfps/wheat.jpg'
 	let playing = $state(false);
 	let position = $state(42);
