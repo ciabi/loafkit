@@ -155,7 +155,7 @@ npm install @ciabi/loafkit-ui
 				<Card class="home__books" variant="elevated" style="background: var(--loaf-surface)">
 					<BookTracker compact />
 				</Card>
-
+			</div>
 				
 		</section>
 

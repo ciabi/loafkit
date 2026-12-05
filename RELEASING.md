@@ -1,8 +1,8 @@
 # releasing Loafkit UI
 
 one GitHub release publishes the same built library as `@ciabi/loafkit-ui` and `@ciabi/loaf-web`.
-the release workflow runs quality and the packed consumer smoke check once, then publishes both
-staged packages. both names use the version in the root `package.json`.
+the release workflow runs the clean preflight, then publishes both staged packages from that
+checked copy. both names use the version in the root `package.json`.
 
 ## trusted publishing
 
@@ -27,10 +27,6 @@ move from the old usage to the new one.
 
 ## each release
 
-the next release is `1.0.0`, the first stable version. it includes breaking prop and CSS
-migrations from `0.2.1`; see `MIGRATING.md`. don't move or reuse the existing `v0.2.1` tag.
-the changelog stays marked “unreleased” until the release is published. after 1.0, breaking
-public API changes require a new major version.
 
 `MIGRATING.md` ships with both packages. stage only after rebuilding the library; old `.release/`
 directories don't establish that the current source is packed. check the individual native icons,
@@ -41,12 +37,41 @@ artwork and the site's flavor presets are excluded; consumers supply their own r
 1. check the published versions with `npm view @ciabi/loafkit-ui versions --json` and
    `npm view @ciabi/loaf-web versions --json`. update the root version, lockfile and changelog.
    use a version higher than every published version under **both** names.
-2. run `npm ci`, `npm run quality`, and `npm run smoke:consumer`. inspect both dry runs with
-   `npm pack .release/loafkit-ui --dry-run` and `npm pack .release/loaf-web --dry-run`.
+2. run `npm run release:preflight`. it installs and checks a fresh copy of your current source,
+   including uncommitted changes and non-ignored untracked files. both CI workflows use this
+   command too. keep the source unchanged while the copy is being made.
 3. commit the changes, tag the exact version as `v<package-version>`, and create **one** GitHub
    release from that tag.
 4. check that the `Release` workflow publishes both names and that both npm package pages show the
    same version. the workflow refuses to publish if the tag differs from `package.json`.
+
+## what the preflight checks
+
+you need Git and Node 24, matching CI. the preflight copies source files listed by Git into a
+temporary directory, without your local dependencies, build output or release staging. deleted
+files stay deleted. environment files, local npm configuration and common credential files are
+not copied; symbolic links and submodules are rejected rather than followed. ignored source
+files aren't included, so add any required source to Git before releasing.
+
+inside that copy it runs `npm ci --include=dev`, the advisory formatting check,
+`npm run quality`, then `npm run smoke:consumer`. quality includes lint, type checking, tests,
+packaging, publint and the site build. formatting differences are reported without stopping the
+run, just as they were in the Quality workflow; formatting-tool errors still stop it.
+the smoke check installs the freshly packed packages in a separate consumer app.
+
+the temporary copy is removed on success or a handled failure. your checkout's `node_modules`,
+`dist`, `.svelte-kit` and `.release` are left alone. this catches dependencies on leftover build
+files, but it doesn't emulate Linux on Windows or remove differences in your shell environment.
+an interrupted process can leave a temporary copy behind.
+
+to inspect the exact packages that passed, run `npm run release:preflight -- --keep`. it prints
+the checked `.release` directory and a cleanup command. use that printed path for dry runs or
+manual recovery, not the `.release` directory in your working checkout. the Release workflow
+uses this mode, publishes both checked packages, then removes its temporary copy.
+
+`npm run quality` and `npm run smoke:consumer` still work for local iteration, but they aren't
+clean-checkout checks. use `release:preflight` before tagging; the existing root publish hook
+doesn't replace it. packages staged for publication have their scripts removed.
 
 ## if only one package publishes
 
@@ -58,15 +83,17 @@ an older release or prerelease without choosing the appropriate npm tag first.
 
 1. check the workflow logs and both npm version lists to identify the missing package. fix the
    reported cause before publishing again.
-2. use a separate clean checkout of the **same release tag**. run `npm ci`, `npm run quality`
-   and `npm run smoke:consumer`. the smoke check stages both packages in `.release/`.
+2. use a separate clean checkout of the **same release tag**. run
+   `npm run release:preflight -- --keep` and note the checked `.release` path it prints.
 3. run `npm login` and complete npm's authentication prompts. this uses your maintainer access, not the workflow's trusted
    publisher identity.
 4. dry-run and publish **only the missing package**:
-   - missing `@ciabi/loafkit-ui`: run `npm pack .release/loafkit-ui --dry-run`, then
-     `npm publish .release/loafkit-ui --access public`.
-   - missing `@ciabi/loaf-web`: run `npm pack .release/loaf-web --dry-run`, then
-     `npm publish .release/loaf-web --access public`.
+   - missing `@ciabi/loafkit-ui`: run `npm pack "<checked-release-dir>/loafkit-ui" --dry-run`, then
+     `npm publish "<checked-release-dir>/loafkit-ui" --access public`.
+   - missing `@ciabi/loaf-web`: run `npm pack "<checked-release-dir>/loaf-web" --dry-run`, then
+     `npm publish "<checked-release-dir>/loaf-web" --access public`.
+   replace `<checked-release-dir>` with the printed path. run the printed cleanup command after
+   recovery is complete.
 5. confirm both npm version lists contain the release version. if this was the current stable
    release, also check `npm view @ciabi/loafkit-ui dist-tags --json` and
    `npm view @ciabi/loaf-web dist-tags --json` point `latest` to that version.

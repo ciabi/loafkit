@@ -14,7 +14,7 @@
 	import ColorPicker from '../components/inputs-and-buttons/ColorPicker.svelte';
 	import Tags from '$components/misc/Tags.svelte';
 	import Link from '$components/misc/Link.svelte';
-	import { createToast } from '@ciabi/loafkit-ui';
+	import { createToast } from '../state/toasts.js';
 
 	let { compact = false }: { compact?: boolean } = $props();
 	const id = $props.id();

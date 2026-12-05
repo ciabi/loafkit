@@ -18,14 +18,4 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci
-      - name: Check formatting
-        run: npm run format:check
-        continue-on-error: true
-      - run: npm run lint
-      - run: npm run check
-      - run: npm run test
-      - run: npm run package
-      - run: npx publint
-      - run: npm run build
-      - run: npm run smoke:consumer
+      - run: npm run release:preflight
