@@ -8,7 +8,7 @@ canonical: foundations/app-artwork
 
 <script>
 	import { Codeblock, Input, FieldLabel } from '$lib';
-	import SearchMark from '../../examples/search-mark.svelte';
+	import SearchIcon from '@iconify-svelte/hugeicons/search-01';
 	let query = $state('');
 </script>
 
@@ -16,31 +16,24 @@ canonical: foundations/app-artwork
 
 use the visual prop exposed by the receiving component. a component passed to `Icon` is different from an image URL passed to `iconSrc`, and neither is a snippet passed to `iconContent`.
 
-## a consumer-owned icon
-
-create these two files:
+## use a Hugeicons component
 
 <FieldLabel htmlFor="reading-search">Search saved articles</FieldLabel>
-<Input id="reading-search" Icon={SearchMark} bind:value={query} />
-
-```svelte
-<!-- SearchMark.svelte -->
-<span aria-hidden="true">⌕</span>
-```
+<Input id="reading-search" Icon={SearchIcon} bind:value={query} />
 
 ```svelte
 <!-- ReadingSearch.svelte -->
 <script>
 	import { Input, FieldLabel } from '@ciabi/loafkit-ui';
-	import SearchMark from './SearchMark.svelte';
+	import SearchIcon from '@iconify-svelte/hugeicons/search-01';
 	let query = $state('');
 </script>
 
 <FieldLabel htmlFor="reading-search">Search saved articles</FieldLabel>
-<Input id="reading-search" Icon={SearchMark} bind:value={query} />
+<Input id="reading-search" Icon={SearchIcon} bind:value={query} />
 ```
 
-the label names the input, so the search mark is decorative. your own icon library can supply the component instead. don't import the documentation site's private icon paths into a consumer app.
+the label names the input, so the search icon is decorative. import an icon component directly from your chosen icon package.
 
 ## images and snippets
 

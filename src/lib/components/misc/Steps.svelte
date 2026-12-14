@@ -53,7 +53,7 @@
 			
 				<Card variant={variant === 'list' ? 'ghost' : 'flat'}>
 					
-					<h3>{step.title}</h3>
+					{#if step.title}<h3>{step.title}</h3>{/if}
 
 					{#if variant === 'focused' && showStepButtons=== false}<strong class="loaf-subtext steps__position">
 							Step {index + 1} of {steps.length}
@@ -88,7 +88,11 @@
 		display: none;
 	}
 
-
+	h3 {
+		padding-bottom: 0.25rem;
+		margin-bottom: 0.5rem;
+		border-bottom: 1px solid var(--loaf-surface-secondary);
+	}
 	.steps__item:not(:last-child)::before {
 		content: '';
 		position: absolute;

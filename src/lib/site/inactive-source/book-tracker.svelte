@@ -1,8 +1,8 @@
 <script lang="ts">
-	import './examples.css';
-	import Selector from '../components/inputs-and-buttons/Selector.svelte';
-	import Tags from '../components/misc/Tags.svelte';
-	import Card from '../components/misc/Card.svelte';
+	import '../examples.css';
+	import Selector from '../../components/inputs-and-buttons/Selector.svelte';
+	import Tags from '../../components/misc/Tags.svelte';
+	import Card from '../../components/misc/Card.svelte';
 	let { compact = false }: { compact?: boolean } = $props();
 	let filter = $state('all');
 	let books = $state([

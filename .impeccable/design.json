@@ -1,24 +1,57 @@
 {
 	"schemaVersion": 2,
-	"generatedAt": "2026-10-23T14:00:00Z",
+	"generatedAt": "2026-12-13T05:34:05Z",
 	"title": "Design System: Loafkit UI",
 	"extensions": {
 		"shadows": [
-			{ "name": "medium", "value": "var(--loaf-shadow-color) 0 10px 28px 0", "purpose": "Existing cards and controls" }
+			{
+				"name": "small",
+				"value": "var(--loaf-shadow-color) 0 4px 12px 0",
+				"purpose": "Low surface separation"
+			},
+			{
+				"name": "medium",
+				"value": "var(--loaf-shadow-color) 0 10px 28px 0",
+				"purpose": "Elevated cards and controls"
+			},
+			{
+				"name": "large",
+				"value": "var(--loaf-shadow-color) 0 18px 48px 0",
+				"purpose": "Higher surface elevation"
+			}
 		],
 		"motion": [
-			{ "name": "fluid", "value": "cubic-bezier(0.32, 0.72, 0, 1)", "purpose": "Existing layout and control easing" }
-		],
-		"breakpoints": [
-			{ "name": "discovery-stack", "value": "46rem" },
-			{ "name": "workshop-stack", "value": "45rem" }
+			{
+				"name": "fluid",
+				"value": "cubic-bezier(0.32, 0.72, 0, 1)",
+				"purpose": "Shared layout and control easing; reduced-motion presentations remain usable"
+			}
 		]
 	},
 	"narrative": {
-		"northStar": "A cozy workshop for the web",
-		"overview": "Existing flavor-driven Loafkit components define the visual language.",
-		"keyCharacteristics": ["Rounded controls", "Semantic flavors", "App-owned artwork", "Soft surface depth"],
-		"dos": ["Use actual library components", "Keep draft preview isolated"],
-		"donts": ["Do not introduce a parallel page palette"]
+		"overview": "Loafkit is cozy, creative and playful, with some retro and indie-web character. Expressive artwork, approachable typography, rounded controls and soft surface depth give it warmth. Useful density and clear interactions keep that character practical rather than decorative.\n\nPersonality comes from the interface and its informal writing, not repeated slogans or a fixed set of themed scenarios. Plain labels are welcome. Copy is conversational and mostly lowercase, while proper names and technical identifiers keep their spelling.\n\nThe component system and semantic flavors provide a shared foundation, not a single layout recipe. Compositions can vary in scale, density and emphasis without losing that identity. Simplicity means removing friction and redundancy, not flattening every interface into a minimal corporate dashboard.\n\nFolk and Cobalt are the primary UX references as well as visual inspirations. Their influence concerns how an interface introduces a task, makes choices understandable and keeps the next action clear, not just its appearance.",
+		"keyCharacteristics": [
+			"flavor-driven color with clear visual hierarchy",
+			"expressive artwork and readable, approachable type",
+			"rounded forms and soft, purposeful depth",
+			"varied compositions with useful detail and complete interactions",
+			"comfortable density that preserves useful information and clear choices"
+		],
+		"dos": [
+			"Do preserve semantic flavor roles and readable foreground/background pairs.",
+			"Do use existing components and interaction patterns where they fit, with contextual styling that serves a clear purpose.",
+			"Do keep expressive artwork, useful density and varied compositions alongside clear hierarchy.",
+			"Do keep actions with the content they affect and distinguish frequent tasks from advanced preferences.",
+			"Do preserve the information needed to compare choices, inspect details and return to the current context.",
+			"Do preserve keyboard behavior, focus visibility, reduced motion and meaningful feedback across sizes."
+		],
+		"donts": [
+			"Don't introduce independent palettes, duplicate component styling or import another system's visual identity.",
+			"Don't make every surface a Card or every action an accent-filled button.",
+			"Don't equate simplicity with removing useful capabilities or forcing a generic minimal layout.",
+			"Don't turn cozy into repeated slogans, forced jokes or the same themed scenario everywhere.",
+			"Don't replace a working task sequence with decorative controls, unexplained waiting or unnecessary setup.",
+			"Don't mistake a cleaner overview for permission to remove meaningful descriptions, state or access to fuller information."
+		]
 	}
 }

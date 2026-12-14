@@ -1,8 +1,8 @@
 <script lang="ts">
-	import './examples.css';
-	import Input from '../components/inputs-and-buttons/Input.svelte';
-	import SubNav from '../components/nav/SubNav.svelte';
-	import ChatMessage from '../components/misc/ChatMessage.svelte';
+	import '../examples.css';
+	import Input from '../../components/inputs-and-buttons/Input.svelte';
+	import SubNav from '../../components/nav/SubNav.svelte';
+	import ChatMessage from '../../components/misc/ChatMessage.svelte';
 	import { tick } from 'svelte';
 	let { compact = false }: { compact?: boolean } = $props();
 	let log: HTMLDivElement;

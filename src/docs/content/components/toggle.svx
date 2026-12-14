@@ -28,10 +28,10 @@ section: forms-and-choices
 
 # Toggle
 
-Toggle displays a boolean setting as a switch. your app owns `checked` and updates it in `onclick`; the component doesn't flip the value itself.
+Toggle displays a boolean setting as a switch. 
 
-<Toggle label="Weekly reading reminder" checked={reminders}
-	onclick={() => reminders = !reminders} aria-describedby="reminder-detail" />
+<Toggle label="Weekly reading reminder" bind:checked={reminders}
+	 aria-describedby="reminder-detail" />
 <p id="reminder-detail">{reminders ? 'reminders are on in this demo.' : 'reminders are off in this demo.'}</p>
 
 ## usage
@@ -42,8 +42,8 @@ Toggle displays a boolean setting as a switch. your app owns `checked` and updat
 	let reminders = $state(false);
 </script>
 
-<Toggle label="Weekly reading reminder" checked={reminders}
-	onclick={() => reminders = !reminders} aria-describedby="reminder-detail" />
+<Toggle label="Weekly reading reminder" bind:checked={reminders}
+ aria-describedby="reminder-detail" />
 <p id="reminder-detail">{reminders ? 'reminders are on in this demo.' : 'reminders are off in this demo.'}</p>
 ```
 

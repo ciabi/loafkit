@@ -16,7 +16,7 @@
 	}
 
 	let {
-		checked = false,
+		checked = $bindable(false),
 		label = '',
 		disabled = false,
 		fullWidth = false,
@@ -26,9 +26,12 @@
 		'aria-invalid': ariaInvalid,
 		class: className = '',
 		style,
-		onclick = async () => {}
+		onclick = async () => {
+			checked = !checked;
+		}
 	}: Props = $props();
 </script>
+
 
 <button
 	{id}

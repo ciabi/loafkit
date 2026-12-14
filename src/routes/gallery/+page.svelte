@@ -4,6 +4,7 @@
 	import ApiReference from '../../docs/presentation/api-reference.svelte';
 	import CompositionTree from '../../docs/presentation/composition-tree.svelte';
 	import { onMount } from 'svelte';
+	import { reveal } from '$lib/site/reveal';
 	import { get } from 'svelte/store';
 	import ChevronLeft from '$components/icons/arrow-left.svelte';
 	import FormField from '$components/misc/FormField.svelte';
@@ -11,11 +12,11 @@
 	import skypieaArt from '$lib/assets/flavorartwork/skypiea.gif';
 	let containerVisible = $state(false);
 	let closeContainer = $state<() => void>(() => {});
-	let loafScroller = $state<HTMLElement | null>(null);
+	let galleryScrollElement = $state<HTMLElement | null>(null);
 	let galleryContent = $state<HTMLDivElement>();
 	let tocOpen = $state(false);
 	function readingViewport() {
-		const bounds = loafScroller?.getBoundingClientRect();
+		const bounds = galleryScrollElement?.getBoundingClientRect();
 		let top = Math.max(0, bounds?.top ?? 0);
 		const bottom = Math.min(window.innerHeight, bounds?.bottom ?? window.innerHeight);
 		const bar = document.querySelector<HTMLElement>('.gallery-jump');
@@ -26,7 +27,7 @@
 		return { top, bottom };
 	}
 	onMount(() => {
-		loafScroller = document.getElementById('loaf');
+		galleryScrollElement = document.querySelector<HTMLElement>('.gallery-page');
 	});
 
 	const galleryHeadings = [
@@ -94,6 +95,11 @@
 		{
 			id: 'checklist',
 			text: 'Checklist',
+			depth: 3
+		},
+		{
+			id: 'love-note',
+			text: 'LoveNote',
 			depth: 3
 		},
 		{
@@ -196,6 +202,8 @@
 	];
 	import Checklist from '$components/inputs-and-buttons/Checklist.svelte';
 	import Steps from '$components/misc/Steps.svelte';
+	import LoveNote from '$components/misc/LoveNote.svelte';
+	let loveNoteSticky = $state(false);
 	import GitHubStars from '$components/nav/GithubStars.svelte';
 	import OnThisPage from '$components/nav/OnThisPage.svelte';
 	let galleryScroller = $state<HTMLElement>();
@@ -235,14 +243,16 @@
 	import Codegroup from '$components/misc/Codegroup.svelte';
 	import ExampleView from '$lib/site/example-view.svelte';
 	import { examplePages } from '$lib/site/example-pages';
-	let regressionExample = $state('tasks');
+	import { inactiveExamplePages } from '$lib/site/inactive-source/example-pages';
+	import InactiveExampleView from '$lib/site/inactive-source/example-view.svelte';
+	let regressionExample = $state('music');
 	import Contact from '$components/misc/Contact.svelte';
 	import Emoticon from '$components/misc/Emoticon.svelte';
 	import Field from '$components/misc/field.svelte';
 	import FieldLabel from '$components/misc/field-label.svelte';
 	import FieldDescription from '$components/misc/field-description.svelte';
 	import ChatMessage from '$components/misc/ChatMessage.svelte';
-	import TeamChat from '$lib/site/team-chat.svelte';
+	import TeamChat from '$lib/site/inactive-source/team-chat.svelte';
 	import Markdown from '$components/misc/Markdown.svelte';
 	import PageContainer from '$components/misc/PageContainer.svelte';
 	import Popover from '$components/misc/Popover.svelte';
@@ -428,14 +438,14 @@
 		class="gallery-page-toc"
 		title="Component gallery"
 		headings={galleryHeadings}
-		scrollContainer={loafScroller}
+		scrollContainer={galleryScrollElement}
 		content={galleryContent}
 		viewport={readingViewport}
 		onNavigate={() => (tocOpen = false)}
 	/>
 {/snippet}
 
-<div class="loaf-paragraph-text">
+<div class="gallery-page loaf-paragraph-text">
 	<PageContainer pageId="component-gallery" maxWidth="84rem">
 		<header class="hero loaf-paragraph-text">
 			<div>
@@ -447,7 +457,7 @@
 		<div class="gallery-layout">
 			
 			<div class="gallery-examples" bind:this={galleryContent}>
-				<section class="gallery-section">
+				<section use:reveal class="gallery-section">
 					<div class="section-heading loaf-paragraph-text">
 						<h2 id="buttons">buttons and links</h2>
 					</div>
@@ -492,7 +502,7 @@
 					</p>
 				</section>
 
-				<section class="gallery-section" id="contrast-recovery">
+				<section use:reveal class="gallery-section" id="contrast-recovery">
 					<div class="section-heading loaf-paragraph-text">
 						<h2>contrast in this palette</h2>
 						<p>selected controls use white on blue and black on yellow. explicit text colors still win.</p>
@@ -513,7 +523,7 @@
 					</div>
 				</section>
 
-				<section class="gallery-section">
+				<section use:reveal class="gallery-section">
 					<div class="section-heading loaf-paragraph-text">
 						<h2 id="inputs">inputs and controls</h2>
 						<p>text entry, segmented controls, and toggle states.</p>
@@ -754,7 +764,7 @@
 					</div>
 				</section>
 
-				<section class="gallery-section">
+				<section use:reveal class="gallery-section">
 					<h2 id="ranges">sliders and colors</h2>
 					<h3 id="slider">Slider · bulky ticks, default ticks and continuous</h3>
 					<p id="gallery-slider-help">
@@ -853,7 +863,7 @@
 					/>
 				</section>
 
-				<section class="gallery-section">
+				<section use:reveal class="gallery-section">
 					<h2 id="checklist-and-steps">checklists and steps</h2>
 					<p>
 						one walk plan compares all three steps variants with shared input, selector and
@@ -925,12 +935,25 @@
 						legend="A separate checklist"
 						items={[{ id: 'water', label: 'refill the bottle' }]}
 					/>
+					<h3 id="love-note">LoveNote · fixed or inline</h3>
+					<p>
+						<code>sticky</code> defaults to true. turn it off to keep the note in normal flow.
+						a fixed note only reserves navbar clearance when navigation is at the bottom.
+					</p>
+					<p>
+						<label>
+							<Toggle bind:checked={loveNoteSticky} />
+							keep the note fixed to the viewport
+						</label>
+					</p>
+					<LoveNote sticky={loveNoteSticky} />
 				</section>
-
-				<section class="gallery-section">
+				<hr class="loaf-lg" style="opacity: 0;" />
+				<section use:reveal class="gallery-section">
 					<div class="section-heading loaf-paragraph-text">
 						<h2 id="cards">Card examples</h2>
 						<p>variants, interactions, and custom slotted content.</p>
+						<p>this section reveals once as it enters view. reduced motion skips the entrance.</p>
 					</div>
 
 					<div class="card-grid">
@@ -1047,7 +1070,7 @@
 					<hr class="loaf-lg" />
 				</section>
 
-				<section class="gallery-section">
+				<section use:reveal class="gallery-section">
 					<h2 id="pricing">PricingCards</h2>
 					<div class="section-heading loaf-paragraph-text">
 						<h3>PricingCards</h3>
@@ -1111,7 +1134,7 @@
 					<p class="loaf-subtext" aria-live="polite">{pricingActionMessage}</p>
 				</section>
 
-				<section class="gallery-section loaf-paragraph-text">
+				<section use:reveal class="gallery-section loaf-paragraph-text">
 					<h2 id="section-navigation">Callout · info, tip, warning and danger</h2>
 					<div class="card-grid">
 						{#each ['info', 'tip', 'warning', 'danger'] as variant (variant)}
@@ -1130,7 +1153,7 @@
 					</Callout>
 				</section>
 
-				<section class="gallery-section">
+				<section use:reveal class="gallery-section">
 					<div class="section-heading loaf-paragraph-text">
 						<h2 id="dialogs">Dialogs and Popover</h2>
 						<p>open a dialog or try the popover.</p>
@@ -1273,7 +1296,7 @@
 					</div>
 				</section>
 
-				<section class="gallery-section">
+				<section use:reveal class="gallery-section">
 					<div class="section-heading loaf-paragraph-text">
 						<h2 id="content">content</h2>
 						<p>tags, markdown, code, images and carousel.</p>
@@ -1307,15 +1330,19 @@
 
 					<Profile name="Loaf" src="/favicon/favicon-96x96.png" />
 
-					<h3 id="displayed-chat-message">ChatMessage · content, avatars and app-owned actions</h3>
-					<ChatMessage author="Sin" text="Is the **invite link** ready?" />
-					<ChatMessage author="wheat" avatarSrc="/favicon/favicon-96x96.png"
-						timestamp="10:44" datetime="2026-11-06T10:44:00-05:00"
-						class="gallery-chat-message" style="max-width: 100%;" aria-label="invite reply" text="yeah">
+					<h3 id="displayed-chat-message">ChatMessage</h3>
+			
+							<ChatMessage author="sam" timestasmp="14:02"
+								>what if the internet actually felt free again?</ChatMessage
+							>
+							<ChatMessage author="wheat" timestamp="14:03">yeah<br />let's build that
+								{#snippet actions()}<button
+										type="button"
+										class="loaf-button banner__reaction"
+										style=" background-color: color-mix(in srgb, var(--loaf-accent) 40%, transparent);"
+									></button>{/snippet}
+							</ChatMessage>
 					
-						{#snippet actions()}<Link href="https://ciabi.dev/egghead">open invite</Link>{/snippet}
-					</ChatMessage>
-					<TeamChat />
 					<h3 id="markdown">Markdown · formatted text, links and lists</h3>
 					<Markdown source={markdownExample} />
 
@@ -1383,7 +1410,7 @@
 					</div>
 				</section>
 
-				<section class="gallery-section">
+				<section use:reveal class="gallery-section">
 					<div class="section-heading loaf-paragraph-text">
 						<h2 id="navigation">navigation</h2>
 					</div>
@@ -1509,40 +1536,33 @@
 					/>
 				</section>
 
-				<section class="gallery-section" aria-label="banner composition">
-					<h2>loafkit banner</h2>
-					<p>eight little app scenes using ChatMessage, ColorPicker, fields, and other Loafkit components in the five original flavors. <a href={resolve('/banner')}>open the banner</a> at a wide viewport to capture the full composition.</p>
-					<iframe title="loafkit banner with the ciabi logo, local flavors, and a fading landscape background" src="/banner" loading="lazy" style="width: 100%; height: 34rem; border: 0; border-radius: var(--loaf-radius-lg);"></iframe>
-				</section>
 
-				<section class="gallery-section" aria-label="tracker composition">
-					<h2 id="tracker-composition">anime &amp; manga tracker</h2>
-					<div style="max-width: 24rem;"><AnimeManga compact /></div>
-				</section>
-
-				<section class="gallery-section">
+				<section use:reveal class="gallery-section">
 					<h2 id="workflows">composed workflows</h2>
 					<h3>compact plan an event</h3>
 					<div style="max-width: 28rem;"><EventForm compact /></div>
 					<h3>example workflows</h3>
-					<p class="loaf-subtext">choose a workflow to try. changes are local simulations.</p>
+					<p class="loaf-subtext">the homepage workshop follows the active site flavor. change the site flavor, then switch its examples to check that the preview stays in sync.</p>
+					<p class="loaf-subtext">choose a workflow to try. music reads live charts and your configured playlist links.</p>
 					<Selector
 						label="Composition"
 						aria-label="regression composition"
-						options={examplePages.map((item) => ({ value: item.id, label: item.name }))}
+						options={[...examplePages, ...inactiveExamplePages].map((item) => ({ value: item.id, label: item.name }))}
 						bind:selected={regressionExample}
 					/>
 					<div class="gallery-composition">
-						{#if regressionExample === 'tasks'}
+						{#if regressionExample === 'music'}
+							<p class="loaf-subtext">volume sits above the playback buttons. the YouTube popover starts closed and opens when a song plays; closing it pauses playback. check the trigger toggle, Escape and reopening from the player. artists, albums and playlists use clickable Cards, with single-line titles that scroll on hover. use play now to check song titles and artists in the desktop queue and narrow drawer.</p>
+						{:else if regressionExample === 'tasks'}
 							<p class="loaf-subtext">private invites, inline errors and a live event preview.</p>
 						{:else if regressionExample === 'downloader'}
 							<p class="loaf-subtext">choose a video quality in settings, then return to save and try the example url.</p>
 						{/if}
-						{#key regressionExample}<ExampleView example={regressionExample} />{/key}
+						{#key regressionExample}{#if inactiveExamplePages.some(item => item.id === regressionExample)}<InactiveExampleView example={regressionExample} />{:else}<ExampleView example={regressionExample} />{/if}{/key}
 					</div>
 				</section>
 
-				<section class="gallery-section" aria-labelledby="docs-reference-gallery">
+				<section use:reveal class="gallery-section" aria-labelledby="docs-reference-gallery">
 					<h2 id="docs-reference-gallery"><span id="docs-reference-heading"></span>docs reference and composition</h2>
 					<h3 id="docs-search-gallery">docs search</h3>
 					<DocsSearch shortcut={false} entries={[
@@ -1606,7 +1626,12 @@
 		padding: 0.75rem;
 		border: 1px solid var(--loaf-border-color);
 	}
-	:global(#loaf:has(#component-gallery)) {
+	.gallery-page {
+		height: 100%;
+		max-height: 100dvh;
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior-y: contain;
 		scroll-padding-block: 1rem;
 	}
 	.gallery-layout {
@@ -1710,11 +1735,16 @@
 			min-width: 0;
 			max-width: 100%;
 		}
-		:global(#loaf:has(#component-gallery)) {
+		.gallery-page {
 			scroll-padding-block-start: 7rem;
 		}
 	}
 	@media (max-width: 600px) {
+		:global(#basket:has(> .navbar[data-position='bottom']:not(.test))) .gallery-page,
+		:global(#basket:has(> .navbar[data-position$='-bottom']:not(.test))) .gallery-page {
+			max-height: calc(100dvh - var(--loaf-mobile-navbar-bottom-safe-height));
+		}
+
 		:global(.popover-container.gallery-toc-panel) {
 			width: min(17rem, calc(100vw - 5rem));
 		}

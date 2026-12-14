@@ -10,20 +10,16 @@
 	import Navbar from '$lib/components/nav/Navbar.svelte';
 	import NavTab from '$lib/components/nav/NavTab.svelte';
 	import { examplePages, resolveExample } from '$lib/site/example-pages';
-	import AiIcon from '@iconify-svelte/hugeicons/ai-chat-02';
+	import PlayIcon from '@iconify-svelte/hugeicons/play';
 	import DownloadIcon from '@iconify-svelte/hugeicons/download-01';
 	import TaskIcon from '@iconify-svelte/hugeicons/task-01';
-	import HabitIcon from '@iconify-svelte/hugeicons/calendar-03';
-	import RecipeIcon from '@iconify-svelte/hugeicons/cooking-pot';
-	import ShopIcon from '@iconify-svelte/hugeicons/store-01';
-	import ChatIcon from '@iconify-svelte/hugeicons/message-01';
 	import MediaIcon from '@iconify-svelte/hugeicons/book-open-01';
-	import ProjectsIcon from '@iconify-svelte/hugeicons/folder-01';
 	import DialogContainer from '$lib/components/dialog/DialogContainer.svelte';
 	import { flavorDefinitions } from '$lib/state/flavor-registry';
 	import Steps from '$lib/components/misc/Steps.svelte';
 	import Codeblock from '$lib/components/misc/Codeblock.svelte';
 	import type { FlavorDefinition } from '$lib/types/flavor-definition';
+	import ExampleSource from '$lib/site/example-source.svelte';
 	type SetupInstruction = { title: string; text: string; language: string; code: string };
 	const colors = [
 		['--loaf-surface', 'Page'],
@@ -49,7 +45,7 @@
 		isDark: false,
 		cssVariables: {}
 	});
-	let preview = $state('conversation');
+	let preview = $state('music');
 	let frame: HTMLIFrameElement;
 	let ready = $state(false);
 	let hydrated = $state(false);
@@ -60,7 +56,7 @@
 	let setupCurrentStep = $state('0');
 	const step = $derived(Number(setupCurrentStep));
 	let close = $state<() => void>(() => {});
-	const previewIcons = [AiIcon, DownloadIcon, TaskIcon, HabitIcon, RecipeIcon, ShopIcon, ChatIcon, MediaIcon, ProjectsIcon];
+	const previewIcons = [PlayIcon, TaskIcon, DownloadIcon, MediaIcon];
 	const steps: SetupInstruction[] = $derived.by(() => {
 		if (!mode) return [];
 		const name = JSON.stringify(draft.name).replace(/</g, '\\u003c');
@@ -137,6 +133,8 @@
 		hydrated = true;
 		const requested = new URL(location.href).searchParams.get('example');
 		if (requested) preview = resolveExample(requested);
+		const requestedFlavor = new URL(location.href).searchParams.get('flavor');
+		if (requestedFlavor && $flavorDefinitions.some(item => item.name === requestedFlavor)) chooseBase(requestedFlavor);
 		const receive = (event: MessageEvent) => {
 			if (
 				event.origin === location.origin &&
@@ -243,6 +241,8 @@
 			</div>
 			<section class="workshop__main" aria-label="live flavor preview">
 				<div class="workshop__actions">
+					<ExampleSource example={preview} {draft} />
+				
 					<button
 						class="loaf-primary"
 						disabled={!valid}

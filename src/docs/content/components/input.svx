@@ -9,6 +9,7 @@ section: forms-and-choices
 	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { Field, FieldLabel, FieldDescription, Input } from '$lib';
+	import SearchIcon from '@iconify-svelte/hugeicons/search-01';
 	let title = $state('');
 	let touched = $state(false);
 	let invalid = $derived(touched && !title.trim());
@@ -45,7 +46,6 @@ let savedLongNote = $state('');
 		{"name": "class", "type": "not declared", "default": "''", "description": "extra classes on the input wrapper.", "required": false, "bindable": false},
 		{"name": "style", "type": "not declared", "default": "undefined", "description": "inline styles on the input wrapper.", "required": false, "bindable": false},
 	];
-	import SearchMark from '../../examples/search-mark.svelte';
 	let searchTerm = $state('');
 </script>
 
@@ -119,27 +119,21 @@ let savedLongNote = $state('');
 
 ## a leading icon
 
-create `SearchMark.svelte` beside your example:
-
-```svelte
-<span aria-hidden="true">⌕</span>
-```
-
 <Field>
 	<FieldLabel htmlFor="article-search">find an article</FieldLabel>
-	<Input id="article-search" placeholder="title or topic" Icon={SearchMark} bind:value={searchTerm} />
+	<Input id="article-search" placeholder="title or topic" Icon={SearchIcon} bind:value={searchTerm} />
 </Field>
 
 ```svelte
 <script lang="ts">
 	import { Input, Field, FieldLabel } from '@ciabi/loafkit-ui';
-	import SearchMark from './SearchMark.svelte';
+	import SearchIcon from '@iconify-svelte/hugeicons/search-01';
 	let searchTerm = $state('');
 </script>
 
 <Field>
 	<FieldLabel htmlFor="article-search">find an article</FieldLabel>
-	<Input id="article-search" placeholder="title or topic" Icon={SearchMark} bind:value={searchTerm} />
+	<Input id="article-search" placeholder="title or topic" Icon={SearchIcon} bind:value={searchTerm} />
 </Field>
 ```
 

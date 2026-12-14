@@ -1,10 +1,10 @@
 <script lang="ts">
-	import Field from '../components/misc/field.svelte';
-	import FieldLabel from '../components/misc/field-label.svelte';
-	import FieldDescription from '../components/misc/field-description.svelte';
-	import Input from '../components/inputs-and-buttons/Input.svelte';
-	import Toggle from '../components/inputs-and-buttons/Toggle.svelte';
-	import Switcher from '../components/inputs-and-buttons/Switcher.svelte';
+	import Field from '../../components/misc/field.svelte';
+	import FieldLabel from '../../components/misc/field-label.svelte';
+	import FieldDescription from '../../components/misc/field-description.svelte';
+	import Input from '../../components/inputs-and-buttons/Input.svelte';
+	import Toggle from '../../components/inputs-and-buttons/Toggle.svelte';
+	import Switcher from '../../components/inputs-and-buttons/Switcher.svelte';
 	let { compact = false }: { compact?: boolean } = $props();
 	let name = $state('Wheat Whole');
 	let digest = $state(true);

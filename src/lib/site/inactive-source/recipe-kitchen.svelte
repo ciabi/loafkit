@@ -1,10 +1,10 @@
 <script lang="ts">
-	import './examples.css';
-	import Checklist from '../components/inputs-and-buttons/Checklist.svelte';
-	import Selector from '../components/inputs-and-buttons/Selector.svelte';
-	import Switcher from '../components/inputs-and-buttons/Switcher.svelte';
-	import Steps from '../components/misc/Steps.svelte';
-	import Tags from '../components/misc/Tags.svelte';
+	import '../examples.css';
+	import Checklist from '../../components/inputs-and-buttons/Checklist.svelte';
+	import Selector from '../../components/inputs-and-buttons/Selector.svelte';
+	import Switcher from '../../components/inputs-and-buttons/Switcher.svelte';
+	import Steps from '../../components/misc/Steps.svelte';
+	import Tags from '../../components/misc/Tags.svelte';
 	let { compact = false }: { compact?: boolean } = $props();
 	let recipe = $state('oats');
 	let servings = $state(2);

@@ -8,11 +8,11 @@ web
 
 ## Product Purpose
 
-Loafkit UI provides Svelte 5 components with flavor-driven semantic tokens. This site helps people discover the library, try a custom flavor, and find component and feature references.
+Loafkit UI provides comfy Svelte 5 components with flavor-driven semantic tokens. The main site helps people discover the library, try a custom flavor, and find component and feature references.
 
 ## Operating Context
 
-Home is discovery. Try it out is interactive flavor creation with matching generated setup. Docs are the component and feature reference. Gallery is the comprehensive comparison and manual regression page.
+Home is discovery through the shared banner, four interactive workshop examples and installation Steps. Try it out is interactive flavor creation with matching generated setup. Docs are the component and feature reference. Gallery is the comprehensive comparison and manual regression page.
 
 ## Brand Commitments
 

@@ -1,6 +1,6 @@
 # loafkit
 
-**loafkit** is a playful, cozy, and themeable Svelte 5 ecosystem designed to help you build web applications with personality 
+**loafkit** is a playful, comfy, and themeable Svelte 5 ecosystem designed to help you build web applications with personality 
 
 ### The Ecosystem
 

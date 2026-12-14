@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '$lib/styles/app.css';
+  import '$lib/site/site-motion.css'
 	import Basket from '$components/layout/Basket.svelte';
 	import Loaf from '$components/layout/Loaf.svelte';
 	import Navbar from '$components/nav/Navbar.svelte';

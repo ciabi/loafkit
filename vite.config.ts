@@ -6,6 +6,13 @@ import { documentHeadings, codeFence } from './scripts/docs-markdown.mjs';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+	environments: {
+		ssr: {
+			optimizeDeps: {
+				exclude: ['@iconify-svelte/hugeicons', '@sveltejs/kit']
+			}
+		}
+	},
 	resolve: {
 		conditions: ['browser']
 	},

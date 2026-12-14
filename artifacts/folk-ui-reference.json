@@ -1,0 +1,264 @@
+{
+	"recordedAt": "2026-12-13T05:34:05Z",
+	"purpose": "Observed Folk UI measurements for later CSS study, not Loafkit tokens or mandatory design rules. Padding, spacing and sizing changes are deferred.",
+	"scope": "Home dashboard, skills catalog, reversible public skill preview, account/menu presentation, and mobile catalog were inspected without submitting forms or changing settings. The character area required an age check and was not explored.",
+	"observations": [
+		"Useful identity, descriptions, metadata and actions remain available in concise groups.",
+		"Previewing an item does not require adding it.",
+		"Expressive headings contrast with straightforward interface text.",
+		"Mobile presentation preserves the catalog information and recognizable navigation."
+	],
+	"measurements": [
+		{
+			"view": "dashboard",
+			"url": "https://www.folk.com/dashboard",
+			"viewportOverflow": false,
+			"navigation": [
+				{
+					"label": "home",
+					"path": "/dashboard",
+					"width": 87,
+					"height": 32,
+					"fontSize": "13.5px",
+					"lineHeight": "13.5px",
+					"padding": "0px 14px",
+					"gap": "6px",
+					"radius": "9999px"
+				},
+				{
+					"label": "characters",
+					"path": "/dashboard/characters",
+					"width": 121,
+					"height": 32,
+					"fontSize": "13.5px",
+					"lineHeight": "13.5px",
+					"padding": "0px 14px",
+					"gap": "6px",
+					"radius": "9999px"
+				},
+				{
+					"label": "skills",
+					"path": "/dashboard/skills",
+					"width": 84,
+					"height": 32,
+					"fontSize": "13.5px",
+					"lineHeight": "13.5px",
+					"padding": "0px 14px",
+					"gap": "6px",
+					"radius": "9999px"
+				}
+			],
+			"controls": [
+				{
+					"label": "text folk",
+					"role": "button",
+					"width": 109,
+					"height": 40,
+					"fontSize": "14.4px",
+					"lineHeight": "21.6px",
+					"padding": "0px 14px",
+					"gap": "7.2px",
+					"radius": "999px"
+				}
+			]
+		},
+		{
+			"view": "skills-desktop",
+			"url": "https://www.folk.com/dashboard/skills",
+			"viewportOverflow": false,
+			"navigation": [
+				{
+					"label": "home",
+					"path": "/dashboard",
+					"width": 87,
+					"height": 32,
+					"font": "13.5px",
+					"line": "13.5px",
+					"padding": "0px 14px",
+					"gap": "6px"
+				},
+				{
+					"label": "characters",
+					"path": "/dashboard/characters",
+					"width": 121,
+					"height": 32,
+					"font": "13.5px",
+					"line": "13.5px",
+					"padding": "0px 14px",
+					"gap": "6px"
+				},
+				{
+					"label": "skills",
+					"path": "/dashboard/skills",
+					"width": 84,
+					"height": 32,
+					"font": "13.5px",
+					"line": "13.5px",
+					"padding": "0px 14px",
+					"gap": "6px"
+				}
+			],
+			"controls": [
+				{
+					"label": "text folk",
+					"width": 109,
+					"height": 40,
+					"font": "14.4px",
+					"line": "21.6px",
+					"padding": "0px 14px",
+					"gap": "7.2px"
+				},
+				{
+					"label": "search skills",
+					"width": 976,
+					"height": 50,
+					"font": "16px",
+					"line": "24px",
+					"padding": "12px 18px",
+					"gap": "normal"
+				},
+				{
+					"label": "search",
+					"width": 83,
+					"height": 41,
+					"font": "14.4px",
+					"line": "21.6px",
+					"padding": "9.6px 17.6px",
+					"gap": "7.2px"
+				},
+				{
+					"label": "for you",
+					"width": 89,
+					"height": 44,
+					"font": "16px",
+					"line": "24px",
+					"padding": "10px 18px",
+					"gap": "normal"
+				}
+			]
+		},
+		{
+			"view": "skill-preview",
+			"url": "https://www.folk.com/dashboard/skills",
+			"viewportOverflow": false,
+			"navigation": [
+				{
+					"label": "home",
+					"path": "/dashboard",
+					"width": 87,
+					"height": 32,
+					"font": "13.5px",
+					"line": "13.5px",
+					"padding": "0px 14px",
+					"gap": "6px"
+				},
+				{
+					"label": "characters",
+					"path": "/dashboard/characters",
+					"width": 121,
+					"height": 32,
+					"font": "13.5px",
+					"line": "13.5px",
+					"padding": "0px 14px",
+					"gap": "6px"
+				},
+				{
+					"label": "skills",
+					"path": "/dashboard/skills",
+					"width": 84,
+					"height": 32,
+					"font": "13.5px",
+					"line": "13.5px",
+					"padding": "0px 14px",
+					"gap": "6px"
+				}
+			],
+			"controls": [
+				{
+					"label": "close",
+					"width": 43,
+					"height": 43,
+					"font": "16px",
+					"line": "24px",
+					"padding": "0px",
+					"gap": "normal"
+				}
+			]
+		},
+		{
+			"view": "skills-mobile",
+			"url": "https://www.folk.com/dashboard/skills",
+			"viewportOverflow": false,
+			"navigation": [
+				{
+					"label": "home",
+					"path": "/dashboard",
+					"width": 84,
+					"height": 44,
+					"font": "16px",
+					"line": "24px",
+					"padding": "6px 0px",
+					"gap": "2px"
+				},
+				{
+					"label": "characters",
+					"path": "/dashboard/characters",
+					"width": 84,
+					"height": 44,
+					"font": "16px",
+					"line": "24px",
+					"padding": "6px 0px",
+					"gap": "2px"
+				},
+				{
+					"label": "skills",
+					"path": "/dashboard/skills",
+					"width": 84,
+					"height": 44,
+					"font": "16px",
+					"line": "24px",
+					"padding": "6px 0px",
+					"gap": "2px"
+				}
+			],
+			"controls": [
+				{
+					"label": "text folk",
+					"width": 109,
+					"height": 40,
+					"font": "14.4px",
+					"line": "21.6px",
+					"padding": "0px 14px",
+					"gap": "7.2px"
+				},
+				{
+					"label": "search skills",
+					"width": 340,
+					"height": 50,
+					"font": "16px",
+					"line": "24px",
+					"padding": "12px 18px",
+					"gap": "normal"
+				},
+				{
+					"label": "search",
+					"width": 83,
+					"height": 41,
+					"font": "14.4px",
+					"line": "21.6px",
+					"padding": "9.6px 17.6px",
+					"gap": "7.2px"
+				},
+				{
+					"label": "for you",
+					"width": 89,
+					"height": 44,
+					"font": "16px",
+					"line": "24px",
+					"padding": "10px 18px",
+					"gap": "normal"
+				}
+			]
+		}
+	]
+}

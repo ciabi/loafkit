@@ -108,11 +108,11 @@
 
 <style>
 	.input-wrapper {
-		border: var(--loaf-border-color) 0.125rem solid;
+		border: var(--loaf-border-color) 2px solid;
 		border-radius: var(--loaf-radius-lg);
 		width: var(--width);
 		background: var(--loaf-surface-secondary);
-		box-shadow: var(--loaf-shadow-md);
+		box-shadow: var(--loaf-shadow-sm);
 		min-width: var(--min-width);
 		max-height: fit-content;
 		display: flex;

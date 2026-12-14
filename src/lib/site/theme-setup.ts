@@ -40,7 +40,7 @@ export function themeSetup(definition: FlavorDefinition, newProject: boolean, na
 			title: 'Run and select your theme',
 			text: 'The registered draft is the default on first visit. A valid saved app-flavor selection wins on later visits. Call selectTheme from a control to select this flavor explicitly.',
 			language: 'svelte',
-			code: `<script lang="ts">\n\timport { selectTheme } from '$lib/theme';\n</script>\n\n<h1>Make yourself at home</h1>\n<button onclick={selectTheme}>Use {${name}}</button>\n\n<!-- Start the development server with npm run dev. -->`
+			code: `<script lang="ts">\n	import { selectTheme } from '$lib/theme';\n</script>\n\n<h1>hello world</h1>\n<button onclick={selectTheme}>Use {${name}}</button>\n\n<!-- Start the development server with npm run dev. -->`
 		}
 	];
 }

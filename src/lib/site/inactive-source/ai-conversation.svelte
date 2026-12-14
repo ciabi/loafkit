@@ -1,11 +1,11 @@
 <script lang="ts">
-	import './examples.css';
-	import SmallDialog from '../components/dialog/SmallDialog.svelte';
+	import '../examples.css';
+	import SmallDialog from '../../components/dialog/SmallDialog.svelte';
 	const id = $props.id();
-	import Input from '../components/inputs-and-buttons/Input.svelte';
-	import Selector from '../components/inputs-and-buttons/Selector.svelte';
-	import Toggle from '../components/inputs-and-buttons/Toggle.svelte';
-	import Markdown from '../components/misc/Markdown.svelte';
+	import Input from '../../components/inputs-and-buttons/Input.svelte';
+	import Selector from '../../components/inputs-and-buttons/Selector.svelte';
+	import Toggle from '../../components/inputs-and-buttons/Toggle.svelte';
+	import Markdown from '../../components/misc/Markdown.svelte';
 	import { onMount, onDestroy, tick } from 'svelte';
 
 	let { compact = false }: { compact?: boolean } = $props();
