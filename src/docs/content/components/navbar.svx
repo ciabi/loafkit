@@ -73,7 +73,9 @@ Navbar positions the main app destinations at a viewport edge. NavTab supplies e
 ## destination semantics
 
 
-NavTab navigates with links; it doesn't supply arrow-key tab selection or tab panels.
+`NavTab` renders a link. set `active` on the current destination to give it `aria-current="page"`. use Tab to move between links and Enter to follow one.
+
+if the page has more than one navigation area, give each `Navbar` a distinct `ariaLabel`, like `ariaLabel="main"` or `ariaLabel="account"`.
 
 ## preview responsive navigation and active destinations
 

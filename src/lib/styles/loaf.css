@@ -17,39 +17,10 @@
 	--loaf-code-scrollbar: #636569;
 
 	--loaf-elevated: #e3e3e3; /* for buttons and tags */
-	--loaf-text-muted: color-mix(in srgb, var(--loaf-text) 50%, transparent);
-
-	--loaf-focus-ring: var(--loaf-accent);
 	--loaf-ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
-	--loaf-border-color: color-mix(in srgb, var(--loaf-text) 6%, transparent);
-	--loaf-shadow-color: color-mix(in srgb, var(--loaf-text) 5%, transparent);
-	--loaf-shadow-sm: var(--loaf-shadow-color) 0 4px 12px 0;
-	--loaf-shadow-md: var(--loaf-shadow-color) 0 10px 28px 0;
-	--loaf-shadow-lg: var(--loaf-shadow-color) 0 18px 48px 0;
-	/* Button styles */
-	--loaf-button-stroke: var(--loaf-border-color);
-	--loaf-button-default-background: var(
-		--loaf-surface-secondary
-	); /* button from cobalt was changed to button-default */
-	--loaf-button-elevated-background: var(--loaf-button-default-background);
-	--loaf-button-elevated-hover: var(--loaf-elevated);
-	--loaf-button-box-shadow: var(--loaf-shadow-md);
 	--loaf-switcher-padding: 0.2188rem;
-
-	/* Dialog styles */
 	--loaf-popup-padding: 1.125rem;
-	--loaf-red: var(--loaf-error);
 	--loaf-white: #ffffff;
-	/* Popover styles */
-	--loaf-popover-bg: var(--loaf-surface-secondary);
-	--loaf-popover-glow: var(--loaf-button-stroke);
-
-	/* Card styles */
-	--loaf-card-background: var(--loaf-button-default-background);
-	--loaf-card-stroke: var(--loaf-border-color);
-	--loaf-card-box-shadow: var(--loaf-shadow-md);
-	/* Input styles */
-	--loaf-input-focus-stroke: var(--loaf-text);
 
 	/* Navbar */
 	/* we wont use rem since navbar dimensions are constant */
@@ -93,9 +64,6 @@
 	--loaf-radius-circle: 50%;
 	--loaf-radius-circle-px: 999px;
 	--loaf-readable-line-height: 1.8;
-	--loaf-toggle-bg-enabled: var(--loaf-accent);
-	--loaf-popup-bg: var(--loaf-surface);
-
 	--loaf-text-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 	--loaf-code-font: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
 }
@@ -109,9 +77,7 @@
 	--loaf-button-hover-filter: brightness(93%);
 	--loaf-button-press-filter: brightness(80%);
 	--loaf-shadow-color: rgb(20 24 32 / 0.12);
-
-	--loaf-shadow-inner: inset 0 2px 4px 0 rgba(var(--loaf-shadow-color), 0.05);
-	--loaf-code-bg: color-mix(in srgb, var(--loaf-surface-secondary) 18%, black);
+	--loaf-code-surface-weight: 18%;
 }
 
 [data-flavor-type='dark'] {
@@ -122,10 +88,45 @@
 	--loaf-button-hover-filter: brightness(120%);
 	--loaf-button-press-filter: brightness(120%);
 	--loaf-shadow-color: rgb(0 0 0 / 0.32);
-	/* organic low elevation (e.g. card) */
+	--loaf-code-surface-weight: 60%;
+}
 
-	--loaf-shadow-inner: inset 0 2px 4px 0 rgba(var(--loaf-shadow-color), 0.05);
-	--loaf-code-bg: color-mix(in srgb, var(--loaf-surface-secondary) 60%, black);
+/* Recompute aliases where each flavor supplies its palette. */
+:root,
+[data-loaf-flavor] {
+	--loaf-text-muted: color-mix(in srgb, var(--loaf-text) 65%, transparent);
+
+	--loaf-focus-ring: var(--loaf-accent);
+	--loaf-border-color: color-mix(in srgb, var(--loaf-text) 6%, transparent);
+	--loaf-shadow-sm: var(--loaf-shadow-color) 0 4px 12px 0;
+	--loaf-shadow-md: var(--loaf-shadow-color) 0 10px 28px 0;
+	--loaf-shadow-lg: var(--loaf-shadow-color) 0 18px 48px 0;
+	--loaf-shadow-inner: inset 0 2px 4px 0 color-mix(in srgb, var(--loaf-shadow-color) 5%, transparent);
+
+	/* Button styles */
+	--loaf-button-stroke: var(--loaf-border-color);
+	--loaf-button-default-background: var(--loaf-surface-secondary);
+	--loaf-button-elevated-background: var(--loaf-button-default-background);
+	--loaf-button-elevated-hover: var(--loaf-elevated);
+	--loaf-button-box-shadow: var(--loaf-shadow-md);
+
+	/* Dialog styles */
+	--loaf-popup-bg: var(--loaf-surface);
+	--loaf-red: var(--loaf-error);
+
+	/* Popover styles */
+	--loaf-popover-bg: var(--loaf-surface-secondary);
+
+	/* Card styles */
+	--loaf-card-background: var(--loaf-button-default-background);
+	--loaf-card-stroke: var(--loaf-border-color);
+	--loaf-card-box-shadow: var(--loaf-shadow-md);
+
+	/* Input styles */
+	--loaf-toggle-bg-enabled: var(--loaf-accent);
+	--loaf-input-focus-stroke: var(--loaf-text);
+
+	--loaf-code-bg: color-mix(in srgb, var(--loaf-surface-secondary) var(--loaf-code-surface-weight), black);
 }
 
 .loaf-subtext {
@@ -187,41 +188,36 @@ img {
 	flex-shrink: 0;
 }
 
-.loaf-paragraph-text,
 .loaf-paragraph-text {
 	line-height: var(--loaf-readable-line-height);
 	font-size: 1rem;
-}
-
-.loaf-paragraph-text,
-.loaf-paragraph-text {
 	font-weight: 500;
 }
 
-:is(.loaf-paragraph-text, .loaf-paragraph-text) ul {
+.loaf-paragraph-text ul {
 	padding-inline-start: 1.875rem;
 }
 
-:is(.loaf-paragraph-text, .loaf-paragraph-text) li {
+.loaf-paragraph-text li {
 	padding-left: 0.1875rem;
 }
 
-:is(.loaf-paragraph-text, .loaf-paragraph-text) > h1,
-:is(.loaf-paragraph-text, .loaf-paragraph-text) > h2,
-:is(.loaf-paragraph-text, .loaf-paragraph-text) > h3 {
+.loaf-paragraph-text > h1,
+.loaf-paragraph-text > h2,
+.loaf-paragraph-text > h3 {
 	letter-spacing: 0;
 	border-bottom: 0.0938rem solid;
 	border-color: #0000003a;
 	margin-block-end: 0;
 }
 
-[data-flavor-type='dark'] :is(.loaf-paragraph-text, .loaf-paragraph-text) > h1,
-[data-flavor-type='dark'] :is(.loaf-paragraph-text, .loaf-paragraph-text) > h2,
-[data-flavor-type='dark'] :is(.loaf-paragraph-text, .loaf-paragraph-text) > h3 {
+[data-flavor-type='dark'] .loaf-paragraph-text > h1,
+[data-flavor-type='dark'] .loaf-paragraph-text > h2,
+[data-flavor-type='dark'] .loaf-paragraph-text > h3 {
 	border-color: #ffffff3a;
 }
 
-:is(.loaf-paragraph-text, .loaf-paragraph-text) img {
+.loaf-paragraph-text img {
 	border-radius: var(--loaf-radius-md);
 }
 
@@ -296,7 +292,6 @@ button,
 	gap: 0.375rem;
 	text-decoration: none;
 	user-select: none;
-	border: none;
 	border-radius: var(--loaf-radius-md);
 	font-size: 0.95rem;
 	text-align: center;
@@ -329,64 +324,59 @@ button > img,
 }
 
 
-button:active:not(.loaf-disabled, :disabled),
-.loaf-button:active:not(.loaf-disabled, :disabled) {
+@media (hover: hover) {
+	:is(button, .loaf-button):hover:not(:disabled, .loaf-disabled, [aria-disabled='true']) {
+		filter: var(--loaf-button-hover-filter);
+	}
+}
+
+:is(button, .loaf-button):active:not(:disabled, .loaf-disabled, [aria-disabled='true']) {
 	filter: var(--loaf-button-press-filter);
-	-webkit-filter: var(--loaf-button-press-filter);
 	transform: scale(0.98);
 }
 
-*.loaf-disabled,
-*:disabled,
-.loaf-disabled {
+.loaf-disabled,
+:disabled,
+:is(button, .loaf-button)[aria-disabled='true'] {
 	opacity: 0.6;
 	cursor: not-allowed;
 }
 
-@media (hover: hover) {
-	button:hover,
-	.loaf-button:hover {
-		filter: var(--loaf-button-hover-filter);
-		-webkit-filter: var(--loaf-button-hover-filter);
-	}
-}
-
 /* Button Variants */
-button.loaf-primary, button.loaf-active {
+:is(button, .loaf-button):is(.loaf-primary, .loaf-active) {
 	background: var(--loaf-accent);
 	color: var(--loaf-text-on-accent, var(--loaf-text));
 }
 
-button.loaf-success {
+:is(button, .loaf-button).loaf-success {
 	background: var(--loaf-success);
 	color: var(--loaf-text-on-success, var(--loaf-text));
 }
 
-button.loaf-danger {
+:is(button, .loaf-button).loaf-danger {
 	background: var(--loaf-error);
 	color: var(--loaf-text-on-error, var(--loaf-text));
 }
 
-button.loaf-warning {
+:is(button, .loaf-button).loaf-warning {
 	background: var(--loaf-warning);
 	color: var(--loaf-text-on-warning, var(--loaf-text));
-
 }
 
 @supports (color: oklch(from white clamp(0, sign(0.7 - l), 1) 0 0 / 1)) {
-	button.loaf-primary, button.loaf-active { color: var(--loaf-text-on-accent, oklch(from var(--loaf-accent) clamp(0, sign(0.7 - l), 1) 0 0 / 1)); }
-	button.loaf-success { color: var(--loaf-text-on-success, oklch(from var(--loaf-success) clamp(0, sign(0.7 - l), 1) 0 0 / 1)); }
-	button.loaf-danger { color: var(--loaf-text-on-error, oklch(from var(--loaf-error) clamp(0, sign(0.7 - l), 1) 0 0 / 1)); }
-	button.loaf-warning { color: var(--loaf-text-on-warning, oklch(from var(--loaf-warning) clamp(0, sign(0.7 - l), 1) 0 0 / 1)); }
+	:is(button, .loaf-button):is(.loaf-primary, .loaf-active) { color: var(--loaf-text-on-accent, oklch(from var(--loaf-accent) clamp(0, sign(0.7 - l), 1) 0 0 / 1)); }
+	:is(button, .loaf-button).loaf-success { color: var(--loaf-text-on-success, oklch(from var(--loaf-success) clamp(0, sign(0.7 - l), 1) 0 0 / 1)); }
+	:is(button, .loaf-button).loaf-danger { color: var(--loaf-text-on-error, oklch(from var(--loaf-error) clamp(0, sign(0.7 - l), 1) 0 0 / 1)); }
+	:is(button, .loaf-button).loaf-warning { color: var(--loaf-text-on-warning, oklch(from var(--loaf-warning) clamp(0, sign(0.7 - l), 1) 0 0 / 1)); }
 }
-button.loaf-elevated {
+:is(button, .loaf-button).loaf-elevated {
 	box-shadow: var(--loaf-button-box-shadow);
 }
 
 button:focus-visible,
 a:focus-visible,
 select:focus-visible {
-	outline-color: var(--loaf-accent);
+	outline-color: var(--loaf-focus-ring);
 	outline-offset: 0.125rem;
 	outline-style: solid;
 	outline-width: 0.125rem;
@@ -413,6 +403,7 @@ svg {
 
 code {
 	background-color: var(--loaf-code-bg);
+	color: var(--loaf-code-text, white);
 }
 
 /* Inline code stays compact; Codeblock/pre code keeps its own layout. */
@@ -420,7 +411,7 @@ code {
 	padding: 0.0625rem 0.25rem;
 }
 
-:root table {
+table {
 	width: 100%;
 	border: 0;
 	border-collapse: separate;
@@ -431,50 +422,50 @@ code {
 	overflow: hidden;
 }
 
-:root th,
-:root td {
+th,
+td {
 	padding: 0.625rem 0.75rem;
 	border: 0;
 	text-align: start;
 }
 
-:root tr th:first-child {
+tr th:first-child {
 	text-align: start;
 }
 
-:root thead {
+thead {
 	background: var(--loaf-surface-secondary);
 }
 
-:root thead th {
+thead th {
 	font-weight: 700;
 	border-block-end: 0.0625rem solid color-mix(in srgb, var(--loaf-text) 14%, transparent);
 }
 
-:root tbody tr:nth-child(even) {
+tbody tr:nth-child(even) {
 	background: color-mix(in srgb, var(--loaf-text) 3%, transparent);
 }
 
-:root tbody tr + tr td {
+tbody tr + tr td {
 	border-block-start: 0.0625rem solid color-mix(in srgb, var(--loaf-text) 9%, transparent);
 }
 
-:root caption {
+caption {
 	padding-block-end: 0.5rem;
 	font-weight: 700;
 	text-align: start;
 }
 
-:root thead tr:first-child th:first-child {
+thead tr:first-child th:first-child {
 	border-start-start-radius: var(--loaf-radius-sm);
 }
-:root thead tr:first-child th:last-child {
+thead tr:first-child th:last-child {
 	border-start-end-radius: var(--loaf-radius-sm);
 }
-:root tbody tr:last-child td:first-child {
+tbody tr:last-child td:first-child {
 	border-end-start-radius: var(--loaf-radius-sm);
 }
-:root tbody tr:last-child td:last-child {
+tbody tr:last-child td:last-child {
 	border-end-end-radius: var(--loaf-radius-sm);
 }
 

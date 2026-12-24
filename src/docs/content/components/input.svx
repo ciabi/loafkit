@@ -17,34 +17,41 @@ section: forms-and-choices
 let longNote = $state('mint needs its own pot.');
 let savedLongNote = $state('');
 	const reference0 = [
-		{"name": "placeholder", "type": "not declared", "default": "undefined", "description": "suggested content shown when empty; not a label.", "required": false, "bindable": false},
-		{"name": "value", "type": "not declared", "default": "''", "description": "the bindable native control value.", "required": false, "bindable": true},
-		{"name": "Icon", "type": "not declared", "default": "null", "description": "optional leading Svelte icon.", "required": false, "bindable": false},
-		{"name": "width", "type": "not declared", "default": "'100%'", "description": "CSS width for the wrapper.", "required": false, "bindable": false},
-		{"name": "minWidth", "type": "not declared", "default": "'0'", "description": "CSS minimum width for the wrapper.", "required": false, "bindable": false},
-		{"name": "id", "type": "not declared", "default": "null", "description": "unique ID used by the component and its control relationships.", "required": false, "bindable": false},
-		{"name": "type", "type": "not declared", "default": "'text'", "description": "native input type when multiline is false.", "required": false, "bindable": false},
-		{"name": "multiline", "type": "not declared", "default": "false", "description": "uses a four-row textarea instead of an input.", "required": false, "bindable": false},
-		{"name": "rows", "type": "not declared", "default": "4", "description": "native textarea row count; the default stays four.", "required": false, "bindable": false},
-		{"name": "cols", "type": "not declared", "default": "undefined", "description": "native textarea column count; when set, the textarea sizes to those columns within its wrapper width.", "required": false, "bindable": false},
-		{"name": "name", "type": "not declared", "default": "undefined", "description": "the native form field name.", "required": false, "bindable": false},
-		{"name": "autocomplete", "type": "not declared", "default": "undefined", "description": "native autocomplete hint.", "required": false, "bindable": false},
-		{"name": "disabled", "type": "not declared", "default": "false", "description": "makes the control unavailable.", "required": false, "bindable": false},
-		{"name": "required", "type": "not declared", "default": "false", "description": "uses native required-value validation.", "required": false, "bindable": false},
-		{"name": "inputMode", "type": "not declared", "default": "undefined", "description": "native keyboard input-mode hint.", "required": false, "bindable": false},
-		{"name": "min", "type": "not declared", "default": "undefined", "description": "native minimum value.", "required": false, "bindable": false},
-		{"name": "max", "type": "not declared", "default": "undefined", "description": "native maximum value.", "required": false, "bindable": false},
-		{"name": "step", "type": "not declared", "default": "undefined", "description": "native value increment.", "required": false, "bindable": false},
-		{"name": "spellcheck", "type": "not declared", "default": "undefined", "description": "native spelling-check preference.", "required": false, "bindable": false},
-		{"name": "minLength", "type": "not declared", "default": "undefined", "description": "native minimum text length.", "required": false, "bindable": false},
-		{"name": "maxLength", "type": "not declared", "default": "undefined", "description": "native maximum text length.", "required": false, "bindable": false},
-		{"name": "aria-label", "type": "not declared", "default": "undefined", "description": "an explicit accessible name.", "required": false, "bindable": false},
-		{"name": "aria-describedby", "type": "not declared", "default": "undefined", "description": "IDs of supporting descriptions.", "required": false, "bindable": false},
-		{"name": "aria-invalid", "type": "not declared", "default": "undefined", "description": "explicit native invalid state; validation belongs to your app.", "required": false, "bindable": false},
-		{"name": "onValueInput", "type": "not declared", "default": "undefined", "description": "receives the native input event.", "required": false, "bindable": false},
-		{"name": "onValueBlur", "type": "not declared", "default": "undefined", "description": "receives the native blur event.", "required": false, "bindable": false},
-		{"name": "class", "type": "not declared", "default": "''", "description": "extra classes on the input wrapper.", "required": false, "bindable": false},
-		{"name": "style", "type": "not declared", "default": "undefined", "description": "inline styles on the input wrapper.", "required": false, "bindable": false},
+		{"name":"onChange","type":"(value: string) => void","default":"undefined","description":"runs once when the user commits a different value.","required":false,"bindable":false},
+		{"name":"readonly","type":"boolean","default":"false","description":"blocks edits but keeps the value in the form.","required":false,"bindable":false},
+		{"name":"pattern","type":"string","default":"undefined","description":"native pattern for supported single-line types.","required":false,"bindable":false},
+		{"name":"oninput","type":"native event handler","default":"undefined","description":"receives the native event.","required":false,"bindable":false},
+		{"name":"onkeydown","type":"native event handler","default":"undefined","description":"receives the native event.","required":false,"bindable":false},
+		{"name":"onchange","type":"native event handler","default":"undefined","description":"receives the native event.","required":false,"bindable":false},
+
+		{"name": "placeholder", "type": "HTMLInputAttributes['placeholder']", "default": "undefined", "description": "suggested content shown when empty; not a label.", "required": false, "bindable": false},
+		{"name": "value", "type": "string | number", "default": "''", "description": "the bindable native control value.", "required": false, "bindable": true},
+		{"name": "Icon", "type": "Component | null", "default": "undefined", "description": "optional leading Svelte icon.", "required": false, "bindable": false},
+		{"name": "width", "type": "string", "default": "'100%'", "description": "CSS width for the wrapper.", "required": false, "bindable": false},
+		{"name": "minWidth", "type": "string", "default": "'0'", "description": "CSS minimum width for the wrapper.", "required": false, "bindable": false},
+		{"name": "id", "type": "HTMLInputAttributes['id']", "default": "undefined", "description": "unique ID used by the component and its control relationships.", "required": false, "bindable": false},
+		{"name": "type", "type": "HTMLInputAttributes['type']", "default": "'text'", "description": "native input type when multiline is false.", "required": false, "bindable": false},
+		{"name": "multiline", "type": "boolean", "default": "false", "description": "uses a four-row textarea instead of an input.", "required": false, "bindable": false},
+		{"name": "rows", "type": "number", "default": "4", "description": "native textarea row count; the default stays four.", "required": false, "bindable": false},
+		{"name": "cols", "type": "number", "default": "undefined", "description": "native textarea column count; when set, the textarea sizes to those columns within its wrapper width.", "required": false, "bindable": false},
+		{"name": "name", "type": "HTMLInputAttributes['name']", "default": "undefined", "description": "the native form field name.", "required": false, "bindable": false},
+		{"name": "autocomplete", "type": "HTMLInputAttributes['autocomplete']", "default": "undefined", "description": "native autocomplete hint.", "required": false, "bindable": false},
+		{"name": "disabled", "type": "HTMLInputAttributes['disabled']", "default": "false", "description": "makes the control unavailable.", "required": false, "bindable": false},
+		{"name": "required", "type": "HTMLInputAttributes['required']", "default": "false", "description": "uses native required-value validation.", "required": false, "bindable": false},
+		{"name": "inputMode", "type": "HTMLInputAttributes['inputmode']", "default": "undefined", "description": "native keyboard input-mode hint.", "required": false, "bindable": false},
+		{"name": "min", "type": "HTMLInputAttributes['min']", "default": "undefined", "description": "native minimum value.", "required": false, "bindable": false},
+		{"name": "max", "type": "HTMLInputAttributes['max']", "default": "undefined", "description": "native maximum value.", "required": false, "bindable": false},
+		{"name": "step", "type": "HTMLInputAttributes['step']", "default": "undefined", "description": "native value increment.", "required": false, "bindable": false},
+		{"name": "spellcheck", "type": "HTMLInputAttributes['spellcheck']", "default": "undefined", "description": "native spelling-check preference.", "required": false, "bindable": false},
+		{"name": "minLength", "type": "number", "default": "undefined", "description": "native minimum text length.", "required": false, "bindable": false},
+		{"name": "maxLength", "type": "number", "default": "undefined", "description": "native maximum text length.", "required": false, "bindable": false},
+		{"name": "aria-label", "type": "HTMLInputAttributes['aria-label']", "default": "undefined", "description": "an explicit accessible name.", "required": false, "bindable": false},
+		{"name": "aria-describedby", "type": "HTMLInputAttributes['aria-describedby']", "default": "undefined", "description": "IDs of supporting descriptions.", "required": false, "bindable": false},
+		{"name": "aria-invalid", "type": "HTMLInputAttributes['aria-invalid']", "default": "undefined", "description": "explicit native invalid state; validation belongs to your app.", "required": false, "bindable": false},
+		{"name": "onValueInput", "type": "(event: Event) => void", "default": "undefined", "description": "receives the native input event.", "required": false, "bindable": false},
+		{"name": "onValueBlur", "type": "(event: FocusEvent) => void", "default": "undefined", "description": "receives the native blur event.", "required": false, "bindable": false},
+		{"name": "class", "type": "HTMLInputAttributes['class']", "default": "''", "description": "extra classes on the input wrapper.", "required": false, "bindable": false},
+		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the input wrapper.", "required": false, "bindable": false},
 	];
 	let searchTerm = $state('');
 </script>
@@ -87,10 +94,10 @@ Input wraps a native input or textarea with Loafkit's focus treatment and option
 
 ## values and events
 
-the callbacks receive native events, not bare values. use `event.currentTarget.value` when you need the entered text.
+use `oninput` for each edit and `onChange` for the committed string. lowercase handlers and the existing `onValueInput` and `onValueBlur` aliases receive native events.
 
 
-Input forwards this explicit list rather than arbitrary attributes. use [Field, FieldLabel and FieldDescription](/docs/components/field/) for composition. native `required` handles required-value validity; your app still owns submission, server errors and saved data.
+Input forwards native attributes to the input or textarea. `class` and `style` belong to the wrapper. use `multiline` for textarea attributes such as `rows`.
 
 
 ## write a longer note

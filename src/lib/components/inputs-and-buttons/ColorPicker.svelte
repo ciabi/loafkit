@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
+	import { useField, resetWithForm } from '../misc/field-context.js';
+	const field = useField();
 	import { onDestroy, onMount, tick } from 'svelte';
 	import type { ColorChannel, ColorFormat, RGBColor } from './color';
 	import {
@@ -28,22 +31,42 @@
 		invalid?: boolean;
 		class?: string;
 		style?: string;
+		readonly?: boolean;
+		'aria-invalid'?: boolean;
+		onChange?: (value: string) => void;
 		onValueChange?: (value: string) => void;
 	}
 
 	let {
 		value = $bindable('#4273FA'),
 		name,
-		id,
+		id = field.id, readonly = false, onChange,
 		'aria-label': ariaLabel,
-		'aria-describedby': ariaDescribedBy,
+		'aria-describedby': ariaDescribedBy = field.description,
 		disabled = false,
-		required = false,
-		invalid = false,
+		required = field.required,
+		'aria-invalid': ariaInvalid, invalid = ariaInvalid ?? field.invalid,
 		class: className = '',
 		style,
 		onValueChange
 	}: Props = $props();
+
+	const initial = untrack(() => value);
+	let start: string | undefined;
+
+	function finishChange() {
+		const previous = start;
+		start = undefined;
+		if (!readonly && !disabled && previous !== undefined && previous !== currentValue && value === currentValue) {
+			(onChange ?? onValueChange)?.(currentValue);
+		}
+	}
+
+	function cancelChange() {
+		pointerId = null;
+		if (start !== undefined && value === currentValue) value = start;
+		start = undefined;
+	}
 
 	const generatedId = $props.id();
 	const triggerId = $derived(id ?? `color-picker-${generatedId}`);
@@ -67,6 +90,7 @@
 	let status = $state('');
 	let panelStyle = $state('');
 	let eyeDropperAvailable = $state(false);
+	let sampleRequest = 0;
 	let trigger: HTMLButtonElement;
 	let pointerId: number | null = null;
 	let statusTimer: ReturnType<typeof setTimeout> | undefined;
@@ -94,9 +118,12 @@
 	}
 
 	function updateValue(color: RGBColor, preserveHexDraft = false, preserveChannelDrafts = false) {
+		if (disabled) return;
+		if (readonly || !expanded) return;
+		start ??= currentValue;
 		currentValue = rgbToHex(color);
 		value = currentValue;
-		onValueChange?.(currentValue);
+		
 		if (!preserveHexDraft) {
 			hexDraft = currentValue;
 			hexError = '';
@@ -111,6 +138,7 @@
 	}
 
 	$effect(() => {
+		if (value !== currentValue) start = undefined;
 		const parsed = parseHexColor(value);
 		if (parsed) {
 			const normalized = rgbToHex(parsed);
@@ -119,6 +147,11 @@
 				resetDrafts();
 			}
 		}
+	});
+
+	$effect(() => {
+		if (readonly && expanded) closePicker(false);
+		if (disabled && expanded) closePicker(false);
 	});
 
 	$effect(() => {
@@ -169,6 +202,7 @@
 
 	async function togglePicker() {
 		if (disabled) return;
+		if (readonly) return;
 		if (expanded) {
 			closePicker(false);
 			return;
@@ -181,6 +215,8 @@
 	}
 
 	function closePicker(restoreFocus = true) {
+		cancelChange();
+		sampleRequest++;
 		expanded = false;
 		if (restoreFocus) void tick().then(() => trigger?.focus({ preventScroll: true }));
 	}
@@ -267,6 +303,7 @@
 		}
 		event.preventDefault();
 		adjustPlane(nextSaturation, nextBrightness);
+		finishChange();
 	}
 
 	function setStatus(message: string) {
@@ -298,6 +335,7 @@
 	}
 
 	async function sampleScreenColor() {
+		const request = ++sampleRequest;
 		if (!eyeDropperAvailable) {
 			setStatus('Screen color picking is unavailable in this browser.');
 			return;
@@ -310,10 +348,12 @@
 			}
 			const picker = new EyeDropper();
 			const result = await picker.open();
+			if (disabled || !expanded || request !== sampleRequest) return;
 			const parsed = parseHexColor(result.sRGBHex);
-			if (parsed) updateValue(parsed);
+			if (parsed) { updateValue(parsed); finishChange(); }
 			setStatus(parsed ? `${rgbToHex(parsed)} selected from the screen.` : 'The screen color was not a six-digit sRGB color.');
 		} catch (error) {
+			if (disabled || !expanded || request !== sampleRequest) return;
 			setStatus(error instanceof DOMException && error.name === 'AbortError'
 				? 'Screen color picking canceled.'
 				: 'Could not sample a screen color.');
@@ -328,6 +368,10 @@
 		type="button"
 		class="color-picker__trigger loaf-button"
 		aria-label={ariaLabel}
+		aria-labelledby={ariaLabel ? undefined : field.labelId}
+		aria-invalid={invalid}
+		aria-disabled={readonly || undefined}
+		use:resetWithForm={() => { closePicker(false); value = initial; resetDrafts(); }}
 		aria-describedby={ariaDescribedBy}
 		aria-haspopup="dialog"
 		aria-expanded={expanded}
@@ -344,7 +388,7 @@
 			type="text"
 			{name}
 			value={parseHexColor(value) ? currentValue : ''}
-			required={required}
+			required={required} {readonly} defaultValue={parseHexColor(initial) ? rgbToHex(parseHexColor(initial)!) : ''}
 			disabled={disabled}
 			tabindex="-1"
 			aria-label={ariaLabel ?? 'Choose color'}
@@ -361,9 +405,9 @@
 		{expanded}
 		class="color-picker__popover"
 		style={panelStyle}
-		onDismiss={() => (expanded = false)}
+		onDismiss={() => closePicker(false)}
 	>
-		<div class="color-picker__dialog" role="dialog" aria-labelledby={`${triggerId}-header`}>
+		<div class="color-picker__dialog" role="dialog" aria-label={ariaLabel ?? 'Choose a color'}>
 			{#if format === 'picker'}
 			<div class="color-picker__plane-wrap">
 				<!-- The two-dimensional plane handles pointer and arrow-key movement as one control. -->
@@ -385,9 +429,9 @@
 						if (event.pointerId === pointerId) setFromPointer(event);
 					}}
 					onpointerup={(event) => {
-						if (event.pointerId === pointerId) pointerId = null;
+						if (event.pointerId === pointerId) { pointerId = null; finishChange(); }
 					}}
-					onpointercancel={() => (pointerId = null)}
+					onpointercancel={cancelChange}
 					onkeydown={handlePlaneKey}
 				>
 					<span
@@ -406,6 +450,8 @@
 			{#if format === 'picker'}
 			<div class="color-picker__hue">
 				<Slider
+					onChange={finishChange}
+					onpointercancel={cancelChange}
 					id={`${triggerId}-hue`}
 					aria-label="Hue"
 					min={0}
@@ -433,6 +479,7 @@
 						aria-invalid={!!hexError}
 						aria-describedby={`${triggerId}-hex-help ${hexError ? `${triggerId}-hex-error` : ''}`}
 						onValueInput={(event: Event) => editHex((event.currentTarget as HTMLInputElement).value)}
+						onchange={() => { if (parseHexColor(hexDraft)) finishChange(); else cancelChange(); }}
 						onValueBlur={finishHexEdit}
 					/>
 				</label>
@@ -443,6 +490,8 @@
 				<div class="color-picker__channels">
 					{#each channels as channel, index (channel.label)}
 						<Slider
+							onChange={finishChange}
+							onpointercancel={cancelChange}
 							label={channel.label}
 							showInput
 							aria-describedby={channelError ? `${triggerId}-channel-error` : undefined}

@@ -7,7 +7,6 @@
 	import { reveal } from '$lib/site/reveal';
 	import { get } from 'svelte/store';
 	import ChevronLeft from '$components/icons/arrow-left.svelte';
-	import FormField from '$components/misc/FormField.svelte';
 	import DialogContainer from '$components/dialog/DialogContainer.svelte';
 	import skypieaArt from '$lib/assets/flavorartwork/skypiea.gif';
 	let containerVisible = $state(false);
@@ -209,6 +208,7 @@
 	let galleryScroller = $state<HTMLElement>();
 	let packed = $state(['water']);
 	let packingStep = $state('pack');
+	let shortCarousel = $state(false);
 	let tripName = $state('Weekend walk');
 	let sliderValue = $state(50);
 	let galleryColor = $state('#7654CD');
@@ -228,6 +228,7 @@
 	import SearchIcon from '$components/icons/search.svelte';
 
 	import Carousel from '$components/inputs-and-buttons/Carousel.svelte';
+	import Flavor from '$components/layout/Flavor.svelte';
 	import FlavorPicker from '$components/nav/FlavorPicker.svelte';
 	import SiteFlavorIcon from '$lib/site/SiteFlavorIcon.svelte';
 	import Input from '$components/inputs-and-buttons/Input.svelte';
@@ -318,13 +319,13 @@
 	let fieldSubmitted = $state(false);
 	let textInputInvalid = $derived(fieldSubmitted && !textInput.trim());
 	let longInput = $state('');
-	let activeSegment = $state(-1);
+	let activeSegment = $state('');
 	let fullActiveSegment = $state(0);
 	let selectedOption = $state('');
 	let toggleEnabled = $state(false);
 	let selectorInvalid = $derived(fieldSubmitted && !selectedOption);
 	let toggleInvalid = $derived(fieldSubmitted && !toggleEnabled);
-	let switcherInvalid = $derived(fieldSubmitted && activeSegment === -1);
+	let switcherInvalid = $derived(fieldSubmitted && !activeSegment);
 	let lockedToggle = $state(false);
 	let popoverVisible = $state(false);
 	let composedDialogVisible = $state(false);
@@ -455,7 +456,7 @@
 			<Tags tags={[{ name: 'svelte 5' }, { name: 'responsive' }, { name: 'interactive' }]} />
 		</header>
 		<div class="gallery-layout">
-			
+
 			<div class="gallery-examples" bind:this={galleryContent}>
 				<section use:reveal class="gallery-section">
 					<div class="section-heading loaf-paragraph-text">
@@ -468,8 +469,8 @@
 						<button class="loaf-warning">warning</button>
 						<button class="loaf-warning" style="--loaf-text-on-warning: var(--loaf-text)">warning · text override</button>
 						<button class="loaf-danger">danger</button>
-					
-					
+
+
 						<button class="loaf-primary" style="--loaf-accent: #fff">local white accent · automatic text</button>
 						<button class="loaf-primary" style="--loaf-accent: #fff; --loaf-text-on-accent: rebeccapurple">white accent · explicit override</button>
 						<button class="loaf-elevated">elevated</button>
@@ -494,7 +495,7 @@
 							label="loafkit ui"
 							imageSrc="/favicon/favicon-96x96.png"
 						/>
-						<Contact Icon={LinkIcon} href="https://github.com/ciabi/loafkit" />
+						<Contact Icon={LinkIcon} href="https://github.com/ciabi/loafkit" aria-label="Loafkit GitHub repository" />
 					</div>
 					<p class="loaf-subtext inline-link-example">
 						explore <Link href="https://github.com/ciabi/loafkit">the loafkit ui repository</Link
@@ -610,23 +611,10 @@
 									? 'gallery-switcher-description gallery-switcher-error'
 									: 'gallery-switcher-description'}
 								invalid={switcherInvalid}
-							>
-								<button
-									class:loaf-active={activeSegment === 0}
-									aria-pressed={activeSegment === 0}
-									onclick={() => (activeSegment = 0)}>compact</button
-								>
-								<button
-									class:loaf-active={activeSegment === 1}
-									aria-pressed={activeSegment === 1}
-									onclick={() => (activeSegment = 1)}>comfortable</button
-								>
-								<button
-									class:loaf-active={activeSegment === 2}
-									aria-pressed={activeSegment === 2}
-									onclick={() => (activeSegment = 2)}>spacious</button
-								>
-							</Switcher>
+								options={['compact', 'comfortable', 'spacious'].map(value => ({ label: value, value }))}
+								bind:selected={activeSegment}
+								name="reading-mode" required
+							/>
 							<FieldDescription id="gallery-switcher-description">
 								choose the layout for your reading list.
 							</FieldDescription>
@@ -706,13 +694,11 @@
 							/>
 							<Toggle
 								label="include a code example"
-								checked={toggleEnabled}
-								fullWidth
-								onclick={() => { toggleEnabled = !toggleEnabled; }}
+								bind:checked={toggleEnabled} fullWidth
 							/>
 						</div>
-						
-					
+
+
 						<h3 id="toggle">Toggle · bare, labeled, locked and full width</h3>
 						<div class="component-row">
 							<Field>
@@ -740,9 +726,7 @@
 							<Toggle
 								label="labeled toggle"
 								checked={toggleEnabled}
-								onclick={() => {
-									toggleEnabled = !toggleEnabled;
-								}}
+								onChange={(checked) => toggleEnabled = checked}
 							/>
 							<Toggle
 								label="disabled toggle"
@@ -824,7 +808,8 @@
 					/>
 					<Slider
 						id="gallery-slider-labeled-bulky"
-						label="Brightness · bulky"
+						label="Brightness · bulky (read-only)"
+						readonly
 						showInput
 						variant="bulky"
 						min={0}
@@ -837,7 +822,7 @@
 					</h3>
 					<Field>
 						<FieldLabel htmlFor="gallery-color">project accent</FieldLabel>
-						
+
 						<ColorPicker
 							id="gallery-color"
 							aria-label="project accent"
@@ -913,6 +898,7 @@
 						options={[
 							{ value: 'plan', label: 'plan' },
 							{ value: 'pack', label: 'pack' },
+							{ value: 'removed', label: 'removed step (falls back to plan)' },
 							{ value: 'ready', label: 'ready' }
 						]}
 					/>
@@ -1184,7 +1170,7 @@
 							fullWidth={false}
 							selected={$toastSettings.position ?? 'top-center'}
 							options={['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'].map((position) => ({ value: position, label: position }))}
-							onValueChange={(position) => toaster.configure({ position: position as ToastPosition })}
+							onChange={(position) => toaster.configure({ position: position as ToastPosition })}
 						/>
 						<div>
 							<label for="gallery-toast-spacing">spacing</label>
@@ -1207,7 +1193,7 @@
 						<button onclick={openCustomAssetsDialog}>custom dialog images</button>
 						<button onclick={() => (composedDialogVisible = true)}>custom dialog · mobile alignment</button>
 						<button onclick={() => (customPickerVisible = true)}>custom picker items</button>
-						
+
 						<button
 							type="button"
 							aria-expanded={popoverVisible}
@@ -1225,21 +1211,10 @@
 							onClose={() => (containerVisible = false)}
 						>
 							<Card variant="elevated">
-								<h3>FormField · label, hint and required state</h3>
-								<FormField
-									id="gallery-legacy-field"
-									label="Workspace name"
-									hint="Shared with the composed dialog preview."
-									long={false}
-									required
-									value={dialogInput}
-								>
-									<Input
-										id="gallery-legacy-field"
-										placeholder="my workspace"
-										bind:value={dialogInput}
-									/>
-								</FormField>
+								<h3>Field · label, hint and required state</h3>
+								<Field label="Workspace name" description="Shared with the composed dialog preview." required>
+									<Input name="workspace" placeholder="my workspace" bind:value={dialogInput} />
+								</Field>
 								<button onclick={closeContainer}>close workspace form</button>
 							</Card>
 						</DialogContainer>
@@ -1248,7 +1223,7 @@
 						id="gallery-composed-dialog"
 						title="your own content"
 						Icon={SearchIcon}
-						buttons={[{ label: 'save', main: true, timeout: 2000 }]}
+						buttons={[{ label: 'save', main: true, timeout: 1500 }]}
 						class="gallery-composed-dialog"
 						bind:open={composedDialogVisible}
 					>
@@ -1274,7 +1249,7 @@
 						onSelect={(item) => (selectedPickerItem = item.label ?? 'unnamed item')}
 						bind:open={customPickerVisible}
 					/>
-					
+
 					<p class="l">last picker selection: <Tags tags={[{name: selectedPickerItem, color: 'var(--loaf-accent)'}]} /></p>
 
 					<h3 id="popover">Popover · actions and dismissal</h3>
@@ -1331,8 +1306,8 @@
 					<Profile name="Loaf" src="/favicon/favicon-96x96.png" />
 
 					<h3 id="displayed-chat-message">ChatMessage</h3>
-			
-							<ChatMessage author="sam" timestasmp="14:02"
+
+							<ChatMessage author="sam" timestamp="14:02"
 								>what if the internet actually felt free again?</ChatMessage
 							>
 							<ChatMessage author="wheat" timestamp="14:03">yeah<br />let's build that
@@ -1342,7 +1317,7 @@
 										style=" background-color: color-mix(in srgb, var(--loaf-accent) 40%, transparent);"
 									></button>{/snippet}
 							</ChatMessage>
-					
+
 					<h3 id="markdown">Markdown · formatted text, links and lists</h3>
 					<Markdown source={markdownExample} />
 
@@ -1379,9 +1354,9 @@
 						language="svelte"
 						code={alternateCode ? '<p>current source: a different example.</p>' : codeExample}
 					/>
-				
+
 					<h3>native progress and icon actions</h3>
-					
+
 					<button type="button" onclick={() => { downloadComplete = !downloadComplete; }}>
 						<DownloadIcon width="1.25rem" height="1.25rem" aria-hidden="true" />
 						{downloadComplete ? 'Restart download preview' : 'Complete download preview'}
@@ -1519,21 +1494,26 @@
 
 					<p><a href={resolve('docs/introduction/')}>open the guide</a> to try its contents navigation.</p>
 					<h3 id="carousel">Carousel</h3>
-				
-					<Carousel id="gallery-carousel" items={flavorItems} />
+
+					<button type="button" onclick={() => (shortCarousel = !shortCarousel)}>
+						{shortCarousel ? 'Show all flavors' : 'Keep only the first flavor'}
+					</button>
+					<Carousel id="gallery-carousel" items={shortCarousel ? flavorItems.slice(0, 1) : flavorItems} />
 
 					<h3 id="gallery-flavor-picker">FlavorPicker</h3>
 					<p>use the site flavor button to open the picker, then choose it again to close it without changing your selection.</p>
-				
-					<FlavorPicker
-						pickerOnly
-						ButtonIcon={SiteFlavorIcon}
-						flavors={$flavorDefinitions.slice(0, 2)}
-						title="choose a local preview"
-						description="This inline picker reports a choice without changing the site theme."
-						selected={inlineFlavorSelection || $flavor}
-						onSelect={(definition) => (inlineFlavorSelection = definition.name)}
-					/>
+
+					<Flavor name={inlineFlavorSelection}>
+						<FlavorPicker
+							pickerOnly
+							ButtonIcon={SiteFlavorIcon}
+							flavors={$flavorDefinitions.slice(0, 2)}
+							title="choose a local preview"
+							description="your choice only changes this picker."
+							scope="local"
+							bind:selected={inlineFlavorSelection}
+						/>
+					</Flavor>
 				</section>
 
 

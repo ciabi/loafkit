@@ -55,8 +55,8 @@
 							{#if feature.description}
 								<p class="loaf-subtext">{feature.description}</p>
 							{/if}
+							<hr class="loaf-full" />
 						</li>
-                        <hr class="loaf-full">
 					{/each}
 				</ul>
 				{#if plan.content}

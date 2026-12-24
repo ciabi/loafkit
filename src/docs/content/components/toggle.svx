@@ -1,6 +1,6 @@
 ---
 title: Toggle
-description: control a boolean setting with a labelled switch and an app-owned update callback.
+description: turn a setting on or off.
 order: 19
 section: forms-and-choices
 ---
@@ -12,7 +12,13 @@ section: forms-and-choices
 	let reminders = $state(false);
 
 	const reference0 = [
-		{"name": "checked", "type": "boolean", "default": "false", "description": "the app-owned on/off state.", "required": false, "bindable": false},
+		{"name":"onChange","type":"(value: boolean) => void","default":"undefined","description":"runs once when the user commits a different value.","required":false,"bindable":false},
+		{"name":"name","type":"string","default":"undefined","description":"form key for the submitted value.","required":false,"bindable":false},
+		{"name":"readonly","type":"boolean","default":"false","description":"blocks edits but keeps the value in the form.","required":false,"bindable":false},
+		{"name":"required","type":"boolean","default":"false","description":"require a value before submission.","required":false,"bindable":false},
+		{"name":"value","type":"string","default":"on","description":"submitted only when checked.","required":false,"bindable":false},
+
+		{"name": "checked", "type": "boolean", "default": "false", "description": "the app-owned on/off state.", "required": false, "bindable": true},
 		{"name": "label", "type": "string", "default": "''", "description": "the visible control name.", "required": false, "bindable": false},
 		{"name": "disabled", "type": "boolean", "default": "false", "description": "makes the control unavailable.", "required": false, "bindable": false},
 		{"name": "fullWidth", "type": "boolean", "default": "false", "description": "fills the available width.", "required": false, "bindable": false},
@@ -22,7 +28,7 @@ section: forms-and-choices
 		{"name": "aria-invalid", "type": "boolean", "default": "undefined", "description": "explicit native invalid state.", "required": false, "bindable": false},
 		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
 		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
-		{"name": "onclick", "type": "( event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement } ) => void | Promise<void>", "default": "async () => {}", "description": "receives the button event; update checked in your handler.", "required": false, "bindable": false},
+		{"name": "onclick", "type": "( event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement } ) => void | Promise<void>", "default": "undefined", "description": "replaces automatic toggling and onChange. update checked in your handler.", "required": false, "bindable": false},
 	];
 </script>
 
@@ -50,7 +56,7 @@ Toggle displays a boolean setting as a switch.
 give the setting a visible label. if you omit it, provide `aria-label` and enough surrounding context to explain what changes.
 
 
-Toggle renders `button type="button"` with `role="switch"` and `aria-checked`. Enter and Space use native button activation. it has no `name` prop and doesn't submit a form value by itself. bind your app state into submission or persistence separately.
+use `bind:checked` to read the switch or `onChange` to save a change. passing `onclick` leaves the update to you instead. an unchecked switch submits nothing.
 
 ## API reference
 

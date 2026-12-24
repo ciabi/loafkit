@@ -17,7 +17,7 @@ section: content
 		"\timport GithubIcon from '@iconify-svelte/hugeicons/github';",
 		'\u003c/script\u003e',
 		'',
-		'\u003cContact Icon={GithubContactIcon} href="https://github.com/ciabi/loafkit" /\u003e',
+		'\u003cContact Icon={GithubContactIcon} href="https://github.com/ciabi/loafkit" aria-label="Loafkit on GitHub" /\u003e',
 		'',
 		'\u003c!-- Define the icon wrapper in the same file, or in its own module --\u003e',
 		'\u003c!--',
@@ -39,12 +39,13 @@ section: content
 		'\t\u003c/span\u003e',
 		'{/snippet}',
 		'',
-		'\u003cContact Icon={GithubContactIcon} href="https://github.com/ciabi/loafkit" /\u003e'
+		'\u003cContact Icon={GithubContactIcon} href="https://github.com/ciabi/loafkit" aria-label="Loafkit on GitHub" /\u003e'
 	].join('\n');
 
 	const reference0 = [
 		{"name": "Icon", "type": "Component | Snippet", "default": "\u2014", "description": "the icon component or snippet rendered inside the link.", "required": true, "bindable": false},
 		{"name": "href", "type": "string", "default": "\u2014", "description": "destination opened in a new tab.", "required": true, "bindable": false},
+		{"name": "aria-label", "type": "string", "default": "undefined", "description": "accessible name for the link when the icon does not provide one.", "required": false, "bindable": false},
 		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
 		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
 	];
@@ -52,9 +53,9 @@ section: content
 
 # Contact
 
-Contact links to a social profile with its icon. the icon wrapper supplies the link's accessible name, and the destination opens in a new tab.
+Contact links to a social profile with its icon. provide an accessible name with `aria-label` when the icon does not supply one. the destination opens in a new tab.
 
-<Contact Icon={GithubContactIcon} href="https://github.com/ciabi/loafkit" />
+<Contact Icon={GithubContactIcon} href="https://github.com/ciabi/loafkit" aria-label="Loafkit on GitHub" />
 
 ## usage
 

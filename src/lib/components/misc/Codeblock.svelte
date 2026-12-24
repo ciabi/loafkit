@@ -157,7 +157,7 @@
 		justify-content: space-between;
 		align-items: center;
 		padding: var(--loaf-spacing-xs) var(--loaf-spacing-md);
-		font-size: 14px;
+		font-size: 0.875rem;
 		color: var(--loaf-text);
 		background: var(--loaf-surface-secondary);
 	}
@@ -196,7 +196,7 @@
 	}
 
 	/* Override Shiki's background to match component */
-	:global(.shiki) {
+	.block-container :global(.shiki) {
 		background: var(--loaf-code-bg) !important;
 		margin: 0;
 		padding: 1.5rem;
@@ -207,7 +207,7 @@
 		border-radius: var(--loaf-radius-md);
 	}
 
-	:global(.shiki code) {
+	.block-container :global(.shiki code) {
 		background: transparent !important;
 		padding: 0;
 		border-radius: 0;
@@ -215,7 +215,7 @@
 		font-size: inherit;
 	}
 
-	:global(.shiki code *) {
+	.block-container :global(.shiki code *) {
 		font-family: inherit;
 	}
 </style>

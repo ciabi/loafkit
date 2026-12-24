@@ -1,6 +1,6 @@
 ---
 title: Switcher
-description: Arrange visible choice buttons with a highlight while your app owns selection semantics.
+description: choose one option or arrange custom buttons.
 order: 21
 section: forms-and-choices
 ---
@@ -13,6 +13,14 @@ section: forms-and-choices
 	let mode = $state('compact');
 
 	const reference0 = [
+		{"name":"onChange","type":"(value: string) => void","default":"undefined","description":"runs once when the user commits a different value.","required":false,"bindable":false},
+		{"name":"name","type":"string","default":"undefined","description":"form key for the submitted value.","required":false,"bindable":false},
+		{"name":"readonly","type":"boolean","default":"false","description":"blocks edits but keeps the value in the form.","required":false,"bindable":false},
+		{"name":"disabled","type":"boolean","default":"false","description":"blocks edits and skips submission.","required":false,"bindable":false},
+		{"name":"required","type":"boolean","default":"false","description":"require a value before submission.","required":false,"bindable":false},
+		{"name":"options","type":"{ label: string; value: string; disabled?: boolean }[]","default":"undefined","description":"render a radio group instead of custom children.","required":false,"bindable":false},
+		{"name":"selected","type":"string","default":"''","description":"selected option value.","required":false,"bindable":true},
+
 		{"name": "children", "type": "Snippet", "default": "undefined", "description": "buttons whose handlers own selection; mark the selected button loaf-active.", "required": false, "bindable": false},
 		{"name": "fullWidth", "type": "boolean", "default": "false", "description": "fills the available width.", "required": false, "bindable": false},
 		{"name": "description", "type": "string", "default": "''", "description": "shared help text, automatically included in the group description.", "required": false, "bindable": false},
@@ -28,7 +36,9 @@ section: forms-and-choices
 
 # Switcher
 
-Switcher arranges buttons and moves a highlight behind the one with `loaf-active`. it doesn't own selection, routing or tab panels. keep those decisions in the buttons you supply.
+pass `options` for a radio group with arrow-key navigation. use child buttons and `loaf-active` instead when your app handles selection.
+
+<Switcher aria-label="layout" options={[{ label: "list", value: "list" }, { label: "grid", value: "grid" }]} selected="list" />
 
 <Switcher aria-label="Reading density">
 	<button type="button" class:loaf-active={mode === 'compact'}

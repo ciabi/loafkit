@@ -1,10 +1,19 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
+	import { useField, resetWithForm } from '../misc/field-context.js';
+	const field = useField();
 	interface Props {
 		checked?: boolean;
 		label?: string;
 		disabled?: boolean;
 		fullWidth?: boolean;
 		id?: string;
+		name?: string;
+		required?: boolean;
+		readonly?: boolean;
+		onChange?: (value: boolean) => void;
+		value?: string;
+		'aria-labelledby'?: string;
 		'aria-label'?: string;
 		'aria-describedby'?: string;
 		'aria-invalid'?: boolean;
@@ -20,20 +29,26 @@
 		label = '',
 		disabled = false,
 		fullWidth = false,
-		id,
-		'aria-label': ariaLabel,
-		'aria-describedby': ariaDescribedBy,
-		'aria-invalid': ariaInvalid,
+		name, required = field.required, readonly = false,
+		onChange, value = 'on',
+		id = field.id,
+		'aria-label': ariaLabel, 'aria-labelledby': labelledBy,
+		'aria-describedby': ariaDescribedBy = field.description,
+		'aria-invalid': ariaInvalid = field.invalid,
 		class: className = '',
 		style,
-		onclick = async () => {
-			checked = !checked;
-		}
+		onclick
 	}: Props = $props();
+	let trigger: HTMLButtonElement;
+	const initial = untrack(() => checked);
 </script>
 
 
 <button
+	bind:this={trigger}
+	use:resetWithForm={() => checked = initial}
+	aria-readonly={readonly || undefined}
+	aria-required={required}
 	{id}
 	type="button"
 	class="loaf-button toggle-container {className}"
@@ -42,10 +57,16 @@
 	role="switch"
 	aria-checked={checked}
 	aria-label={ariaLabel}
+	aria-labelledby={labelledBy ?? (ariaLabel || label ? undefined : field.labelId)}
 	aria-describedby={ariaDescribedBy}
 	aria-invalid={ariaInvalid}
 	disabled={disabled}
-	{onclick}
+	onclick={(event) => {
+		if (disabled || readonly) return;
+		if (onclick) return onclick(event);
+		checked = !checked;
+		onChange?.(checked);
+	}}
 	class:full={fullWidth}
 	class:locked={disabled}
 >
@@ -56,6 +77,13 @@
 		<div class="toggle-switcher"></div>
 	</div>
 </button>
+{#if required && !readonly}
+	<input type="checkbox" {name} {checked} defaultChecked={initial} {value} {disabled} required tabindex="-1"
+		style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"
+		oninvalid={(event) => { event.preventDefault(); trigger.focus(); }} />
+{:else if name && checked}
+	<input type="hidden" {name} {value} {disabled} />
+{/if}
 
 <style>
 	.toggle-container {

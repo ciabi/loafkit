@@ -13,11 +13,28 @@
 
 	const itemType = $derived(item.type ?? 'photo');
 
-	let imageLoaded = $state(false);
+	const imageSource = $derived(item.thumbnailSrc ?? item.imageSrc);
+	let imageState = $derived({
+		source: imageSource,
+		loaded: false,
+		errored: false
+	});
 
-	const loaded = () => {
-		imageLoaded = true;
+	const loaded = (event: Event) => {
+		const source = (event.currentTarget as HTMLImageElement).getAttribute('src') ?? undefined;
+		if (source === imageSource) {
+			imageState = { source, loaded: true, errored: false };
+		}
 	};
+	const failed = (event: Event) => {
+		const source = (event.currentTarget as HTMLImageElement).getAttribute('src') ?? undefined;
+		if (source === imageSource) {
+			imageState = { source, loaded: true, errored: true };
+		}
+	};
+
+	const isLoaded = $derived(imageState.source === imageSource && imageState.loaded);
+	const hasError = $derived(imageState.source === imageSource && imageState.errored);
 </script>
 
 <button
@@ -47,15 +64,18 @@
 			{/if}
 		</div>
 
-		{#if item.imageSrc}
-			<img
-				class="picker-image"
-				src={item.thumbnailSrc ?? item.imageSrc}
-				class:loading={!imageLoaded}
-				class:video-thumbnail={['video', 'gif'].includes(itemType)}
-				onload={loaded}
-				alt="{itemType} {number}"
-			/>
+		{#if imageSource && !hasError}
+			{#key imageSource}
+				<img
+					class="picker-image"
+					src={imageSource}
+					class:loading={!isLoaded}
+					class:video-thumbnail={['video', 'gif'].includes(itemType)}
+					onload={loaded}
+					onerror={failed}
+					alt="{itemType} {number}"
+				/>
+			{/key}
 		{:else}
 			<div class="picker-placeholder">{item.label ?? `option ${number}`}</div>
 		{/if}
@@ -64,7 +84,7 @@
 				{item.label}
 			</div>
 		{/if}
-		{#if item.imageSrc && !imageLoaded}
+		{#if imageSource && !isLoaded && !hasError}
 			<div class="skeleton"></div>
 		{/if}
 	{/if}
@@ -102,6 +122,12 @@
 		border-radius: inherit;
 		opacity: 1;
 		transition: opacity 0.2s;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.picker-image {
+			transition: none;
+		}
 	}
 
 	.skeleton {

@@ -17,7 +17,7 @@
 
 		carousel.scrollTo({
 			left: ele.offsetLeft - (carousel.clientWidth - ele.offsetWidth) / 2,
-			behavior: 'smooth'
+			behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 		});
 	};
 
@@ -29,6 +29,7 @@
 </script>
 
 <button
+	type="button"
 	class="carousel-item"
 	class:active={isActive}
 	bind:this={thisItem}
@@ -66,6 +67,13 @@
 		aspect-ratio: 1/1;
 		object-fit: cover;
 		border-radius: var(--loaf-radius-md);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.carousel-item,
+		.carousel-item img {
+			transition-duration: 0.01ms !important;
+		}
 	}
 	.carousel-item.active {
 		transform: scale(1.1);

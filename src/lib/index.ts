@@ -8,6 +8,8 @@ export { default as PricingCards } from './components/inputs-and-buttons/Pricing
 export { default as Steps } from './components/misc/Steps.svelte';
 export type { Step } from './components/misc/Steps.svelte';
 export { default as Loaf } from './components/layout/Loaf.svelte';
+export { default as Flavor } from './components/layout/Flavor.svelte';
+export type { FlavorColors } from './components/layout/Flavor.svelte';
 
 export { default as Carousel } from './components/inputs-and-buttons/Carousel.svelte';
 export { default as Input } from './components/inputs-and-buttons/Input.svelte';
@@ -26,6 +28,7 @@ export { default as Codegroup } from './components/misc/Codegroup.svelte';
 export type { CodegroupEntry } from './components/misc/Codegroup.svelte';
 export { default as Contact } from './components/misc/Contact.svelte';
 export { default as Emoticon } from './components/misc/Emoticon.svelte';
+/** @deprecated Use Field with description instead of hint. */
 export { default as FormField } from './components/misc/FormField.svelte';
 export { default as Field } from './components/misc/field.svelte';
 export { default as FieldLabel } from './components/misc/field-label.svelte';

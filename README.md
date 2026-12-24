@@ -45,3 +45,4 @@ this repository contains the library and its documentation app. contributors sho
 the repository provides `npm run dev` for local development, `npm run check`, `npm run lint` and `npm run test` for their respective checks, and `npm run quality` plus `npm run smoke:consumer` for the release workflow. these are contributor commands, not setup steps for consuming the package. [RELEASING.md](RELEASING.md) owns the dual-package release procedure.
 
 MIT licensed. [source and issues](https://github.com/ciabi/loafkit).
+___

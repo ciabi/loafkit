@@ -1,4 +1,13 @@
+<script module lang="ts">
+	import { writable } from 'svelte/store';
+	const globalPickers = writable<string[]>([]);
+</script>
+
 <script lang="ts">
+	import { untrack } from 'svelte';
+	import { useField, resetWithForm } from '../misc/field-context.js';
+	import FormValue from '../misc/FormValue.svelte';
+	const field = useField();
 	import { onMount, type Component } from 'svelte';
 	import Popover from '../misc/Popover.svelte';
 	import FlavorPickerButton from './FlavorPickerButton.svelte';
@@ -13,7 +22,10 @@
 		pickerOnly = false,
 		flavors,
 		onSelect,
-		selected,
+		selected = $bindable(),
+		scope = 'global', onChange, name, disabled = false, readonly = false, required = field.required,
+		id = field.id, 'aria-label': label, 'aria-labelledby': labelledBy,
+		'aria-describedby': describedBy = field.description, 'aria-invalid': invalid = field.invalid,
 		ButtonIcon,
 		buttonIconSrc,
 		class: className = '',
@@ -25,6 +37,17 @@
 		flavors?: FlavorDefinition[];
 		onSelect?: (definition: FlavorDefinition) => void;
 		selected?: string;
+		scope?: 'global' | 'local';
+		onChange?: (name: string) => void;
+		name?: string;
+		disabled?: boolean;
+		readonly?: boolean;
+		required?: boolean;
+		id?: string;
+		'aria-label'?: string;
+		'aria-labelledby'?: string;
+		'aria-describedby'?: string;
+		'aria-invalid'?: boolean;
 		ButtonIcon?: Component;
 		buttonIconSrc?: string;
 		class?: string;
@@ -44,19 +67,46 @@
 				def.description.toLowerCase().includes(searchQuery.toLowerCase())
 		)
 	);
-	const selectedName = $derived(selected ?? $flavor);
-	let touchApply = false;
-	onMount(() => {
-		hydrated = true;
+	const global = $derived(scope === 'global' && !flavors && !onSelect);
+	const selectedName = $derived(selected ?? (global ? $flavor : ''));
+	const initial = untrack(() => selectedName);
+	const initialGlobal = untrack(() => global ? initial : $flavor);
+	let previousFlavor: string | undefined = untrack(() => global ? $flavor : undefined);
+	$effect(() => {
+		if (global && (previousFlavor !== $flavor || selected === undefined)) selected = $flavor;
+		previousFlavor = global ? $flavor : undefined;
 	});
+	const pickerId = instanceId + '-picker';
+	const primary = $derived($globalPickers[0] === instanceId);
+	let open = $state(false);
+	const expanded = $derived(!disabled && (primary ? $flavorPickerVisible : open));
+	let touchApply = false;
+	let root: HTMLDivElement;
+	onMount(() => { hydrated = true; });
+	$effect(() => {
+		if (pickerOnly || !global || disabled) return;
+		globalPickers.update(ids => [...ids, instanceId]);
+		return () => {
+			if (primary) flavorPickerVisible.set(false);
+			globalPickers.update(ids => ids.filter(item => item !== instanceId));
+		};
+	});
+	function setOpen(next: boolean) {
+		if (primary) flavorPickerVisible.set(next);
+		else open = next;
+	}
 	function selectFlavor(definition: FlavorDefinition) {
+		if (disabled || readonly) return;
 		preview = definition.name;
-		if (flavors !== undefined) onSelect?.(definition);
-		else if (onSelect) onSelect(definition);
-		else flavor.set(definition.name);
+		const changed = selectedName !== definition.name;
+		selected = definition.name;
+		if (onSelect) onSelect(definition);
+		else if (global) flavor.set(definition.name);
+		if (changed) onChange?.(definition.name);
 	}
 	$effect(() => {
-		if (!pickerOnly && !$flavorPickerVisible) preview = null;
+		if (!pickerOnly && !expanded) preview = null;
+		if (disabled) open = false;
 	});
 	function paletteStyle(definition: FlavorDefinition) {
 		// Missing palette values use Loaf's defaults, never the currently applied flavor.
@@ -83,7 +133,7 @@
 {#snippet flavorChoices()}
 		<Input
 			id={searchId}
-			name="flavor-search"
+			{disabled}
 			placeholder="search for a flavor..."
 			aria-label="search flavors"
 			style="z-index: 2;"
@@ -94,12 +144,12 @@
 		<div class="flavor-picker__list">
 			{#each visibleFlavorDefinitions as definition (definition.name)}
 				<button
-					type="button"
+					type="button" {disabled} aria-disabled={readonly}
 					class="flavor-picker__row"
 					class:flavor-picker__row--expanded={preview === definition.name ||
 						selectedName === definition.name}
 					style={paletteStyle(definition)}
-					aria-label={`${flavors !== undefined || onSelect ? 'select' : 'apply'} ${definition.name} flavor`}
+					aria-label={`${!global ? 'select' : 'apply'} ${definition.name} flavor`}
 					aria-pressed={selectedName === definition.name}
 					onkeydown={() => {
 						inputMode = 'keyboard';
@@ -153,10 +203,21 @@
 {/snippet}
 
 <div
-	id={pickerOnly ? undefined : 'flavor-picker'}
+	bind:this={root}
+	id={id ?? (primary ? 'flavor-picker' : undefined)} role="group" aria-label={label} aria-labelledby={labelledBy ?? (label ? undefined : field.labelId)}
+	aria-describedby={describedBy} aria-invalid={invalid}
+	use:resetWithForm={() => {
+		selected = global ? initialGlobal : initial;
+		if (global && $flavor !== initialGlobal) flavor.set(initialGlobal);
+		searchQuery = '';
+		preview = null;
+		setOpen(false);
+	}}
 	class={`flavor-picker ${className} ${pickerOnly ? 'flavor-picker--inline' : ''}`}
 	{style}
 >
+	<FormValue {name} value={availableFlavorDefinitions.some(item => item.name === selectedName) ? selectedName : ''}
+		{required} {disabled} {readonly} focus={() => root.querySelector<HTMLElement>('button, .input')?.focus()} />
 	{#if pickerOnly}
 		{#if title || description}
 			<div class="flavor-picker__inline-heading">
@@ -166,14 +227,15 @@
 		{/if}
 		{#if hydrated}{@render flavorChoices()}{/if}
 	{:else}
-		<FlavorPickerButton Icon={ButtonIcon} iconSrc={buttonIconSrc} />
+		<FlavorPickerButton {disabled} aria-controls={pickerId + '__popover'} aria-expanded={expanded}
+			onclick={() => setOpen(!expanded)} Icon={ButtonIcon} iconSrc={buttonIconSrc} />
 		<Popover
-			expanded={$flavorPickerVisible}
-			id="flavor-picker"
+			{expanded}
+			id={pickerId}
 			{title}
 			{description}
 			class="flavor-picker__popover"
-			onDismiss={() => flavorPickerVisible.set(false)}
+			onDismiss={() => setOpen(false)}
 		>
 			{#if hydrated}{@render flavorChoices()}{/if}
 		</Popover>
@@ -385,7 +447,7 @@
 			transition: none;
 		}
 	}
-	#flavor-picker {
+	.flavor-picker:not(.flavor-picker--inline) {
 		--holder-padding: 12px;
 		position: absolute;
 		right: 0;

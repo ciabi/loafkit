@@ -138,4 +138,11 @@
 		opacity: 1;
 		transform: scale(1);
 	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.popover-container {
+			transition: none;
+			will-change: auto;
+		}
+	}
 </style>

@@ -1,11 +1,6 @@
 html {
 	box-sizing: border-box;
-	height: 100dvh;
-	min-height: 100dvh;
-	width: 100dvw;
 	margin: 0;
-	overflow: hidden;
-	overscroll-behavior-y: none;
 	font-size: 100%;
 }
 
@@ -22,10 +17,7 @@ html {
 }
 
 body {
-	height: 100%;
-	width: 100%;
 	margin: 0;
-	overflow: hidden;
 	color: var(--loaf-text);
 	word-wrap: break-word;
 	-webkit-font-smoothing: antialiased;
@@ -69,7 +61,7 @@ body {
 	::selection { color: var(--loaf-text-on-accent, oklch(from var(--loaf-accent) clamp(0, sign(0.7 - l), 1) 0 0 / 1)); }
 }
 
-a:not(:has(img)):not(.loaf-button) {
+:where(a:not(:has(img), .loaf-button, .navbar-tab)) {
 	background-color: transparent;
 	color: var(--loaf-accent-secondary);
 	text-decoration-skip-ink: none;
@@ -77,7 +69,7 @@ a:not(:has(img)):not(.loaf-button) {
 	transition: filter 0.2s ease-in-out;
 }
 
-a:not(:has(img)):not(.loaf-button):not(.url-button):not([role='tab']):hover {
+:where(a:not(:has(img), .loaf-button, .url-button, .navbar-tab, .loaf-disabled, [aria-disabled='true'])):hover {
 	filter: brightness(1.1);
 }
 
@@ -102,7 +94,6 @@ code {
 	overflow-x: auto;
 	padding: 0.0625rem 0.625rem;
 	border-radius: 0.375rem;
-	color: white;
 }
 
 pre {
@@ -128,31 +119,4 @@ h5,
 h6 {
 	margin-block: 0;
 	font-weight: 900;
-}
-
-table,
-td,
-th {
-	padding: 0.1875rem 0.5rem;
-	border-width: 0.0625rem;
-	border-style: solid;
-	border-spacing: 0;
-	border-collapse: collapse;
-	text-align: center;
-}
-
-tr th:first-child {
-	text-align: right;
-}
-
-@media only screen and (max-width: 600px) {
-	html {
-		font-size: 95%;
-	}
-}
-
-@media only screen and (max-height: 500px) {
-	html {
-		font-size: 0.9375rem;
-	}
 }

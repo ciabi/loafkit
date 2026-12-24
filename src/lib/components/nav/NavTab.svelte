@@ -26,7 +26,7 @@
 		target,
 		rel
 	}: Props = $props();
-	let tab!: HTMLElement;
+	let link!: HTMLAnchorElement;
 
 	const scrollToTab = (ele: HTMLElement) => {
 		const tabList = ele.parentElement;
@@ -45,30 +45,34 @@
 				? tabList.scrollTop + tabBounds.bottom - listBounds.bottom
 				: tabList.scrollTop;
 		if (left !== tabList.scrollLeft || top !== tabList.scrollTop)
-			tabList.scrollTo({ left, top, behavior: 'smooth' });
+			tabList.scrollTo({
+				left,
+				top,
+				behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+			});
 	};
 
 	$effect(() => {
-		if (active && tab) {
-			scrollToTab(tab);
+		if (active && link) {
+			scrollToTab(link);
 		}
 	});
 </script>
 
 <a
-	role="tab"
-	id="tab"
 	draggable="false"
 	class:active
 	class="navbar-tab {className}"
 	{href}
 	{target}
 	{rel}
-	onclick={() => scrollToTab(tab)}
-	aria-selected={active}
+	onclick={() => scrollToTab(link)}
+	aria-label={label}
+	aria-current={active ? 'page' : undefined}
 	class:horizontal={layout === 'horizontal'}
 	style="--icon-color: {iconColor ?? 'currentColor'}; {style ?? ''}"
-	bind:this={tab}
+	bind:this={link}
+	onfocus={() => scrollToTab(link)}
 >
 	{#if Icon}
 		<Icon
@@ -98,11 +102,6 @@
 		white-space: nowrap;
 	}
 
-	.navbar-tab:not(.active) > .tab-title,
-	.navbar-tab:not(.active) > :global(.icon) {
-		opacity: 0.75;
-	}
-
 	.navbar-tab {
 		transition: transform 250ms cubic-bezier(0.33, 1, 0.68, 1);
 		display: flex;
@@ -115,7 +114,7 @@
 		padding: var(--loaf-navbar-tab-padding);
 		text-align: center;
 		color: var(--loaf-nav-highlight);
-		font-size: var(--loaf-navbar-font-size);
+		font-size: 0.6875rem;
 		text-decoration: none;
 		touch-action: manipulation;
 		overflow-x: hidden;
@@ -124,6 +123,13 @@
 		-webkit-user-select: none; /* Safari / iOS */
 		-ms-user-select: none;
 		border-radius: var(--loaf-radius-md);
+	}
+
+	.navbar-tab:focus-visible {
+		position: relative;
+		z-index: 1;
+		outline: 2px solid currentColor;
+		outline-offset: -2px;
 	}
 
 	:global(.navbar[data-position='top']) .navbar-tab,
@@ -160,9 +166,16 @@
 		--active-icon-color: var(--loaf-nav-active-highlight);
 		animation: 0.3s afterClick cubic-bezier(0.33, 1, 0.68, 1);
 		background: var(--loaf-accent-secondary);
-		cursor: default;
 		color: var(--loaf-nav-active-highlight);
 		--icon-color: var(--loaf-nav-active-highlight);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.navbar-tab,
+		.navbar-tab.active {
+			animation: none;
+			transition: none;
+		}
 	}
 
 	@media (hover: hover) {

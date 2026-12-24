@@ -23,7 +23,7 @@ function initHighlighter() {
 		const { createHighlighter } = await import('shiki/dist/bundle-full.mjs');
 		const highlighter = await createHighlighter({
 			themes: ['dark-plus'],
-			langs: ['plaintext', 'javascript', 'typescript', 'html', 'css']
+			langs: []
 		});
 		highlighterInstance.set(highlighter);
 		return highlighter;
@@ -31,8 +31,6 @@ function initHighlighter() {
 
 	return initPromise;
 }
-
-initHighlighter();
 
 export const highlightCode = async (code: string, language: string) => {
 	const cache = get(highlightedCache);

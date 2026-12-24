@@ -1,23 +1,38 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
+	import { useField, resetWithForm } from '../misc/field-context.js';
+	import FormValue from '../misc/FormValue.svelte';
+	const field = useField();
 	import { onMount } from 'svelte';
 	import type { Snippet } from 'svelte';
 
 	let {
+		options, selected = $bindable(''), disabled = false,
 		children,
 		fullWidth = false,
 		description = '',
-		id,
+		name, required = field.required, readonly = false,
+		onChange,
+		id = field.id,
 		'aria-label': ariaLabel,
 		'aria-labelledby': ariaLabelledBy,
-		'aria-describedby': ariaDescribedBy,
-		invalid = false,
+		'aria-describedby': ariaDescribedBy = field.description,
+		'aria-invalid': ariaInvalid, invalid = ariaInvalid ?? field.invalid,
 		class: className = '',
 		style
 	}: {
+		options?: { label: string; value: string; disabled?: boolean }[];
+		selected?: string;
+		disabled?: boolean;
 		children?: Snippet;
 		fullWidth?: boolean;
 		description?: string;
 		id?: string;
+		name?: string;
+		required?: boolean;
+		readonly?: boolean;
+		onChange?: (value: string) => void;
+		'aria-invalid'?: boolean;
 		'aria-label'?: string;
 		'aria-labelledby'?: string;
 		'aria-describedby'?: string;
@@ -77,6 +92,34 @@
 			switcherElement.removeEventListener('scroll', updateHighlight);
 		};
 	});
+	const enabled = $derived(options?.filter(option => !option.disabled) ?? []);
+	const active = $derived(enabled.find(option => option.value === selected));
+	const tabStop = $derived(active ?? enabled[0]);
+
+	function choose(value: string) {
+		if (disabled || readonly || value === selected || !enabled.some(option => option.value === value)) return;
+		selected = value;
+		onChange?.(value);
+	}
+
+	function navigate(event: KeyboardEvent, value: string) {
+		if (disabled || readonly || !enabled.length) return;
+		const index = enabled.findIndex(option => option.value === value);
+		if (index < 0) return;
+		let next: number;
+		switch (event.key) {
+			case 'Home': next = 0; break;
+			case 'End': next = enabled.length - 1; break;
+			case 'ArrowRight': case 'ArrowDown': next = (index + 1) % enabled.length; break;
+			case 'ArrowLeft': case 'ArrowUp': next = (index + enabled.length - 1) % enabled.length; break;
+			default: return;
+		}
+		event.preventDefault();
+		choose(enabled[next].value);
+		switcherElement.querySelectorAll<HTMLButtonElement>('[role=radio]:enabled')[next]?.focus();
+	}
+
+	const initial = untrack(() => selected);
 </script>
 
 <div class="switcher-parent">
@@ -85,15 +128,31 @@
 		class="switcher {className}"
 		{style}
 		class:full={fullWidth}
-		role={ariaLabel || ariaLabelledBy ? 'group' : undefined}
+		use:resetWithForm={() => { if (options) selected = initial; }}
+		aria-required={options ? required : undefined}
+		aria-readonly={options ? readonly : undefined}
+		aria-invalid={invalid}
+		role={options ? 'radiogroup' : ariaLabel || ariaLabelledBy ? 'group' : undefined}
 		aria-label={ariaLabel}
-		aria-labelledby={ariaLabelledBy}
+		aria-labelledby={ariaLabelledBy ?? (ariaLabel ? undefined : field.labelId)}
 		aria-describedby={describedBy}
 		data-invalid={invalid || undefined}
 		bind:this={switcherElement}
 	>
-		<div class="highlight" bind:this={highlightElement} aria-hidden="true"></div>
-		{#if children}
+		<div class="highlight" hidden bind:this={highlightElement} aria-hidden="true"></div>
+		{#if options}
+			{#each options as option (option.value)}
+				<button type="button" role="radio" class="loaf-button"
+					class:loaf-active={option === active}
+					aria-checked={option === active}
+					tabindex={option === tabStop ? 0 : -1}
+					disabled={disabled || option.disabled}
+					onkeydown={(event) => navigate(event, option.value)}
+					onclick={() => choose(option.value)}>{option.label}</button>
+			{/each}
+			<FormValue {name} {required} {readonly} {disabled} value={active?.value ?? ''}
+				focus={() => switcherElement.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus()} />
+		{:else if children}
 			{@render children()}
 		{/if}
 	</div>
@@ -175,6 +234,10 @@
 
 	.switcher :global(button:active:not(.loaf-active)) {
 		border-color: var(--loaf-button-stroke);
+	}
+
+	.highlight[hidden] ~ :global(button.loaf-active) {
+		background-color: var(--loaf-accent);
 	}
 
 	.highlight {

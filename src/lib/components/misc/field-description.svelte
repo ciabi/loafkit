@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { useField } from './field-context.js';
 	import type { Snippet } from 'svelte';
 
 	let {
@@ -10,14 +11,18 @@
 		id?: string;
 		class?: string;
 	} = $props();
+	const field = useField();
+	const uid = $props.id();
+	const partId = $derived(id ?? uid);
+	$effect(() => field.register?.('hint', partId));
 </script>
 
-<p class="field__description {className}" {id}>{@render children()}</p>
+<p class="field__description {className}" id={partId}>{@render children()}</p>
 
 <style>
 	.field__description {
 		margin: 0;
 		font-size: 0.9rem;
-		color: var(--loaf-text-muted, #666);
+		color: var(--loaf-text-muted, var(--loaf-text));
 	}
 </style>

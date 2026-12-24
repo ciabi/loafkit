@@ -85,7 +85,7 @@ function openArchiveDemo() {
 		{"name": "label", "type": "string", "description": "visible action name.", "required": true, "default": "—"},
 		{"name": "color", "type": "'red'", "description": "destructive action treatment.", "required": false, "default": "undefined"},
 		{"name": "main", "type": "boolean", "description": "emphasizes the primary action.", "required": false, "default": "undefined"},
-		{"name": "timeout", "type": "number", "description": "milliseconds of initial disabled countdown for buttons.", "required": false, "default": "undefined"},
+		{"name": "timeout", "type": "number", "description": "how long to wait in milliseconds before enabling a button or link.", "required": false, "default": "undefined"},
 		{"name": "action", "type": "() => unknown | Promise<unknown>", "description": "callback awaited before a button closes normally.", "required": false, "default": "undefined"},
 		{"name": "href", "type": "string", "description": "renders a link instead of a button.", "required": false, "default": "undefined"},
 		{"name": "class", "type": "string", "description": "classes on the action.", "required": false, "default": "undefined"},
@@ -154,7 +154,7 @@ function openArchiveDemo() {
 <p role="status">{archiveResult}</p>
 ```
 
-the timeout delays when the user can click a button. 
+the countdown rounds up to whole seconds. a timeout of `1500` enables the action after 1.5 seconds, even though the countdown starts at 2. links have no destination until the countdown ends.
 
 `killDialog()` disposes the current managed view immediately.
 

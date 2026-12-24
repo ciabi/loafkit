@@ -1,40 +1,38 @@
-<script>
+<script lang="ts">
+	import { untrack, type Component } from 'svelte';
+	import type { HTMLInputAttributes, HTMLTextareaAttributes } from 'svelte/elements';
+	import { useField } from '../misc/field-context.js';
+
+	type Props = {
+		value?: string | number;
+		Icon?: Component | null;
+		width?: string;
+		minWidth?: string;
+		style?: string;
+		inputMode?: HTMLInputAttributes['inputmode'];
+		minLength?: number;
+		maxLength?: number;
+		onValueInput?: (event: Event) => void;
+		onValueBlur?: (event: FocusEvent) => void;
+		onChange?: (value: string) => void;
+	} & (
+		| ({ multiline?: false } & Omit<HTMLInputAttributes, 'value' | 'style'>)
+		| ({ multiline: true } & Omit<HTMLTextareaAttributes, 'value' | 'style'>)
+	);
+
+	const field = useField();
 	let isFocused = $state(false);
 	let {
-		placeholder = '',
-		value = $bindable(''),
-		Icon = null,
-		width = '100%',
-		minWidth = '0',
-		id = null,
-		type = 'text',
-		multiline = false,
-		rows = 4,
-		cols = undefined,
-		name = undefined,
-		autocomplete = undefined,
-		disabled = false,
-		required = false,
-		inputMode = undefined,
-		min = undefined,
-		max = undefined,
-		step = undefined,
-		spellcheck = undefined,
-		minLength = undefined,
-		maxLength = undefined,
-		'aria-label': ariaLabel = undefined,
-		'aria-describedby': ariaDescribedBy = undefined,
-		'aria-invalid': ariaInvalid = undefined,
-		onValueInput = undefined,
-		onValueBlur = undefined,
-		class: className = '',
-		style = undefined
-	} = $props();
+		value = $bindable(''), Icon, width = '100%', minWidth = '0',
+		inputMode, minLength, maxLength, onValueInput, onValueBlur, onChange,
+		class: className = '', style, ...rest
+	}: Props = $props();
+	const initial = untrack(() => value);
 </script>
 
 <div
 	class="input-wrapper {className}"
-	class:input-wrapper--columns={multiline && cols !== undefined}
+	class:input-wrapper--columns={rest.multiline && rest.cols !== undefined}
 	class:focused={isFocused}
 	style="--width: {width}; --min-width: {minWidth}; {style ?? ''}"
 >
@@ -43,65 +41,73 @@
 			<Icon />
 		</div>
 	{/if}
-	{#if multiline}
+	{#if rest.multiline}
 		<textarea
-			bind:value
-			class="input"
-			class:long={multiline}
-			oninput={(event) => {
-				isFocused = true;
-				onValueInput?.(event);
-			}}
-			onfocus={() => (isFocused = true)}
-			onblur={(event) => {
-				isFocused = false;
-				onValueBlur?.(event);
-			}}
-			{placeholder}
-			{id}
-			{name}
-			{autocomplete}
-			{disabled}
-			{required}
+			id={field.id}
+			aria-labelledby={rest['aria-label'] ? undefined : field.labelId}
+			aria-describedby={field.description}
+			aria-invalid={field.invalid}
+			required={field.required}
 			inputmode={inputMode}
 			minlength={minLength}
 			maxlength={maxLength}
-			aria-label={ariaLabel}
-			aria-describedby={ariaDescribedBy}
-			aria-invalid={ariaInvalid}
-			{rows}
-			{cols}
+			{...rest}
+			rows={rest.rows ?? 4} class:long={true}
+			class="input"
+			defaultValue={initial}
+			bind:value
+			oninput={(event) => {
+				isFocused = true;
+				onValueInput?.(event);
+				rest.oninput?.(event);
+			}}
+			onchange={(event) => {
+				if (!rest.disabled && !rest.readonly) onChange?.(event.currentTarget.value);
+				rest.onchange?.(event);
+			}}
+			onfocus={(event) => {
+				isFocused = true;
+				rest.onfocus?.(event);
+			}}
+			onblur={(event) => {
+				isFocused = false;
+				onValueBlur?.(event);
+				rest.onblur?.(event);
+			}}
 		></textarea>
 	{:else}
 		<input
-			bind:value
+			id={field.id}
+			aria-labelledby={rest['aria-label'] ? undefined : field.labelId}
+			aria-describedby={field.description}
+			aria-invalid={field.invalid}
+			required={field.required}
+			inputmode={inputMode}
+			minlength={minLength}
+			maxlength={maxLength}
+			{...rest}
+			type={rest.type ?? 'text'}
 			class="input"
+			defaultValue={initial}
+			bind:value
 			oninput={(event) => {
 				isFocused = true;
 				onValueInput?.(event);
+				rest.oninput?.(event);
 			}}
-			onfocus={() => (isFocused = true)}
+			onchange={(event) => {
+				if (!rest.disabled && !rest.readonly) onChange?.(event.currentTarget.value);
+				rest.onchange?.(event);
+			}}
+			onfocus={(event) => {
+				isFocused = true;
+				rest.onfocus?.(event);
+			}}
 			onblur={(event) => {
 				isFocused = false;
 				onValueBlur?.(event);
+				rest.onblur?.(event);
 			}}
-			{placeholder}
-			{id}
-			{type}
-			{name}
-			{autocomplete}
-			{disabled}
-			{required}
-			inputmode={inputMode}
-			min={min}
-			max={max}
-			step={step}
-			spellcheck={spellcheck}
-			minlength={minLength}
-			maxlength={maxLength}
-			aria-label={ariaLabel}
-			aria-describedby={ariaDescribedBy}
-			aria-invalid={ariaInvalid}
 		/>
 	{/if}
 </div>

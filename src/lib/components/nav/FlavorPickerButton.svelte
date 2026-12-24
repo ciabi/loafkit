@@ -1,17 +1,15 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
-	import { flavorPickerVisible } from '../../state/flavor-picker-visibility.js';
+	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import IceCream from '../icons/ice-cream.svelte';
-	let { Icon, iconSrc }: { Icon?: Component; iconSrc?: string } = $props();
+	let { Icon, iconSrc, ...rest }: HTMLButtonAttributes & { Icon?: Component; iconSrc?: string } = $props();
 </script>
 
 <button
-	id="flavor-picker-button"
+	class="flavor-picker-button"
 	type="button"
 	aria-label="choose a flavor"
-	aria-controls="flavor-picker__popover"
-	aria-expanded={$flavorPickerVisible}
-	onclick={() => ($flavorPickerVisible = !$flavorPickerVisible)}
+	{...rest}
 >
 	<div class="icon-holder">
 		{#if Icon}
@@ -25,7 +23,7 @@
 </button>
 
 <style>
-	#flavor-picker-button {
+	.flavor-picker-button {
 		pointer-events: all;
 		background: var(--loaf-surface);
 		padding: 7px;
@@ -38,11 +36,11 @@
 	}
 
 	@media (hover: hover) {
-		#flavor-picker-button:hover {
+		.flavor-picker-button:hover {
 			transform: scale(1.1);
 		}
 	}
-	#flavor-picker-button:active {
+	.flavor-picker-button:active {
 		transform: scale(0.9);
 	}
 	.icon-holder {

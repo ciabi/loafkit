@@ -3,6 +3,7 @@
 
 	interface Props {
 		test?: boolean;
+		ariaLabel?: string;
 		class?: string;
 		style?: string;
 		position?:
@@ -19,6 +20,7 @@
 
 	let {
 		test = false,
+		ariaLabel,
 		position = 'bottom',
 		class: className = '',
 		style,
@@ -26,14 +28,8 @@
 	}: Props = $props();
 </script>
 
-<nav class="navbar {className}" {style} class:test data-position={position}>
-	<div
-		class="navbar-tabs"
-		role="tablist"
-		aria-orientation={position.startsWith('left') || position.startsWith('right')
-			? 'vertical'
-			: 'horizontal'}
-	>
+<nav class="navbar {className}" {style} class:test data-position={position} aria-label={ariaLabel}>
+	<div class="navbar-tabs">
 		{@render children()}
 	</div>
 </nav>

@@ -8,7 +8,6 @@
 		Field,
 		FieldLabel,
 		FieldDescription,
-		FormField,
 		Selector,
 		Toggle,
 		Switcher,
@@ -73,7 +72,6 @@
 				['Field', 'field', field],
 				['FieldLabel', 'field/#field-label', fieldLabel],
 				['FieldDescription', 'field/#field-description', fieldDescription],
-				['FormField', 'form-field', formField],
 				['Selector', 'selector', selector],
 				['Toggle', 'toggle', toggle],
 				['Switcher', 'switcher', switcher],
@@ -149,14 +147,6 @@
 		aria-describedby="chooser-description"
 		placeholder="weekend"
 	/><FieldDescription id="chooser-description">use a short address, like weekend.</FieldDescription
-	>{/snippet}
-{#snippet formField()}<FormField
-		id="chooser-form"
-		label="collection name"
-		hint="give this list a name."
-		long={false}
-		required={true}
-		value={title}><Input id="chooser-form" bind:value={title} /></FormField
 	>{/snippet}
 {#snippet selector()}<Selector label="save to shelf" {options} bind:selected={shelf} />{/snippet}
 {#snippet toggle()}<Toggle
@@ -276,8 +266,7 @@
 {#snippet flavorPicker()}<FlavorPicker
 		pickerOnly
 		{flavors}
-		selected={palette}
-		onSelect={(item) => (palette = item.name)}
+		scope="local" bind:selected={palette}
 		title="collection palette"
 		description="a local preview"
 	/>{/snippet}

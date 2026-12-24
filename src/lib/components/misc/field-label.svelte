@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { useField } from './field-context.js';
 	import type { Snippet } from 'svelte';
 
 	let {
@@ -12,12 +13,16 @@
 		id?: string;
 		class?: string;
 	} = $props();
+	const field = useField();
+	const uid = $props.id();
+	const partId = $derived(id ?? uid);
+	$effect(() => field.register?.('label', partId, htmlFor));
 </script>
 
-{#if htmlFor}
-	<label class="field__label {className}" for={htmlFor} {id}>{@render children()}</label>
+{#if htmlFor ?? field.id}
+	<label class="field__label {className}" for={htmlFor ?? field.id} id={partId}>{@render children()}</label>
 {:else}
-	<span class="field__label {className}" {id}>{@render children()}</span>
+	<span class="field__label {className}" id={partId}>{@render children()}</span>
 {/if}
 
 <style>

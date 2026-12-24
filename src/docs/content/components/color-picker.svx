@@ -15,7 +15,10 @@ let formAccent = $state('#566B3A');
 let committedAccent = $state('#566B3A');
 let submittedAccent = $state('');
 	const reference0 = [
-		{"name": "value", "type": "string", "default": "'#4273FA'", "description": "committed normalized six-digit sRGB HEX color.", "required": false, "bindable": true},
+		{"name":"onChange","type":"(value: string) => void","default":"undefined","description":"runs once when the user commits a different value.","required":false,"bindable":false},
+		{"name":"readonly","type":"boolean","default":"false","description":"blocks edits but keeps the value in the form.","required":false,"bindable":false},
+
+		{"name": "value", "type": "string", "default": "'#4273FA'", "description": "live six-digit sRGB HEX color.", "required": false, "bindable": true},
 		{"name": "name", "type": "string", "default": "undefined", "description": "name for the hidden committed-color form value.", "required": false, "bindable": false},
 		{"name": "id", "type": "string", "default": "undefined", "description": "the trigger ID for an explicit label relationship.", "required": false, "bindable": false},
 		{"name": "aria-label", "type": "string", "default": "undefined", "description": "an explicit accessible name.", "required": false, "bindable": false},
@@ -25,7 +28,7 @@ let submittedAccent = $state('');
 		{"name": "invalid", "type": "boolean", "default": "false", "description": "marks the visual invalid state; your app supplies validation.", "required": false, "bindable": false},
 		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
 		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
-		{"name": "onValueChange", "type": "(value: string) => void", "default": "undefined", "description": "called with a committed normalized HEX color.", "required": false, "bindable": false},
+		{"name": "onValueChange", "type": "(value: string) => void", "default": "undefined", "description": "receives the committed HEX color when onChange is absent.", "required": false, "bindable": false},
 	];
 </script>
 
@@ -56,7 +59,7 @@ ColorPicker edits an sRGB color and exposes a HEX string to your app. the popup 
 
 ## value and form behavior
 
-committed edits update `value` and call `onValueChange(value)` with a normalized six-digit HEX string. alpha isn't part of this API.
+the binding updates as you edit. `onChange` receives the committed six-digit HEX string. cancel restores the previous color.
 
 the ID identifies the trigger; connect its visible label and any guidance explicitly. `name` supplies a hidden form value. your form still owns validation rules and error messages.
 
@@ -73,7 +76,7 @@ the eyedropper appears only where the browser supports it; HEX entry remains ava
 	submittedAccent = String(new FormData(event.currentTarget).get('accent'));
 }}>
 	<Field><FieldLabel htmlFor="color-form-accent">reading room accent</FieldLabel>
-		<ColorPicker id="color-form-accent" name="accent" aria-label="reading room accent" bind:value={formAccent} onValueChange={value => committedAccent = value} />
+		<ColorPicker id="color-form-accent" name="accent" aria-label="reading room accent" bind:value={formAccent} onChange={value => committedAccent = value} />
 	</Field>
 	<p role="status">last committed edit: {committedAccent}</p>
 	<button type="submit">save accent</button>
@@ -93,7 +96,7 @@ let submittedAccent = $state('');
 	submittedAccent = String(new FormData(event.currentTarget).get('accent'));
 }}>
 	<Field><FieldLabel htmlFor="color-form-accent">reading room accent</FieldLabel>
-		<ColorPicker id="color-form-accent" name="accent" aria-label="reading room accent" bind:value={formAccent} onValueChange={value => committedAccent = value} />
+		<ColorPicker id="color-form-accent" name="accent" aria-label="reading room accent" bind:value={formAccent} onChange={value => committedAccent = value} />
 	</Field>
 	<p role="status">last committed edit: {committedAccent}</p>
 	<button type="submit">save accent</button>

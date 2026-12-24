@@ -78,7 +78,7 @@ the picker uses the registered definitions. choosing one updates the public `fla
 
 global selection changes the document root. a preview can use the same definitions without registration or persistence: own the selection and apply its variables to one container.
 
-<FlavorPicker pickerOnly flavors={previewFlavors} {selected} onSelect={item => selected = item.name} title="reading room" description="try a palette without changing the docs" />
+<FlavorPicker pickerOnly flavors={previewFlavors} scope="local" bind:selected title="reading room" description="try a palette without changing the docs" />
 <div style={`${Object.entries(active.cssVariables).map(([key,value]) => `${key}: ${value}`).join(';')}; --loaf-card-background: var(--loaf-surface); color: var(--loaf-text)`}>
 	<Card title="Weekend reading"><p>one article to come back to.</p><button type="button" class="loaf-primary" aria-pressed={articleSaved} onclick={() => articleSaved = !articleSaved}>{articleSaved ? 'saved for later' : 'save for later'}</button></Card>
 </div>
@@ -95,7 +95,7 @@ global selection changes the document root. a preview can use the same definitio
 	let active = $derived(previewFlavors.find(item => item.name === selected) ?? previewFlavors[0]);
 </script>
 
-<FlavorPicker pickerOnly flavors={previewFlavors} {selected} onSelect={item => selected = item.name} title="reading room" description="try a palette without changing the docs" />
+<FlavorPicker pickerOnly flavors={previewFlavors} scope="local" bind:selected title="reading room" description="try a palette without changing the docs" />
 <div style={`${Object.entries(active.cssVariables).map(([key,value]) => `${key}: ${value}`).join(';')}; --loaf-card-background: var(--loaf-surface); color: var(--loaf-text)`}>
 	<Card title="Weekend reading"><p>one article to come back to.</p><button type="button" class="loaf-primary" aria-pressed={articleSaved} onclick={() => articleSaved = !articleSaved}>{articleSaved ? 'saved for later' : 'save for later'}</button></Card>
 </div>
@@ -113,7 +113,21 @@ the `flavor` store starts as an empty string and `flavorType` starts as `light`.
 
 ## isolated previews
 
-pass `flavors`, `selected` and `onSelect` to [FlavorPicker](/docs/components/flavor-picker/) when editing a local draft. that mode doesn't register definitions or change the app's selected flavor for you. apply preview variables to the preview container and keep its foreground/background pairs together. don't call the root flavor helper for a preview that should stay isolated.
+wrap part of a page in `Flavor` to change its colors without changing the site's saved selection. `name` picks a registered flavor. `colors` overrides just the variables you pass, so you can also leave out `name` and inherit the surrounding palette.
+
+```svelte
+<script>
+	import { Flavor } from '@ciabi/loafkit-ui';
+</script>
+
+<Flavor colors={{ '--loaf-accent': '#6541bc' }}>
+	<button type="button">save changes</button>
+</Flavor>
+```
+
+for a live preview, bind [FlavorPicker](/docs/components/flavor-picker/) with `scope="local"` and `bind:selected`, then pass `selected` to `Flavor` as its `name`. for an unregistered draft, pass its `cssVariables` to `colors` instead.
+
+`Flavor` uses `display: contents` by default. if you open a dialog with `createDialog`, pass `{ target }` as the second argument with an element inside the preview. the default target is the document body, outside the preview.
 
 registries and stores are module-level state. don't set request-specific user selections during server rendering. use static shared definitions and initialize browser selection in the app. CSS [tokens](/docs/foundations/tokens/) provide defaults before initialization.
 

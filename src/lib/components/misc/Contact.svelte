@@ -1,8 +1,8 @@
 <script>
-	let { Icon, href, class: className = '', style = undefined } = $props();
+	let { Icon, href, 'aria-label': ariaLabel = undefined, class: className = '', style = undefined } = $props();
 </script>
 
-<a class="contact loaf-button {className}" {style} {href} target="_blank">
+<a class="contact loaf-button {className}" {style} {href} aria-label={ariaLabel} target="_blank">
 	<Icon style=" flex-shrink: 0; font-size: 1.1rem" />
 </a>
 

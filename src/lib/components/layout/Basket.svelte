@@ -9,8 +9,15 @@
 </div>
 
 <style>
+	:global(html:has(#basket)),
+	:global(body:has(#basket)) {
+		margin: 0;
+		overflow: hidden;
+		overscroll-behavior-y: none;
+	}
+
 	#basket {
-		height: 100%;
+		height: 100dvh;
 		width: 100%;
 		overscroll-behavior-y: none;
 		overflow-y: hidden;

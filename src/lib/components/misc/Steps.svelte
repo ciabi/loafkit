@@ -23,33 +23,35 @@
 		class: className = '',
 		...rest
 	}: Props = $props();
-	const activeId = $derived(currentStep ?? steps[0]?.id);
+	const activeId = $derived(
+		currentStep && steps.some((step) => step.id === currentStep) ? currentStep : steps[0]?.id
+	);
 </script>
 
 <ol {...rest} class="steps steps--{variant} {className}">
 	{#each steps as step, index (step.id)}
-	{#if variant === 'focused' && showStepButtons && step.id === activeId}<nav
-							class="steps__buttons"
-							aria-label="Choose a step"
-						>
-							{#each steps as choice, choiceIndex (choice.id)}<button
-									type="button"
-									class:active={choice.id === activeId}
-									class:loaf-active={choice.id === activeId}
-									aria-current={choice.id === activeId ? 'step' : undefined}
-									disabled={choice.disabled}
-									onclick={() => (currentStep = choice.id)}
-									>{choiceIndex + 1}. {choice.title}</button
-								>{/each}
-						</nav>{/if}
 		<li
 			class="steps__item"
 			hidden={variant === 'focused' && step.id !== activeId}
 			aria-current={step.id === activeId ? 'step' : undefined}
 		>
-		
 			<div class="steps__marker" aria-hidden="true" >{index + 1}</div>
 			<div class="steps__body">
+				{#if variant === 'focused' && showStepButtons && step.id === activeId}
+					<nav class="steps__buttons" aria-label="Choose a step">
+						{#each steps as choice, choiceIndex (choice.id)}
+							<button
+								type="button"
+								class:active={choice.id === activeId}
+								class:loaf-active={choice.id === activeId}
+								aria-current={choice.id === activeId ? 'step' : undefined}
+								disabled={choice.disabled}
+								onclick={() => (currentStep = choice.id)}
+								>{choiceIndex + 1}. {choice.title}</button
+							>
+						{/each}
+					</nav>
+				{/if}
 			
 				<Card variant={variant === 'list' ? 'ghost' : 'flat'}>
 					
@@ -145,6 +147,12 @@
 	}
 	.steps__buttons .active {
 		background: var(--loaf-accent);
+		color: var(--loaf-text-on-accent, var(--loaf-text));
+	}
+	@supports (color: oklch(from white clamp(0, sign(0.7 - l), 1) 0 0 / 1)) {
+		.steps__buttons .active {
+			color: var(--loaf-text-on-accent, oklch(from var(--loaf-accent) clamp(0, sign(0.7 - l), 1) 0 0 / 1));
+		}
 	}
 
 	.steps--focused .steps__item::before,
@@ -161,4 +169,5 @@
 		gap: 0.75rem;
 		padding: 0;
 	}
+
 </style>

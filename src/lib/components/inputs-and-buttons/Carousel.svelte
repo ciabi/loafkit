@@ -21,7 +21,10 @@
 		style?: string;
 	} = $props();
 
-	let activeItem = $derived(defaultSelected);
+	let selectedIndex = $derived(defaultSelected);
+	const activeItem = $derived(
+		items.length === 0 ? -1 : Math.min(Math.max(selectedIndex, 0), items.length - 1)
+	);
 	let carousel: HTMLElement;
 
 	let showLeftScroll = $state(false);
@@ -57,7 +60,7 @@
 
 		carousel.scroll({
 			left: newPos,
-			behavior: 'smooth'
+			behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 		});
 	};
 </script>
@@ -68,7 +71,7 @@
 			<CarouselItem
 				{item}
 				onSelect={() => {
-					activeItem = index;
+					selectedIndex = index;
 					onSelect?.(item);
 				}}
 				isActive={index === activeItem}
@@ -77,19 +80,21 @@
 	</div>
 	<div class="carousel-arrows">
 		<button
+			type="button"
 			class="carousel-arrow left"
 			onclick={() => scroll('left')}
 			class:loaf-hidden={!showLeftScroll}
-			aria-disabled={activeItem === 0}
+			aria-disabled={activeItem <= 0}
 			aria-label="previous"
 		>
 			<LeftArrow class="loaf-icon" />
 		</button>
 		<button
+			type="button"
 			class="carousel-arrow right"
 			onclick={() => scroll('right')}
 			class:loaf-hidden={!showRightScroll}
-			aria-disabled={activeItem === items.length - 1}
+			aria-disabled={activeItem < 0 || activeItem >= items.length - 1}
 			aria-label="next"
 		>
 			<RightArrow class="loaf-icon" />
@@ -172,6 +177,13 @@
 
 		&.hidden {
 			visibility: hidden;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.carousel * {
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
 		}
 	}
 

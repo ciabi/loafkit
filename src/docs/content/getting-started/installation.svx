@@ -31,7 +31,9 @@ if you want the reset and font setup too, **replace** the stylesheet import with
 	import { Card } from '@ciabi/loafkit-ui';
 </script>
 ```
-that file imports `styles.css`, `reset.css` and `fonts.css` together. 
+that file imports `styles.css` for tokens and native element styles, `reset.css` for browser defaults and `fonts.css` for the typefaces.
+
+the page scrolls normally with any of these imports. for a fullscreen app, put `Loaf` inside `Basket` so the content scrolls inside the shell.
 
 ### or choose what to import
 you can choose to only import what you want

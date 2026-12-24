@@ -2,15 +2,21 @@
 	import DialogContainer from '../components/dialog/DialogContainer.svelte';
 	import Codeblock from '../components/misc/Codeblock.svelte';
 	import type { FlavorDefinition } from '../types/flavor-definition';
-	import music from './music-library.svelte?raw';
-	import musicSources from './music-sources.ts?raw';
-	import tasks from './plan-an-event.svelte?raw';
-	import downloader from './media-downloader.svelte?raw';
-	import media from './animemanga.svelte?raw';
+
 	let { example, draft }: { example: string; draft: FlavorDefinition } = $props();
 	let open = $state(false);
 	const id = $props.id();
-	const sources: Record<string, string> = { music, tasks, downloader, media };
+	async function loadSource(id: string) {
+		if (id === 'tasks') return { code: (await import('./plan-an-event.svelte?raw')).default };
+		if (id === 'downloader') return { code: (await import('./media-downloader.svelte?raw')).default };
+		if (id === 'media') return { code: (await import('./animemanga.svelte?raw')).default };
+		const [music, config] = await Promise.all([
+			import('./music-library.svelte?raw'),
+			import('./music-sources.ts?raw')
+		]);
+		return { code: music.default, config: config.default };
+	}
+	const source = $derived(open ? loadSource(example) : null);
 </script>
 
 <button class="loaf-button" onclick={() => (open = true)}>view code</button>
@@ -26,12 +32,16 @@
 					the site's composition source, including its local artwork and imports. use the workshop
 					to generate flavor setup for your app.
 				</p>
-				{#if example === 'music'}<Codeblock
-						title="music-sources.ts"
-						language="typescript"
-						code={musicSources}
-					/>{/if}
-				<Codeblock title={`${example}.svelte`} language="svelte" code={sources[example] ?? music} />
+				{#await source}
+					<p role="status">loading source…</p>
+				{:then file}
+					{#if file && 'config' in file}
+						<Codeblock title="music-sources.ts" language="typescript" code={file.config} />
+					{/if}
+					{#if file}<Codeblock title={`${example}.svelte`} language="svelte" code={file.code} />{/if}
+				{:catch}
+					<p role="alert">couldn't load the source. close and reopen to retry.</p>
+				{/await}
 				<Codeblock
 					title="selected preview flavor"
 					language="json"

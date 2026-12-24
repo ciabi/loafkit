@@ -20,12 +20,17 @@ section: forms-and-choices
 let reviewChecks = $state<string[]>([]);
 let reviewSubmitted = $state('');
 	const reference0 = [
+		{"name":"onChange","type":"(value: string[]) => void","default":"undefined","description":"runs once when the user commits a different value.","required":false,"bindable":false},
+		{"name":"readonly","type":"boolean","default":"false","description":"blocks edits but keeps the value in the form.","required":false,"bindable":false},
+		{"name":"disabled","type":"boolean","default":"false","description":"blocks edits and skips submission.","required":false,"bindable":false},
+		{"name":"required","type":"boolean","default":"false","description":"require at least one enabled choice.","required":false,"bindable":false},
+
 		{"name": "items", "type": "ChecklistItem[]", "default": "—", "description": "the checkbox definitions.", "required": true, "bindable": false},
 		{"name": "value", "type": "string[]", "default": "[]", "description": "selected item IDs.", "required": false, "bindable": true},
 		{"name": "name", "type": "string", "default": "undefined", "description": "shared checkbox name; each checked input submits its item ID.", "required": false, "bindable": false},
 		{"name": "legend", "type": "string", "default": "—", "description": "the fieldset’s visible group name.", "required": true, "bindable": false},
 		{"name": "summary", "type": "boolean", "default": "false", "description": "shows a live count of completed items.", "required": false, "bindable": false},
-		{"name": "onValueChange", "type": "(value: string[]) => void", "default": "undefined", "description": "called with the updated value.", "required": false, "bindable": false},
+		{"name": "onValueChange", "type": "(value: string[]) => void", "default": "undefined", "description": "receives the checked IDs when onChange is absent.", "required": false, "bindable": false},
 		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the fieldset.", "required": false, "bindable": false},
 		{"name": "class", "type": "HTMLFieldsetAttributes['class']", "default": "''", "description": "extra classes on the fieldset.", "required": false, "bindable": false},
 	];
@@ -72,7 +77,7 @@ Checklist turns independent choices into native checkboxes with one legend. use 
 keep extra item content passive because it is rendered inside the checkbox label.
 
 
-`name` is shared by the checkbox inputs, so native FormData contains one entry per checked ID. an item's `required` means that particular checkbox must be checked, not that the group needs at least one choice. implement a group rule in your form logic if that's the task.
+FormData includes one entry per checked, enabled ID under `name`. group `required` needs one choice. item `required` needs that specific choice.
 
 
 ## submit the checked item IDs

@@ -4,6 +4,12 @@ use this recipe before writing or changing docs, README content, API references 
 
 write for a Svelte developer trying to choose a component and use it successfully. these are authoring requirements, not a claim that every existing page already meets them.
 
+## when to update the docs
+
+when writing or updating docs, focus on what developers can do with Loafkit and how to do it. leave out details that don't affect usage. correct outdated guidance and add migration steps only when existing users need to take action.
+
+the gallery shows component variants. adapt an existing example when it already covers the use case instead of adding a demo for every fix.
+
 ## start with the task and the actual contract
 
 1. identify what the reader should be able to do after the page. choose the page's shape from that task.
@@ -27,7 +33,7 @@ example UI copy can be as simple as `shelf name`, `garden-notes`, `save note` an
 use this reading order:
 
 1. **name, short purpose and main live example.** start with a representative use, not a prop inventory.
-2. **usage.** give the complete matching code, including imports, setup, state, snippets and callbacks. the preview and its source are one example; don't repeat the same large demo under another heading.
+2. **usage.** make it easy to see how to use the component at a glance. prefer direct markup and sample data over complex loops or nested logic. for example, write out a few variants instead of generating them from a configuration object. keep the live UI realistic and interactive. simplify the implementation, not the demo. the copyable code must match the preview exactly, including imports, setup, state, snippets and callbacks. don't repeat the same large demo under another heading.
 3. **composition, when useful.** show public pieces, snippets or slots as a simple indented tree in a card. mark optional pieces. say when a flexible arrangement is only one possibility. don't diagram internal DOM or add an empty composition section.
 4. **named capability examples.** show distinct supported features, variants or interactions with a live preview and matching complete code. use names such as “hint and error together”, “custom items and confirmation” or “tick destinations and a numeric editor”. don't manufacture a demo for every native passthrough attribute or small spacing choice.
 5. **bottom API reference.** use named groups for the component, supporting public pieces and relevant nested object types.
@@ -202,7 +208,7 @@ when presentation or behavior changes, inspect a representative actual render an
 
 - [ ] the page helps a developer choose or complete a real task; its structure fits that kind of document.
 - [ ] every prop, type, default, callback and import is supported by current source/public exports. an existing component hasn't been replaced with a different widget to hide a problem.
-- [ ] the main example is simple and complete. additional examples teach distinct capabilities; live and copyable code agree, including setup and companion files.
+- [ ] the example code is easy to scan and matches the live UI exactly, including setup and companion files. additional examples teach distinct capabilities.
 - [ ] prose and UI copy follow write-as-wheatwhole; exact identifiers, proper names, state values and accessibility relationships retain their casing and meaning.
 - [ ] no repeated large demo, prop inventory, obvious callback narration or reference-UI legend remains. necessary caveats are short and placed where they matter.
 - [ ] family guidance and nested shapes have one canonical home. links and preserved old URLs reach the right page/section; no hidden full duplicate article remains.

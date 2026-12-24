@@ -16,10 +16,10 @@
 	let { closeFunc }: { closeFunc: () => void } = $props();
 </script>
 
-<div id="dialog-backdrop-close" aria-hidden="true" onclick={() => closeFunc()}></div>
+<div class="dialog-backdrop-close" aria-hidden="true" onclick={() => closeFunc()}></div>
 
 <style>
-	#dialog-backdrop-close {
+	.dialog-backdrop-close {
 		position: inherit;
 		height: 100%;
 		width: 100%;

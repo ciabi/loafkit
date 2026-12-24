@@ -1,0 +1,36 @@
+---
+title: Forms and state
+description: read live values, handle committed changes and submit a native form.
+order: 11
+section: forms-and-choices
+---
+
+# forms and state
+
+give a control a `name` if you only need its value on submit. add a binding when something else on the page needs the live value.
+
+```svelte
+<script>
+	import { Field, Input, Toggle } from '@ciabi/loafkit-ui';
+	let title = $state('');
+</script>
+
+<form method="post">
+	<Field label="title" description="shown on the cover" required>
+		<Input name="title" bind:value={title} />
+	</Field>
+	<Toggle name="public" label="public" value="yes" />
+	<button type="reset">reset</button>
+	<button>save {title}</button>
+</form>
+```
+
+use `bind:checked` for Toggle, `bind:selected` for Selector, managed Switcher and FlavorPicker, and `bind:value` for Input, Slider, ColorPicker and Checklist. Checklist returns string IDs. Slider returns a number.
+
+use `onChange={value => save(value)}` to run code once per committed change. typing or dragging updates the binding first. initial values, external updates, new options, cancellation and form resets don't call it. lowercase handlers such as Input's `oninput` receive the browser event. passing Toggle an `onclick` replaces automatic toggling and `onChange`.
+
+Selector, Checklist and ColorPicker use `onValueChange` only when you omit `onChange`. Input still passes native events to `onValueInput` and `onValueBlur`.
+
+reset restores initial values. disabled controls and unchecked switches submit nothing. readonly values still submit. read checked IDs with `new FormData(form).getAll('topics')` for a Checklist named `topics`.
+
+use `scope="local"` on FlavorPicker when a selection should stay in the form instead of changing the site's flavor. a custom `flavors` list or an `onSelect` handler also keeps the picker from updating the global store.

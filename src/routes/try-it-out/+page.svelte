@@ -181,7 +181,7 @@
 		<div class="workshop__layout">
 			<div class="workshop__settings" >
 				<div class="workshop__fields">
-					
+
 					<FlavorPicker
 						pickerOnly
 						title="choose a base flavor"
@@ -242,7 +242,7 @@
 			<section class="workshop__main" aria-label="live flavor preview">
 				<div class="workshop__actions">
 					<ExampleSource example={preview} {draft} />
-				
+
 					<button
 						class="loaf-primary"
 						disabled={!valid}
@@ -345,7 +345,7 @@
 		height: 100%;
 		min-height: 0;
 	}
-	
+
 	p {
 		margin: 0;
 		line-height: 1.6;
@@ -396,11 +396,7 @@
 		min-width: 0;
 		box-sizing: border-box;
 	}
-	summary {
-		cursor: pointer;
-		margin-inline: 0.5rem;
-		font-weight: 600;
-	}
+
 	.workshop__colors {
 		border: 0;
 		padding: 0;
@@ -474,27 +470,13 @@
 		gap: 1rem;
 	}
 
-	.setup__content {
-		width: 100%;
-		min-width: 0;
-		min-height: 0;
-		overflow: auto;
-		padding: 0.75rem;
-		box-sizing: border-box;
-		overscroll-behavior: contain;
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
-	}
-	.setup__content h3 {
-		margin: 0;
-		font-size: 1rem;
-	}
+
+
 	.setup__footer div {
 		display: flex;
 		gap: 0.5rem;
 	}
-	
+
 	:global(#try-it-out) {
 		height: 100%;
 		min-height: 0;
@@ -526,7 +508,7 @@
 		.workshop__colors {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
-	
+
 		 .workshop__colors {
 			grid-template-columns: minmax(0, 1fr);
 		}

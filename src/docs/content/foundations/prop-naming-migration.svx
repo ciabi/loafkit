@@ -23,11 +23,11 @@ use the semantic prop names in the current public components. similar-looking co
 | component | current contract |
 | --- | --- |
 | Input | `bind:value`, `onValueInput(event)`, `onValueBlur(event)` |
-| Selector | `bind:selected`, `onValueChange(value)` |
-| ColorPicker | `bind:value`, `onValueChange(value)` |
-| Checklist | `bind:value` as string IDs, `onValueChange(value)` |
-| Toggle | `checked` plus app-owned `onclick` update |
-| Switcher | child buttons and app-owned `loaf-active` selection |
+| Selector | `bind:selected`, `onChange(value)` |
+| ColorPicker | `bind:value`, `onChange(value)` |
+| Checklist | `bind:value` as string IDs, `onChange(value)` |
+| Toggle | `bind:checked` or manual `onclick` |
+| Switcher | `options` and `bind:selected`, or child buttons and app-owned `loaf-active` selection |
 | Carousel | `defaultSelected` index and `onSelect(item)` |
 | Steps | `bind:currentStep` |
 | Popover | `expanded` plus `onDismiss(reason)` |

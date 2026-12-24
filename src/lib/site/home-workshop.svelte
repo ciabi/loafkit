@@ -10,6 +10,7 @@
 	let example = $state('music');
 	const flavorName = $derived($flavor);
 	let frame: HTMLIFrameElement;
+	let loadPreview = $state(false);
 	let ready = $state(false);
 	let height = $state(850);
 	const draft = $derived($flavorDefinitions.find((item) => item.name === flavorName));
@@ -22,8 +23,21 @@
 			if (event.data?.type === 'loafkit-preview-ready') ready = true;
 		};
 		window.addEventListener('message', receive);
-		notify();
-		return () => window.removeEventListener('message', receive);
+		// Avoid starting a second SvelteKit app while the hero is hydrating.
+		const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(
+			(entries) => {
+				if (!entries.some((entry) => entry.isIntersecting)) return;
+				loadPreview = true;
+				observer?.disconnect();
+			},
+			{ root: frame.closest('#loaf'), rootMargin: '500px 0px' }
+		);
+		if (observer) observer.observe(frame);
+		else loadPreview = true;
+		return () => {
+			observer?.disconnect();
+			window.removeEventListener('message', receive);
+		};
 	});
 	$effect(() => {
 		if (ready && draft)
@@ -49,7 +63,10 @@
 				>{#each examplePages as item (item.id)}<button
 						class:loaf-active={example === item.id}
 						aria-pressed={example === item.id}
-						onclick={() => (example = item.id)}>{item.name}</button
+						onclick={() => {
+							example = item.id;
+							loadPreview = true;
+						}}>{item.name}</button
 					>{/each}</Switcher
 			>
 			<div class="home-workshop__actions">
@@ -63,7 +80,7 @@
 		<iframe
 			class="home-workshop__frame"
 			title={`${examplePages.find((item) => item.id === example)?.name} interactive example`}
-			src="/try-it-out/preview/"
+			src={loadPreview ? '/try-it-out/preview/' : undefined}
 			bind:this={frame}
 			onload={notify}
 			style:height={`${height}px`}
@@ -71,8 +88,7 @@
 	</Card>
 	<noscript
 		><p>
-			the music library is shown above. <a href={resolve('/try-it-out')}>open the workshop</a> to try
-			the other examples.
+			turn on JavaScript to try the interactive examples.
 		</p></noscript
 	>
 </section>

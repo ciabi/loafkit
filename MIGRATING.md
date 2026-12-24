@@ -31,11 +31,9 @@ and shared CSS together. `@ciabi/loafkit-ui` and `@ciabi/loaf-web` use the same 
 keep exact casing for component-valued props such as `Icon`, `Component`, `Illustration` and
 `ButtonIcon`. native ARIA attributes keep their hyphens. native event handlers use lowercase names.
 
-Toggle still uses app-owned state. pass `checked` and update it in `onclick`; don't replace the old
-prop with `bind:checked`. Selector uses `bind:selected`, and its `onValueChange` callback receives
-the selected string. Input's `onValueInput` and `onValueBlur` receive native events.
+Toggle updates `checked` automatically unless you pass `onclick`. use `bind:checked` for live state and `onChange(value)` for commits. Selector, ColorPicker and Checklist still accept `onValueChange` when `onChange` is absent. Input keeps its native event aliases.
 
-FormField still uses the boolean `long` prop for its child wrapper's minimum height. it hasn't
+use Field with `description` instead of FormField with `hint`. the deprecated adapter keeps the boolean `long` prop for its child wrapper's minimum height. it hasn't
 been renamed to `minHeight`, and it doesn't turn the child into a textarea. use Input's
 `multiline` for that.
 

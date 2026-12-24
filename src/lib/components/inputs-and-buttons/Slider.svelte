@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
+	import { useField, resetWithForm } from '../misc/field-context.js';
+	const field = useField();
 	import type { HTMLInputAttributes } from 'svelte/elements';
 
 	type Tick = {
@@ -8,6 +11,7 @@
 
 	type Props = Omit<HTMLInputAttributes, 'type' | 'value' | 'min' | 'max' | 'step'> & {
 		value?: number;
+		onChange?: (value: number) => void;
 		min?: number;
 		max?: number;
 		step?: number | 'any';
@@ -20,7 +24,7 @@
 	};
 
 	let {
-		value = $bindable(0),
+		value = $bindable(0), onChange,
 		min = 0,
 		max = 1,
 		step = 'any',
@@ -41,10 +45,40 @@
 	const generatedId = $props.id();
 	const numberId = `slider-${generatedId}-value`;
 	let pointerId = $state<number | null>(null);
-	let pointerChanged = false;
-	const dragging = $derived(pointerId !== null && !rest.disabled);
+	const initial = untrack(() => value);
+	let pending: { start: number; last: number } | undefined;
+
+	function update(next: number) {
+		if (next === value) return;
+		pending = { start: pending?.last === value ? pending.start : value, last: next };
+		value = next;
+	}
+
+	function finishEdit(dispatchChange = true) {
+		const edit = pending;
+		pending = undefined;
+		if (edit && edit.last === value && edit.start !== value && !rest.disabled && !rest.readonly) {
+			if (dispatchChange) input.dispatchEvent(new Event('change', { bubbles: true }));
+			onChange?.(edit.last);
+		}
+	}
+
+	function cancelEdit() {
+		pointerId = null;
+		if (pending?.last === value) value = pending.start;
+		pending = undefined;
+		input.value = String(value);
+		input.step = String(nativeStep);
+	}
+	const dragging = $derived(pointerId !== null && !rest.disabled && !rest.readonly);
 	$effect(() => {
 		if (!numberEditing) numberDraft = String(value);
+	});
+	$effect(() => {
+		if (rest.readonly || rest.disabled) {
+			if (pointerId !== null) cancelEdit();
+			pending = undefined;
+		} else if (value !== pending?.last) pending = undefined;
 	});
 
 	const progress = $derived(
@@ -67,20 +101,28 @@
 
 
 	function commit(next: number, change = false, syncDraft = true) {
+		if (rest.readonly || rest.disabled) {
+			input.value = String(value);
+			numberDraft = String(value);
+			return;
+		}
 		const previous = value;
 		input.step = 'any';
 		input.value = String(next);
-		value = input.valueAsNumber;
+		update(input.valueAsNumber);
 		input.step = String(nativeStep);
 		if (value !== previous) {
-			if (dragging) pointerChanged = true;
 			input.dispatchEvent(new Event('input', { bubbles: true }));
 		}
-		if (change && value !== previous) input.dispatchEvent(new Event('change', { bubbles: true }));
+		if (change) finishEdit();
 		if (syncDraft) numberDraft = String(value);
 	}
 
 	function commitNumberDraft() {
+		if (rest.readonly || rest.disabled) {
+			numberDraft = String(value);
+			return;
+		}
 		if (!validRange) {
 			numberDraft = String(value);
 			return;
@@ -96,10 +138,11 @@
 		const stepped = typeof step === 'number' && step > 0
 			? min + Math.max(0, Math.min(Math.floor((max - min) / step), Math.round((bounded - min) / step))) * step
 			: bounded;
-		commit(stepped, true, false);
+		commit(stepped, false, false);
 	}
 
 	function moveToNearestTick(clientX: number, bounds: DOMRect) {
+		if (rest.readonly) return;
 		const ratio = Math.max(0, Math.min(1, (clientX - bounds.left) / bounds.width));
 		const position = min + (input.matches(':dir(rtl)') ? 1 - ratio : ratio) * (max - min);
 		const nearest = visibleTicks.reduce<number | undefined>((best, tick) =>
@@ -110,7 +153,8 @@
 
 	function finishPointer() {
 		if (pointerId === null) return;
-		if (validRange && Number.isFinite(input.valueAsNumber)) {
+		if (rest.readonly || rest.disabled) return cancelEdit();
+		if (pending && validRange && Number.isFinite(input.valueAsNumber)) {
 			const current = input.valueAsNumber;
 			const nearestTick = visibleTicks.reduce<number | undefined>((best, tick) =>
 				best === undefined || Math.abs(tick.value - current) < Math.abs(best - current) ? tick.value : best, undefined
@@ -122,15 +166,14 @@
 		}
 		pointerId = null;
 		input.step = String(nativeStep);
-		if (pointerChanged) {
-			input.dispatchEvent(new Event('change', { bubbles: true }));
-		}
+		// Only tick dragging prevents the browser's own change event.
+		finishEdit(visibleTicks.length > 0);
 	}
 </script>
 
 <svelte:window
 	onpointerup={(event) => { if (event.pointerId === pointerId) finishPointer(); }}
-	onpointercancel={(event) => { if (event.pointerId === pointerId) finishPointer(); }}
+	onpointercancel={(event) => { if (event.pointerId === pointerId) cancelEdit(); }}
 />
 
 <div
@@ -152,29 +195,48 @@
 					aria-label={label ? `${label} value` : rest['aria-label'] ? `${rest['aria-label']} value` : 'Slider value'}
 					onfocus={() => numberEditing = true}
 					oninput={(event) => {
+						if (rest.readonly || rest.disabled) {
+							numberDraft = String(value);
+							event.currentTarget.value = String(value);
+							return;
+						}
 						numberDraft = event.currentTarget.value;
 						if (numberDraft.trim() !== '' && Number.isFinite(event.currentTarget.valueAsNumber)) commitNumberDraft();
 					}}
-					onblur={() => { commitNumberDraft(); numberEditing = false; }}
+					onchange={() => { commitNumberDraft(); finishEdit(); }}
+					onblur={() => { finishEdit(); numberEditing = false; }}
 				/>
 			{/if}
 		</div>
 	{/if}
 	<input
+		id={field.id}
+		aria-describedby={field.description}
+		aria-invalid={field.invalid}
+		aria-labelledby={label || rest['aria-label'] ? undefined : field.labelId}
 		{...rest}
+		defaultValue={String(initial)}
+		use:resetWithForm={() => {
+			pending = undefined;
+			pointerId = null;
+			value = initial;
+			numberDraft = String(initial);
+		}}
 		bind:this={input}
 		type="range"
 		aria-label={label ?? rest['aria-label']}
-		bind:value
+		aria-readonly={rest.readonly || undefined}
+		value={value}
 		{min}
 		{max}
 		step={nativeStep}
 		style:touch-action={visibleTicks.length ? 'none' : undefined}
 		onpointerdown={(event) => {
 			rest.onpointerdown?.(event);
+			if (rest.readonly) event.preventDefault();
 			if (event.defaultPrevented || rest.disabled || rest.readonly || event.button !== 0 || !event.isPrimary) return;
 			pointerId = event.pointerId;
-			pointerChanged = false;
+			pending = undefined;
 			input.step = 'any';
 			if (!visibleTicks.length) return;
 			event.preventDefault();
@@ -192,18 +254,24 @@
 		}}
 		onkeydown={(event) => {
 			rest.onkeydown?.(event);
-			if (!event.defaultPrevented && !dragging &&
-				['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) {
-				input.step = String(step);
-			}
+			if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) return;
+			if (rest.readonly) event.preventDefault();
+			else if (!event.defaultPrevented && !dragging) input.step = String(step);
 		}}
 		oninput={(event) => {
-			if (dragging) pointerChanged = true;
+			if (rest.readonly || rest.disabled) {
+				event.preventDefault();
+				event.currentTarget.value = String(value);
+				return;
+			}
+			update(event.currentTarget.valueAsNumber);
 			if (!dragging) input.step = String(nativeStep);
 			rest.oninput?.(event);
 		}}
 		onchange={(event) => {
+			if (rest.readonly || rest.disabled) return;
 			rest.onchange?.(event);
+			if (!dragging) finishEdit(false);
 		}}
 	/>
 	<div class="slider__thumb-track" aria-hidden="true"><span class="slider__thumb"></span></div>
@@ -224,7 +292,7 @@
 					aria-label={tick.label ?? `Set value to ${tick.value}`}
 					aria-pressed={value === tick.value}
 					title={tick.label ?? String(tick.value)}
-					disabled={!!rest.disabled}
+					disabled={!!rest.disabled || !!rest.readonly}
 					onclick={() => commit(tick.value, true)}
 				></button>
 			{/each}

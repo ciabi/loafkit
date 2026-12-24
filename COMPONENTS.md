@@ -109,7 +109,7 @@ Use these conventions for new public APIs and intentional breaking migrations. T
 | Dismissal permission | `dismissible` | `true` allows the component's documented dismissal paths; explicit parent or action-based closing remains available. |
 | Native element state and attributes | Native spelling | Keep `value`, `checked`, `selected`, `open`, `name`, `id`, `class`, `style`, `href`, `src`, and native `aria-*` attributes when their HTML meaning applies. |
 | Component-defined options | camelCase | Use descriptive words such as `fullWidth`, `minWidth`, `multiline`, and `imageSrc`; don't carry CSS shorthand or visual-state words into public APIs. |
-| Events and data callbacks | Native lowercase event props; `onValueChange`-style data callbacks | Native handlers receive native events. Component callbacks document their specific payload. Bindable state remains distinct from callbacks. |
+| Events and data callbacks | Native lowercase event props; `onChange(value)` for committed control changes | Native handlers receive native events. Component callbacks document their specific payload. Bindable state remains distinct from callbacks. |
 | Content and assets | Role-specific names | Keep plain text and rich snippets distinct; use `href` for anchor destinations and `imageSrc`/`iconSrc` for image sources. A `src` field that is itself a native image attribute can keep that spelling. |
 
 ARIA props use their native kebab-case names and target the actual focusable control or dialog. Keep visible labels separate from `aria-label` and `aria-labelledby`; don't invent a universal label prop for headings, people and item content.

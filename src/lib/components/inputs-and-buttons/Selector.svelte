@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
+	import { useField, resetWithForm } from '../misc/field-context.js';
+	import FormValue from '../misc/FormValue.svelte';
+	const field = useField();
 	import ChevronDownIcon from '../icons/chevron-down.svelte';
 	import { scale } from 'svelte/transition';
 	import { tick } from 'svelte';
@@ -16,6 +20,11 @@
 		selected?: string;
 		onValueChange?: (value: string) => void;
 		id?: string;
+		name?: string;
+		required?: boolean;
+		readonly?: boolean;
+		onChange?: (value: string) => void;
+		'aria-invalid'?: boolean;
 		'aria-label'?: string;
 		'aria-describedby'?: string;
 		invalid?: boolean;
@@ -30,10 +39,12 @@
 		fullWidth = true,
 		selected = $bindable(''),
 		onValueChange,
-		id,
+		name, required = field.required, readonly = false,
+		onChange,
+		id = field.id,
 		'aria-label': ariaLabel,
-		'aria-describedby': ariaDescribedBy,
-		invalid = false,
+		'aria-describedby': ariaDescribedBy = field.description,
+		'aria-invalid': ariaInvalid, invalid = ariaInvalid ?? field.invalid,
 		class: className = '',
 		style
 	}: Props = $props();
@@ -59,10 +70,14 @@
 	}
 
 	async function openMenu(index = options.findIndex((option) => option.value === selected)) {
-		if (disabled || !options.length) return;
+		if (readonly || disabled || !options.length) return;
 		activeIndex = Math.max(0, index);
 		isOpen = true;
 		await tick();
+		if (disabled) {
+			closeMenu();
+			return;
+		}
 		popoverOwnerId = '';
 		let owner = selectorWrapper?.closest<HTMLElement>('.popover-container');
 		while (owner) {
@@ -169,10 +184,20 @@
 	}
 
 	function handleSelection(value: string) {
+		if (!isOpen || disabled || !options.some((option) => option.value === value)) {
+			if (disabled) closeMenu();
+			return;
+		}
+		if (readonly || value === selected) return closeMenu(true);
 		selected = value;
 		closeMenu(true);
-		onValueChange?.(value);
+		(onChange ?? onValueChange)?.(value);
 	}
+
+	$effect(() => {
+		if (readonly || !options.length) closeMenu();
+		if (disabled && isOpen) closeMenu();
+	});
 
 	$effect(() => {
 		if (!isOpen) return;
@@ -200,11 +225,16 @@
 	});
 
 	let currentLabel = $derived(options.find((opt) => opt.value === selected)?.label || 'Select...');
+	const initial = untrack(() => selected);
 </script>
 
 <div bind:this={selectorWrapper} class="selector-wrapper {className}" class:full={fullWidth} {style}>
 	<button
 		bind:this={trigger}
+		use:resetWithForm={() => { selected = initial; closeMenu(); }}
+		aria-invalid={invalid}
+		aria-disabled={readonly || undefined}
+		aria-labelledby={ariaLabel ? undefined : field.labelId}
 		onkeydown={handleKey}
 		{id}
 		type="button"
@@ -229,6 +259,9 @@
 			</span>
 		</div>
 	</button>
+
+	<FormValue {name} {required} {disabled} {readonly} focus={() => trigger.focus()}
+		value={options.some(option => option.value === selected) ? selected : ''} />
 
 	{#if isOpen}
 		<ul

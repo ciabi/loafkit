@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
+	import { useField, resetWithForm } from '../misc/field-context.js';
+	const field = useField();
 	import type { Snippet } from 'svelte';
 	import type { HTMLFieldsetAttributes } from 'svelte/elements';
 	import CheckmarkIcon from '../icons/tick-02.svelte';
@@ -17,6 +20,9 @@
 		name?: string;
 		legend: string;
 		summary?: boolean;
+		readonly?: boolean;
+		required?: boolean;
+		onChange?: (value: string[]) => void;
 		onValueChange?: (value: string[]) => void;
 		style?: string;
 	}
@@ -25,22 +31,26 @@
 		value = $bindable([]),
 		name,
 		legend,
-		summary = false,
+		summary = false, readonly = false, required = field.required, onChange,
 		onValueChange,
 		class: className = '',
 		style,
 		...rest
 	}: Props = $props();
+	const initial = untrack(() => [...value]);
 	const completed = $derived(items.filter((item) => value.includes(item.id)).length);
 	function change(id: string, checked: boolean) {
+		if (readonly || rest.disabled || !items.some(item => item.id === id && !item.disabled) || checked === value.includes(id)) return;
 		value = checked
 			? [...value.filter((entry) => entry !== id), id]
 			: value.filter((entry) => entry !== id);
-		onValueChange?.(value);
+		(onChange ?? onValueChange)?.(value);
 	}
 </script>
 
-<fieldset {...rest} class="checklist {className}" {style}>
+<fieldset id={field.id} aria-describedby={field.description} aria-invalid={field.invalid}
+	aria-labelledby={rest['aria-label'] ? undefined : field.labelId}
+	use:resetWithForm={() => value = [...initial]} {...rest} class="checklist {className}" {style}>
 	<legend>{legend}</legend>
 	{#if summary}<span class="loaf-subtext checklist__summary" role="status">
 			{completed} / {items.length}
@@ -57,8 +67,11 @@
 					{name}
 					value={item.id}
 					checked={value.includes(item.id)}
+					defaultChecked={initial.includes(item.id)}
 					disabled={item.disabled}
-					required={item.required}
+					onclick={(event) => { if (readonly) event.preventDefault(); }}
+					aria-readonly={readonly || undefined}
+					required={!readonly && (item.required || (required && !items.some(entry => !entry.disabled && value.includes(entry.id)) && item === items.find(entry => !entry.disabled)))}
 					onchange={(event) => change(item.id, event.currentTarget.checked)}
 				/>
 				<span class="checklist__check" aria-hidden="true"
