@@ -1,0 +1,19 @@
+{
+	"languages": {
+		"JavaScript": {
+			"language_servers": ["!eslint", "!typescript-language-server", "vtsls", "..."]
+		},
+		"TypeScript": {
+			"language_servers": ["vtsls", "!typescript-language-server", "!tailwindcss-language-server", "!eslint"]
+		},
+		"TSX": {
+			"language_servers": ["!eslint", "!typescript-language-server", "vtsls", "..."]
+		},
+		"Svelte": {
+			"language_servers": ["!eslint", "svelte-language-server", "..."]
+		},
+		"Vue.js": {
+			"language_servers": ["!eslint", "vue-language-server", "vtsls", "..."]
+		}
+	}
+}
