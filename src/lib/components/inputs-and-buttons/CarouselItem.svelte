@@ -51,9 +51,11 @@
 		flex: 0 0 auto; /* don’t shrink the item completely */
 
 		gap: calc(var(--loaf-spacing-md) / 2);
-		z-index: 10;
-		background: none;
+		z-index: var(--loaf-z-raised);
+		background-color: transparent !important;
 		max-width: 8.125rem;
+		/* Image and text set the size; small items still keep the touch floor. */
+		min-block-size: var(--loaf-touch-target);
 		color: var(--loaf-text);
 		scroll-snap-align: start;
 	}
@@ -69,19 +71,13 @@
 		border-radius: var(--loaf-radius-md);
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.carousel-item,
-		.carousel-item img {
-			transition-duration: 0.01ms !important;
-		}
-	}
 	.carousel-item.active {
 		transform: scale(1.1);
-		z-index: 20;
+		z-index: var(--loaf-z-sticky);
 	}
 
 	.carousel-item.active img {
-		border: var(--loaf-button-stroke) solid 0.0625rem;
+		border: var(--loaf-border-color) solid var(--loaf-border-width);
 		box-shadow: var(--loaf-shadow-md);
 	}
 </style>

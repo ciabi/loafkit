@@ -14,9 +14,9 @@
 	vertical-align: center;
 	flex-direction: row;
 	padding: 0.6rem;
-	border-radius: var(--loaf-radius-md);
+	border-radius: var(--loaf-control-radius);
 	background: transparent;
-	transition: background 0.2s ease;
+	transition: background-color var(--loaf-duration-hover) var(--loaf-ease-out);
 	max-width: fit-content;
 	box-shadow: var(--loaf-shadow-md);
 	user-select: none;
@@ -26,14 +26,14 @@
 
  @media (pointer: coarse) {
 	.contact {
-		min-width: 2.75rem;
-		min-height: 2.75rem;
+		min-width: var(--loaf-touch-target);
+		min-height: var(--loaf-touch-target);
 	}
  }
 
  @media (hover: hover) {
 	.contact:hover {
-		background: color-mix(in srgb, var(--loaf-text) 6%, transparent);
+		background: var(--loaf-hover-overlay);
 	}
  }
 

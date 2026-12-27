@@ -172,10 +172,10 @@
 
 	dialog:modal::backdrop {
 		background: var(--loaf-dialog-backdrop);
-		backdrop-filter: blur(0.4375rem);
+		backdrop-filter: blur(var(--loaf-blur-sm));
 		/* Set default opacity to 0 and add smooth transition */
 		opacity: 0;
-		transition: opacity 0.1s ease;
+		transition: opacity var(--loaf-duration-press) ease;
 	}
 
 	/* Fade in backdrop when dialog is open */
@@ -186,7 +186,7 @@
 	/* Fade out backdrop during close animation */
 	dialog.closing:modal::backdrop {
 		opacity: 0;
-		transition: opacity 0.15s ease;
+		transition: opacity var(--loaf-duration-hover) ease;
 	}
 
 	dialog.managed:modal::backdrop {
@@ -194,17 +194,15 @@
 	}
 
 	dialog :global(.dialog-body) {
-		--loaf-popup-padding: 1.125rem;
-
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 
 		background: var(--loaf-popup-bg);
 		box-shadow: 0 0 0 0.125rem var(--loaf-popup-stroke) inset;
-		border-radius: 1.8125rem;
+		border-radius: var(--loaf-overlay-radius);
 
-		filter: drop-shadow(0 0 2.5rem var(--loaf-button-default-background));
+		filter: drop-shadow(0 0 2.5rem var(--loaf-surface-secondary));
 
 		padding: var(--loaf-popup-padding);
 
@@ -215,13 +213,13 @@
 	}
 
 	dialog.open :global(.dialog-body) {
-		animation: modal-in 0.35s;
-		animation-delay: 0.06s;
+			animation: modal-in var(--loaf-duration-glide) ;
+			animation-delay: 0.06s;
 		animation-fill-mode: backwards;
 	}
 
 	dialog.closing :global(.dialog-body) {
-		animation: modal-out 0.15s;
+		animation: modal-out var(--loaf-duration-exit);
 		opacity: 0;
 	}
 

@@ -72,7 +72,7 @@
 .plans {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: 1rem;
+  gap: var(--loaf-gap-group);
   width: 100%;
 }
 
@@ -105,7 +105,7 @@
         display: flex;
         flex-direction: row;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: var(--loaf-gap-inline);
         align-items: stretch; 
         text-align: center;
         margin-top: auto; 
@@ -122,7 +122,7 @@
     .plan-card__features > li {
         display: flex;
         flex-direction: column;
-        gap: 0.25rem;
+        gap: var(--loaf-spacing-xs);
     }
 
 	ul.plan-card__features {
@@ -132,14 +132,14 @@
     .plan-card__feature-name {
         display: inline-flex;
         align-items: center;
-        gap: 0.4rem;
+        gap: var(--loaf-gap-inline);
     }
 
     .plan-card__feature-icon {
         display: inline-flex;
         flex: 0 0 auto;
-        width: 1em;
-        height: 1em;
+        width: var(--loaf-icon-size-inline);
+        height: var(--loaf-icon-size-inline);
     }
 
     .plan-card__feature-icon :global(svg) {
@@ -156,6 +156,6 @@
     }
 
     .price { 
-        font-size: 2rem;
+        font-size: var(--loaf-font-size-3xl);
     }
 </style>

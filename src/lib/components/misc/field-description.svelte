@@ -22,7 +22,7 @@
 <style>
 	.field__description {
 		margin: 0;
-		font-size: 0.9rem;
+		font-size: var(--loaf-description-font-size);
 		color: var(--loaf-text-muted, var(--loaf-text));
 	}
 </style>

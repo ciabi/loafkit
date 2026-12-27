@@ -42,7 +42,7 @@
 
 	.required-text {
 		color: var(--loaf-error);
-		font-size: 0.8rem;
+		font-size: var(--loaf-caption-font-size);
 		display: inline-block;
 	}
 </style>

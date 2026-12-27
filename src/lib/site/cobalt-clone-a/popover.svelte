@@ -81,7 +81,7 @@
 	}
 
 	.popover__trigger:hover {
-		background: var(--loaf-nav-hover-bg);
+		background: var(--loaf-nav-bg-hover, var(--loaf-nav-hover-bg));
 	}
 
 	.popover__trigger:focus-visible {
@@ -90,7 +90,7 @@
 	}
 
 	.popover__trigger[aria-expanded='true'] {
-		background: var(--loaf-nav-hover-bg);
+		background: var(--loaf-nav-bg-hover, var(--loaf-nav-hover-bg));
 	}
 
 	.popover__panel {

@@ -63,9 +63,3 @@ Switcher provides presentation around your buttons; your app owns their selectio
 keep focus indicators visible. name dialogs with a visible title or an accessible label, and include a way to leave a nondismissible task. Popover isn't modal and doesn't move focus on opening; arrange its content so normal keyboard navigation reaches it.
 
 for asynchronous work, show pending, success and failure states where they help someone recover. don't use only a red border to communicate a failed save. [custom dialog footers](/docs/components/small-dialog-view/) let you own that flow.
-
-## motion and responsive checks
-
-some shell and dialog styles respond to reduced-motion preferences, but that isn't a library-wide guarantee for every transition or programmatic smooth scroll. check the components and motions your app actually uses with reduced motion enabled.
-
-test long labels, zoom, narrow widths and both palette types. use explicit foreground tokens where the real palette needs them, and test keyboard focus on the final composition.

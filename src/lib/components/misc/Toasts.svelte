@@ -157,9 +157,9 @@
 <style>
 	.toasts {
 		position: fixed;
-		z-index: 1000;
+		z-index: var(--loaf-z-toast);
 		box-sizing: border-box;
-		padding: 0.75rem;
+		padding: var(--loaf-spacing-sm);
 		width: min(25.5rem, calc(100vw - 0.5rem));
 		max-height: calc(100dvh - 0.5rem);
 		overflow: visible;
@@ -172,17 +172,17 @@
 	.toasts--top-center,
 	.toasts--top-right {
 		top: max(0.25rem, env(safe-area-inset-top));
-		--toast-enter-offset: -1.75rem;
-		--toast-exit-lift: 0.35rem;
-		--toast-exit-offset: -1.5rem;
+		--toast-enter-offset: -10rem;
+			--toast-exit-lift: var(--loaf-spacing-xs);
+			--toast-exit-offset: calc(-1 * var(--loaf-spacing-md));
 	}
 	.toasts--bottom-left,
 	.toasts--bottom-center,
 	.toasts--bottom-right {
 		bottom: max(0.25rem, env(safe-area-inset-bottom));
-		--toast-enter-offset: 1.75rem;
-		--toast-exit-lift: -0.35rem;
-		--toast-exit-offset: 1.5rem;
+		--toast-enter-offset: var(--loaf-enter-distance);
+		--toast-exit-lift: calc(-1 * var(--loaf-spacing-xs));
+		--toast-exit-offset: var(--loaf-spacing-md);
 	}
 	.toasts--top-left,
 	.toasts--bottom-left {
@@ -208,17 +208,17 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.75rem;
+		gap: var(--loaf-spacing-sm);
 		min-height: 3.25rem;
 		box-sizing: border-box;
-		padding: 0.75rem 1rem;
-		border-radius: var(--loaf-radius-md);
+		padding: var(--loaf-spacing-sm) var(--loaf-spacing-lg);
+		border-radius: var(--loaf-panel-radius);
 		background: var(--loaf-surface-secondary);
 		color: var(--loaf-text);
-		border: 0.0625rem solid var(--loaf-card-stroke);
-		box-shadow: var(--loaf-card-box-shadow);
+		border: var(--loaf-border-width) solid var(--loaf-border-color);
+		box-shadow: var(--loaf-shadow-md);
 		pointer-events: auto;
-		animation: toast-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+		animation: toast-enter var(--loaf-duration-glide) var(--loaf-ease-fluid) both;
 	}
 	.toasts__item--custom {
 		min-height: 0;
@@ -228,7 +228,7 @@
 		box-shadow: none;
 	}
 	.toasts__item--exit {
-		animation: toast-exit var(--toast-exit) cubic-bezier(0.32, 0, 0.67, 0) both;
+		animation: toast-exit var(--toast-exit) var(--loaf-ease-out) both;
 		pointer-events: none;
 	}
 	.toasts__content {
@@ -238,7 +238,7 @@
 	}
 	.toasts__content p {
 		margin: 0;
-		line-height: 1.4;
+			line-height: var(--loaf-line-height-compact);
 	}
 	.toasts__item button {
 		flex-shrink: 0;
@@ -246,14 +246,14 @@
 	.toasts__icon {
 		display: flex;
 		flex-shrink: 0;
-		border-radius: 50%;
+		border-radius: var(--loaf-radius-circle);
 		line-height: 1;
 	}
 	.toasts__icon--loading {
-		animation: toast-spin 1s linear infinite;
+		animation: toast-spin var(--loaf-duration-settle) var(--loaf-ease-linear) infinite;
 	}
 	.toasts__icon--result {
-		animation: toast-result 200ms ease-out both;
+		animation: toast-result var(--loaf-duration-exit) var(--loaf-ease-out) both;
 	}
 	.toasts__announcement {
 		position: absolute;
@@ -266,8 +266,8 @@
 	}
 	@keyframes toast-enter {
 		from {
-			opacity: 0;
-			transform: translateY(var(--toast-enter-offset, 1.75rem)) scale(0.93);
+			opacity: 0.25;
+			transform: translateY(var(--toast-enter-offset, 1.75rem)) scale(0.30);
 		}
 		to {
 			opacity: 1;

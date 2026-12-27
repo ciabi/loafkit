@@ -83,7 +83,6 @@
 	</aside>
 	<div class="docs__reading" bind:this={reading}>
 		<div class="docs__topbar">
-			<DocsSearch entries={data.searchEntries} />
 			<div class="docs__mobile-nav">
 				<button
 					class="docs__index-toggle"
@@ -138,6 +137,7 @@
 					aria-label={`Previous guide: ${data.previous.title}`}
 					><ChevronLeft /><span>{data.previous.title}</span></a
 				>{/if}
+			<div class="docs__pagination-search"><DocsSearch entries={data.searchEntries} /></div>
 			{#if data.next}<a
 					class="loaf-button loaf-elevated docs__next"
 					href={resolve(data.next.href.slice(1) as `docs/${string}`)}
@@ -178,31 +178,51 @@
 		scroll-padding-block: 8rem 6rem;
 	}
 	.docs {
+		--docs-sidebar-width: 15rem;
 		display: grid;
-		grid-template-columns: 15rem minmax(0, 48rem) 12rem;
+		grid-template-columns: minmax(calc(var(--docs-sidebar-width) + 1.5rem), 1fr) minmax(0, 48rem) minmax(12rem, 1fr);
 		gap: 2rem;
-		max-width: 85rem;
-		margin-inline: auto;
-		padding: 2rem 1.5rem 4rem;
+		padding-inline-end: 1.5rem;
 		align-items: start;
 	}
-	.docs__sidebar,
 	.docs__toc {
 		position: sticky;
 		top: 1rem;
+		width: 12rem;
 		max-height: calc(100dvh - 2rem);
+		margin-block-start: 2rem;
 		overflow-y: auto;
 	}
 	.docs__sidebar {
+	top: 0;
+		position: sticky;
+		padding: var(--loaf-spacing-sm);
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		width: var(--docs-sidebar-width);
+		height: 100vh;
+		background-color: var(--loaf-nav-bg);
+	}
+	.docs__sidebar :global(.sub-nav) {
+		padding: var(--loaf-spacing-xl) var(--loaf-spacing-sm);
+		overscroll-behavior-y: contain;
+	}
+	/* Keep the rail readable when its background differs from the article surface. */
+	@supports (color: oklch(from white clamp(0, sign(0.7 - l), 1) 0 0 / 1)) {
+		.docs__sidebar {
+			--loaf-text: oklch(from var(--loaf-nav-bg) clamp(0, sign(0.7 - l), 1) 0 0 / 1);
+			--loaf-text-muted: color-mix(in srgb, var(--loaf-text) var(--loaf-text-muted-strength), transparent);
+		}
+	}
+	.docs__reading {
+		container: docs-reading / inline-size;
+		margin-block: 2rem 4rem;
 	}
 	.docs__reading,
 	.docs__article {
 		font-size: 1rem;
 		font-weight: 500;
-		line-height: var(--loaf-readable-line-height);
+		line-height: var(--loaf-line-height-readable, var(--loaf-readable-line-height));
 		min-width: 0;
 	}
 	.docs__article {
@@ -291,6 +311,7 @@
 		z-index: 2;
 		display: flex;
 		justify-content: space-between;
+		align-items: center;
 		gap: 0.5rem;
 		margin-top: 1.5rem;
 		padding: 0.5rem;
@@ -300,10 +321,26 @@
 	}
 	.docs__pagination a {
 		min-width: 0;
-		max-width: 50%;
-	}
-	.docs__pagination a:only-child {
 		max-width: 100%;
+	}
+	.docs__pagination a[rel='prev'] {
+		grid-column: 1;
+		justify-self: start;
+	}
+	.docs__pagination a[rel='next'] {
+		grid-column: 3;
+		justify-self: end;
+	}
+	.docs__pagination-search {
+		grid-column: 2;
+		min-width: 0;
+		flex: 1;
+	}
+	.docs__pagination-search > :global(button) {
+		max-width: 100%;
+		width: 100%;
+		min-height: 2.75rem;
+		white-space: nowrap;
 	}
 	.docs__pagination span {
 		overflow: hidden;
@@ -314,7 +351,21 @@
 		flex-shrink: 0;
 	}
 	.docs__next {
-		margin-inline-start: auto;
+		margin-inline-start: 0;
+
+	}
+	@container docs-reading (max-width: 30rem) {
+		.docs__pagination > a {
+			display: none;
+		}
+
+		.docs__pagination {
+		    justify-content: center;
+		}
+
+		.docs__pagination-search {
+		 flex: 1;
+		}
 	}
 	.docs__toc,
 	.docs__side-toc {
@@ -330,11 +381,16 @@
 		position: absolute;
 		z-index: 5;
 		padding: 0.75rem;
+	}
+	:global(.popover-container.docs__toc-panel) {
 		overflow-y: auto;
 		overscroll-behavior: contain;
 	}
 	:global(.popover-container.docs__index-panel) {
 		transform-origin: top left;
+	}
+	:global(.popover-container.docs__index-panel > .sub-nav) {
+		overscroll-behavior-y: contain;
 	}
 	.docs__index-toggle :global(svg) {
 		transition: transform 200ms var(--loaf-ease-fluid);
@@ -354,7 +410,8 @@
 	}
 	@media (max-width: 1200px) {
 		.docs {
-			grid-template-columns: 13rem minmax(0, 1fr);
+			--docs-sidebar-width: 13rem;
+			grid-template-columns: calc(var(--docs-sidebar-width) + 1.5rem) minmax(0, 1fr);
 		}
 		.docs__toc {
 			display: none;
@@ -398,6 +455,7 @@
 		}
 		.docs__reading {
 			grid-column: 1;
+			margin-block: 0;
 		}
 		.docs__topbar {
 			position: sticky;

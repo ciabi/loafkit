@@ -20,6 +20,7 @@ function fixture({ reduced = false, visible = false, observer = true } = {}) {
 			constructor(callback) {
 				this.callback = callback;
 				this.disconnected = false;
+				// eslint-disable-next-line @typescript-eslint/no-this-alias -- the test needs a handle on the instance it constructed
 				instance = this;
 			}
 			observe() {}

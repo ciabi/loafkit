@@ -149,7 +149,7 @@
 		margin: calc(-1 * var(--loaf-popup-padding));
 		width: calc(100% + var(--loaf-popup-padding) * 2);
 		overscroll-behavior: contain;
-		gap: 0.5rem;
+		gap: var(--loaf-spacing-sm);
 	}
 
 	.body-content {
@@ -183,7 +183,7 @@
 
 	.popup-title {
 		color: var(--loaf-text);
-		font-size: 1.1875rem;
+		font-size: var(--loaf-font-size-lg);
 	}
 
 	.popup-header,
@@ -199,9 +199,9 @@
 	}
 
 	.body-text {
-		font-size: 0.9063rem;
-		font-weight: 500;
-		line-height: 1.7;
+		font-size: var(--loaf-font-size-sm);
+		font-weight: var(--loaf-font-weight-medium);
+		line-height: var(--loaf-line-height-readable, var(--loaf-readable-line-height));
 		color: var(--loaf-text-muted);
 		white-space: pre-wrap;
 		user-select: text;
@@ -209,7 +209,7 @@
 	}
 
 	.popup-subtext {
-		opacity: 0.7;
+		color: var(--loaf-text-muted);
 		padding: 0;
 	}
 
@@ -219,6 +219,6 @@
 
 	.align-left .popup-header {
 		align-items: start;
-		gap: 0.125rem;
+		gap: var(--loaf-spacing-2xs);
 	}
 </style>

@@ -9,8 +9,7 @@ section: customization
 	import ApiReference from '../../presentation/api-reference.svelte';
 	import { Codeblock } from '$lib';
 	import { Emoticon } from '$lib';
-	import directArtwork from '$lib/assets/emotions/happy.png';
-	const src = directArtwork;
+	import happy from '$lib/assets/emotions/happy.png';
 
 import ArtworkImage from '/src/docs/examples/artwork-image.svelte';
 let hasBookmark = $state(false);
@@ -23,34 +22,31 @@ let hasBookmark = $state(false);
 		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the component root.", "required": false, "bindable": false},
 		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the component root.", "required": false, "bindable": false},
 	];
-	import sizeArtwork from '$lib/assets/emotions/strawhat.png';
-	const sizeImage = sizeArtwork;
+	import strawhat from '$lib/assets/emotions/strawhat.png';
 </script>
 
 # Emoticon
 
 Emoticon renders a registered emotion, a direct image or a Svelte component. use it for small artwork that carries an app-specific meaning, or leave it decorative beside text that already explains the state.
 
-<Emoticon {src} alt="Collection saved" size="medium" />
+<Emoticon src={happy} alt="Collection saved" size="medium" />
 
 ## usage
 
 ```svelte
 <script>
 	import { Emoticon } from '@ciabi/loafkit-ui';
-	import directArtwork from '$lib/assets/emotions/happy.png';
-	const src = directArtwork;
+	import happy from '$lib/assets/emotions/happy.png';
 </script>
 
-<Emoticon {src} alt="Collection saved" size="medium" />
+<Emoticon src={happy} alt="Collection saved" size="medium" />
 ```
 
 ## inputs
 
-provide `emotion`, `src` or `Component`. direct Component has visual priority, followed by src, then a registered definition. `alt` overrides a registered description. when a direct visual has no alt, it is treated as decorative. an unknown registered name with no direct visual renders nothing.
+provide `emotion`, `src` or `Component`. direct Component has visual priority, followed by src, then a registered definition. 
 
-
-for named artwork, register an `EmotionDefinition` once and use its exact name. the [app artwork guide](/docs/foundations/app-artwork/) covers registration, lookup, removal and how artwork reaches dialogs. no fixed set of documentation-site emotion images is bundled for consumers.
+for named artwork, register an `EmotionDefinition` once and use its exact name (see the [app artwork guide](/docs/foundations/app-artwork/))
 
 
 ## use a Svelte visual for app state
@@ -60,11 +56,11 @@ create ArtworkImage.svelte from an imported image, then pass it as the component
 ```svelte
 <!-- ArtworkImage.svelte -->
 <script>
-	import artwork from '$lib/assets/emotions/confused.png';
+	import confused from '$lib/assets/emotions/confused.png';
 	let { style = '', class: className = '' } = $props();
 </script>
 
-<img src={artwork} alt="" {style} class={className} />
+<img src={confused} alt="" {style} class={className} />
 
 ```
 
@@ -79,25 +75,26 @@ let hasBookmark = $state(false);
 </script>
 
 <button type="button" aria-pressed={hasBookmark} onclick={() => hasBookmark = !hasBookmark}>{hasBookmark ? 'remove bookmark' : 'add bookmark'}</button>
-{#if hasBookmark}<p><Emoticon Component={ArtworkImage} alt="" size="small" /> bookmarked for later</p>{/if}
+{#if hasBookmark}
+	<p><Emoticon Component={ArtworkImage} alt="" size="small" /> bookmarked for later</p>
+{/if}
 ```
 
 
 ## artwork sizes
 
 {#each ['small', 'medium', 'large'] as size}
-	<p><Emoticon src={sizeImage} alt="" size={size as 'small' | 'medium' | 'large'} /> {size} artwork</p>
+	<p><Emoticon src={strawhat} alt="" size={size as 'small' | 'medium' | 'large'} /> {size} artwork</p>
 {/each}
 
 ```svelte
 <script lang="ts">
 	import { Emoticon } from '@ciabi/loafkit-ui';
-	import sizeArtwork from '$lib/assets/emotions/strawhat.png';
-	const sizeImage = sizeArtwork;
+	import strawhat from '$lib/assets/emotions/strawhat.png';
 </script>
 
 {#each ['small', 'medium', 'large'] as size}
-	<p><Emoticon src={sizeImage} alt="" size={size as 'small' | 'medium' | 'large'} /> {size} artwork</p>
+	<p><Emoticon src={strawhat} alt="" size={size as 'small' | 'medium' | 'large'} /> {size} artwork</p>
 {/each}
 ```
 

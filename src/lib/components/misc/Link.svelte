@@ -25,7 +25,7 @@
 		display: inline-block;
 		width: 1em;
 		height: 1em;
-		margin-inline-end: 0.3125em;
+		margin-inline-end: var(--loaf-spacing-xs);
 		vertical-align: -0.125em;
 	}
 </style>

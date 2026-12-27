@@ -10,10 +10,9 @@ section: core-app-structure
 	import { Codeblock } from '$lib';
 	import { SubNav } from '$lib';
 	const items = [
-		{ label: 'Get started', href: '/docs/introduction/' },
-		{ label: 'Customize', href: '/docs/foundations/flavors/', collapsible: true, children: [
-			{ label: 'Flavors', href: '/docs/foundations/flavors/' },
-			{ label: 'Artwork', href: '/docs/foundations/app-artwork/' }
+		{ label: 'site settings', href: '#', collapsible: true, children: [
+			{ label: 'appearance', href: '#1' },
+			{ label: 'accessibility', href: '#2' }
 		] }
 	];
 
@@ -37,7 +36,7 @@ section: core-app-structure
 
 SubNav is in-flow navigation for a section of your app. it accepts nested links and native disclosure groups, so you can keep a documentation tree or account settings together without another fixed navbar.
 
-<SubNav {items} currentPath="/docs/foundations/flavors/" label="Reading room guides" />
+<SubNav {items} currentPath="#" label="Reading room guides" />
 
 ## usage
 

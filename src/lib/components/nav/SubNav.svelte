@@ -64,9 +64,14 @@
 
 <style>
 	.sub-nav {
-		font-size: 0.95rem;
+		font-size: var(--loaf-font-size-sm);
 		overflow-x: hidden;
-		line-height: 1.4;
+		overflow-y: auto;
+		scrollbar-width: none;
+		line-height: var(--loaf-line-height-readable, var(--loaf-readable-line-height));
+	}
+	.sub-nav::-webkit-scrollbar {
+		display: none;
 	}
 	.sub-nav .sub-nav__list {
 		list-style: none;
@@ -74,16 +79,14 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.125rem;
+		gap: var(--loaf-spacing-2xs);
 	}
 	.sub-nav__item {
 		padding: 0;
 	}
 	.sub-nav__item > .sub-nav__list,
 	.sub-nav__group > .sub-nav__list {
-		padding-inline-start: 0.75rem;
-		border-inline-start: 1px solid var(--loaf-border-color);
-		margin-inline-start: 0.5rem;
+		border-inline-start: 2px solid var(--loaf-border-color);
 	}
 	.sub-nav__link,
 	.sub-nav__label,
@@ -92,9 +95,15 @@
 		padding: 0.3rem 0.5rem;
 		border-radius: var(--loaf-radius-sm);
 		overflow-wrap: anywhere;
+		transition:
+			background-color var(--loaf-duration-hover) var(--loaf-ease-out),
+			color var(--loaf-duration-hover) var(--loaf-ease-out);
+
 	}
 	.sub-nav__link {
 		color: var(--loaf-text);
+		padding: 0.3rem 1rem;
+
 		text-decoration: none;
 	}
 	.sub-nav__link[aria-current='page'] {
@@ -103,13 +112,15 @@
 	}
 	.sub-nav__label,
 	.sub-nav__summary {
-		font-weight: bold;
+		font-weight: var(--loaf-font-weight-bold);
+		font-size: var(--loaf-font-size-sm);
+		color: var(--loaf-text-muted);
 	}
 	.sub-nav__summary {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem;
+		gap: var(--loaf-spacing-sm);
 		cursor: pointer;
 		list-style: none;
 	}
@@ -120,11 +131,12 @@
 	.sub-nav__label,
 	.sub-nav__summary {
 		padding-inline: 0;
+		padding-left: 1rem;
 	}
 	.sub-nav__summary :global(svg) {
 		flex-shrink: 0;
 		transform: rotate(-90deg);
-		transition: transform 200ms var(--loaf-ease-fluid);
+		transition: transform var(--loaf-duration-hover) var(--loaf-ease-fluid);
 	}
 	.sub-nav__group[open] > .sub-nav__summary :global(svg) {
 		transform: rotate(0);
@@ -132,7 +144,7 @@
 	@media (pointer: coarse) {
 		.sub-nav__link,
 		.sub-nav__summary {
-			min-height: 2.75rem;
+			min-height: var(--loaf-touch-target);
 			display: flex;
 			align-items: center;
 		}
@@ -142,13 +154,14 @@
 			transition: none;
 		}
 	}
+	.sub-nav__link:focus-visible,
 	.sub-nav__summary:focus-visible {
-		outline: 2px solid var(--loaf-focus-ring);
-		outline-offset: 2px;
+		outline: var(--loaf-focus-width) solid var(--loaf-focus-ring);
+		outline-offset: calc(-1 * var(--loaf-focus-width));
 	}
 	@media (hover: hover) {
 		.sub-nav__link:hover:not([aria-current]) {
-			background: var(--loaf-nav-hover-bg);
+			background: var(--loaf-hover-overlay);
 		}
 	}
 	a:hover {

@@ -34,7 +34,7 @@
 		width: 100%;
 		gap: calc(var(--loaf-spacing-md) / 2);
 		overflow-x: auto;
-		border-radius: var(--loaf-radius-md);
+		border-radius: var(--loaf-control-radius);
 		min-height: 2.5rem;
 	}
 
@@ -48,6 +48,6 @@
 
 	.button-group::-webkit-scrollbar-thumb {
 		background: var(--loaf-accent-secondary);
-		border-radius: 0.125rem;
+		border-radius: var(--loaf-radius-xs);
 	}
 </style>

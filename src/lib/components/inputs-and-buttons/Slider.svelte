@@ -182,7 +182,7 @@
 	class:slider--bulky={variant === 'bulky'}
 	class:slider--disabled={!!rest.disabled}
 	class:slider--dragging={dragging}
-	style="--progress: {progress}; --slider-motion: 220ms cubic-bezier(.2, .8, .2, 1); --slider-track-background: {background ?? 'var(--loaf-surface-secondary)'}; --slider-progress-background: {background ? 'transparent' : 'var(--loaf-accent)'}; {style ?? ''}"
+	style="--progress: {progress}; --slider-motion: var(--loaf-duration-enter) var(--loaf-ease-out); --slider-track-background: {background ?? 'var(--loaf-surface-secondary)'}; --slider-progress-background: {background ? 'transparent' : 'var(--loaf-accent)'}; {style ?? ''}"
 >
 	{#if label || showInput}
 		<div class="slider__header">
@@ -305,11 +305,16 @@
 .slider__header {
 	display: flex;
 	justify-content: space-between;
-	gap: 0.75rem;
-	font-size: 0.9em;
-	padding: 0 1rem;
+	gap: var(--loaf-gap-stack);
+	font-size: var(--loaf-label-font-size);
+	padding-inline: var(--loaf-container-padding);
 	align-items: center;
 	min-width: 0;
+}
+
+.slider__label {
+    font-size: var(--loaf-label-font-size);
+    font-weight: var(--loaf-label-font-weight);
 }
 
 .slider__number-label {
@@ -329,20 +334,20 @@
 	flex: 0 0 auto;
 	width: min(5.5rem, 40%);
 	min-width: 0;
-	height: 2rem;
+	min-block-size: var(--loaf-control-height-sm);
 	max-width: min(5.5rem, 40%);
-	padding: 0.25rem 0.4rem;
-	border: 0.125rem solid var(--loaf-border-color);
-	border-radius: var(--loaf-radius-md);
+	padding: var(--loaf-control-padding-y-sm) var(--loaf-control-padding-x-sm);
+	border: var(--loaf-border-width-strong) solid var(--loaf-border-color);
+	border-radius: var(--loaf-control-radius);
 	background: var(--loaf-surface-secondary);
 	box-shadow: var(--loaf-shadow-sm);
 	color: var(--loaf-text);
-	font-size: 0.875rem;
+	font-size: var(--loaf-font-size-sm);
 }
 
 .slider__header > input.slider__number:focus-visible {
-	outline: 2px solid var(--loaf-accent);
-	outline-offset: 2px;
+	outline: var(--loaf-focus-width) solid var(--loaf-focus-ring);
+	outline-offset: var(--loaf-focus-offset);
 }
 
 .slider--labelled {
@@ -355,7 +360,7 @@
     width: 100%;
     --slider-thumb-size: 1.25rem;
     --slider-track-size: 0.75rem;
-    --slider-hit-size: 2rem;
+    --slider-hit-size: var(--loaf-control-height-sm);
 	--slider-tick-edge-inset: 0.4375rem;
 }
 
@@ -376,7 +381,7 @@
     inset-inline: calc(var(--slider-thumb-size) / 2);
     width: auto;
     height: var(--slider-track-size);
-    border-radius: 999px;
+    border-radius: var(--loaf-radius-pill);
     pointer-events: none;
     transform: translateY(-50%);
 }
@@ -394,17 +399,17 @@
 
 @media (pointer: coarse) {
   .slider {
-    --slider-hit-size: 2.75rem;
+    --slider-hit-size: var(--loaf-touch-target);
   }
 
   .slider input[type='range']::-webkit-slider-thumb {
-    width: max(2.75rem, var(--slider-thumb-size));
-    height: max(2.75rem, var(--slider-thumb-size));
+    width: max(var(--loaf-touch-target), var(--slider-thumb-size));
+    height: max(var(--loaf-touch-target), var(--slider-thumb-size));
   }
 
   .slider input[type='range']::-moz-range-thumb {
-    width: max(2.75rem, var(--slider-thumb-size));
-    height: max(2.75rem, var(--slider-thumb-size));
+    width: max(var(--loaf-touch-target), var(--slider-thumb-size));
+    height: max(var(--loaf-touch-target), var(--slider-thumb-size));
   }
 
   .slider:not(:has(.slider__marks))::after,
@@ -427,7 +432,7 @@
 	top: var(--slider-center, 50%);
 	inset-inline: calc(var(--slider-thumb-size) / 2);
 	pointer-events: none;
-	
+
 }
 
 .slider__thumb {
@@ -448,12 +453,12 @@
 	box-sizing: border-box;
 	width: var(--slider-thumb-size);
 	height: var(--slider-thumb-size);
-	border: 1px solid var(--loaf-button-stroke);
-	border-radius: 50%;
+	border: var(--loaf-border-width) solid var(--loaf-border-color);
+	border-radius: var(--loaf-radius-circle);
 	background: var(--loaf-surface);
 	box-shadow: var(--loaf-shadow-sm);
 	transform-origin: center;
-	transition: transform 150ms cubic-bezier(.2, .8, .2, 1);
+	transition: transform var(--loaf-duration-hover) var(--loaf-ease-out);
 }
 
 .slider:hover .slider__thumb::before {
@@ -474,7 +479,7 @@
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: var(--loaf-radius-md);
+    border-radius: var(--loaf-control-radius);
     background: transparent;
     box-shadow: none;
     appearance: none;
@@ -483,8 +488,8 @@
 }
 
 .slider input[type='range']:focus-visible {
-    outline: 2px solid var(--loaf-accent);
-    outline-offset: 3px;
+    outline: var(--loaf-focus-width) solid var(--loaf-focus-ring);
+    outline-offset: var(--loaf-focus-offset);
 }
 
 .slider--disabled {
@@ -498,7 +503,7 @@
 .slider input[type='range']::-webkit-slider-runnable-track {
     height: var(--slider-track-size);
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--loaf-radius-pill);
     background: transparent;
 
 }
@@ -511,15 +516,15 @@
     margin-top: calc(
         (var(--slider-track-size) - var(--slider-thumb-size)) / 2
     );
-    border: 1px solid var(--loaf-button-stroke);
-    border-radius: 50%;
+    border: var(--loaf-border-width) solid var(--loaf-border-color);
+    border-radius: var(--loaf-radius-circle);
     background: var(--loaf-surface);
     box-shadow: var(--loaf-shadow-sm);
     appearance: none;
     -webkit-appearance: none;
     transition:
-        transform 150ms cubic-bezier(.2, .8, .2, 1),
-        box-shadow 150ms ease;
+        transform var(--loaf-duration-hover) var(--loaf-ease-out),
+        box-shadow var(--loaf-duration-hover) var(--loaf-ease-out);
 }
 
 .slider input[type='range']:active::-webkit-slider-thumb {
@@ -529,7 +534,7 @@
 .slider input[type='range']::-moz-range-track {
     height: var(--slider-track-size);
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--loaf-radius-pill);
     background: transparent;
 }
 
@@ -543,13 +548,13 @@
     box-sizing: border-box;
     width: var(--slider-thumb-size);
     height: var(--slider-thumb-size);
-    border: 1px solid var(--loaf-button-stroke);
-    border-radius: 50%;
+    border: var(--loaf-border-width) solid var(--loaf-border-color);
+    border-radius: var(--loaf-radius-circle);
     background: var(--loaf-surface);
     box-shadow: var(--loaf-shadow-sm);
     transition:
-        transform 150ms cubic-bezier(.2, .8, .2, 1),
-        box-shadow 150ms ease;
+        transform var(--loaf-duration-hover) var(--loaf-ease-out),
+        box-shadow var(--loaf-duration-hover) var(--loaf-ease-out);
 }
 
 .slider input[type='range']:active::-moz-range-thumb {
@@ -569,21 +574,24 @@
 .slider__tick {
     position: absolute;
     top: 0;
+    /* The range handles pointer input; ticks are keyboard destinations. */
+    min-block-size: 0;
+    min-inline-size: 0;
     width: 10px;
     height: 10px;
     padding: 0;
-    border: 2px solid var(--loaf-surface);
-    border-radius: 50%;
+    border: var(--loaf-border-width-strong) solid var(--loaf-surface);
+    border-radius: var(--loaf-radius-circle);
     background: var(--loaf-text);
 	opacity: 0.5;
     box-shadow: var(--loaf-shadow-sm);
-    transform: translate(-50%, -50%);
+    translate: -50% -50%;
     pointer-events: none;
     cursor: pointer;
     transition:
-        transform 150ms ease,
-        background-color 150ms ease,
-        box-shadow 150ms ease;
+        transform var(--loaf-duration-hover) var(--loaf-ease-out),
+        background-color var(--loaf-duration-hover) var(--loaf-ease-out),
+        box-shadow var(--loaf-duration-hover) var(--loaf-ease-out);
 }
 
 .slider__tick--endpoint {
@@ -591,17 +599,21 @@
 }
 
 .slider__tick:hover {
-    transform: translate(-50%, -50%) scale(1.25);
+    transform: scale(1.25);
 }
 
 .slider__tick--active {
     background: var(--loaf-accent);
-    transform: translate(-50%, -50%) scale(1.2);
+    transform: scale(1.2);
+}
+
+button.slider__tick:active {
+    filter: none;
 }
 
 .slider__tick:focus-visible {
-    outline: 2px solid var(--loaf-accent);
-    outline-offset: 3px;
+    outline: var(--loaf-focus-width) solid var(--loaf-focus-ring);
+    outline-offset: var(--loaf-focus-offset);
 }
 
 .slider__tick:disabled {
@@ -609,15 +621,7 @@
 }
 
 .slider:dir(rtl) .slider__tick {
-    transform: translate(50%, -50%);
-}
-
-.slider:dir(rtl) .slider__tick:hover {
-    transform: translate(50%, -50%) scale(1.25);
-}
-
-.slider:dir(rtl) .slider__tick--active {
-    transform: translate(50%, -50%) scale(1.2);
+    translate: 50% -50%;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -631,11 +635,4 @@
     }
 }
 
-@media (pointer: coarse) {
-  button.slider__tick {
-    min-height: 10px;
- }
-}
-
 </style>
-

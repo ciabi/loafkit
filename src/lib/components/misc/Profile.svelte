@@ -13,7 +13,7 @@
 		min-height: 9.375rem;
 		max-width: 9.375rem;
 		max-height: 9.375rem;
-		border-radius: 22.5rem;
+		border-radius: var(--loaf-radius-circle-px);
 		overflow: hidden;
 	}
 
@@ -30,7 +30,7 @@
 		user-select: none;
 		-webkit-user-select: none; /* Safari / iOS */
 		-ms-user-select: none;
-		font-size: 1.875rem;
+		font-size: var(--loaf-font-size-3xl);
 		font-weight: 430;
 	}
 </style>

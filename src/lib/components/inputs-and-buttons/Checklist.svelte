@@ -74,9 +74,9 @@
 					required={!readonly && (item.required || (required && !items.some(entry => !entry.disabled && value.includes(entry.id)) && item === items.find(entry => !entry.disabled)))}
 					onchange={(event) => change(item.id, event.currentTarget.checked)}
 				/>
-				<span class="checklist__check" aria-hidden="true"
-					>{#if value.includes(item.id)}<CheckmarkIcon width="16" height="16" style=""/>{/if}</span
-				>
+				<span class="checklist__check" aria-hidden="true">
+					<CheckmarkIcon width="16" height="16" style="" />
+				</span>
 				<span class="checklist__content"
 					><strong>{item.label}</strong>
 					{#if item.description}<p class="checklist__description loaf-subtext">{item.description}</p>{/if}
@@ -95,28 +95,39 @@
 		border: 0;
 	}
 	legend {
-		font-weight: 700;
+		font-weight: var(--loaf-font-weight-bold);
 	}
 	.checklist__summary {
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--loaf-gap-inline);
 	}
 	.checklist__items {
 		display: grid;
-		gap: 0.5rem;
+		gap: var(--loaf-gap-inline);
 	}
 	.checklist__item {
 		position: relative;
 		display: flex;
 		align-items: center;
-		padding: 0.25rem 0.50rem;
-		gap: 0.75rem;
+		padding: var(--loaf-control-padding-y-sm) var(--loaf-control-padding-x-sm);
+		gap: var(--loaf-gap-stack);
 		border-radius: var(--loaf-radius-lg);
 		cursor: pointer;
 		overflow-wrap: anywhere;
+		background-color: transparent;
+		transition:
+			background-color var(--loaf-duration-hover) var(--loaf-ease-out),
+			transform var(--loaf-duration-press) var(--loaf-ease-out);
+	}
+	@media (hover: hover) {
+		.checklist__item:hover:not(.checklist__item--disabled) {
+			background-color: var(--loaf-hover-overlay);
+		}
+	}
+	.checklist__item:active:not(.checklist__item--disabled) {
+		transform: scale(0.99);
 	}
 	.checklist__item input {
-				cursor: pointer;
-
+		cursor: pointer;
 		position: absolute;
 		opacity: 0;
 		width: 1.5rem;
@@ -128,18 +139,40 @@
 		height: 1.5rem;
 		display: grid;
 		place-items: center;
-		border: 2px solid var(--loaf-border-color);
-		border-radius: 50%;
+		border: var(--loaf-border-width-strong) solid var(--loaf-border-color);
+		border-radius: var(--loaf-radius-circle);
+		background-color: transparent;
 		flex-shrink: 0;
+		transition:
+			background-color var(--loaf-duration-hover) var(--loaf-ease-out),
+			border-color var(--loaf-duration-hover) var(--loaf-ease-out),
+			transform var(--loaf-duration-press) var(--loaf-ease-out);
+	}
+	.checklist__check :global(svg) {
+		width: var(--loaf-icon-size-sm);
+		height: var(--loaf-icon-size-sm);
+		opacity: 0;
+		transform: scale(0.7);
+		transition:
+			opacity var(--loaf-duration-hover) var(--loaf-ease-out),
+			transform var(--loaf-duration-hover) var(--loaf-ease-out);
 	}
 	.checklist__item--checked .checklist__check {
-		background: var(--loaf-accent);
+		background-color: var(--loaf-accent);
 		color: var(--loaf-text-on-accent, var(--loaf-text));
 		border-color: var(--loaf-accent);
+		transform: scale(1.04);
+	}
+	.checklist__item--checked .checklist__check :global(svg) {
+		opacity: 1;
+		transform: scale(1);
+		transition:
+			opacity var(--loaf-duration-hover) var(--loaf-ease-out),
+			transform var(--loaf-duration-enter) var(--loaf-ease-fluid);
 	}
 	.checklist__item:has(input:focus-visible) {
-		outline: 2px solid var(--loaf-accent);
-		outline-offset: 3px;
+		outline: var(--loaf-focus-width) solid var(--loaf-focus-ring);
+		outline-offset: var(--loaf-focus-offset);
 	}
 	.checklist__item--disabled {
 		opacity: 0.6;
@@ -149,18 +182,26 @@
 		min-width: 0;
 		flex: 1;
 	}
-	
 	.checklist__description {
-		margin: 0;
+		margin-top: -0.25rem;
+
 	}
 	.checklist__state {
-		font-size: 0.8rem;
+		font-size: var(--loaf-caption-font-size);
 		flex-shrink: 0;
 	}
 
 	@media (pointer: coarse) {
 		.checklist__item {
-			min-height: 2.75rem;
+			min-block-size: var(--loaf-touch-target);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.checklist__item,
+		.checklist__check,
+		.checklist__check :global(svg) {
+			transition: none !important;
+			transform: none !important;
 		}
 	}
 	@supports (color: oklch(from white clamp(0, sign(0.7 - l), 1) 0 0 / 1)) {

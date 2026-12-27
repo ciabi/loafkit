@@ -56,14 +56,14 @@
 
 <style>
 	:global(.callout) {
-		margin-block: 1.25rem;
-		line-height: 1.6;
+		margin-block: var(--loaf-spacing-lg);
+		line-height: var(--loaf-line-height-normal);
 	}
 
 	.callout__title {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--loaf-spacing-xs);
 	}
 
 	.callout__icon {
@@ -72,8 +72,8 @@
 	}
 
 	.callout__icon :global(svg) {
-		width: 1.125rem;
-		height: 1.125rem;
+		width: var(--loaf-icon-size-inline);
+		height: var(--loaf-icon-size-inline);
 		stroke: currentColor;
 		stroke-width: 1.8;
 		stroke-linecap: round;

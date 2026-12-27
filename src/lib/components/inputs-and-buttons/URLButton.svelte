@@ -83,7 +83,6 @@
 		<span class="url-short loaf-subtext"
 			><LinkIcon
 				aria-hidden="true"
-				style="width: 1rem; height: 1rem; flex: 0 0 1rem;"
 				class="loaf-icon"
 			/>{displayUrl}</span
 		>
@@ -92,7 +91,7 @@
 
 <style>
 	.url-text {
-		line-height: var(--loaf-readable-line-height);
+		line-height: var(--loaf-line-height-readable, var(--loaf-readable-line-height));
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
@@ -105,27 +104,33 @@
 	.url-name {
 		display: flex;
 		text-decoration: none;
-		font-weight: 600;
-		font-size: 0.9rem;
+		font-weight: var(--loaf-font-weight-semibold);
+		font-size: var(--loaf-font-size-sm);
 	}
 
 	.url-short {
 		display: flex;
 		flex-direction: row;
 		align-items: center;
-		font-size: 0.9rem;
-		gap: 5px;
+		font-size: var(--loaf-font-size-sm);
+		gap: var(--loaf-spacing-xs);
 		text-decoration: underline;
 	}
 
+	.url-short :global(svg) {
+		width: var(--loaf-icon-size-sm);
+		height: var(--loaf-icon-size-sm);
+		flex: 0 0 var(--loaf-icon-size-sm);
+	}
+
 	.url-icon {
-		width: 4rem;
-		height: 4rem;
+		width: 3rem;
+		height: 3rem;
 		border-radius: var(--loaf-radius-md);
 	}
 
 	.url-button {
 		align-self: flex-start !important;
-		padding: var(--loaf-spacing-sm);
+		padding: var(--loaf-control-padding-x-sm);
 	}
 </style>

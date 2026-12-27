@@ -24,7 +24,7 @@
 		display: flex;
 		flex-direction: column;
 		background: var(--loaf-nav-bg);
-		animation: basket-enter 0.2s ease-out;
+		animation: basket-enter var(--loaf-duration-enter) var(--loaf-ease-out);
 	}
 
 	@keyframes basket-enter {

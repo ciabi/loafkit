@@ -12,7 +12,6 @@ section: content
 
 
 let focusStep = $state('collect');
-let collected = $state(false);
 
 let readingStage = $state(0);
 const readingStages = ['choose', 'read', 'note'];
@@ -79,14 +78,11 @@ completed and disabled are display states here. they do not run or validate the 
 ## choose a focused step
 
 
-{#snippet focusCollect()}
-	<p>keep one useful article for the weekend.</p>
-	<button type="button" onclick={() => collected = !collected}>{collected ? 'mark as unfinished' : 'mark collection ready'}</button>
-{/snippet}
+{#snippet focusCollect()}<p>keep one useful article for the weekend.</p>{/snippet}
 {#snippet focusReview()}<p>check the saved links, then share the collection.</p>{/snippet}
 <Steps variant="focused" showStepButtons bind:currentStep={focusStep} steps={[
-	{ id: 'collect', title: 'collect', children: focusCollect, completed: collected },
-	{ id: 'review', title: 'review', children: focusReview, disabled: !collected }
+	{ id: 'collect', title: 'collect', children: focusCollect },
+	{ id: 'review', title: 'review', children: focusReview }
 ]} />
 <p role="status">current step: {focusStep}</p>
 
@@ -94,22 +90,18 @@ completed and disabled are display states here. they do not run or validate the 
 <script lang="ts">
 import { Steps } from '@ciabi/loafkit-ui';
 let focusStep = $state('collect');
-let collected = $state(false);
 </script>
 
-{#snippet focusCollect()}
-	<p>keep one useful article for the weekend.</p>
-	<button type="button" onclick={() => collected = !collected}>{collected ? 'mark as unfinished' : 'mark collection ready'}</button>
-{/snippet}
+{#snippet focusCollect()}<p>keep one useful article for the weekend.</p>{/snippet}
 {#snippet focusReview()}<p>check the saved links, then share the collection.</p>{/snippet}
 <Steps variant="focused" showStepButtons bind:currentStep={focusStep} steps={[
-	{ id: 'collect', title: 'collect', children: focusCollect, completed: collected },
-	{ id: 'review', title: 'review', children: focusReview, disabled: !collected }
+	{ id: 'collect', title: 'collect', children: focusCollect },
+	{ id: 'review', title: 'review', children: focusReview }
 ]} />
 <p role="status">current step: {focusStep}</p>
 ```
 
-marking collect completed does not advance it.
+showStepButtons adds built-in navigation so you can move between steps.
 
 ## keep progress in view
 

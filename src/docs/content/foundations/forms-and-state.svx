@@ -5,6 +5,10 @@ order: 11
 section: forms-and-choices
 ---
 
+<script lang="ts">
+	import { Codeblock } from '$lib';
+</script>
+
 # forms and state
 
 give a control a `name` if you only need its value on submit. add a binding when something else on the page needs the live value.

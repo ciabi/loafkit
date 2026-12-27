@@ -99,7 +99,7 @@
 		user-select: none;
 		display: flex;
 		flex-direction: column;
-		gap: calc(var(--loaf-spacing-md) / 2);
+		gap: var(--loaf-spacing-xs);
 	}
 
 	.popover-header h3 {
@@ -109,17 +109,16 @@
 	.popover-container {
 		padding: var(--loaf-spacing-md) var(--loaf-popup-padding);
 		background: var(--loaf-popover-bg);
-		border-radius: calc(var(--loaf-radius-md) * 2);
-		border: var(--loaf-button-stroke) solid 0.0625rem;
+		border-radius: var(--loaf-overlay-radius);
+		border: var(--loaf-border-color) solid var(--loaf-border-width);
 		display: flex;
 		flex-direction: column;
-		border-radius: 1.125rem;
 		filter: drop-shadow(0 0 0.5rem var(--loaf-popover-glow))
 			drop-shadow(0 0 0.625rem var(--loaf-popover-glow));
 		position: relative;
-		gap: 0.375rem;
-		top: 0.375rem;
-		z-index: 900;
+		gap: var(--loaf-spacing-xs);
+		top: var(--loaf-spacing-xs);
+		z-index: var(--loaf-z-popover);
 		opacity: 0;
 		transform: scale(0);
 		transform-origin: top right;

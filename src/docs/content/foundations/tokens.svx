@@ -1,83 +1,121 @@
 ---
 title: Design tokens
-description: Choose shared palette and layout variables, inspect their defaults and scope overrides safely.
+description: Change colors, control sizes and motion across your app or in one section.
 order: 49
 section: customization
 ---
 
 <script lang="ts">
 	import { Codeblock } from '$lib';
-	import { Card } from '$lib';
-
 </script>
 
 # design tokens
 
-Loafkit's tokens are CSS variables. use the semantic name for the role you're styling, so a flavor can change the palette without making text unreadable or leaving one panel on the old background.
+Loafkit exposes CSS custom properties through `styles.css`. set a token on `:root` for the whole app or on a container for just the controls inside it.
 
-## palette pairs
+## customize the app
 
-<div class="docs-table" tabindex="0" role="region" aria-label="scrollable reference table">
+Put shared overrides in your app stylesheet after the Loafkit stylesheet. The default palette is defined in `src/lib/styles/loaf.css`; flavor selection can replace palette values at runtime.
 
-| token | base value or role |
-| --- | --- |
-| `--loaf-surface` | `#ffffff`, primary surface |
-| `--loaf-surface-secondary` | `#eaeef5`, secondary surface |
-| `--loaf-text` | `#282828`, foreground |
-| `--loaf-accent` | `#4273fa`, primary emphasis |
-| `--loaf-accent-secondary` | `#455fa8`, secondary emphasis |
-| `--loaf-info` | `#4273FA`, informational messages |
-| `--loaf-success` | `#40d672` |
-| `--loaf-warning` | `#ffd63a` |
-| `--loaf-error` | `#f7374f` |
-| `--loaf-text-muted` | derived from text |
-| `--loaf-nav-bg`, `--loaf-nav-hover-bg` | navigation backgrounds |
-| `--loaf-nav-highlight`, `--loaf-nav-active-highlight` | navigation emphasis |
+```css
+:root {
+	--loaf-accent: #566b3a;
+	--loaf-text-on-accent: #fff;
+	--loaf-spacing-lg: 20px;
+}
+```
 
-</div>
+## customize one region
 
-these are stylesheet defaults, not a promise that a named flavor uses those colors. set foreground and background together when overriding a surface.
+use `Flavor` for a local palette. it recalculates the hover and pressed colors without changing the site's saved flavor. you don't need to add any new colors to existing flavors.
 
-## scope an override
-
-<section style="--loaf-surface: #FFFDF7; --loaf-surface-secondary: #EEE9DD; --loaf-text: #292720; --loaf-accent: #566B3A; --loaf-text-on-accent: #FFFFFF; --loaf-card-background: var(--loaf-surface); color: var(--loaf-text)">
-	<Card title="Paper preview">
-		<p>This section owns its palette.</p>
-		<button type="button" class="loaf-primary">Keep reading</button>
-	</Card>
-</section>
+```css
+.reading-preview {
+	--loaf-control-height: var(--loaf-control-height-lg);
+	--loaf-control-radius: var(--loaf-radius-md-lg);
+	--loaf-card-bg: var(--loaf-surface);
+	color: var(--loaf-text);
+}
+```
 
 ```svelte
 <script>
-	import { Card } from '@ciabi/loafkit-ui';
+	import { Card, Flavor } from '@ciabi/loafkit-ui';
 </script>
 
-<section style="--loaf-surface: #FFFDF7; --loaf-surface-secondary: #EEE9DD; --loaf-text: #292720; --loaf-accent: #566B3A; --loaf-text-on-accent: #FFFFFF; --loaf-card-background: var(--loaf-surface); color: var(--loaf-text)">
+<Flavor class="reading-preview" colors={{
+	'--loaf-surface': '#fffdf7',
+	'--loaf-surface-secondary': '#eee9dd',
+	'--loaf-text': '#292720',
+	'--loaf-accent': '#566b3a',
+	'--loaf-text-on-accent': '#fff'
+}}>
 	<Card title="Paper preview">
 		<p>This section owns its palette.</p>
 		<button type="button" class="loaf-primary">Keep reading</button>
 	</Card>
-</section>
+</Flavor>
 ```
 
-the variables stay inside the section. set the Card background hook locally too, so it resolves against this section rather than inheriting a value computed at the root. registering a global flavor is a separate task; see [flavors](/docs/foundations/flavors/).
+on a plain wrapper, changing `--loaf-control-height-lg` won't update `--loaf-control-height` if the browser already resolved it at `:root`. set `--loaf-control-height` directly instead. see the [flavor guide](/docs/foundations/flavors/) for nested palettes.
 
-## spacing, shape and depth
+## public token families
 
-<div class="docs-table" tabindex="0" role="region" aria-label="scrollable reference table">
+these families are defined or used by Loafkit's styles. a prefix doesn't mean every component reads every token in that family.
 
-| family | defaults |
+| purpose | public families |
 | --- | --- |
-| `--loaf-spacing-xs`, `-sm`, `-md`, `-lg` | 3px, 6px, 12px, 24px |
-| `--loaf-radius-xs`, `-sm`, `-md`, `-lg` | 4px, 8px, 12px, 24px |
-| `--loaf-radius-pill`, `--loaf-radius-circle` | 100px, 50% |
-| `--loaf-shadow-sm`, `-md`, `-lg` | shared elevation shadows |
-| `--loaf-border-color` | subtle border derived from text |
-| `--loaf-focus-ring` | accent by default |
-| `--loaf-text-font`, `--loaf-code-font` | system stacks until font setup overrides them |
+| palette and states | `--loaf-surface-*`, `--loaf-accent-*`, `--loaf-accent-secondary-*`, `--loaf-info-*`, `--loaf-success-*`, `--loaf-warning-*`, `--loaf-error-*`, `--loaf-text-*`, `--loaf-nav-*` |
+| type | `--loaf-font-size-*`, `--loaf-font-weight-*`, `--loaf-line-height-*`, `--loaf-letter-spacing-*`, plus `--loaf-font-family-text`, `--loaf-font-family-code` and text-role tokens |
+| spacing and layout | `--loaf-spacing-*`, `--loaf-gap-*`, `--loaf-control-*`, `--loaf-container-*`, `--loaf-panel-*`, `--loaf-popup-padding`, `--loaf-switcher-padding`, `--loaf-page-gutter`, `--loaf-section-spacing`, width and navbar tokens |
+| shape, borders and depth | `--loaf-radius-*`, `--loaf-border-*`, `--loaf-shadow-*`, `--loaf-elevation-*`, `--loaf-focus-*` |
+| component styling | `--loaf-button-*`, `--loaf-card-*`, `--loaf-popup-*`, `--loaf-popover-*`, `--loaf-toggle-*`, `--loaf-input-*` |
+| motion and effects | `--loaf-duration-*`, `--loaf-ease-*`, `--loaf-hover-*`, `--loaf-press-*`, `--loaf-enter-distance`, `--loaf-exit-distance`, `--loaf-stagger`, `--loaf-blur-*`, `--loaf-z-*` |
+| icons and responsive sizing | `--loaf-icon-size-*`, `--loaf-touch-target`, `--loaf-safe-area-*` |
 
-</div>
+Some useful exact names include `--loaf-surface-raised`, `--loaf-surface-inset`, `--loaf-surface-selected`, `--loaf-text-muted`, `--loaf-border-color`, `--loaf-focus-ring`, `--loaf-control-height`, `--loaf-card-bg` and `--loaf-button-bg`. `--loaf-text-on-accent`, `--loaf-text-on-success`, `--loaf-text-on-warning` and `--loaf-text-on-error` are optional foreground overrides. Check each foreground/background pair, including hover, pressed, focus and nested surfaces.
 
-each abbreviated family entry means the full shared prefix, such as `--loaf-spacing-md`. component hooks include `--loaf-card-background`, `--loaf-card-stroke`, `--loaf-card-box-shadow`, `--loaf-button-default-background`, `--loaf-button-box-shadow`, `--loaf-popover-bg` and `--loaf-popup-padding`.
+`--loaf-popup-padding` defaults to `--loaf-spacing-lg`. it sets dialog padding and Popover's inline padding. `--loaf-switcher-padding` defaults to `--loaf-spacing-xs` and sets Switcher's inner padding. Selector uses the spacing scale and regular control tokens.
 
-light and dark selectors use `data-flavor-type` to adjust shadows, toggle backgrounds and hover filters. status foreground overrides include `--loaf-text-on-accent`, `--loaf-text-on-success`, `--loaf-text-on-warning` and `--loaf-text-on-error`. they're optional overrides, not preset contrast guarantees. check the real pairs, including nested surfaces and focus states.
+## renamed tokens
+
+use the new names for overrides. Loafkit checks the new name first, then the legacy name. this includes inherited values, so a new-name override on a parent takes priority over a legacy-name override on a child. use the new name on the child too if you need it to win. the stylesheet keeps the defaults on the legacy names so existing CSS reads and legacy-only overrides still work. to read a renamed token in your own CSS, use both names, for example `var(--loaf-card-bg, var(--loaf-card-background))`. existing flavor definitions can keep their keys.
+
+| legacy name | use instead |
+| --- | --- |
+| `--loaf-card-background` | `--loaf-card-bg` |
+| `--loaf-button-default-background` | `--loaf-button-bg` |
+| `--loaf-nav-hover-bg` | `--loaf-nav-bg-hover` |
+| `--loaf-nav-active-highlight` | `--loaf-nav-highlight-active` |
+| `--loaf-readable-line-height` | `--loaf-line-height-readable` |
+| `--loaf-text-font` | `--loaf-font-family-text` |
+| `--loaf-code-font` | `--loaf-font-family-code` |
+| `--loaf-mobile-navbar-height` | `--loaf-navbar-height-mobile` |
+| `--loaf-mobile-navbar-top-safe-height` | `--loaf-navbar-safe-height-top-mobile` |
+| `--loaf-mobile-navbar-bottom-safe-height` | `--loaf-navbar-safe-height-bottom-mobile` |
+| `--loaf-navbar-tab-padding-horizontal` | `--loaf-navbar-tab-padding-x` |
+| `--loaf-card-box-shadow` | `--loaf-card-shadow` |
+| `--loaf-button-box-shadow` | `--loaf-button-shadow` |
+
+`--loaf-navbar-tab-padding-x` controls inline padding and the icon gap in a horizontal tab. a legacy `--loaf-navbar-tab-padding-horizontal` override still sets block padding too. when overriding mobile height on a wrapper rather than on `:root`, set the matching safe height there too, using `calc(var(--loaf-navbar-height-mobile) + var(--loaf-safe-area-bottom))` for a bottom navbar, or the top equivalents for a top navbar.
+
+button and Card hooks no longer change unrelated surfaces. for a shared change, set the palette, border or shadow role instead. for example, use `--loaf-surface-secondary` for the default fill of Card, Selector and Switcher, or `--loaf-shadow-md` for the depth shared by elevated Card, elevated buttons and Toasts.
+
+## interaction states and browser fallback
+
+For solid fills, use the palette state tokens such as `--loaf-accent-hover` and `--loaf-accent-pressed`. Transparent controls can use `--loaf-hover-overlay` and `--loaf-press-overlay`. Button interactions also read duration, easing and press-scale tokens.
+
+Native buttons and `.loaf-button` support the existing `--loaf-button-hover-filter` and `--loaf-button-press-filter` overrides. For example, add these declarations to a button's style or a class that targets it:
+
+```css
+.quiet-button {
+	--loaf-button-hover-filter: brightness(1.04);
+	--loaf-button-press-filter: brightness(0.96);
+}
+```
+
+When the browser supports the stylesheet's relative-color and style-query path, an explicit filter override keeps the button fill unchanged for that state. Without that support, the existing light/dark brightness filters provide button feedback; the override can still supply a filter. Don't layer a filter over your own hover or pressed fill unless both effects are intended.
+
+## reduced motion
+
+The shared stylesheet sets button and shared motion duration, scale, distance and stagger tokens to their reduced-motion values under `prefers-reduced-motion: reduce`. It doesn't guarantee that every component transition or programmatic smooth scroll uses those tokens. Check the motions in your app with the preference enabled, and have custom transitions read the duration/easing tokens or provide their own reduced-motion rule. See [accessibility and motion](/docs/foundations/accessibility-and-motion/).

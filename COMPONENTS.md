@@ -185,6 +185,17 @@ Use specific transition properties instead of `transition: all` when possible, a
 
 Don't strip outlines, shadows or other intentional styling from nested components to make a composition easier. Choose the right variants and layers instead.
 
+### Authoring tokens
+
+use a [shared semantic token](src/lib/styles/loaf.css) when its role matches. use the underlying scale for a measurement with no shared role, and keep intrinsic measurements local. use shared roles across components instead of borrowing another component's tokens. add a component token only when callers need to change that component independently. keep existing public overrides working.
+
+- name public tokens `--loaf-{category}-{property}-{variant}-{state}` in lowercase kebab-case. leave out parts you don't need. use `bg` for backgrounds and `x` / `y` for axes. put size and layout variants after the property (for example, `--loaf-control-padding-x-sm`), and put state last. use `pressed` for a held press, `selected` for a choice that persists and `active` for the current destination or item. `--_loaf-*` names are private.
+- use `rem` for type and scalable control sizes, `em` for things that follow nearby text, and `px` for fixed strokes and the existing spacing and radius scales. `--loaf-radius-md-lg` fills the 16px gap without changing `--loaf-radius-lg` (24px).
+- use the `-hover` and `-pressed` colors for solid palette fills and `--loaf-hover-overlay` / `--loaf-press-overlay` for transparent controls. if a component owns a different fill, derive its states from that fill at the point of use. `--loaf-text-on-*` tokens are optional overrides, so keep a foreground fallback and check contrast at rest, on hover and while pressed. don't stack a legacy filter over a state color.
+- define shared defaults in `loaf.css` and read the token directly for both styling and any geometry that depends on it. leave an override hook unset only when its absence matters, such as when the component needs to choose a foreground for the current fill. keep existing rename fallbacks at the consuming element so legacy overrides still work.
+- palette-derived tokens recalculate at `:root` and `[data-loaf-flavor]`. for a local size or layout change, override the semantic token the component actually reads. an inherited alias has already resolved its references; if you change a foundation value below that point, set the dependent token there too.
+- read motion durations and distances where you use them so the reduced-motion defaults take effect. size the interactive hit area with `--loaf-touch-target`, not the icon that sits inside it.
+
 ### Icons
 
 Use appropriate Hugeicons through the installed `@iconify-svelte/hugeicons` package's direct component exports. Check actual exported names before importing; no separate Iconify renderer is needed for this package.

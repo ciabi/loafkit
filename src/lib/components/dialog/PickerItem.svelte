@@ -98,7 +98,7 @@
 		display: flex;
 		flex-direction: column;
 		box-shadow: none;
-		border-radius: calc(var(--loaf-radius-md) / 2 + 0.125rem);
+		border-radius: var(--loaf-radius-sm);
 		overflow: hidden;
 	}
 
@@ -106,8 +106,8 @@
 		content: '';
 		width: 100%;
 		height: 100%;
-		outline: 0.125rem solid var(--loaf-accent);
-		outline-offset: 0.125rem;
+		outline: var(--loaf-focus-width) solid var(--loaf-focus-ring);
+		outline-offset: var(--loaf-focus-offset);
 		border-radius: inherit;
 	}
 
@@ -121,7 +121,7 @@
 		object-fit: cover;
 		border-radius: inherit;
 		opacity: 1;
-		transition: opacity 0.2s;
+		transition: opacity var(--loaf-duration-hover) var(--loaf-ease-out);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -135,7 +135,7 @@
 		height: 100%;
 		position: absolute;
 		z-index: 1;
-		background: var(--loaf-button-default-background);
+		background: var(--loaf-surface-secondary);
 		border-radius: inherit;
 	}
 
@@ -170,18 +170,18 @@
 		align-items: center;
 		justify-content: center;
 
-		top: 0.375rem;
-		left: 0.375rem;
+		top: var(--loaf-spacing-xs);
+		left: var(--loaf-spacing-xs);
 
-		border-radius: 0.375rem;
+		border-radius: var(--loaf-radius-xs);
 
 		pointer-events: none;
-		font-size: 0.75rem;
+		font-size: var(--loaf-font-size-xs);
 	}
 
 	.picker-type :global(img) {
-		width: 1rem;
-		height: 1rem;
+		width: var(--loaf-icon-size-sm);
+		height: var(--loaf-icon-size-sm);
 		object-fit: contain;
 	}
 
@@ -202,8 +202,8 @@
 		right: 0;
 		background: rgba(0, 0, 0, 0.7);
 		color: var(--loaf-white);
-		padding: 0.25rem 0.375rem;
-		font-size: 0.75rem;
+		padding: var(--loaf-spacing-xs) var(--loaf-spacing-xs);
+		font-size: var(--loaf-font-size-xs);
 		text-align: center;
 		z-index: 2;
 		overflow: hidden;

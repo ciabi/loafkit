@@ -27,30 +27,31 @@
 		pointer-events: all;
 		background: var(--loaf-surface);
 		padding: 7px;
-		border-radius: 30px;
-		filter: drop-shadow(0 0 3px var(--loaf-button-stroke));
+		border-radius: var(--loaf-radius-pill);
+		box-shadow: var(--loaf-elevation-raised);
 
-		transition: transform 0.2s;
+		transition: transform var(--loaf-duration-hover) var(--loaf-ease-out);
 
-		will-change: transform;
+		min-inline-size: var(--loaf-touch-target);
+		min-block-size: var(--loaf-touch-target);
 	}
 
 	@media (hover: hover) {
 		.flavor-picker-button:hover {
-			transform: scale(1.1);
+			transform: translateY(calc(-1 * var(--loaf-hover-lift)));
 		}
 	}
 	.flavor-picker-button:active {
-		transform: scale(0.9);
+		transform: scale(var(--loaf-press-scale));
 	}
 	.icon-holder {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 25px;
-		height: 25px;
+		width: var(--loaf-icon-size-lg);
+		height: var(--loaf-icon-size-lg);
 		background: var(--loaf-surface-secondary);
-		border-radius: 50%;
+		border-radius: var(--loaf-radius-circle);
 		pointer-events: all;
 	}
 	.icon-holder img {

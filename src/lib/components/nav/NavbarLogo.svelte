@@ -13,11 +13,11 @@
 		flex-direction: column;
 		justify-content: safe center;
 		color: var(--loaf-nav-highlight);
-		font-size: 13px;
-		padding: 13px 3px;
+		font-size: var(--loaf-font-size-sm);
+		padding: var(--loaf-spacing-md) var(--loaf-spacing-2xs);
 		opacity: 1;
 		min-width: fit-content;
-		min-height: 40px;
+		min-height: var(--loaf-touch-target);
 		text-decoration: none;
 	}
 

@@ -48,7 +48,7 @@
 		justify-content: center;
 		align-items: center;
 		overflow-y: hidden;
-		z-index: 5;
+		z-index: var(--loaf-z-navbar);
 		background-color: var(--loaf-nav-bg);
 	}
 
@@ -83,7 +83,7 @@
 	}
 
 	.navbar-tabs {
-		z-index: 5;
+		z-index: var(--loaf-z-raised);
 		max-width: 100%;
 		height: fit-content;
 		padding: var(--loaf-navbar-inner-padding);
@@ -122,7 +122,7 @@
 	@media screen and (max-width: 600px) {
 		.navbar[data-position='top'],
 		.navbar[data-position='bottom'] {
-			height: var(--loaf-mobile-navbar-height);
+			height: var(--loaf-navbar-height-mobile, var(--loaf-mobile-navbar-height));
 		}
 
 		.navbar[data-position='top'] .navbar-tabs,
@@ -136,7 +136,7 @@
 			left: 0;
 			right: auto;
 			width: 100%;
-			height: var(--loaf-mobile-navbar-height);
+			height: var(--loaf-navbar-height-mobile, var(--loaf-mobile-navbar-height));
 		}
 
 		.navbar[data-position$='-top'] {
@@ -165,13 +165,13 @@
 
 		.navbar[data-position='top'],
 		.navbar[data-position$='-top'] {
-			height: var(--loaf-mobile-navbar-top-safe-height);
+			height: var(--loaf-navbar-safe-height-top-mobile, var(--loaf-mobile-navbar-top-safe-height));
 			padding-top: var(--loaf-safe-area-top);
 		}
 
 		.navbar[data-position='bottom'],
 		.navbar[data-position$='-bottom'] {
-			height: var(--loaf-mobile-navbar-bottom-safe-height);
+			height: var(--loaf-navbar-safe-height-bottom-mobile, var(--loaf-mobile-navbar-bottom-safe-height));
 			padding-bottom: var(--loaf-safe-area-bottom);
 		}
 	}
@@ -179,7 +179,7 @@
 	@media screen and (max-height: 500px) {
 		.navbar[data-position='top'],
 		.navbar[data-position='bottom'] {
-			height: var(--loaf-mobile-navbar-height);
+			height: var(--loaf-navbar-height-mobile, var(--loaf-mobile-navbar-height));
 		}
 	}
 </style>

@@ -119,9 +119,9 @@
 		flex-direction: row;
 		position: relative;
 		width: 100%;
-		gap: var(--loaf-spacing-md);
+		gap: var(--loaf-gap-stack);
 		/* SO ITEMS DONT GET CUT OFF AT BEGINNING DAMN THIS TOOK LONG */
-		padding: 1rem 1.5rem;
+		padding: var(--loaf-container-padding) var(--loaf-spacing-xl);
 
 		align-items: flex-start;
 		justify-content: flex-start;
@@ -164,27 +164,25 @@
 		height: 100%;
 		z-index: 4;
 		overflow: hidden;
-		transition: opacity 0.2s;
 	}
 
 	.carousel-arrow {
+		--loaf-button-bg: var(--loaf-surface);
+
 		position: absolute;
 		pointer-events: all;
-		color: var(--loaf-text);
-		background: var(--loaf-surface);
-		border-radius: 50%;
-		padding: 0.75rem;
+		border-radius: var(--loaf-radius-circle);
+		padding: var(--loaf-control-padding-x-md);
+		min-inline-size: var(--loaf-touch-target);
 
 		&.hidden {
 			visibility: hidden;
 		}
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.carousel * {
-			transition-duration: 0.01ms !important;
-			scroll-behavior: auto !important;
-		}
+	.carousel-arrow :global(svg) {
+		width: var(--loaf-icon-size-inline);
+		height: var(--loaf-icon-size-inline);
 	}
 
 	.carousel-arrow.left {
@@ -193,11 +191,5 @@
 
 	.carousel-arrow.right {
 		right: 0.625rem;
-	}
-
-	@media (pointer: coarse) {
-		.carousel-arrow {
-			min-width: 2.75rem;
-		}
 	}
 </style>

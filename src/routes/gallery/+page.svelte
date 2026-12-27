@@ -70,7 +70,8 @@
 		},
 		{
 			id: 'ranges',
-			text: 'Sliders and colors'
+			text: 'Sliders and colors',
+			depth: 3
 		},
 		{
 			id: 'slider',
@@ -83,17 +84,17 @@
 			depth: 3
 		},
 		{
+			id: 'checklist',
+			text: 'Checklist',
+			depth: 3
+		},
+		{
 			id: 'checklist-and-steps',
 			text: 'Checklists and steps'
 		},
 		{
 			id: 'steps',
 			text: 'Steps',
-			depth: 3
-		},
-		{
-			id: 'checklist',
-			text: 'Checklist',
 			depth: 3
 		},
 		{
@@ -210,13 +211,8 @@
 	let packingStep = $state('pack');
 	let shortCarousel = $state(false);
 	let tripName = $state('Weekend walk');
-	let sliderValue = $state(50);
-	let galleryColor = $state('#7654CD');
-	let gallerySignupComplete = $state(false);
-	let gallerySignupEmail = $state('');
-	let gallerySignupTerms = $state<string[]>([]);
+	let sliderValue = $state(100);
 	let inlineFlavorSelection = $state('');
-	import AnimeManga from '$lib/site/animemanga.svelte';
 	import EventForm from '$lib/site/plan-an-event.svelte';
 	import DownloadIcon from '@iconify-svelte/hugeicons/download-01';
 	import GalleryIcon from '@iconify-svelte/hugeicons/grid-view';
@@ -253,7 +249,6 @@
 	import FieldLabel from '$components/misc/field-label.svelte';
 	import FieldDescription from '$components/misc/field-description.svelte';
 	import ChatMessage from '$components/misc/ChatMessage.svelte';
-	import TeamChat from '$lib/site/inactive-source/team-chat.svelte';
 	import Markdown from '$components/misc/Markdown.svelte';
 	import PageContainer from '$components/misc/PageContainer.svelte';
 	import Popover from '$components/misc/Popover.svelte';
@@ -283,7 +278,6 @@
 	import SmallDialogView from '$components/dialog/SmallDialog.svelte';
 	import PickerDialogView from '$components/dialog/PickerDialog.svelte';
 	import { flavorDefinitions } from '$lib/state/flavor-registry';
-	import { flavor } from '$lib/state/flavors';
 	import { emotionDefinitions, registerEmotion } from '$lib/state/emotion-registry';
 	import Slider from '$components/inputs-and-buttons/Slider.svelte';
 	import ColorPicker from '$components/inputs-and-buttons/ColorPicker.svelte';
@@ -315,18 +309,11 @@
 		}))
 	);
 
-	let textInput = $state('');
-	let fieldSubmitted = $state(false);
-	let textInputInvalid = $derived(fieldSubmitted && !textInput.trim());
-	let longInput = $state('');
+	let inputFormResult = $state<'idle' | 'invalid' | 'submitted'>('idle');
+	let longInput = $state('Bring a **favorite passage** to share.');
 	let activeSegment = $state('');
 	let fullActiveSegment = $state(0);
 	let selectedOption = $state('');
-	let toggleEnabled = $state(false);
-	let selectorInvalid = $derived(fieldSubmitted && !selectedOption);
-	let toggleInvalid = $derived(fieldSubmitted && !toggleEnabled);
-	let switcherInvalid = $derived(fieldSubmitted && !activeSegment);
-	let lockedToggle = $state(false);
 	let popoverVisible = $state(false);
 	let composedDialogVisible = $state(false);
 	let customPickerVisible = $state(false);
@@ -471,8 +458,10 @@
 						<button class="loaf-danger">danger</button>
 
 
-						<button class="loaf-primary" style="--loaf-accent: #fff">local white accent · automatic text</button>
-						<button class="loaf-primary" style="--loaf-accent: #fff; --loaf-text-on-accent: rebeccapurple">white accent · explicit override</button>
+						<Flavor colors={{ '--loaf-accent': '#fff' }}>
+							<button class="loaf-primary">local white accent · automatic text</button>
+							<button class="loaf-primary" style="--loaf-text-on-accent: rebeccapurple">white accent · explicit override</button>
+						</Flavor>
 						<button class="loaf-elevated">elevated</button>
 						<button disabled>disabled</button>
 					</div>
@@ -524,158 +513,163 @@
 					</div>
 				</section>
 
-				<section use:reveal class="gallery-section">
+				<section use:reveal class="gallery-section gallery-inputs">
 					<div class="section-heading loaf-paragraph-text">
 						<h2 id="inputs">inputs and controls</h2>
-						<p>text entry, segmented controls, and toggle states.</p>
+						<p>plan a reading session to try the controls together. nothing is sent or saved.</p>
 					</div>
-					<div class="stack">
-						<p class="loaf-subtext">
-							selectors: open → arrows/home/end → enter/space to select; escape cancels, tab or
-							outside press dismisses. selection returns focus to the trigger.
-						</p>
-						<h3 id="input">Input and Field · icon, required and validation</h3>
-						<Field>
-							<FieldLabel htmlFor="gallery-text-input">text input</FieldLabel>
-							<Input
-								id="gallery-text-input"
-								name="gallery-search"
-								autocomplete="off"
-								required
-								aria-describedby={textInputInvalid
-									? 'gallery-text-input-description gallery-text-input-error'
-									: 'gallery-text-input-description'}
-								aria-invalid={textInputInvalid}
-								style="max-width: 28rem"
-								placeholder="type something"
-								Icon={SearchIcon}
-								bind:value={textInput}
-							/>
-							<FieldDescription id="gallery-text-input-description">
-								{textInput
-									? `current value: ${textInput}`
-									: 'enter a value to see the description update.'}
-							</FieldDescription>
-							{#if textInputInvalid}
-								<p class="field__error" id="gallery-text-input-error" role="alert">
-									this field is required.
-								</p>
-							{/if}
-							<button type="button" onclick={() => (fieldSubmitted = true)}
-								>validate controls</button
-							>
-						</Field>
-						<h3>signup · required terms acceptance</h3>
-						{#if gallerySignupComplete}
-							<p role="status">signup preview complete — no account was created and no email was sent.</p>
-						{:else}
-							<form class="gallery-signup" onsubmit={(event) => { event.preventDefault(); gallerySignupComplete = true; }}>
+					<Card variant="bordered" style="--loaf-card-bg: transparent;">
+						<!-- svelte-ignore a11y_no_noninteractive_element_interactions (only guards Enter inside the color picker's input fields) -->
+						<form
+							class="gallery-inputs__form"
+							aria-label="reading session"
+							oninvalidcapture={() => (inputFormResult = 'invalid')}
+							onsubmit={(event) => {
+								event.preventDefault();
+								inputFormResult = 'submitted';
+							}}
+							onkeydown={(event) => {
+								// Enter in a color editor should not submit the surrounding form.
+								if (
+									event.key === 'Enter' && event.target instanceof HTMLInputElement &&
+									event.target.closest('[role="dialog"]')
+								) event.preventDefault();
+							}}
+						>
+							<section class="gallery-inputs__group" aria-labelledby="input">
+								<h3 id="input">session details</h3>
 								<Field>
-									<FieldLabel htmlFor="gallery-signup-email">email address</FieldLabel>
-									<Input id="gallery-signup-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" bind:value={gallerySignupEmail} required />
+									<FieldLabel htmlFor="gallery-text-input">session name (required)</FieldLabel>
+									<Input id="gallery-text-input" name="session" placeholder="sunday reading club" required />
 								</Field>
+							</section>
+
+							<section class="gallery-inputs__group" aria-labelledby="markdown-input">
 								<Field>
-									<FieldLabel>account agreement</FieldLabel>
-									<Checklist name="gallery-terms" legend="required to continue" items={[{ id: 'accepted', label: 'i agree to the terms and privacy policy', required: true }]} bind:value={gallerySignupTerms} />
-									<p class="loaf-subtext"><a href="#gallery-terms-of-service">terms of service</a> · <a href="#gallery-privacy-policy">privacy policy</a> (demo links)</p>
+									<FieldLabel htmlFor="gallery-notes">session notes</FieldLabel>
+									<Input id="gallery-notes" name="notes" multiline rows={6} cols={32} bind:value={longInput} />
 								</Field>
-								<button class="loaf-button loaf-primary" type="submit">join the list</button>
-							</form>
-						{/if}
+								<div class="gallery-inputs__group gallery-inputs__preview">
+									<h4>live preview</h4>
+									<!-- Keep raw form controls out of the live form. -->
+									<Markdown source={longInput.replace(/<\/?(?:form|button|input|object|select|textarea)\b/gi, (tag) => '&lt;' + tag.slice(1))} />
+								</div>
+							</section>
 
-						<div style="display: flex; gap: 0.75rem; align-items: center; max-width: 28rem">
-							<Input
-								aria-label="flexible gallery input"
-								placeholder="shrinks beside an action"
-							/><button>action</button>
-						</div>
-						<h3 id="markdown-input">Input · long form with live Markdown</h3>
-						<Input
-							aria-label="live markdown source"
-							placeholder="enter markdown here"
-							multiline
-							rows={6}
-							cols={32}
-							bind:value={longInput}
-						/>
-						<p>live markdown preview — edit the text above.</p>
-						<Markdown source={longInput} />
-						<Input aria-label="disabled text input" placeholder="disabled input" disabled />
-						<h3 id="switcher">Switcher · compact, full width and validation</h3>
-						<Field>
-							<FieldLabel id="gallery-switcher-label">reading mode</FieldLabel>
-							<Switcher
-								id="gallery-switcher"
-								aria-labelledby="gallery-switcher-label"
-								aria-describedby={switcherInvalid
-									? 'gallery-switcher-description gallery-switcher-error'
-									: 'gallery-switcher-description'}
-								invalid={switcherInvalid}
-								options={['compact', 'comfortable', 'spacious'].map(value => ({ label: value, value }))}
-								bind:selected={activeSegment}
-								name="reading-mode" required
-							/>
-							<FieldDescription id="gallery-switcher-description">
-								choose the layout for your reading list.
-							</FieldDescription>
-							{#if switcherInvalid}
-								<p class="field__error" id="gallery-switcher-error" role="alert">
-									choose a reading mode.
-								</p>
-							{/if}
-						</Field>
+							<section class="gallery-inputs__group" aria-labelledby="gallery-preferences-heading">
+								<h3 id="gallery-preferences-heading">reading preferences</h3>
+								<div id="switcher">
+									<Field
+										id="gallery-switcher"
+										error={inputFormResult === 'invalid' && !activeSegment ? 'choose a reading mode.' : undefined}
+									>
+										<FieldLabel id="gallery-switcher-label">reading mode (required)</FieldLabel>
+										<Switcher
+											aria-labelledby="gallery-switcher-label"
+											options={[
+												{ label: 'compact', value: 'compact' },
+												{ label: 'cozy', value: 'cozy' },
+												{ label: 'spacious', value: 'spacious' }
+											]}
+											bind:selected={activeSegment}
+											name="reading-mode"
+											required
+										/>
+									</Field>
+								</div>
+								<div id="selector">
+									<Field
+										id="gallery-selector"
+										error={inputFormResult === 'invalid' && !selectedOption ? 'choose a reminder.' : undefined}
+									>
+										<FieldLabel htmlFor="gallery-selector">session reminder (required)</FieldLabel>
+										<Selector
+											options={[
+												{ value: 'none', label: 'no reminder' },
+												{ value: 'same-day', label: 'on the day' },
+												{ value: 'day-before', label: 'the day before' }
+											]}
+											bind:selected={selectedOption}
+											name="reminder"
+											required
+											fullWidth
+										/>
+									</Field>
+								</div>
+								<div id="toggle">
+									<Toggle label="include a reading list" name="reading-list" fullWidth />
+								</div>
+							</section>
 
-						<Switcher fullWidth description="full-width segmented control">
-							<button class:loaf-active={fullActiveSegment === 0} onclick={() => (fullActiveSegment = 0)}
-								>alpha</button
-							>
-							<button class:loaf-active={fullActiveSegment === 1} onclick={() => (fullActiveSegment = 1)}
-								>beta</button
-							>
-							<button class:loaf-active={fullActiveSegment === 2} onclick={() => (fullActiveSegment = 2)}
-								>gamma</button
-							>
+							<section class="gallery-inputs__group" aria-labelledby="ranges">
+								<h3 id="ranges">appearance</h3>
+								<div id="slider">
+									<Slider
+										id="gallery-slider"
+										name="zoom"
+										label="reading zoom (%)"
+										showInput
+										bind:value={sliderValue}
+										min={50}
+										max={150}
+										step={25}
+										variant="bulky"
+										ticks={[
+											{ value: 50 },
+											{ value: 75 },
+											{ value: 100 },
+											{ value: 125 },
+											{ value: 150 }
+										]}
+									/>
+								</div>
+								<div id="color-picker">
+									<Field>
+										<FieldLabel htmlFor="gallery-color">session accent</FieldLabel>
+										<ColorPicker id="gallery-color" name="accent" value="#7654CD" />
+										<FieldDescription>open the picker to change the accent or enter a color value.</FieldDescription>
+									</Field>
+								</div>
+							</section>
+
+							<div id="checklist" class="gallery-inputs__group">
+								<Checklist
+									name="confirmation"
+									legend="before you submit"
+									items={[
+										{ id: 'accepted', label: 'im just adding', required: true },
+										{ id: 'accepted2', label: 'extra checklist items', description: 'because i dont know what else to write here', required: true },
+									]}
+								/>
+								<div class="gallery-inputs__actions">
+									<button class="loaf-button loaf-primary" type="submit" onclick={() => inputFormResult === 'submitted' ? createToast.success("saved successfully!") : createToast.error("more stuff to fill out first")}>submit session</button>
+
+								</div>
+							</div>
+						</form>
+					</Card>
+
+					<div class="gallery-inputs__group">
+						<h3>more input states</h3>
+						<Switcher fullWidth description="full-width switcher with custom buttons">
+							<button type="button" class:loaf-active={fullActiveSegment === 0} onclick={() => (fullActiveSegment = 0)}>alpha</button>
+							<button type="button" class:loaf-active={fullActiveSegment === 1} onclick={() => (fullActiveSegment = 1)}>beta</button>
+							<button type="button" class:loaf-active={fullActiveSegment === 2} onclick={() => (fullActiveSegment = 2)}>gamma</button>
 						</Switcher>
-
-						<h3 id="selector">Selector · full, compact and clipped menus</h3>
-						<Field>
-							<FieldLabel htmlFor="gallery-selector">preferred option</FieldLabel>
-
+						<div class="gallery-inputs__grid">
 							<Selector
-								id="gallery-selector"
-								aria-describedby={selectorInvalid
-									? 'gallery-selector-description gallery-selector-error'
-									: 'gallery-selector-description'}
-								invalid={selectorInvalid}
+								label="compact, searchable selector"
+								fullWidth={false}
+								searchable
+								origin="right"
 								options={[
-									{ value: 'first', label: 'first option' },
-									{ value: 'second', label: 'second option' },
-									{ value: 'third', label: 'third option' }
+									{ value: 'grid', label: 'grid', Icon: GridIcon },
+									{ value: 'list', label: 'list' },
+									{ value: 'player', label: 'player', Icon: PlayIcon }
 								]}
-								bind:selected={selectedOption}
 							/>
-							<FieldDescription id="gallery-selector-description">
-								choose an option before continuing.
-							</FieldDescription>
-							{#if selectorInvalid}
-								<p class="field__error" id="gallery-selector-error" role="alert">
-									choose an option.
-								</p>
-							{/if}
-						</Field>
-						<Selector
-							label="compact selector"
-							fullWidth={false}
-							options={[
-								{ value: 'first', label: 'first option' },
-								{ value: 'second', label: 'second option' },
-								{ value: 'third', label: 'third option' }
-							]}
-							bind:selected={selectedOption}
-						/>
-						<div class="gallery-settings-layout">
 							<Selector
-								label="reply style"
+								label="selector with a scrollable menu"
 								fullWidth
 								options={[
 									{ value: 'concise', label: 'concise' },
@@ -690,162 +684,46 @@
 									{ value: 'concise-summary', label: 'concise summary' },
 									{ value: 'deep-dive', label: 'deep dive' }
 								]}
-								bind:selected={selectedOption}
-							/>
-							<Toggle
-								label="include a code example"
-								bind:checked={toggleEnabled} fullWidth
 							/>
 						</div>
-
-
-						<h3 id="toggle">Toggle · bare, labeled, locked and full width</h3>
 						<div class="component-row">
 							<Field>
-								<FieldLabel htmlFor="gallery-toggle">enable backups</FieldLabel>
-								<Toggle
-									id="gallery-toggle"
-									checked={toggleEnabled}
-									aria-describedby={toggleInvalid
-										? 'gallery-toggle-description gallery-toggle-error'
-										: 'gallery-toggle-description'}
-									aria-invalid={toggleInvalid}
-									onclick={() => {
-										toggleEnabled = !toggleEnabled;
-									}}
-								/>
-								<FieldDescription id="gallery-toggle-description">
-									turn on backups to use the locked toggle.
-								</FieldDescription>
-								{#if toggleInvalid}
-									<p class="field__error" id="gallery-toggle-error" role="alert">
-										backups must be enabled.
-									</p>
-								{/if}
+								<FieldLabel htmlFor="gallery-toggle">bare toggle</FieldLabel>
+								<Toggle id="gallery-toggle" />
 							</Field>
-							<Toggle
-								label="labeled toggle"
-								checked={toggleEnabled}
-								onChange={(checked) => toggleEnabled = checked}
+							<Toggle label="labeled toggle" />
+							<Toggle label="disabled toggle" disabled />
+							<ColorPicker id="gallery-color-disabled" aria-label="disabled color picker" value="#A84C32" disabled />
+						</div>
+						<div class="gallery-inputs__grid">
+							<Slider
+								id="gallery-slider-2"
+								label="default slider with ticks"
+								min={0}
+								max={100}
+								step={25}
+								ticks={[
+									{ value: 0, label: 'minimum' },
+									{ value: 25 },
+									{ value: 50, label: 'halfway' },
+									{ value: 75 },
+									{ value: 100, label: 'maximum' }
+								]}
 							/>
-							<Toggle
-								label="disabled toggle"
-								checked={lockedToggle}
-								disabled
-								onclick={() => {
-									lockedToggle = !lockedToggle;
-								}}
+							<Slider id="gallery-slider-3" label="continuous slider" showInput min={0} max={100} />
+							<Slider
+								id="gallery-slider-labeled-bulky"
+								label="read-only slider"
+								readonly
+								showInput
+								variant="bulky"
+								min={0}
+								max={100}
+								step={5}
+								value={50}
 							/>
 						</div>
-						<Toggle
-							label="full-width toggle"
-							checked={toggleEnabled}
-							fullWidth
-							onclick={() => {
-								toggleEnabled = !toggleEnabled;
-							}}
-						/>
 					</div>
-				</section>
-
-				<section use:reveal class="gallery-section">
-					<h2 id="ranges">sliders and colors</h2>
-					<h3 id="slider">Slider · bulky ticks, default ticks and continuous</h3>
-					<p id="gallery-slider-help">
-						check both ends at 0% and 100%, including thumb hover and press, without horizontal
-						scrolling. touch screens get a 44px thumb grab target; it follows your finger while dragging, then snaps to the nearest tick on release. the volume field stays in sync while you drag or type.
-					</p>
-
-					<output for="gallery-slider">Volume: {Math.round(sliderValue)}%</output>
-					<Slider
-						id="gallery-slider"
-						label="Volume"
-						showInput
-						aria-describedby="gallery-slider-help"
-						bind:value={sliderValue}
-						min={0}
-						max={100}
-						step={25}
-						variant="bulky"
-						ticks={[
-							{ value: 0, label: 'minimum' },
-							{ value: 25 },
-							{ value: 50, label: 'halfway' },
-							{ value: 75 },
-							{ value: 100, label: 'maximum' }
-						]}
-					/>
-					<Slider
-						id="gallery-slider-2"
-						aria-label="volume with ticks"
-						aria-describedby="gallery-slider-help"
-						min={0}
-						max={100}
-						step={25}
-						ticks={[
-							{ value: 0, label: 'minimum' },
-							{ value: 25 },
-							{ value: 50, label: 'halfway' },
-							{ value: 75 },
-							{ value: 100, label: 'maximum' }
-						]}
-					/>
-					<Slider
-						id="gallery-slider-3"
-						aria-label="volume continuous"
-						aria-describedby="gallery-slider-help"
-						min={0}
-						max={100}
-					/>
-					<Slider
-						id="gallery-slider-labeled"
-						label="Brightness"
-						showInput
-						min={0}
-						max={100}
-						step={5}
-						bind:value={sliderValue}
-					/>
-					<Slider
-						id="gallery-slider-labeled-bulky"
-						label="Brightness · bulky (read-only)"
-						readonly
-						showInput
-						variant="bulky"
-						min={0}
-						max={100}
-						step={5}
-						bind:value={sliderValue}
-					/>
-					<h3 id="color-picker">
-						ColorPicker · visual, hex, hsb / hsv, hsl, rgb, cmyk, lab and disabled
-					</h3>
-					<Field>
-						<FieldLabel htmlFor="gallery-color">project accent</FieldLabel>
-
-						<ColorPicker
-							id="gallery-color"
-							aria-label="project accent"
-							aria-describedby="gallery-color-help"
-							bind:value={galleryColor}
-							required
-							name="projectAccent"
-						/>
-						<FieldDescription id="gallery-color-help">
-							open the picker to edit the accent. press Escape to close it and return focus here.
-						</FieldDescription>
-					</Field>
-					<p role="status">current accent: <code>{galleryColor}</code></p>
-					<p>
-						<a href={resolve('try-it-out/?example=tasks')}>try a saved palette on the event form</a>: edit a
-						color, switch workflows, then reload to check your draft.
-					</p>
-					<ColorPicker
-						id="gallery-color-disabled"
-						aria-label="unavailable accent"
-						value="#A84C32"
-						disabled
-					/>
 				</section>
 
 				<section use:reveal class="gallery-section">
@@ -916,11 +794,7 @@
 							aria-label={`${variant} walk preparation`}
 						/>
 					{/each}
-					<h3 id="checklist">Checklist · independent instance</h3>
-					<Checklist
-						legend="A separate checklist"
-						items={[{ id: 'water', label: 'refill the bottle' }]}
-					/>
+
 					<h3 id="love-note">LoveNote · fixed or inline</h3>
 					<p>
 						<code>sticky</code> defaults to true. turn it off to keep the note in normal flow.
@@ -988,7 +862,7 @@
 					<Card
 						title="styled card"
 						description="A small project workspace."
-						style="--loaf-card-background: var(--loaf-surface-secondary); max-width: 18rem"
+						style="--loaf-card-bg: var(--loaf-surface-secondary); max-width: 18rem"
 					/>
 					<Card variant="elevated" style="background: transparent; max-width: 28rem">
 						<p>weekend plans</p>
@@ -1260,7 +1134,6 @@
 							onDismiss={() => (popoverVisible = false)}
 							title="popover"
 							description="quick actions for this workspace."
-							style="max-width: 20rem"
 						>
 							<button class="loaf-primary">popover action</button>
 							<div class="gallery-nested-picker">
@@ -1307,9 +1180,11 @@
 
 					<h3 id="displayed-chat-message">ChatMessage</h3>
 
-							<ChatMessage author="sam" timestamp="14:02"
-								>what if the internet actually felt free again?</ChatMessage
-							>
+							<ChatMessage
+								author="sam"
+								timestamp="14:02"
+								text="what if the internet actually felt free again?"
+							/>
 							<ChatMessage author="wheat" timestamp="14:03">yeah<br />let's build that
 								{#snippet actions()}<button
 										type="button"
@@ -1399,7 +1274,7 @@
 						<div class="scrollable-nav-preview">
 							<Navbar test position="bottom" style="border-radius: var(--loaf-radius-md);">
 								<NavTab label="gallery" Icon={GalleryIcon} href="/gallery/" active />
-								<NavTab label="test route" Icon={LinkIcon} iconColor="#d6453d" href="/test2" />
+								<NavTab label="test route" Icon={LinkIcon} iconColor="#d6453d" href="/test2" style="--loaf-nav-bg-hover: var(--loaf-hover-overlay)" />
 								<NavTab label="a very long test route" Icon={LinkIcon} href="/docs/introduction/" />
 							</Navbar>
 						</div>
@@ -1470,6 +1345,7 @@
 					<SubNav
 						label="Gallery section example"
 						currentPath="/gallery/"
+						style="max-block-size: 8rem"
 						items={[
 							{
 								label: 'getting started',
@@ -1517,30 +1393,6 @@
 				</section>
 
 
-				<section use:reveal class="gallery-section">
-					<h2 id="workflows">composed workflows</h2>
-					<h3>compact plan an event</h3>
-					<div style="max-width: 28rem;"><EventForm compact /></div>
-					<h3>example workflows</h3>
-					<p class="loaf-subtext">the homepage workshop follows the active site flavor. change the site flavor, then switch its examples to check that the preview stays in sync.</p>
-					<p class="loaf-subtext">choose a workflow to try. music reads live charts and your configured playlist links.</p>
-					<Selector
-						label="Composition"
-						aria-label="regression composition"
-						options={[...examplePages, ...inactiveExamplePages].map((item) => ({ value: item.id, label: item.name }))}
-						bind:selected={regressionExample}
-					/>
-					<div class="gallery-composition">
-						{#if regressionExample === 'music'}
-							<p class="loaf-subtext">volume sits above the playback buttons. the YouTube popover starts closed and opens when a song plays; closing it pauses playback. check the trigger toggle, Escape and reopening from the player. artists, albums and playlists use clickable Cards, with single-line titles that scroll on hover. use play now to check song titles and artists in the desktop queue and narrow drawer.</p>
-						{:else if regressionExample === 'tasks'}
-							<p class="loaf-subtext">private invites, inline errors and a live event preview.</p>
-						{:else if regressionExample === 'downloader'}
-							<p class="loaf-subtext">choose a video quality in settings, then return to save and try the example url.</p>
-						{/if}
-						{#key regressionExample}{#if inactiveExamplePages.some(item => item.id === regressionExample)}<InactiveExampleView example={regressionExample} />{:else}<ExampleView example={regressionExample} />{/if}{/key}
-					</div>
-				</section>
 
 				<section use:reveal class="gallery-section" aria-labelledby="docs-reference-gallery">
 					<h2 id="docs-reference-gallery"><span id="docs-reference-heading"></span>docs reference and composition</h2>
@@ -1597,14 +1449,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 5px;
-	}
-	.gallery-settings-layout {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.75rem;
-		width: min(100%, 18rem);
-		padding: 0.75rem;
-		border: 1px solid var(--loaf-border-color);
 	}
 	.gallery-page {
 		height: 100%;
@@ -1722,7 +1566,7 @@
 	@media (max-width: 600px) {
 		:global(#basket:has(> .navbar[data-position='bottom']:not(.test))) .gallery-page,
 		:global(#basket:has(> .navbar[data-position$='-bottom']:not(.test))) .gallery-page {
-			max-height: calc(100dvh - var(--loaf-mobile-navbar-bottom-safe-height));
+			max-height: calc(100dvh - var(--loaf-navbar-safe-height-bottom-mobile, var(--loaf-mobile-navbar-bottom-safe-height)));
 		}
 
 		:global(.popover-container.gallery-toc-panel) {
@@ -1984,6 +1828,52 @@
 		gap: 0.75rem;
 	}
 
+	.gallery-inputs__group {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.gallery-inputs__form,
+	.gallery-inputs__form .gallery-inputs__group {
+		display: flex;
+		flex-direction: column;
+		gap: var(--loaf-gap-stack);
+	}
+
+	.gallery-inputs__form {
+	gap: var(--loaf-gap-stack);
+	}
+
+	.gallery-inputs__grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+		gap: var(--loaf-gap-group);
+		align-items: start;
+	}
+
+	.gallery-inputs__form > * + * {
+ margin-inline: -1rem;
+  padding-inline: 1rem;
+          padding-block-start: var(--loaf-gap-stack);
+          border-block-start: 0.0625rem solid var(--loaf-border-strong);
+    }
+
+
+	.gallery-inputs__preview {
+		overflow-wrap: anywhere;
+	}
+
+	.gallery-inputs__form [id] {
+		scroll-margin-block-start: var(--loaf-gap-group);
+	}
+
+	.gallery-inputs__actions {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--loaf-gap-inline);
+	}
+
 	.effect-samples {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
@@ -1994,7 +1884,7 @@
 	.effect-samples__item {
 		padding: 1rem;
 		border-radius: var(--loaf-radius-md);
-		background: var(--loaf-button-default-background);
+		background: var(--loaf-button-bg, var(--loaf-button-default-background));
 	}
 
 	.effect-samples__item--border,
@@ -2004,7 +1894,7 @@
 
 	.effect-samples__item--shadow,
 	.effect-samples__item--both {
-		box-shadow: var(--loaf-button-box-shadow);
+		box-shadow: var(--loaf-button-shadow, var(--loaf-button-box-shadow));
 	}
 
 	.stack {

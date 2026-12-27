@@ -50,10 +50,10 @@ registerFlavor({
 		'--loaf-success': '#81c995',
 		'--loaf-warning': '#fcc934',
 		'--loaf-error': '#f28482',
-		'--loaf-nav-hover-bg': '#8ab4f833',
+		'--loaf-nav-bg-hover': '#8ab4f833',
 		'--loaf-nav-bg': '#202124',
 		'--loaf-nav-highlight': '#aecbfa',
-		'--loaf-nav-active-highlight': '#ffffff'
+		'--loaf-nav-highlight-active': '#ffffff'
 	}
 });
 ```
@@ -87,9 +87,9 @@ For accent-filled controls, including Codegroup, Checklist, SubNav and Switcher,
 ### navigation
 
 - `--loaf-nav-bg`: Navigation bar background
-- `--loaf-nav-hover-bg`: Navigation item hover state
+- `--loaf-nav-bg-hover`: Navigation item hover state
 - `--loaf-nav-highlight`: Navigation highlight color
-- `--loaf-nav-active-highlight`: Active navigation item color
+- `--loaf-nav-highlight-active`: Active navigation item color
 
 ## registering flavors at startup
 

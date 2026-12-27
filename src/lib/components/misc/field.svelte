@@ -44,19 +44,16 @@
 </div>
 
 <style>
-	.field__error {
-		color: var(--loaf-error);
-		margin: 0;
-	}
 	.field {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--loaf-gap-inline);
 	}
 
+	.field__error,
 	.field :global(.field__error) {
 		margin: 0;
-		font-size: 0.9rem;
+		font-size: var(--loaf-description-font-size);
 		color: var(--loaf-error);
 	}
 </style>

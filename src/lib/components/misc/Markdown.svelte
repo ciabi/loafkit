@@ -35,7 +35,7 @@
 		flex-direction: column;
 		display: flex;
 		max-width: 100%;
-		gap: 0.85rem;
+		gap: var(--loaf-gap-stack);
 	}
 
 	.markdown > :global(*) {

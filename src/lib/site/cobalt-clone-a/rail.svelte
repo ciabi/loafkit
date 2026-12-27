@@ -80,7 +80,7 @@
 	}
 
 	.item:hover {
-		background: var(--loaf-nav-hover-bg);
+		background: var(--loaf-nav-bg-hover, var(--loaf-nav-hover-bg));
 	}
 
 	.item.active {

@@ -1,15 +1,16 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { tick, untrack, type Component, type ComponentType } from 'svelte';
 	import { useField, resetWithForm } from '../misc/field-context.js';
 	import FormValue from '../misc/FormValue.svelte';
+	import Input from './Input.svelte';
 	const field = useField();
 	import ChevronDownIcon from '../icons/chevron-down.svelte';
 	import { scale } from 'svelte/transition';
-	import { tick } from 'svelte';
 
 	interface SelectOption {
 		value: string;
 		label: string;
+		Icon?: Component | ComponentType | null;
 	}
 
 	interface Props {
@@ -17,6 +18,8 @@
 		label?: string;
 		disabled?: boolean;
 		fullWidth?: boolean;
+		searchable?: boolean;
+		origin?: 'left' | 'middle' | 'right';
 		selected?: string;
 		onValueChange?: (value: string) => void;
 		id?: string;
@@ -37,6 +40,8 @@
 		label = '',
 		disabled = false,
 		fullWidth = true,
+		searchable = false,
+		origin,
 		selected = $bindable(''),
 		onValueChange,
 		name, required = field.required, readonly = false,
@@ -54,27 +59,33 @@
 	const listboxId = `${uniqueId}-listbox`;
 	let opensUpward = $state(false);
 	let selectorWrapper = $state<HTMLDivElement>();
+	let optionsPopup = $state<HTMLDivElement>();
 	let optionsMenu = $state<HTMLUListElement>();
 	let trigger: HTMLButtonElement;
 	let activeIndex = $state(0);
-	let menuStyle = $state('');
-	let menuMaxHeight = $state(250);
+	let query = $state('');
+	const filteredOptions = $derived.by(() => {
+		const term = searchable ? query.trim().toLowerCase() : '';
+		return term ? options.filter((option) => option.label.toLowerCase().includes(term)) : options;
+	});
 	let popoverOwnerId = $state('');
 	let menuInTopLayer = false;
 
 	function closeMenu(restoreFocus = false) {
 		isOpen = false;
-		if (menuInTopLayer) optionsMenu?.hidePopover();
+		query = '';
+		if (menuInTopLayer) optionsPopup?.hidePopover();
 		menuInTopLayer = false;
 		if (restoreFocus) trigger?.focus();
 	}
 
 	async function openMenu(index = options.findIndex((option) => option.value === selected)) {
 		if (readonly || disabled || !options.length) return;
-		activeIndex = Math.max(0, index);
+		activeIndex = searchable ? index : Math.max(0, index);
 		isOpen = true;
 		await tick();
-		if (disabled) {
+		if (!isOpen) return;
+		if (disabled || readonly || !options.length) {
 			closeMenu();
 			return;
 		}
@@ -84,26 +95,20 @@
 			popoverOwnerId += `${popoverOwnerId ? ' ' : ''}${owner.id}`;
 			owner = owner.parentElement?.closest<HTMLElement>('.popover-container');
 		}
-		if (typeof optionsMenu?.showPopover === 'function') {
-			optionsMenu.showPopover();
+		if (typeof optionsPopup?.showPopover === 'function') {
+			optionsPopup.showPopover();
 			menuInTopLayer = true;
 		}
 		updateMenuPosition();
-		focusOption();
+		if (searchable) optionsPopup?.querySelector('input')?.focus({ preventScroll: true });
+		revealOption(!searchable);
 	}
 
-	function focusOption() {
-		optionsMenu?.querySelectorAll<HTMLButtonElement>('[role="option"]')[activeIndex]?.focus({
-			preventScroll: true
-		});
+	function revealOption(focus: boolean) {
 		const option = optionsMenu?.querySelectorAll<HTMLButtonElement>('[role="option"]')[activeIndex];
 		if (!optionsMenu || !option) return;
-		let optionTop = 0;
-		let element: HTMLElement | null = option;
-		while (element && element !== optionsMenu) {
-			optionTop += element.offsetTop;
-			element = element.offsetParent as HTMLElement | null;
-		}
+		if (focus) option.focus({ preventScroll: true });
+		const optionTop = option.offsetTop;
 		const optionBottom = optionTop + option.offsetHeight;
 		if (optionTop < optionsMenu.scrollTop) optionsMenu.scrollTop = optionTop;
 		else if (optionBottom > optionsMenu.scrollTop + optionsMenu.clientHeight)
@@ -137,8 +142,26 @@
 						? options.length - 1
 						: (activeIndex + (event.key === 'ArrowDown' ? 1 : -1) + options.length) %
 							options.length;
-			focusOption();
+			revealOption(true);
 		} else if (event.key === 'Tab') closeMenu();
+	}
+
+	function handleSearchKey(event: KeyboardEvent) {
+		if (event.isComposing) return;
+		if (event.key === 'Escape' || event.key === 'Tab') return handleKey(event);
+		if (!['Enter', 'ArrowDown', 'ArrowUp'].includes(event.key)) return;
+		event.preventDefault();
+
+		const count = filteredOptions.length;
+		if (!count) return;
+		const index = activeIndex < count ? activeIndex : -1;
+		if (event.key === 'Enter') {
+			handleSelection(filteredOptions[Math.max(0, index)].value);
+			return;
+		}
+		if (event.key === 'ArrowUp') activeIndex = index <= 0 ? count - 1 : index - 1;
+		else activeIndex = (index + 1) % count;
+		revealOption(false);
 	}
 
 	async function toggleMenu() {
@@ -148,7 +171,7 @@
 	}
 
 	function updateMenuPosition() {
-		if (!selectorWrapper || !trigger) return;
+		if (!selectorWrapper || !optionsPopup || !optionsMenu) return;
 
 		const wrapperRect = selectorWrapper.getBoundingClientRect();
 		const viewport = window.visualViewport;
@@ -157,30 +180,40 @@
 		const viewportLeft = viewport?.offsetLeft ?? 0;
 		const viewportWidth = viewport?.width ?? window.innerWidth;
 		const gap = 6;
+		const gutter = 8;
+		const maxWidth = Math.max(0, viewportWidth - gutter * 2);
+		const triggerWidth = Math.min(wrapperRect.width, maxWidth);
+
+		// An explicit alignment lets the popup fit its content, without shrinking below the trigger.
+		const popupStyle = optionsPopup.style;
+		popupStyle.position = menuInTopLayer ? 'fixed' : '';
+		popupStyle.width = origin ? 'max-content' : menuInTopLayer ? `${triggerWidth}px` : '';
+		popupStyle.minWidth = origin ? `${triggerWidth}px` : '';
+		popupStyle.maxWidth = origin || menuInTopLayer ? `${maxWidth}px` : '';
+
+		const width = origin ? optionsPopup.offsetWidth : triggerWidth;
+		let alignedLeft = wrapperRect.left;
+		if (origin === 'right') alignedLeft = wrapperRect.right - width;
+		if (origin === 'middle') alignedLeft += (wrapperRect.width - width) / 2;
+		const left = Math.max(
+			viewportLeft + gutter,
+			Math.min(alignedLeft, viewportLeft + viewportWidth - gutter - width)
+		);
+		popupStyle.left = menuInTopLayer ? `${left}px` : origin ? `${left - wrapperRect.left}px` : '';
 
 		const spaceBelow = Math.max(0, viewportTop + viewportHeight - wrapperRect.bottom - gap);
 		const spaceAbove = Math.max(0, wrapperRect.top - viewportTop - gap);
-		const naturalHeight = Math.min(optionsMenu?.scrollHeight || options.length * 36 + 12, 250);
+		const listOverflow = optionsMenu.scrollHeight - optionsMenu.clientHeight;
+		const popupBorder = optionsPopup.offsetHeight - optionsPopup.clientHeight;
+		const naturalHeight = Math.min(optionsPopup.scrollHeight + popupBorder + listOverflow, 250);
 
 		opensUpward = spaceBelow < naturalHeight && spaceAbove > spaceBelow;
 		const availableSpace = opensUpward ? spaceAbove : spaceBelow;
-		menuMaxHeight = Math.max(0, Math.min(250, availableSpace));
-
-		const left = Math.max(
-			viewportLeft + 8,
-			Math.min(wrapperRect.left, viewportLeft + viewportWidth - wrapperRect.width - 8)
-		);
-		const width = Math.min(wrapperRect.width, viewportWidth - 16);
-
-		if (menuInTopLayer) {
-			const vertical = opensUpward
-				? `bottom: ${Math.max(8, document.documentElement.clientHeight - wrapperRect.top + gap)}px;`
-				: `top: ${wrapperRect.bottom + gap}px;`;
-
-			menuStyle = `position: fixed; inset: auto; left: ${left}px; width: ${width}px; max-width: calc(100vw - 1rem); max-height: ${menuMaxHeight}px; ${vertical}`;
-		} else {
-			menuStyle = `max-height: ${menuMaxHeight}px;`;
-		}
+		popupStyle.maxHeight = `${Math.min(250, availableSpace)}px`;
+		popupStyle.top = menuInTopLayer ? (opensUpward ? 'auto' : `${wrapperRect.bottom + gap}px`) : '';
+		popupStyle.bottom = menuInTopLayer && opensUpward
+			? `${Math.max(gutter, document.documentElement.clientHeight - wrapperRect.top + gap)}px`
+			: '';
 	}
 
 	function handleSelection(value: string) {
@@ -201,13 +234,20 @@
 
 	$effect(() => {
 		if (!isOpen) return;
+		// The popup's size can change after the search or its options are updated.
+		void searchable;
+		void filteredOptions;
+		updateMenuPosition();
+	});
 
+	$effect(() => {
+		if (!isOpen) return;
 		const handleViewportChange = () => {
 			updateMenuPosition();
 		};
 		const dismiss = (event: PointerEvent) => {
 			const target = event.target as Node;
-			if (!selectorWrapper?.contains(target) && !optionsMenu?.contains(target)) closeMenu();
+			if (!selectorWrapper?.contains(target)) closeMenu();
 		};
 		document.addEventListener('pointerdown', dismiss);
 		window.addEventListener('resize', handleViewportChange);
@@ -224,7 +264,7 @@
 		};
 	});
 
-	let currentLabel = $derived(options.find((opt) => opt.value === selected)?.label || 'Select...');
+	const currentOption = $derived(options.find((option) => option.value === selected));
 	const initial = untrack(() => selected);
 </script>
 
@@ -253,9 +293,12 @@
 			<h4 class="selector-title">{label}</h4>
 		{/if}
 		<div class="value-wrapper">
-			<span class="current-value">{currentLabel}</span>
+			<span class="current-value">
+				{@render optionIcon(currentOption?.Icon)}
+				<span class="current-value__label">{currentOption?.label || 'Select...'}</span>
+			</span>
 			<span class="selector-chevron" class:open={isOpen}>
-				<ChevronDownIcon width="1rem" height="1rem" aria-hidden="true" />
+				<ChevronDownIcon aria-hidden="true" />
 			</span>
 		</div>
 	</button>
@@ -264,35 +307,74 @@
 		value={options.some(option => option.value === selected) ? selected : ''} />
 
 	{#if isOpen}
-		<ul
-			id={listboxId}
-			bind:this={optionsMenu}
+		<div
+			bind:this={optionsPopup}
 			popover="manual"
 			data-popover-owners={popoverOwnerId || undefined}
-			class={opensUpward ? 'options-menu options-menu--open-up' : 'options-menu'}
-			style={menuStyle}
-			role="listbox"
-			aria-label={ariaLabel || label || 'options'}
-			transition:scale={{ duration: 160, start: 0.96 }}
+			class="options-popup"
+			class:options-popup--open-up={opensUpward}
+			style:--selector-origin-x={origin === 'middle' ? 'center' : origin}
+			transition:scale={{ duration: 160, start: 0.8 }}
 		>
-			{#each options as option (option.value)}
-				<li role="none">
-					<button
-						type="button"
-						class="menu-item"
-						role="option"
-						tabindex={-1}
-						onkeydown={handleKey}
-						aria-selected={selected === option.value}
-						onclick={() => handleSelection(option.value)}
-					>
-						{option.label}
-					</button>
-				</li>
-			{/each}
-		</ul>
+			{#if searchable}
+				<Input
+					type="text"
+					role="combobox"
+					aria-label="search options"
+					aria-autocomplete="list"
+					aria-expanded="true"
+					aria-controls={listboxId}
+					aria-activedescendant={filteredOptions[activeIndex] ? `${listboxId}-${activeIndex}` : undefined}
+					autocomplete="off"
+					placeholder="Search options"
+					style="--loaf-control-height: var(--loaf-control-height-sm); --loaf-control-padding-y: var(--loaf-control-padding-y-sm); --loaf-control-padding-x: var(--loaf-control-padding-x-sm); --loaf-surface-secondary: var(--loaf-surface);"
+					bind:value={query}
+					onValueInput={() => {
+						activeIndex = -1;
+						if (optionsMenu) optionsMenu.scrollTop = 0;
+					}}
+					onkeydown={handleSearchKey}
+				/>
+			{/if}
+			<ul
+				id={listboxId}
+				bind:this={optionsMenu}
+				class="options-menu"
+				role="listbox"
+				aria-label={ariaLabel || label || 'options'}
+			>
+				{#each filteredOptions as option, index (option.value)}
+					<li role="none">
+						<button
+							type="button"
+							class="menu-item"
+							class:loaf-active={selected === option.value}
+							class:menu-item--highlighted={searchable && index === activeIndex}
+							id={searchable ? `${listboxId}-${index}` : undefined}
+							role="option"
+							tabindex={-1}
+							onkeydown={handleKey}
+							aria-selected={selected === option.value}
+							onclick={() => handleSelection(option.value)}
+						>
+							{@render optionIcon(option.Icon)}
+							{option.label}
+						</button>
+					</li>
+				{/each}
+			</ul>
+			{#if searchable}
+				<p class="options-popup__empty" role="status">{filteredOptions.length ? '' : 'no results'}</p>
+			{/if}
+		</div>
 	{/if}
 </div>
+
+{#snippet optionIcon(Icon: SelectOption['Icon'])}
+	{#if Icon}
+		<span class="selector-icon" aria-hidden="true"><Icon /></span>
+	{/if}
+{/snippet}
 
 <style>
 	.selector-wrapper {
@@ -302,13 +384,7 @@
 		max-width: 100%;
 	}
 
-	.selector-button,
-	.options-menu {
-		background: var(--loaf-button-default-background);
-		border: var(--loaf-button-stroke) solid 0.0625rem;
-		border-radius: var(--loaf-radius-md);
-		padding: var(--loaf-switcher-padding);
-	}
+
 
 	.selector-button:active {
 		transform: none;
@@ -324,13 +400,13 @@
 
 	.selector-button {
 		width: 100%;
-		min-width: 0;
-		height: 2.5rem;
+		min-inline-size: 0;
+		min-block-size: max(2.5rem, var(--loaf-control-height), var(--loaf-touch-target));
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: calc(var(--loaf-switcher-padding) * 2) 16px;
-		gap: calc(var(--loaf-switcher-padding) * 2);
+		padding: var(--loaf-spacing-xs) var(--loaf-control-padding-x);
+		gap: var(--loaf-control-gap);
 		color: var(--loaf-text);
 		text-align: start;
 	}
@@ -340,12 +416,14 @@
 		align-items: center;
 		justify-content: center;
 		line-height: 0;
-		transition: transform 0.2s ease;
+		transition: transform var(--loaf-duration-exit) var(--loaf-ease-out);
 	}
 
 	.selector-chevron :global(svg) {
 		display: block;
 		flex-shrink: 0;
+		width: var(--loaf-icon-size-sm);
+		height: var(--loaf-icon-size-sm);
 	}
 
 	.selector-chevron.open {
@@ -353,7 +431,7 @@
 	}
 
 	.selector-title,
-	.current-value {
+	.current-value__label {
 		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -362,26 +440,30 @@
 
 	.selector-title {
 		flex-shrink: 0;
-		font-size: 0.875rem;
-		font-weight: 500;
+		font-size: var(--loaf-label-font-size);
+		font-weight: var(--loaf-label-font-weight);
 		color: var(--loaf-text);
 	}
 
 	.current-value {
+		display: flex;
+		align-items: center;
+		gap: var(--loaf-spacing-2xs);
+		min-width: 0;
 		width: fit-content;
 		max-width: 100%;
-		padding: 0.25rem 0.5625rem;
-		border: 0.0625rem solid var(--loaf-button-stroke);
-		border-radius: calc(var(--loaf-radius-md) - var(--loaf-switcher-padding));
+		padding: var(--loaf-control-padding-y-sm) var(--loaf-control-padding-x-sm);
+		border: var(--loaf-border-width) solid var(--loaf-border-color);
+		border-radius: max(0px, calc(var(--loaf-control-radius) - var(--loaf-spacing-xs)));
 		background: var(--loaf-surface);
-		font-size: 0.95rem;
-		font-weight: 500;
+		font-size: var(--loaf-control-font-size);
+		font-weight: var(--loaf-control-font-weight);
 	}
 
 	.value-wrapper {
 		display: flex;
 		align-items: center;
-		gap: calc(var(--loaf-switcher-padding) / 2);
+		gap: var(--loaf-spacing-2xs);
 		min-width: 0;
 		justify-content: flex-end;
 	}
@@ -390,7 +472,17 @@
 		margin-left: calc(var(--loaf-spacing-md) / 3);
 	}
 
-	.options-menu {
+	.selector-icon {
+		display: inline-flex;
+		flex: none;
+	}
+
+	.selector-icon :global(svg) {
+		width: var(--loaf-icon-size-sm);
+		height: var(--loaf-icon-size-sm);
+	}
+
+	.options-popup {
 		position: absolute;
 		top: calc(100% + 0.375rem);
 		left: 0;
@@ -400,17 +492,49 @@
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		touch-action: pan-y;
-		list-style: none;
+		right: auto;
+		bottom: auto;
 		margin: 0;
 		z-index: 100;
 		display: flex;
-		transform-origin: top center;
+		transform-origin: var(--selector-origin-x, center) top;
 		flex-direction: column;
-		gap: calc(var(--loaf-switcher-padding) - 0.0938rem);
+		background: var(--loaf-surface-secondary);
+		border: var(--loaf-border-color) solid var(--loaf-border-width);
+		border-radius: var(--loaf-radius-md-lg);
+		padding: var(--loaf-control-padding-y) var(--loaf-spacing-sm) ;
+		display: flex;
+		flex-direction: column;
+		box-shadow: var(--loaf-sheen), var(--loaf-elevation-floating);
+		gap: var(--loaf-spacing-sm);
 	}
 
-	.options-menu:popover-open {
+	.options-menu {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: var(--loaf-spacing-2xs);
+		list-style: none;
+		padding: 0;
 		margin: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	.options-menu:empty {
+		display: none;
+	}
+
+	.options-popup__empty {
+		margin: 0;
+		padding: var(--loaf-control-padding-y-sm) var(--loaf-control-padding-x-sm);
+		color: var(--loaf-text);
+		font-size: var(--loaf-description-font-size);
+	}
+
+	.options-popup__empty:empty {
+		position: absolute;
+		padding: 0;
 	}
 
 	@media (pointer: coarse) {
@@ -421,34 +545,42 @@
 		}
 	}
 
-	.options-menu--open-up {
+	.options-popup--open-up {
 		top: auto;
 		bottom: calc(100% + 0.375rem);
-		transform-origin: bottom center;
+		transform-origin: var(--selector-origin-x, center) bottom;
 	}
 
 	.menu-item {
 		width: 100%;
+		padding-block: var(--loaf-control-padding-y-sm);
 		text-align: left;
 		justify-content: flex-start;
-		height: calc(2.5rem - var(--loaf-switcher-padding) * 2);
-		border-radius: calc(var(--loaf-radius-md) - var(--loaf-switcher-padding));
-		border: 0.0625rem solid transparent;
+		min-block-size: max(var(--loaf-control-height-sm), calc(2.75rem - var(--loaf-spacing-xs) * 2));
+		border-radius: max(0px, calc(var(--loaf-radius-md-lg) -  var(--loaf-spacing-xs)));
+		border: var(--loaf-border-width) solid transparent;
 		box-shadow: none;
+		overflow-wrap: anywhere;
 	}
 
-	@media (hover: hover) {
-		.menu-item:hover {
-			color: var(--loaf-text);
-		}
+	.menu-item:active {
+	    transform: scale(1);
 	}
-	.menu-item[aria-selected='true'] {
-		background: var(--loaf-accent);
-		color: var(--loaf-text-on-accent, var(--loaf-text));
+
+	.menu-item--highlighted {
+		outline: var(--loaf-border-width-strong) solid var(--loaf-focus-ring);
+		outline-offset: calc(-1 * var(--loaf-border-width-strong));
 	}
-	@supports (color: oklch(from white clamp(0, sign(0.7 - l), 1) 0 0 / 1)) {
-		.menu-item[aria-selected='true'] {
-			color: var(--loaf-text-on-accent, oklch(from var(--loaf-accent) clamp(0, sign(0.7 - l), 1) 0 0 / 1));
+
+	.menu-item:focus-visible {
+		outline-offset: calc(-1 * var(--loaf-focus-offset));
+	}
+
+
+
+	@media (pointer: coarse) {
+		.menu-item {
+			min-block-size: var(--loaf-touch-target);
 		}
 	}
 </style>

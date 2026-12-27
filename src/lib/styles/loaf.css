@@ -1,82 +1,433 @@
 :root {
+	/* For hooks with legacy support, resolve both names where they're used. */
 	/* Default flavor */
+	/* main canvas for pages and ordinary content */
 	--loaf-surface: #ffffff;
+	/* neutral fill that separates a group or control from the main canvas */
 	--loaf-surface-secondary: #eaeef5;
+	/* default foreground for readable content on neutral surfaces */
 	--loaf-text: #282828;
+	/* emphasis for primary actions and selected controls */
 	--loaf-accent: #4273fa;
+	/* a separate accent for links and secondary emphasis */
 	--loaf-accent-secondary: #455fa8;
+	/* neutral feedback that isn't a warning or an outcome */
 	--loaf-info: #4273FA;
+	/* feedback for a completed action or a valid result */
 	--loaf-success: #40d672;
+	/* feedback that needs attention before something goes wrong */
 	--loaf-warning: #ffd63a;
+	/* feedback for failures and invalid input */
 	--loaf-error: #f7374f;
+	/* base fill for navigation bars and rails */
 	--loaf-nav-bg: #f4f4f4;
+	/* legacy hover fill for navigation items; override --loaf-nav-bg-hover first */
 	--loaf-nav-hover-bg: #0000001a;
+	/* foreground for navigation branding and emphasized items */
 	--loaf-nav-highlight: #455fa8;
+	/* legacy foreground for the current tab; override --loaf-nav-highlight-active first */
 	--loaf-nav-active-highlight: #ffffff;
 
+	/* thumb color for scrolling code regions */
 	--loaf-code-scrollbar: #636569;
 
-	--loaf-elevated: #e3e3e3; /* for buttons and tags */
-	--loaf-ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
-	--loaf-switcher-padding: 0.2188rem;
-	--loaf-popup-padding: 1.125rem;
+	/* neutral fill for raised details such as action tiles, not a shadow */
+	--loaf-elevated: #e3e3e3;
+
+	/* plain white for toggle thumbs and other fixed light details */
 	--loaf-white: #ffffff;
 
 	/* Navbar */
-	/* we wont use rem since navbar dimensions are constant */
+	/* reserved lift offset for raised navigation */
 	--loaf-navbar-lift: 1rem;
+	/* layout height of the navbar; switches to the mobile height on narrow or short screens */
 	--loaf-navbar-height: 4rem;
+	/* width of the side rail before its inner padding */
 	--loaf-navbar-width: 5rem;
+	/* legacy bar height before safe-area insets; override --loaf-navbar-height-mobile first */
 	--loaf-mobile-navbar-height: 4rem;
+	/* top clearance for a notch or other screen cutout */
 	--loaf-safe-area-top: env(safe-area-inset-top, 0px);
+	/* right clearance for a screen edge cutout */
 	--loaf-safe-area-right: env(safe-area-inset-right, 0px);
+	/* bottom clearance for the home indicator or screen cutout */
 	--loaf-safe-area-bottom: env(safe-area-inset-bottom, 0px);
+	/* left clearance for a screen edge cutout */
 	--loaf-safe-area-left: env(safe-area-inset-left, 0px);
+	/* bar height plus top inset; set --loaf-navbar-safe-height-top-mobile if the height changes locally */
 	--loaf-mobile-navbar-top-safe-height: calc(
-		var(--loaf-mobile-navbar-height) + var(--loaf-safe-area-top)
+		var(--loaf-navbar-height-mobile, var(--loaf-mobile-navbar-height)) + var(--loaf-safe-area-top)
 	);
+	/* bar height plus bottom inset; set --loaf-navbar-safe-height-bottom-mobile if the height changes locally */
 	--loaf-mobile-navbar-bottom-safe-height: calc(
-		var(--loaf-mobile-navbar-height) + var(--loaf-safe-area-bottom)
+		var(--loaf-navbar-height-mobile, var(--loaf-mobile-navbar-height)) + var(--loaf-safe-area-bottom)
 	);
-	--loaf-navbar-inner-padding: 0.25rem;
+	/* space between the bar edges and its contents */
+	--loaf-navbar-inner-padding: var(--loaf-spacing-xs);
+	/* inset around the icon and label in stacked tabs */
 	--loaf-navbar-tab-padding: 0.625rem;
-	--loaf-navbar-font-size: 11px;
+	/* navigation label size, with a separate narrow-screen value */
+	--loaf-navbar-font-size: var(--loaf-font-size-2xs);
+	/* legacy padding for horizontal tabs; --loaf-navbar-tab-padding-x takes over inline padding and icon gap */
 	--loaf-navbar-tab-padding-horizontal: 0.375rem;
+	/* navigation icon size used for coarse pointers */
 	--loaf-icon-size-mobile: 1.375rem;
+	/* navigation icon size when the coarse-pointer rule doesn't apply */
 	--loaf-icon-size-desktop: 1.5625rem;
 
-	--loaf-spacing-xs: 0.1875rem; /* 3px */
-	--loaf-spacing-sm: 0.375rem; /* 6px */ 
-	--loaf-spacing-md: 0.75rem; /* 12px */ 
-	--loaf-spacing-lg: 1.5rem; /* 24px */ 
 
-	--loaf-actions-and-stuff-ahh-transition: cubic-bezier(0.68, -0.6, 0.32, 1.6);
+	/* tiny clearance between details that nearly touch */
+	--loaf-spacing-2xs: 2px;
+	/* tight gaps, such as an icon beside its label */
+	--loaf-spacing-xs: 4px;
+	/* space between related elements or inside a small button */
+	--loaf-spacing-sm: 8px;
+	/* inset for inputs and dense cards */
+	--loaf-spacing-md: 12px;
+	/* default room inside cards and containers */
+	--loaf-spacing-lg: 16px;
+	/* roomy insets or gaps between smaller sections */
+	--loaf-spacing-xl: 24px;
+	/* separation between major layout blocks */
+	--loaf-spacing-2xl: 32px;
+	/* separates larger groups when the regular section gap is too tight */
+	--loaf-spacing-3xl: 48px;
+	/* room between major sections or around a large divider */
+	--loaf-spacing-4xl: 64px;
+	/* extra breathing room for a landing section or large composition */
+	--loaf-spacing-5xl: 96px;
 
+
+	/* faint horizontal and vertical lines for a backdrop */
 	--loaf-grid-bg:
 		linear-gradient(to right, rgba(128, 128, 128, 0.05) 0.0625rem, transparent 0.0625rem),
 		linear-gradient(to bottom, rgba(128, 128, 128, 0.05) 0.0625rem, transparent 0.0625rem);
+	/* sets how often the grid lines repeat in each direction */
 	--loaf-grid-bg-size: 0.9375rem 0.9375rem;
+	/* keeps edges square, including against flush neighbors */
+	--loaf-radius-none: 0;
+	/* rounds small details without turning them into pills */
 	--loaf-radius-xs: 4px;
+	/* softens compact shapes such as small chips or icons */
 	--loaf-radius-sm: 8px;
+	/* default rounding for controls, cards and list items */
 	--loaf-radius-md: 12px;
+	/* rounding between regular controls and roomy panels, as on Selector */
+	--loaf-radius-md-lg: 16px;
+	/* rounding for larger panels and overlays */
 	--loaf-radius-lg: 24px;
+	/* extra rounding for large standalone surfaces */
+	--loaf-radius-xl: 32px;
+	/* rounds the ends of a track or badge */
 	--loaf-radius-pill: 100px;
+	/* rounds a square to a circle or a rectangle to an ellipse */
 	--loaf-radius-circle: 50%;
+	/* rounds avatars and capsule ends without percentage-based ellipses */
 	--loaf-radius-circle-px: 999px;
+	/* legacy prose rhythm; override --loaf-line-height-readable first */
 	--loaf-readable-line-height: 1.8;
+	/* legacy system font stack for interface text; override --loaf-font-family-text first */
 	--loaf-text-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	/* legacy monospace stack for code and technical values; override --loaf-font-family-code first */
 	--loaf-code-font: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
+	/* small navigation labels where space is tight */
+	--loaf-font-size-2xs: 0.6875rem;
+	/* captions and compact metadata */
+	--loaf-font-size-xs: 0.75rem;
+	/* labels, hints and compact control text */
+	--loaf-font-size-sm: 0.875rem;
+	/* default body copy */
+	--loaf-font-size-md: 1rem;
+	/* slightly larger copy for an intro or emphasized line */
+	--loaf-font-size-lg: 1.125rem;
+	/* small titles that still need to stand apart from body copy */
+	--loaf-font-size-xl: 1.25rem;
+	/* titles for cards or smaller sections */
+	--loaf-font-size-2xl: 1.5rem;
+	/* headings for major sections */
+	--loaf-font-size-3xl: 2rem;
+	/* large page titles without viewport scaling */
+	--loaf-font-size-4xl: 2.5rem;
+	/* viewport-scaled titles for prominent page openings */
+	--loaf-font-size-display: clamp(2.5rem, 6vw, 4rem);
+	/* default weight for longer reading */
+	--loaf-font-weight-regular: 400;
+	/* a little more definition for control text */
+	--loaf-font-weight-medium: 500;
+	/* emphasis that sits between control text and bold labels */
+	--loaf-font-weight-semibold: 600;
+	/* strong labels and important text within a block */
+	--loaf-font-weight-bold: 700;
+	/* heavier titles that lead a page or section */
+	--loaf-font-weight-extrabold: 800;
+	/* keeps wrapped display titles close together */
+	--loaf-line-height-display: 1;
+	/* keeps short headings compact when they wrap */
+	--loaf-line-height-tight: 1.3;
+	/* gives controls and captions room without adding prose spacing */
+	--loaf-line-height-compact: 1.35;
+	/* everyday line spacing for text outside dense controls */
+	--loaf-line-height-normal: 1.5;
+	/* draws large display letters closer together */
+	--loaf-letter-spacing-display: -0.04em;
+	/* tightens headings less than display text */
+	--loaf-letter-spacing-heading: -0.025em;
+	/* keeps the font's usual spacing for general text */
+	--loaf-letter-spacing-normal: normal;
+	/* slightly tightens short labels without using heading tracking */
+	--loaf-letter-spacing-label: -0.01em;
+
+	/* Text roles */
+	/* sets the reading text size independently of labels */
+	--loaf-body-font-size: var(--loaf-font-size-md);
+	/* keeps ordinary copy lighter than labels and titles */
+	--loaf-body-font-weight: var(--loaf-font-weight-regular);
+	/* keeps field and interface labels compact */
+	--loaf-label-font-size: var(--loaf-font-size-sm);
+	/* makes a label stand out beside its hint */
+	--loaf-label-font-weight: var(--loaf-font-weight-bold);
+	/* supporting copy that explains a control or choice */
+	--loaf-description-font-size: var(--loaf-font-size-sm);
+	/* size for side notes and secondary metadata */
+	--loaf-caption-font-size: var(--loaf-font-size-xs);
+	/* keeps the shared title hierarchy distinct from bold labels */
+	--loaf-heading-font-weight: var(--loaf-font-weight-extrabold);
+	/* sets the rhythm of wrapped headings independently of prose */
+	--loaf-heading-line-height: var(--loaf-line-height-tight);
+	/* fits monospace text to the size of the surrounding copy */
+	--loaf-code-font-size: 0.9em;
+
+	/* Layout and composition */
+	/* space between peers on the same line */
+	--loaf-gap-inline: var(--loaf-spacing-xs);
+	/* vertical space between related elements */
+	--loaf-gap-stack: var(--loaf-spacing-sm);
+	/* separates neighboring groups inside a section */
+	--loaf-gap-group: var(--loaf-spacing-md);
+	/* separates sections more clearly than the standard group gap */
+	--loaf-gap-section: var(--loaf-spacing-xl);
+	/* inset for an ordinary content box */
+	--loaf-container-padding: var(--loaf-spacing-lg);
+	/* inset for a panel, independent of ordinary containers */
+	--loaf-panel-padding: var(--loaf-spacing-lg);
+	/* dialog inset and Popover's inline inset; Popover keeps its own block padding */
+	--loaf-popup-padding: var(--loaf-spacing-lg);
+	/* side clearance that grows with the viewport */
+	--loaf-page-gutter: clamp(1rem, 4vw, 2.5rem);
+	/* vertical breathing room between major page sections */
+	--loaf-section-spacing: clamp(2rem, 5vw, 4rem);
+	/* maximum measure for general page layouts */
+	--loaf-content-width: 75rem;
+	/* narrower measure for prose so lines are easier to follow */
+	--loaf-readable-width: 48rem;
+
+	/* Controls and shapes */
+	/* compact control height before any minimum hit-area rule */
+	--loaf-control-height-sm: 2rem;
+	/* regular control height before any minimum hit-area rule */
+	--loaf-control-height-md: 2.375rem;
+	/* roomier height for prominent controls */
+	--loaf-control-height-lg: 3rem;
+	/* inline inset for compact controls */
+	--loaf-control-padding-x-sm: var(--loaf-spacing-sm);
+	/* inline inset for standard controls */
+	--loaf-control-padding-x-md: var(--loaf-spacing-md);
+	/* inline inset for roomy controls */
+	--loaf-control-padding-x-lg: var(--loaf-spacing-lg);
+	/* minimal block inset for dense controls */
+	--loaf-control-padding-y-sm: var(--loaf-spacing-xs);
+	/* block inset that gives standard controls breathing room */
+	--loaf-control-padding-y-md: var(--loaf-spacing-sm);
+	/* roomier block inset for large controls */
+	--loaf-control-padding-y-lg: var(--loaf-spacing-md);
+	/* defaults to the middle size; set this role directly for local sizing */
+	--loaf-control-height: var(--loaf-control-height-md);
+	/* inline control inset; defaults to the middle size */
+	--loaf-control-padding-x: var(--loaf-control-padding-x-md);
+	/* block control inset; defaults to the middle size */
+	--loaf-control-padding-y: var(--loaf-control-padding-y-md);
+	/* space between parts of one control, such as an icon and label */
+	--loaf-control-gap: var(--loaf-spacing-sm);
+	/* inset between Switcher's track and its choices */
+	--loaf-switcher-padding: var(--loaf-spacing-xs);
+	/* rounding for buttons, fields and similar controls */
+	--loaf-control-radius: var(--loaf-radius-md);
+	/* label size inside controls, separate from field labels */
+	--loaf-control-font-size: var(--loaf-font-size-sm);
+	/* weight for control text without making it as bold as field labels */
+	--loaf-control-font-weight: var(--loaf-font-weight-medium);
+	/* keeps a control label compact even when it wraps */
+	--loaf-control-line-height: var(--loaf-line-height-compact);
+	/* minimum hit area, increased for coarse pointers without enlarging icons */
+	--loaf-touch-target: 2.25rem;
+	/* rounding for the outside of larger content panels */
+	--loaf-panel-radius: var(--loaf-radius-lg);
+	/* rounding for regular content boxes */
+	--loaf-container-radius: var(--loaf-radius-md);
+	/* rounding for layers above the page, such as dialogs */
+	--loaf-overlay-radius: var(--loaf-radius-lg);
+	/* rounding for rows or choices inside a container */
+	--loaf-item-radius: var(--loaf-radius-md);
+	/* default stroke thickness for edges and dividers */
+	--loaf-border-width: 1px;
+	/* thicker stroke for edges that need more definition */
+	--loaf-border-width-strong: 2px;
+	/* stroke thickness of the keyboard focus outline */
+	--loaf-focus-width: 2px;
+	/* space between the control edge and its keyboard focus outline */
+	--loaf-focus-offset: 2px;
+
+	/* Icons */
+	/* small indicators next to compact text */
+	--loaf-icon-size-xs: 0.875rem;
+	/* icons that sit near ordinary label size */
+	--loaf-icon-size-sm: 1rem;
+	/* default scale step for icons inside controls */
+	--loaf-icon-size-md: 1.25rem;
+	/* icons that need more room than a standard control glyph */
+	--loaf-icon-size-lg: 1.5rem;
+	/* larger icons for featured content */
+	--loaf-icon-size-xl: 2rem;
+	/* standalone icons with the most visual emphasis */
+	--loaf-icon-size-2xl: 2.5rem;
+	/* keeps icons consistent across ordinary buttons and fields */
+	--loaf-icon-size-control: var(--loaf-icon-size-md);
+	/* scales the icon with nearby text rather than a fixed size */
+	--loaf-icon-size-inline: 1em;
+	/* uses the desktop size unless the pointer is coarse */
+	--loaf-icon-size-navigation: var(--loaf-icon-size-desktop);
+	/* default for a prominent icon outside a control */
+	--loaf-icon-size-feature: var(--loaf-icon-size-xl);
+
+	/* Motion */
+	/* applies a state change without a transition */
+	--loaf-duration-instant: 0ms;
+	/* keeps held-press feedback quick */
+	--loaf-duration-press: 100ms;
+	/* allows hover feedback to settle without delaying the action */
+	--loaf-duration-hover: 300ms;
+	/* clears dismissed content sooner than new content enters */
+	--loaf-duration-exit: 180ms;
+	/* gives new content time to come into view */
+	--loaf-duration-enter: 250ms;
+	/* longer timing for sliding or resizing a surface */
+	--loaf-duration-glide: 350ms;
+	/* slow finish for larger changes that need more time */
+	--loaf-duration-settle: 500ms;
+	/* constant speed for motion that shouldn't accelerate */
+	--loaf-ease-linear: linear;
+	/* starts gently and speeds up as the element leaves */
+	--loaf-ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+	/* softens both ends of travel between positions */
+	--loaf-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+	/* overshoots briefly before settling back */
+	--loaf-ease-spring: cubic-bezier(0.68, -0.6, 0.32, 1.6);
+	/* quick start with a long finish for gliding panels and page transitions */
+	--loaf-ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+	/* decelerates as a control settles after interaction */
+	--loaf-ease-out:cubic-bezier(.32, .72, 0, 1);
+
+	/* shrinks a control slightly while held */
+	--loaf-press-scale: 0.98;
+	/* how far an item rises on hover */
+	--loaf-hover-lift: 2px;
+	/* how far coming content starts from its resting position */
+	--loaf-enter-distance: 8px;
+	/* shorter travel for content leaving its resting position */
+	--loaf-exit-distance: 4px;
+	/* delay between successive items in a sequence */
+	--loaf-stagger: 40ms;
+
+	/* Effects and layer order within a stacking context */
+	/* softens detail with little loss of definition */
+	--loaf-blur-sm: 4px;
+	/* softens what sits behind a translucent surface */
+	--loaf-blur-md: 8px;
+	/* suppresses detail more strongly beneath an overlay */
+	--loaf-blur-lg: 16px;
+	/* heavy blur for a diffuse background treatment */
+	--loaf-blur-xl: 24px;
+	/* ordinary content that doesn't need to float */
+	--loaf-z-base: 0;
+	/* locally lifted content above its neighbors */
+	--loaf-z-raised: 10;
+	/* keeps pinned content above what scrolls underneath */
+	--loaf-z-sticky: 20;
+	/* puts persistent navigation above sticky content */
+	--loaf-z-navbar: 30;
+	/* puts anchored menus above navigation */
+	--loaf-z-popover: 40;
+	/* puts an overlay or its backdrop above popovers */
+	--loaf-z-overlay: 50;
+	/* keeps the dialog above its overlay */
+	--loaf-z-dialog: 60;
+	/* keeps notifications above dialogs in the same stacking context */
+	--loaf-z-toast: 70;
+	/* puts transient hints above the other shared layers */
+	--loaf-z-tooltip: 80;
+
+	/* Strengths inherit across flavor boundaries. */
+	/* how much of the foreground stays visible in supporting text */
+	--loaf-text-muted-strength: 65%;
+	/* lower foreground share for quieter details */
+	--loaf-text-subtle-strength: 50%;
+	/* lightness step for solid hover fills in relative OKLCH */
+	--loaf-hover-lightness: 0.035;
+	/* larger lightness step for solid fills during a held press */
+	--loaf-press-lightness: 0.065;
+	/* foreground share in the translucent hover layer, not the solid fill */
+	--loaf-hover-strength: 8%;
+	/* stronger foreground share in the translucent press layer */
+	--loaf-press-strength: 14%;
+	/* amount of accent or status color in a quiet wash */
+	--loaf-tint-subtle-strength: 12%;
+	/* amount of color in a tint that needs more emphasis */
+	--loaf-tint-muted-strength: 20%;
+	/* higher color share so a thin tinted edge stays visible */
+	--loaf-tint-border-strength: 40%;
+}
+
+@media (pointer: coarse) {
+	:root {
+		--loaf-touch-target: 2.75rem;
+		--loaf-icon-size-navigation: var(--loaf-icon-size-mobile);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		/* remove shared travel and timing, and keep pressed controls at their resting size */
+		--loaf-duration-press: 0ms;
+		--loaf-duration-hover: 0ms;
+		--loaf-duration-enter: 0ms;
+		--loaf-duration-exit: 0ms;
+		--loaf-duration-glide: 0ms;
+		--loaf-duration-settle: 0ms;
+		--loaf-press-scale: 1;
+		--loaf-hover-lift: 0px;
+		--loaf-enter-distance: 0px;
+		--loaf-exit-distance: 0px;
+		--loaf-stagger: 0ms;
+	}
 }
 
 :root,
 [data-flavor-type='light'] {
+	/* inset edge that separates a dialog panel from its backdrop */
 	--loaf-popup-stroke: rgba(0, 0, 0, 0.08);
+	/* neutral track fill when a toggle is off */
 	--loaf-toggle-bg: rgba(0, 0, 0, 0.12);
+	/* color of the soft shadow around a popover */
 	--loaf-popover-glow: rgba(0, 0, 0, 0.06);
+	/* flavor-specific veil behind a dialog, separate from the shared scrim */
 	--loaf-dialog-backdrop: #ffffff4d;
-	--loaf-button-hover-filter: brightness(93%);
-	--loaf-button-press-filter: brightness(80%);
+	/* set --loaf-button-hover-filter to use filter feedback instead of a hover fill */
+	--_loaf-button-hover-filter-fallback: brightness(93%);
+	/* set --loaf-button-press-filter to use filter feedback instead of a pressed fill */
+	--_loaf-button-press-filter-fallback: brightness(80%);
+	/* flavor-specific base for the shared shadow scale */
 	--loaf-shadow-color: rgb(20 24 32 / 0.12);
+	/* share of the secondary surface in the code background mix */
 	--loaf-code-surface-weight: 18%;
 }
 
@@ -85,55 +436,217 @@
 	--loaf-toggle-bg: rgba(255, 255, 255, 0.12);
 	--loaf-popover-glow: rgba(135, 135, 135, 0.01);
 	--loaf-dialog-backdrop: #0000004d;
-	--loaf-button-hover-filter: brightness(120%);
-	--loaf-button-press-filter: brightness(120%);
+	--_loaf-button-hover-filter-fallback: brightness(120%);
+	--_loaf-button-press-filter-fallback: brightness(120%);
 	--loaf-shadow-color: rgb(0 0 0 / 0.32);
 	--loaf-code-surface-weight: 60%;
 }
 
-/* Recompute aliases where each flavor supplies its palette. */
-:root,
-[data-loaf-flavor] {
-	--loaf-text-muted: color-mix(in srgb, var(--loaf-text) 65%, transparent);
+/* Palette-dependent roles resolve again where a local flavor supplies inputs. */
+:where(:root, [data-loaf-flavor]) {
+	/* quieter foreground for secondary copy and hints */
+	--loaf-text-muted: color-mix(in srgb, var(--loaf-text) var(--loaf-text-muted-strength), transparent);
+	/* lower-emphasis foreground for details that don't lead the reading order */
+	--loaf-text-subtle: color-mix(in srgb, var(--loaf-text) var(--loaf-text-subtle-strength), transparent);
+	/* input placeholder foreground, using the muted role by default */
+	--loaf-text-placeholder: var(--loaf-text-muted);
+	/* disabled control text, using the quieter subtle role */
+	--loaf-text-disabled: var(--loaf-text-subtle);
 
+	/* surface for content that should sit above the main canvas */
+	--loaf-surface-raised: color-mix(in srgb, var(--loaf-surface-secondary) 75%, var(--loaf-surface));
+	/* slightly shaded well for content that sits inside the canvas */
+	--loaf-surface-inset: color-mix(in srgb, var(--loaf-surface) 94%, var(--loaf-text));
+	/* translucent canvas color for a surface that lets the backdrop through */
+	--loaf-surface-glass: color-mix(in srgb, var(--loaf-surface) 82%, transparent);
+	/* accent-tinted neutral that marks a choice beyond the press */
+	--loaf-surface-selected: color-mix(in srgb, var(--loaf-accent) 12%, var(--loaf-surface-secondary));
+	/* neutral fill for a layer above the surrounding content */
+	--loaf-surface-overlay: var(--loaf-surface-secondary);
+	/* low-contrast fill for loading placeholders */
+	--loaf-skeleton: color-mix(in srgb, var(--loaf-text) 10%, transparent);
+	/* neutral darkening layer behind foreground content */
+	--loaf-scrim: rgb(0 0 0 / 35%);
+
+	/* translucent feedback for hover when a control has no solid state fill */
+	--loaf-hover-overlay: color-mix(in srgb, var(--loaf-text) var(--loaf-hover-strength), transparent);
+	/* stronger translucent feedback while a control is held */
+	--loaf-press-overlay: color-mix(in srgb, var(--loaf-text) var(--loaf-press-strength), transparent);
+
+	/* Solid state colors also work without relative OKLCH. */
+	/* solid hover feedback on the main canvas fill */
+	--loaf-surface-hover: color-mix(in srgb, var(--loaf-surface) 95%, var(--loaf-text));
+	/* held-press feedback on the main canvas fill */
+	--loaf-surface-pressed: color-mix(in srgb, var(--loaf-surface) 90%, var(--loaf-text));
+	/* hover feedback on neutral controls and grouped surfaces */
+	--loaf-surface-secondary-hover: color-mix(in srgb, var(--loaf-surface-secondary) 95%, var(--loaf-text));
+	/* held-press feedback on a neutral fill, not persistent selection */
+	--loaf-surface-secondary-pressed: color-mix(in srgb, var(--loaf-surface-secondary) 90%, var(--loaf-text));
+	/* hover fill for a primary action or selected control */
+	--loaf-accent-hover: color-mix(in srgb, var(--loaf-accent) 95%, var(--loaf-text));
+	/* stronger feedback while a primary control is held */
+	--loaf-accent-pressed: color-mix(in srgb, var(--loaf-accent) 90%, var(--loaf-text));
+	/* hover fill for controls using the secondary accent */
+	--loaf-accent-secondary-hover: color-mix(in srgb, var(--loaf-accent-secondary) 95%, var(--loaf-text));
+	/* held-press fill for a secondary accent control */
+	--loaf-accent-secondary-pressed: color-mix(in srgb, var(--loaf-accent-secondary) 90%, var(--loaf-text));
+	/* interactive info fill under the pointer */
+	--loaf-info-hover: color-mix(in srgb, var(--loaf-info) 95%, var(--loaf-text));
+	/* interactive info fill during a held press */
+	--loaf-info-pressed: color-mix(in srgb, var(--loaf-info) 90%, var(--loaf-text));
+	/* hover feedback without losing the success cue */
+	--loaf-success-hover: color-mix(in srgb, var(--loaf-success) 95%, var(--loaf-text));
+	/* held-press feedback without losing the success cue */
+	--loaf-success-pressed: color-mix(in srgb, var(--loaf-success) 90%, var(--loaf-text));
+	/* hover feedback on a warning action */
+	--loaf-warning-hover: color-mix(in srgb, var(--loaf-warning) 95%, var(--loaf-text));
+	/* held-press feedback on a warning action */
+	--loaf-warning-pressed: color-mix(in srgb, var(--loaf-warning) 90%, var(--loaf-text));
+	/* hover fill for an error or destructive action */
+	--loaf-error-hover: color-mix(in srgb, var(--loaf-error) 95%, var(--loaf-text));
+	/* held-press fill for an error or destructive action */
+	--loaf-error-pressed: color-mix(in srgb, var(--loaf-error) 90%, var(--loaf-text));
+
+	/* Tints stay translucent so the local container shows through. */
+	/* light accent wash for quiet emphasis */
+	--loaf-accent-subtle: color-mix(in srgb, var(--loaf-accent) var(--loaf-tint-subtle-strength), transparent);
+	/* more visible accent wash for a highlighted area */
+	--loaf-accent-muted: color-mix(in srgb, var(--loaf-accent) var(--loaf-tint-muted-strength), transparent);
+	/* translucent accent edge without a solid fill */
+	--loaf-accent-border: color-mix(in srgb, var(--loaf-accent) var(--loaf-tint-border-strength), transparent);
+	/* quiet background for a note or hint */
+	--loaf-info-subtle: color-mix(in srgb, var(--loaf-info) var(--loaf-tint-subtle-strength), transparent);
+	/* stronger info wash for feedback that needs more notice */
+	--loaf-info-muted: color-mix(in srgb, var(--loaf-info) var(--loaf-tint-muted-strength), transparent);
+	/* edge that distinguishes an info callout from nearby content */
+	--loaf-info-border: color-mix(in srgb, var(--loaf-info) var(--loaf-tint-border-strength), transparent);
+	/* quiet background for confirmation */
+	--loaf-success-subtle: color-mix(in srgb, var(--loaf-success) var(--loaf-tint-subtle-strength), transparent);
+	/* stronger success wash for a more visible confirmation */
+	--loaf-success-muted: color-mix(in srgb, var(--loaf-success) var(--loaf-tint-muted-strength), transparent);
+	/* edge that marks a confirmed or valid result */
+	--loaf-success-border: color-mix(in srgb, var(--loaf-success) var(--loaf-tint-border-strength), transparent);
+	/* quiet background for a caution */
+	--loaf-warning-subtle: color-mix(in srgb, var(--loaf-warning) var(--loaf-tint-subtle-strength), transparent);
+	/* stronger caution wash for a warning that needs attention */
+	--loaf-warning-muted: color-mix(in srgb, var(--loaf-warning) var(--loaf-tint-muted-strength), transparent);
+	/* edge that marks a warning without a solid fill */
+	--loaf-warning-border: color-mix(in srgb, var(--loaf-warning) var(--loaf-tint-border-strength), transparent);
+	/* quiet background for an error message */
+	--loaf-error-subtle: color-mix(in srgb, var(--loaf-error) var(--loaf-tint-subtle-strength), transparent);
+	/* stronger error wash for feedback that needs attention */
+	--loaf-error-muted: color-mix(in srgb, var(--loaf-error) var(--loaf-tint-muted-strength), transparent);
+	/* edge that marks invalid or failed content */
+	--loaf-error-border: color-mix(in srgb, var(--loaf-error) var(--loaf-tint-border-strength), transparent);
+
+	/* keyboard focus color, using the current accent by default */
 	--loaf-focus-ring: var(--loaf-accent);
+	/* ordinary edge between neighboring surfaces */
 	--loaf-border-color: color-mix(in srgb, var(--loaf-text) 6%, transparent);
+	/* softer divider when a standard border would compete with content */
+	--loaf-border-subtle: color-mix(in srgb, var(--loaf-text) 4%, transparent);
+	/* higher-contrast edge for clear separation */
+	--loaf-border-strong: color-mix(in srgb, var(--loaf-text) 23%, transparent);
+	/* a close shadow for a slight lift */
+	--loaf-shadow-xs: var(--loaf-shadow-color) 0 2px 6px 0;
+	/* short shadow for a raised surface */
 	--loaf-shadow-sm: var(--loaf-shadow-color) 0 4px 12px 0;
+	/* more spread for a floating surface */
 	--loaf-shadow-md: var(--loaf-shadow-color) 0 10px 28px 0;
+	/* broad shadow to separate an overlay from the page */
 	--loaf-shadow-lg: var(--loaf-shadow-color) 0 18px 48px 0;
+	/* deepest shadow for the largest floating surfaces */
+	--loaf-shadow-xl: var(--loaf-shadow-color) 0 24px 64px 0;
+	/* recessed shadow for an inset or pressed surface */
 	--loaf-shadow-inner: inset 0 2px 4px 0 color-mix(in srgb, var(--loaf-shadow-color) 5%, transparent);
-
+	/* small shadow for a surface just above its neighbors */
+	--loaf-elevation-raised: var(--loaf-shadow-sm);
+	/* medium shadow for a surface that floats clear of its container */
+	--loaf-elevation-floating: var(--loaf-shadow-md);
+	/* large shadow for a layer over the page */
+	--loaf-elevation-overlay: var(--loaf-shadow-lg);
+	/* inner shadow so a surface looks pushed in rather than raised */
+	--loaf-elevation-pressed: var(--loaf-shadow-inner);
+	/* inset highlight along the top edge, not a depth shadow */
+	--loaf-sheen: inset 0 1px 0 #ffffff0f;
 	/* Button styles */
+	/* default button outline; override here instead of changing every border */
 	--loaf-button-stroke: var(--loaf-border-color);
+	/* legacy neutral button fill; override --loaf-button-bg first */
 	--loaf-button-default-background: var(--loaf-surface-secondary);
-	--loaf-button-elevated-background: var(--loaf-button-default-background);
-	--loaf-button-elevated-hover: var(--loaf-elevated);
+	/* legacy shadow for elevated buttons; override --loaf-button-shadow first */
 	--loaf-button-box-shadow: var(--loaf-shadow-md);
 
 	/* Dialog styles */
+	/* dialog panel fill, using the main surface by default */
 	--loaf-popup-bg: var(--loaf-surface);
+	/* legacy name for the error color used by SmallDialog */
 	--loaf-red: var(--loaf-error);
 
 	/* Popover styles */
+	/* Popover's fill, separate from the dialog surface */
 	--loaf-popover-bg: var(--loaf-surface-secondary);
 
 	/* Card styles */
-	--loaf-card-background: var(--loaf-button-default-background);
+	/* legacy Card fill; override --loaf-card-bg first */
+	--loaf-card-background: var(--loaf-surface-secondary);
+	/* Card edge color, separate from the shared border role */
 	--loaf-card-stroke: var(--loaf-border-color);
+	/* legacy Card shadow; override --loaf-card-shadow first */
 	--loaf-card-box-shadow: var(--loaf-shadow-md);
 
 	/* Input styles */
+	/* track fill when a toggle is on, using the accent by default */
 	--loaf-toggle-bg-enabled: var(--loaf-accent);
-	--loaf-input-focus-stroke: var(--loaf-text);
 
+	/* code fill made from the secondary surface and black */
 	--loaf-code-bg: color-mix(in srgb, var(--loaf-surface-secondary) var(--loaf-code-surface-weight), black);
 }
 
+@supports (color: oklch(from white calc(l + sign(0.55 - l)) c h / alpha)) {
+	:where(:root, [data-loaf-flavor], button, .loaf-button) {
+		/* Lighten below 0.55, darken otherwise. Neither side loses the effect at the split. */
+		--_loaf-hover-l: calc(l + (2 * clamp(0, sign(0.55 - l), 1) - 1) * var(--loaf-hover-lightness));
+		--_loaf-pressed-l: calc(l + (2 * clamp(0, sign(0.55 - l), 1) - 1) * var(--loaf-press-lightness));
+	}
+
+	:where(:root, [data-loaf-flavor]) {
+		--loaf-surface-hover: oklch(from var(--loaf-surface) var(--_loaf-hover-l) c h / alpha);
+		--loaf-surface-pressed: oklch(from var(--loaf-surface) var(--_loaf-pressed-l) c h / alpha);
+		--loaf-surface-secondary-hover: oklch(from var(--loaf-surface-secondary) var(--_loaf-hover-l) c h / alpha);
+		--loaf-surface-secondary-pressed: oklch(from var(--loaf-surface-secondary) var(--_loaf-pressed-l) c h / alpha);
+		--loaf-accent-hover: oklch(from var(--loaf-accent) var(--_loaf-hover-l) c h / alpha);
+		--loaf-accent-pressed: oklch(from var(--loaf-accent) var(--_loaf-pressed-l) c h / alpha);
+		--loaf-accent-secondary-hover: oklch(from var(--loaf-accent-secondary) var(--_loaf-hover-l) c h / alpha);
+		--loaf-accent-secondary-pressed: oklch(from var(--loaf-accent-secondary) var(--_loaf-pressed-l) c h / alpha);
+		--loaf-info-hover: oklch(from var(--loaf-info) var(--_loaf-hover-l) c h / alpha);
+		--loaf-info-pressed: oklch(from var(--loaf-info) var(--_loaf-pressed-l) c h / alpha);
+		--loaf-success-hover: oklch(from var(--loaf-success) var(--_loaf-hover-l) c h / alpha);
+		--loaf-success-pressed: oklch(from var(--loaf-success) var(--_loaf-pressed-l) c h / alpha);
+		--loaf-warning-hover: oklch(from var(--loaf-warning) var(--_loaf-hover-l) c h / alpha);
+		--loaf-warning-pressed: oklch(from var(--loaf-warning) var(--_loaf-pressed-l) c h / alpha);
+		--loaf-error-hover: oklch(from var(--loaf-error) var(--_loaf-hover-l) c h / alpha);
+		--loaf-error-pressed: oklch(from var(--loaf-error) var(--_loaf-pressed-l) c h / alpha);
+	}
+
+	:where(:root, [data-loaf-flavor], button, .loaf-button) {
+		/* Keep the public text-on-* tokens free for inherited explicit overrides. */
+		/* automatic foregrounds use white below OKLCH lightness 0.7 and black otherwise */
+		--_loaf-on-color-l: clamp(0, sign(0.7 - l), 1);
+		--_loaf-text-on-accent: oklch(from var(--loaf-accent) var(--_loaf-on-color-l) 0 0 / 1);
+		--_loaf-text-on-accent-secondary: oklch(from var(--loaf-accent-secondary) var(--_loaf-on-color-l) 0 0 / 1);
+		--_loaf-text-on-info: oklch(from var(--loaf-info) var(--_loaf-on-color-l) 0 0 / 1);
+		--_loaf-text-on-success: oklch(from var(--loaf-success) var(--_loaf-on-color-l) 0 0 / 1);
+		--_loaf-text-on-warning: oklch(from var(--loaf-warning) var(--_loaf-on-color-l) 0 0 / 1);
+		--_loaf-text-on-error: oklch(from var(--loaf-error) var(--_loaf-on-color-l) 0 0 / 1);
+	}
+}
+
 .loaf-subtext {
-	font-size: 0.7813rem;
-	font-weight: 500;
+	font-size: var(--loaf-caption-font-size);
+	font-weight: var(--loaf-label-font-weight);
 	color: var(--loaf-text-muted);
-	line-height: 1.4;
+	line-height: var(--loaf-line-height-compact);
 	white-space: pre-line;
 }
 
@@ -146,25 +659,27 @@
 	color: var(--loaf-text-muted);
 }
 
+
+
 hr {
 	border: 0;
 	display: block;
-	height: 0.0625rem;
-	opacity: 0.25;
-	background-color: var(--loaf-text-muted);
+	height: var(--loaf-border-width);
+	background-color: var(--loaf-border-strong);
+	opacity: 0.7;
 	width: 70%;
 }
 
 hr, hr.loaf-sm {
-	margin: 0.5rem 0;
+	margin: var(--loaf-spacing-sm) 0;
 }
 
 hr.loaf-md {
-	margin: 2rem 0;
+	margin: var(--loaf-gap-section) 0;
 }
 
 hr.loaf-lg {
-	margin: 4rem 0;
+	margin: var(--loaf-spacing-4xl) 0;
 }
 
 hr.loaf-full {
@@ -189,9 +704,9 @@ img {
 }
 
 .loaf-paragraph-text {
-	line-height: var(--loaf-readable-line-height);
-	font-size: 1rem;
-	font-weight: 500;
+	line-height: var(--loaf-line-height-readable, var(--loaf-readable-line-height));
+	font-size: var(--loaf-body-font-size);
+	font-weight: var(--loaf-font-weight-medium);
 }
 
 .loaf-paragraph-text ul {
@@ -207,14 +722,7 @@ img {
 .loaf-paragraph-text > h3 {
 	letter-spacing: 0;
 	border-bottom: 0.0938rem solid;
-	border-color: #0000003a;
-	margin-block-end: 0;
-}
-
-[data-flavor-type='dark'] .loaf-paragraph-text > h1,
-[data-flavor-type='dark'] .loaf-paragraph-text > h2,
-[data-flavor-type='dark'] .loaf-paragraph-text > h3 {
-	border-color: #ffffff3a;
+	border-color: var(--loaf-border-color);
 }
 
 .loaf-paragraph-text img {
@@ -223,13 +731,13 @@ img {
 
 @media only screen and (max-width: 600px) {
 	:root {
-		--loaf-navbar-height: var(--loaf-mobile-navbar-height);
+		--loaf-navbar-height: var(--loaf-navbar-height-mobile, var(--loaf-mobile-navbar-height));
 	}
 }
 
 @media only screen and (max-height: 500px) {
 	:root {
-		--loaf-navbar-height: var(--loaf-mobile-navbar-height);
+		--loaf-navbar-height: var(--loaf-navbar-height-mobile, var(--loaf-mobile-navbar-height));
 	}
 }
 
@@ -284,109 +792,103 @@ img.loaf-full-width {
 }
 button,
 .loaf-button {
+	--_loaf-native-button-background: var(--loaf-button-bg, var(--loaf-button-default-background));
+	--_loaf-native-button-hover-background: var(--_loaf-native-button-background);
+	--_loaf-native-button-pressed-background: var(--_loaf-native-button-background);
+	--_loaf-native-button-color: var(--loaf-text);
+	--_loaf-native-button-hover-filter: var(--_loaf-button-hover-filter-fallback);
+	--_loaf-native-button-pressed-filter: var(--_loaf-button-press-filter-fallback);
+	--_loaf-native-button-duration: var(--loaf-duration-press);
+
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	padding: 0.5625rem 0.8125rem;
-	font-weight: 500;
-	gap: 0.375rem;
+	min-block-size: max(var(--loaf-control-height), var(--loaf-touch-target));
+	padding: var(--loaf-control-padding-y) var(--loaf-control-padding-x);
+	gap: var(--loaf-control-gap);
+	border: var(--loaf-border-width) solid var(--loaf-button-stroke);
+	border-radius: var(--loaf-control-radius);
+	background-color: var(--_loaf-native-button-background);
+	color: var(--_loaf-native-button-color);
+	font-size: var(--loaf-control-font-size);
+	font-weight: var(--loaf-control-font-weight);
+	line-height: var(--loaf-control-line-height);
+	text-align: center;
 	text-decoration: none;
 	user-select: none;
-	border-radius: var(--loaf-radius-md);
-	font-size: 0.95rem;
-	text-align: center;
 	cursor: pointer;
 	touch-action: manipulation;
 	transition:
-		transform 0.2s ease,
-		filter 0.2s ease;
-	border: var(--loaf-button-stroke) solid 0.0625rem;
-	background-color: var(--loaf-button-default-background);
-	color: var(--loaf-text);
+			transform var(--_loaf-native-button-duration) var(--loaf-ease-fluid),
+			background-color var(--loaf-duration-hover) var(--loaf-ease-fluid),
+			filter var(--loaf-duration-hover) var(--loaf-ease-fluid);
 }
 
-@media (pointer: coarse) {
-	button,
-	.loaf-button {
-		min-height: 2.75rem;
+:is(button, .loaf-button):is(.loaf-primary, .loaf-active) {
+	--_loaf-native-button-background: var(--loaf-accent);
+	--_loaf-native-button-hover-background: var(--loaf-accent-hover);
+	--_loaf-native-button-pressed-background: var(--loaf-accent-pressed);
+	--_loaf-native-button-color: var(--loaf-text-on-accent, var(--_loaf-text-on-accent, #ffffff));
+}
+
+:is(button, .loaf-button).loaf-success {
+	--_loaf-native-button-background: var(--loaf-success);
+	--_loaf-native-button-hover-background: var(--loaf-success-hover);
+	--_loaf-native-button-pressed-background: var(--loaf-success-pressed);
+	--_loaf-native-button-color: var(--loaf-text-on-success, var(--_loaf-text-on-success, #111111));
+}
+
+:is(button, .loaf-button).loaf-danger {
+	--_loaf-native-button-background: var(--loaf-error);
+	--_loaf-native-button-hover-background: var(--loaf-error-hover);
+	--_loaf-native-button-pressed-background: var(--loaf-error-pressed);
+	--_loaf-native-button-color: var(--loaf-text-on-error, var(--_loaf-text-on-error, #ffffff));
+}
+
+:is(button, .loaf-button).loaf-warning {
+	--_loaf-native-button-background: var(--loaf-warning);
+	--_loaf-native-button-hover-background: var(--loaf-warning-hover);
+	--_loaf-native-button-pressed-background: var(--loaf-warning-pressed);
+	--_loaf-native-button-color: var(--loaf-text-on-warning, var(--_loaf-text-on-warning, #111111));
+}
+
+@supports (color: oklch(from white calc(l + sign(0.55 - l)) c h / alpha)) {
+	:is(button, .loaf-button) {
+		--_loaf-native-button-hover-background: oklch(from var(--_loaf-native-button-background) var(--_loaf-hover-l) c h / alpha);
+		--_loaf-native-button-pressed-background: oklch(from var(--_loaf-native-button-background) var(--_loaf-pressed-l) c h / alpha);
+		--_loaf-native-button-hover-filter: none;
+		--_loaf-native-button-pressed-filter: none;
 	}
 }
-/* dont mix up the :active and .loaf-active classes. they are different */
-/* :active - buttons that are currently pressed	*/
-/* .loaf-active - buttons that are currently active (such as when a tab is active) */
-button > img,
-.loaf-button > img {
-	border-radius: calc(var(--loaf-radius-md) - 0.125rem);
-	-webkit-border-radius: calc(var(--loaf-radius-md) - 0.125rem);
-	-moz-border-radius: calc(var(--loaf-radius-md) - 0.125rem);
-	-ms-border-radius: calc(var(--loaf-radius-md) - 0.125rem);
-	-o-border-radius: calc(var(--loaf-radius-md) - 0.125rem);
-}
-
 
 @media (hover: hover) {
 	:is(button, .loaf-button):hover:not(:disabled, .loaf-disabled, [aria-disabled='true']) {
-		filter: var(--loaf-button-hover-filter);
+		background-color: var(--_loaf-native-button-hover-background);
+		filter: var(--loaf-button-hover-filter, var(--_loaf-native-button-hover-filter));
 	}
 }
 
 :is(button, .loaf-button):active:not(:disabled, .loaf-disabled, [aria-disabled='true']) {
-	filter: var(--loaf-button-press-filter);
-	transform: scale(0.98);
-}
-
-.loaf-disabled,
-:disabled,
-:is(button, .loaf-button)[aria-disabled='true'] {
-	opacity: 0.6;
-	cursor: not-allowed;
-}
-
-/* Button Variants */
-:is(button, .loaf-button):is(.loaf-primary, .loaf-active) {
-	background: var(--loaf-accent);
-	color: var(--loaf-text-on-accent, var(--loaf-text));
-}
-
-:is(button, .loaf-button).loaf-success {
-	background: var(--loaf-success);
-	color: var(--loaf-text-on-success, var(--loaf-text));
-}
-
-:is(button, .loaf-button).loaf-danger {
-	background: var(--loaf-error);
-	color: var(--loaf-text-on-error, var(--loaf-text));
-}
-
-:is(button, .loaf-button).loaf-warning {
-	background: var(--loaf-warning);
-	color: var(--loaf-text-on-warning, var(--loaf-text));
-}
-
-@supports (color: oklch(from white clamp(0, sign(0.7 - l), 1) 0 0 / 1)) {
-	:is(button, .loaf-button):is(.loaf-primary, .loaf-active) { color: var(--loaf-text-on-accent, oklch(from var(--loaf-accent) clamp(0, sign(0.7 - l), 1) 0 0 / 1)); }
-	:is(button, .loaf-button).loaf-success { color: var(--loaf-text-on-success, oklch(from var(--loaf-success) clamp(0, sign(0.7 - l), 1) 0 0 / 1)); }
-	:is(button, .loaf-button).loaf-danger { color: var(--loaf-text-on-error, oklch(from var(--loaf-error) clamp(0, sign(0.7 - l), 1) 0 0 / 1)); }
-	:is(button, .loaf-button).loaf-warning { color: var(--loaf-text-on-warning, oklch(from var(--loaf-warning) clamp(0, sign(0.7 - l), 1) 0 0 / 1)); }
-}
-:is(button, .loaf-button).loaf-elevated {
-	box-shadow: var(--loaf-button-box-shadow);
+	--_loaf-native-button-duration: var(--loaf-duration-press);
+	background-color: var(--_loaf-native-button-pressed-background);
+	filter: var(--loaf-button-press-filter, var(--_loaf-native-button-pressed-filter));
+	transform: scale(var(--loaf-press-scale));
 }
 
 button:focus-visible,
 a:focus-visible,
 select:focus-visible {
 	outline-color: var(--loaf-focus-ring);
-	outline-offset: 0.125rem;
+	outline-offset: var(--loaf-focus-offset);
 	outline-style: solid;
-	outline-width: 0.125rem;
+	outline-width: var(--loaf-focus-width);
 }
 
 .loaf-hidden {
 	display: none !important;
 }
 
-/* 
+/*
 * {
 	outline: 0.0625rem solid var(--loaf-accent) !important;
 } */
@@ -403,6 +905,7 @@ svg {
 
 code {
 	background-color: var(--loaf-code-bg);
+	/* set --loaf-code-text to pair a different foreground with the code fill */
 	color: var(--loaf-code-text, white);
 }
 
@@ -416,7 +919,7 @@ table {
 	border: 0;
 	border-collapse: separate;
 	border-spacing: 0;
-	border-radius: var(--loaf-radius-md);
+	border-radius: var(--loaf-container-radius);
 	background: var(--loaf-surface);
 	color: var(--loaf-text);
 	overflow: hidden;
@@ -424,7 +927,7 @@ table {
 
 th,
 td {
-	padding: 0.625rem 0.75rem;
+	padding: var(--loaf-spacing-sm) var(--loaf-spacing-md);
 	border: 0;
 	text-align: start;
 }
@@ -438,8 +941,8 @@ thead {
 }
 
 thead th {
-	font-weight: 700;
-	border-block-end: 0.0625rem solid color-mix(in srgb, var(--loaf-text) 14%, transparent);
+	font-weight: var(--loaf-font-weight-bold);
+	border-block-end: var(--loaf-border-width) solid color-mix(in srgb, var(--loaf-text) 14%, transparent);
 }
 
 tbody tr:nth-child(even) {
@@ -447,26 +950,26 @@ tbody tr:nth-child(even) {
 }
 
 tbody tr + tr td {
-	border-block-start: 0.0625rem solid color-mix(in srgb, var(--loaf-text) 9%, transparent);
+	border-block-start: var(--loaf-border-width) solid var(--loaf-border-color);
 }
 
 caption {
-	padding-block-end: 0.5rem;
-	font-weight: 700;
+	padding-block-end: var(--loaf-gap-inline);
+	font-weight: var(--loaf-font-weight-bold);
 	text-align: start;
 }
 
 thead tr:first-child th:first-child {
-	border-start-start-radius: var(--loaf-radius-sm);
+	border-start-start-radius: var(--loaf-item-radius);
 }
 thead tr:first-child th:last-child {
-	border-start-end-radius: var(--loaf-radius-sm);
+	border-start-end-radius: var(--loaf-item-radius);
 }
 tbody tr:last-child td:first-child {
-	border-end-start-radius: var(--loaf-radius-sm);
+	border-end-start-radius: var(--loaf-item-radius);
 }
 tbody tr:last-child td:last-child {
-	border-end-end-radius: var(--loaf-radius-sm);
+	border-end-end-radius: var(--loaf-item-radius);
 }
 
 
@@ -474,7 +977,7 @@ tbody tr:last-child td:last-child {
 	appearance: none;
 	border: 0;
 	width: 100%;
-	height: 0.5rem;
+	height: var(--loaf-spacing-sm);
 	border-radius: var(--loaf-radius-pill);
 	overflow: hidden;
 	background: var(--loaf-surface-secondary);

@@ -26,19 +26,19 @@
 		display: flex;
 		flex-wrap: wrap;
 		flex-direction: row;
-		gap: 0.1875rem;
+		gap: calc(var(--loaf-spacing-md) / 2);
 	}
 
 	.tag {
 		display: flex;
 		flex-direction: row;
-		gap: 0.1875rem;
+		gap: calc(var(--loaf-spacing-md) / 2);
 		align-items: center;
 		padding: 0.1875rem 0.5rem;
-		border-radius: var(--loaf-radius-md);
+		border-radius: var(--loaf-item-radius);
 		background: var(--tag-background);
-		border: var(--loaf-button-stroke) solid 0.0625rem;
-		font-size: 0.875rem;
+		border: var(--loaf-border-color) solid var(--loaf-border-width);
+		font-size: var(--loaf-font-size-sm);
 		/* Keep the inherited theme color as a fallback for older browsers. */
 		color: var(--loaf-text);
 		color: var(--tag-text, var(--loaf-text));

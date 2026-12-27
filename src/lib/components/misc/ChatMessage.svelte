@@ -44,9 +44,9 @@
 <style>
 	.chat-message {
 		display: flex;
-		gap: 0.75rem;
-		padding-block: 0.75rem;
+		gap: var(--loaf-spacing-sm);
 		max-width: 70ch;
+		padding-block: var(--loaf-spacing-sm);
 	}
 	.chat-message__avatar {
 		display: grid;
@@ -54,9 +54,9 @@
 		width: 2rem;
 		height: 2rem;
 		border-radius: var(--loaf-radius-sm);
-		background: color-mix(in srgb, var(--loaf-accent) 15%, var(--loaf-surface));
+		background: var(--loaf-accent-subtle);
 		flex-shrink: 0;
-		font-weight: 700;
+		font-weight: var(--loaf-font-weight-bold);
 		overflow: hidden;
 	}
 	.chat-message__avatar img {
@@ -69,15 +69,21 @@
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 0.25rem;
+		gap: var(--loaf-spacing-xs);
 	}
 	.chat-message__identity {
 		display: flex;
-		gap: 0.625rem;
+		gap: var(--loaf-spacing-sm);
 		align-items: baseline;
 		flex-wrap: wrap;
 	}
 	.chat-message__timestamp {
-		font-size: 0.85rem;
+		font-size: var(--loaf-font-size-sm);
+		color: var(--loaf-text-muted);
+	}
+
+	/* :global so this also reaches Markdown-rendered and snippet paragraphs */
+	.chat-message__body :global(p) {
+		margin-block: 0;
 	}
 </style>

@@ -102,14 +102,15 @@
 			4rem,
 			calc(
 				(
-						100dvw - var(--loaf-safe-area-left) - var(--loaf-safe-area-right) -
-							var(--loaf-popup-padding) * 4 - var(--picker-item-gap) - var(--picker-item-gap)
+						100dvw - var(--loaf-safe-area-left) - var(--loaf-safe-area-right) - 2rem -
+							var(--loaf-popup-padding) * 2 -
+							var(--loaf-spacing-sm) * 2 - var(--picker-item-gap) * 2
 					) /
 					3
 			),
 			7.5rem
 		);
-		--picker-item-gap: 0.25rem;
+		--picker-item-gap: var(--loaf-spacing-xs);
 		--picker-item-area: calc(var(--picker-item-size) + var(--picker-item-gap));
 
 		gap: var(--loaf-spacing-md);
@@ -122,7 +123,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 0.1875rem;
+		gap: var(--loaf-spacing-2xs);
 		width: 95%;
 	}
 
@@ -130,30 +131,30 @@
 		display: flex;
 		flex-direction: row;
 		align-items: center;
-		gap: calc(var(--loaf-spacing-md) / 2);
+		gap: var(--loaf-control-gap);
 		color: var(--loaf-text);
 	}
 
 	.popup-icon {
-		width: 1.5rem;
-		height: 1.5rem;
+		width: var(--loaf-icon-size-lg);
+		height: var(--loaf-icon-size-lg);
 		object-fit: contain;
 	}
 
 	.popup-title {
-		font-size: 1.125rem;
-		line-height: 1.1;
+		font-size: var(--loaf-font-size-lg);
+		line-height: var(--loaf-line-height-tight);
 	}
 
 	.popup-description {
-		font-size: 0.8125rem;
+		font-size: var(--loaf-font-size-xs);
 		padding: 0;
 	}
 
 	.picker-body {
 		min-height: 0;
 		overflow-y: auto;
-		padding: 0.75rem;
+		padding: var(--loaf-spacing-sm);
 		box-sizing: border-box;
 		overscroll-behavior: contain;
 		display: grid;
@@ -166,7 +167,7 @@
 		width: 100%;
 		min-height: 0;
 		overflow-y: auto;
-		padding: 0.75rem;
+		padding: var(--loaf-spacing-sm);
 		box-sizing: border-box;
 		overscroll-behavior: contain;
 	}

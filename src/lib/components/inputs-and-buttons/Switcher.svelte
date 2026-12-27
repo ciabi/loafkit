@@ -165,7 +165,7 @@
 	.switcher-parent {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--loaf-gap-inline);
 	}
 
 	.switcher {
@@ -190,11 +190,12 @@
 	}
 
 	.switcher {
-		background: var(--loaf-button-default-background);
-		border: var(--loaf-button-stroke) solid 0.0625rem;
+
+		background: var(--loaf-surface-secondary);
+		border: var(--loaf-border-color) solid var(--loaf-border-width);
 		box-shadow: var(--loaf-shadow-md);
 		padding: var(--loaf-switcher-padding);
-		gap: calc(var(--loaf-switcher-padding) - 0.0938rem);
+		gap: var(--loaf-spacing-2xs);
 	}
 
 	.switcher[data-invalid='true'] {
@@ -209,17 +210,37 @@
 
 	.switcher :global(button) {
 		width: 100%;
-		/* [base button height] - ([switcher padding] * [padding factor to accommodate for]) */
-		height: calc(2.5rem - var(--loaf-switcher-padding) * 2);
+		/* Keep the inner segments compact on fine pointers. */
+		padding-block: var(--loaf-control-padding-y-sm);
+		min-block-size: max(var(--loaf-control-height-sm), calc(2.5rem - var(--loaf-switcher-padding) * 2));
 		border-radius: var(--loaf-radius-lg);
 		border: transparent; /* without this the border will flash black when :active */
 		box-shadow: none;
 		position: relative;
 		z-index: 1;
 		background-color: transparent;
-		transition:
-			filter 0.2s ease,
-			border-color 0.2s ease;
+	}
+
+	.switcher :global(button:not(.loaf-active)) {
+		/* Use the native fill/filter switch so overlays never stack with filters. */
+		--_loaf-native-button-background: transparent;
+		--_loaf-native-button-hover-color: var(--loaf-hover-overlay);
+		--_loaf-native-button-pressed-color: var(--loaf-press-overlay);
+		background-color: var(--_loaf-native-button-state, transparent);
+	}
+
+	.switcher :global(button:focus-visible) {
+		outline-offset: calc(-1 * var(--loaf-focus-offset));
+	}
+
+	.switcher :global(button.loaf-active:focus-visible) {
+		outline-color: currentColor;
+	}
+
+	@media (pointer: coarse) {
+		.switcher :global(button) {
+			min-block-size: var(--loaf-touch-target);
+		}
 	}
 
 	@media (hover: hover) {
@@ -228,12 +249,12 @@
 		}
 
 		.switcher :global(button:not(.loaf-active):hover) {
-			font-weight: 600;
+			font-weight: var(--loaf-font-weight-semibold);
 		}
 	}
 
 	.switcher :global(button:active:not(.loaf-active)) {
-		border-color: var(--loaf-button-stroke);
+		border-color: var(--loaf-border-color);
 	}
 
 	.highlight[hidden] ~ :global(button.loaf-active) {
@@ -249,9 +270,9 @@
 		background-color: var(--loaf-accent);
 		pointer-events: none;
 		transition:
-			transform 0.25s cubic-bezier(0.33, 1, 0.68, 1),
-			width 0.25s cubic-bezier(0.33, 1, 0.68, 1),
-			height 0.25s cubic-bezier(0.33, 1, 0.68, 1);
+			transform var(--loaf-duration-enter) var(--loaf-ease-out),
+			width var(--loaf-duration-enter) var(--loaf-ease-out),
+			height var(--loaf-duration-enter) var(--loaf-ease-out);
 	}
 	@supports (color: oklch(from white clamp(0, sign(0.7 - l), 1) 0 0 / 1)) {
 		.switcher :global(button.loaf-active) {

@@ -229,7 +229,7 @@
 					the link stays on this page. nothing is uploaded or fetched.
 				</FieldDescription>
 				<Switcher aria-label="download mode">
-					{#each modes as mode}
+					{#each modes as mode (mode)}
 						<button
 							type="button"
 							class:loaf-active={downloadMode === mode}
@@ -284,7 +284,7 @@
 								aria-label="theme"
 								description="kept to itself in this example. it does not change the page around it."
 							>
-								{#each themes as theme}
+								{#each themes as theme (theme)}
 									<button
 										type="button"
 										class:loaf-active={themeChoice === theme}
@@ -354,7 +354,7 @@
 		border: 0.0625rem solid var(--loaf-border-color);
 		border-radius: var(--loaf-radius-lg);
 		overflow: hidden;
-		font-family: var(--loaf-code-font);
+		font-family: var(--loaf-font-family-code, var(--loaf-code-font));
 	}
 
 	.cobalt-b__nav {
@@ -373,7 +373,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--loaf-spacing-md);
-		padding: var(--loaf-spacing-lg);
+		padding: var(--loaf-spacing-xl);
 		width: min(100%, 42rem);
 		margin-inline: auto;
 	}
@@ -433,7 +433,7 @@
 
 	.cobalt-b__text {
 		margin: 0;
-		line-height: var(--loaf-readable-line-height);
+		line-height: var(--loaf-line-height-readable, var(--loaf-readable-line-height));
 	}
 
 	.cobalt-b__list {
@@ -442,7 +442,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--loaf-spacing-sm);
-		line-height: var(--loaf-readable-line-height);
+		line-height: var(--loaf-line-height-readable, var(--loaf-readable-line-height));
 	}
 
 	.cobalt-b__paste-row {
@@ -469,7 +469,7 @@
 		display: flex;
 		flex-direction: row;
 		align-items: flex-start;
-		gap: var(--loaf-spacing-lg);
+		gap: var(--loaf-spacing-xl);
 	}
 
 	.cobalt-b__settings-nav {

@@ -331,7 +331,7 @@
 
 {#snippet componentCard(name: string, slug: string, preview: Snippet | undefined = undefined)}
 	{@const href = `docs/components/${slug.includes('#') ? slug : slug + '/'}` as const}
-	<Card variant="bordered">
+	<Card variant="elevated" style="--loaf-card-bg: var(--loaf-surface);">
 		<div class="chooser__card">
 			<h3>{name}</h3>
 			{#if preview}
@@ -398,7 +398,7 @@
 	.chooser__card h3 {
 		margin: 0;
 	}
-	
+
 	.chooser__card iframe {
 		width: 100%;
 		height: 20rem;

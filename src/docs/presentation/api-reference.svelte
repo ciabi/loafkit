@@ -125,6 +125,9 @@
 	.api-reference__entry dt a:hover {
 		text-decoration: underline;
 	}
+	.api-reference__entry dt code {
+		font-size: inherit;
+	}
 	.api-reference__entry code {
 		white-space: normal;
 		overflow-wrap: anywhere;

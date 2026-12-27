@@ -39,13 +39,12 @@ section: forms-and-choices
 pass `options` for a radio group with arrow-key navigation. use child buttons and `loaf-active` instead when your app handles selection.
 
 <Switcher aria-label="layout" options={[{ label: "list", value: "list" }, { label: "grid", value: "grid" }]} selected="list" />
-
 <Switcher aria-label="Reading density">
 	<button type="button" class:loaf-active={mode === 'compact'}
 		aria-pressed={mode === 'compact'} onclick={() => mode = 'compact'}>Compact</button>
 	<button type="button" class:loaf-active={mode === 'comfortable'}
 		aria-pressed={mode === 'comfortable'} onclick={() => mode = 'comfortable'}>Comfortable</button>
-	
+
 </Switcher>
 <ul>
 	<li><strong>I'm Luffy! The Man Who Will Become the Pirate King!</strong>{#if mode === 'comfortable'}<p class="loaf-subtext">A group of pirates lead by Alvida plunder a ship, only to find a barrel which contains a strange boy named Luffy. Luffy is on a mission to find the legendary treasure "One Piece" and he befriends the ship's cabin-boy, Coby, who actually wants to become a marine officer. Luffy defeats Alvida and the two journey on in search of crewmates.
@@ -64,6 +63,10 @@ pass `options` for a radio group with arrow-key navigation. use child buttons an
 	let mode = $state('comfortable');
 </script>
 
+// option 1: use native switcher options
+<Switcher aria-label="layout" options={[{ label: "list", value: "list" }, { label: "grid", value: "grid" }]} selected="list" />
+
+// option 2: use a button element for each option:
 <Switcher aria-label="Reading density">
 	<button type="button" class:loaf-active={mode === 'comfortable'}
 		aria-pressed={mode === 'comfortable'} onclick={() => mode = 'comfortable'}>Comfortable</button>

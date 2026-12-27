@@ -540,7 +540,7 @@
 
 <style>
 	.color-picker__copy--success :global(svg) {
-		animation: color-copy-success 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+		animation: color-copy-success var(--loaf-duration-settle) var(--loaf-ease-out);
 	}
 	@keyframes color-copy-success {
 		45% { transform: scale(1.25) rotate(-8deg); }
@@ -567,20 +567,20 @@
 		text-align: start;
 	}
 	.color-picker__trigger-value {
-		font-family: var(--loaf-code-font, 'Fira Mono', monospace);
-		font-size: 0.875rem;
+		font-family: var(--loaf-font-family-code, var(--loaf-code-font, 'Fira Mono', monospace));
+		font-size: var(--loaf-font-size-sm);
 	}
 	.color-picker__trigger-action {
 		margin-inline-start: auto;
 		color: var(--loaf-accent-secondary);
-		font-size: 0.875rem;
+		font-size: var(--loaf-font-size-sm);
 	}
 	.color-picker__swatch {
 		width: 2.375rem;
 		height: 2.375rem;
 		flex: 0 0 auto;
-		border: 1px solid var(--loaf-button-stroke);
-		border-radius: var(--loaf-radius-sm);
+		border: var(--loaf-border-width) solid var(--loaf-border-color);
+		border-radius: var(--loaf-item-radius);
 		box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
 	}
 	.color-picker--invalid .color-picker__trigger {
@@ -601,7 +601,7 @@
 	:global(.popover-container.color-picker__popover) {
 		z-index: 1000;
 		box-sizing: border-box;
-		padding: 0.75rem;
+		padding: var(--loaf-spacing-md);
 		position: absolute;
 		top: calc(100% + 0.375rem);
 		left: 0;
@@ -612,14 +612,14 @@
 	.color-picker__dialog {
 		display: grid;
 		min-width: 0;
-		gap: 0.2rem;
+		gap: var(--loaf-spacing-xs);
 	}
 	.color-picker__plane {
 		position: relative;
 		width: 100%;
 		height: clamp(6rem, 27vw, 7.5rem);
 		min-height: 10rem;
-		outline: 3px solid var(--loaf-button-stroke);
+		outline: 3px solid var(--loaf-border-color);
 		border-radius: var(--loaf-radius-md);
 		background-color: var(--picker-hue);
 		background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent);
@@ -628,15 +628,15 @@
 		cursor: crosshair;
 	}
 	.color-picker__plane:focus-visible {
-		outline: 2px solid var(--loaf-accent);
-		outline-offset: 3px;
+		outline: var(--loaf-focus-width) solid var(--loaf-focus-ring);
+		outline-offset: var(--loaf-focus-offset);
 	}
 	.color-picker__plane-cursor {
 		position: absolute;
 		width: 1.125rem;
 		height: 1.125rem;
 		border: 2px solid #fff;
-		border-radius: 50%;
+		border-radius: var(--loaf-radius-circle);
 		box-shadow: 0 0 0 1px rgb(0 0 0 / 0.65);
 		transform: translate(-50%, -50%);
 		pointer-events: none;
@@ -645,33 +645,33 @@
 	.color-picker__hex {
 		display: flex;
 		align-items: center;
-		font-size: 0.85rem;
-		font-weight: 600;
+		font-size: var(--loaf-label-font-size);
+		font-weight: var(--loaf-font-weight-semibold);
 	}
 	.color-picker__hue label {
 		justify-content: space-between;
 	}
 	.color-picker__hue label span {
-		font-family: var(--loaf-code-font, 'Fira Mono', monospace);
-		font-size: 0.75rem;
-		font-weight: 400;
+		font-family: var(--loaf-font-family-code, var(--loaf-code-font, 'Fira Mono', monospace));
+		font-size: var(--loaf-caption-font-size);
+		font-weight: var(--loaf-body-font-weight);
 		color: var(--loaf-text);
 	}
 	.color-picker__values {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		align-items: end;
-		gap: 0.5rem;
+		gap: var(--loaf-gap-inline);
 	}
 	.color-picker__hex {
 		align-items: stretch;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--loaf-spacing-xs);
 	}
 
 	:global(.color-picker__hex-control input.input) {
-		font-family: var(--loaf-code-font, 'Fira Mono', monospace);
-		font-size: 0.875rem;
+		font-family: var(--loaf-font-family-code, var(--loaf-code-font, 'Fira Mono', monospace));
+		font-size: var(--loaf-font-size-sm);
 	}
 	.color-picker__channels {
 		display: flex;
@@ -681,7 +681,7 @@
 	.color-picker__actions {
 		display: flex;
 		flex-direction: row;
-		gap: 0.15rem;
+		gap: var(--loaf-spacing-2xs);
 		flex-wrap: wrap;
 	}
 
@@ -689,23 +689,23 @@
 		display: inline-flex;
 	}
 	.color-picker__actions button {
-		/* Balance padding to match default vertical padding (0.5625rem) */
-		padding-inline: 0.4625rem;
+		min-inline-size: var(--loaf-touch-target);
+		padding-inline: var(--loaf-control-padding-x-sm);
 		flex: 0 0 auto;
 	}
 
 /* Ensure Iconify SVG maintains correct size inside flex box without collapsing */
 	.color-picker__actions button :global(svg) {
-		width: 1.25em;
-		height: 1.25em;
+		width: var(--loaf-icon-size-control);
+		height: var(--loaf-icon-size-control);
 		flex-shrink: 0;
 	}
 	.color-picker__unavailable,
 	.color-picker__status,
 	.color-picker__error {
 		margin: 0;
-		font-size: 0.8rem;
-		line-height: 1.4;
+		font-size: var(--loaf-caption-font-size);
+		line-height: var(--loaf-line-height-compact);
 	}
 	.color-picker__unavailable {
 		color: var(--loaf-text);

@@ -23,7 +23,12 @@
 	import Menu from '@iconify-svelte/hugeicons/menu-01';
 	import Heart from '@iconify-svelte/hugeicons/favourite';
 	import Album from '@iconify-svelte/hugeicons/album-01';
-	import { musicSources, type musicItem, type musicChart, type musicPlaylist } from './music-sources';
+	import {
+		musicSources,
+		type MusicItem as musicItem,
+		type MusicChart as musicChart,
+		type MusicPlaylist as musicPlaylist
+	} from './music-sources';
 
 	type View = {
 		kind: 'explore' | 'library' | 'settings' | 'playlist' | 'album' | 'artist';
@@ -224,7 +229,7 @@
 			event.altKey
 		)
 			return;
-		const link = (event.target as Element)?.closest<HTMLAnchorElement>('a[role="tab"]');
+		const link = (event.target as Element)?.closest<HTMLAnchorElement>('a[href^="#"]');
 		if (!link || !navRoot?.contains(link)) return;
 		const target = navigation.find((item) => link.hash === `#${instanceId}-${item.kind}`);
 		if (target) {
@@ -493,7 +498,7 @@
 							{#if item.artist}<small>{@render scrollingTitle(item.artist)}</small>{/if}
 						</div>
 					</Card>
-				
+
 				</div>
 			{:else}<p class="loaf-subtext">{query ? 'no matches on this shelf.' : `save an ${kind} from Explore to keep it here.`}
 				</p>{/each}
@@ -947,14 +952,7 @@
 		height: 20px;
 		flex-shrink: 0;
 	}
-	.music :global(.loaf-button) {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem;
-		min-height: 44px;
-		padding: 0.6rem 0.8rem;
-	}
+
 	.music button {
 		cursor: pointer;
 	}

@@ -2,8 +2,7 @@
 
 ## 1. Session Setup & Boundaries
 
-- **Fresh-chat onboarding:** Read [PROJECT-HANDOFF.md](PROJECT-HANDOFF.md) for current state, [DESIGN.md](DESIGN.md) for visual direction, and [DOCUMENTATION.md](DOCUMENTATION.md) for voice and writing standards. Treat the handoff as a snapshot, not authorization to resume old tasks.
-- **State & memory:** Store Loafkit-specific decisions, preferences, and work status in the owning project Markdown file—not Mnemosyne. Use [PROJECT-HANDOFF.md](PROJECT-HANDOFF.md) only for temporary state and unresolved work.
+- **Fresh-chat onboarding:** Read [DESIGN.md](DESIGN.md) for visual direction, and [DOCUMENTATION.md](DOCUMENTATION.md) for voice and writing standards. 
 - **Discussion vs. execution:** Brainstorming is not authorization to implement. Do not start design processes, edit files, or launch workers when the user is only exploring ideas.
 - **Scope & git hygiene:** A code-change request does not authorize commits, pushes, tags, publication, or deployment. Preserve unrelated and concurrent work.
 - **Code-only mode:** When given explicit code-only instructions, restrict work to edits and source/diff review—no tests, lint/type checks, browser checks, servers, builds, or packaging. State this verification limit honestly in your summary; it applies only to that task.

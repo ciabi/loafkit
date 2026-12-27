@@ -79,7 +79,7 @@ the picker uses the registered definitions. choosing one updates the public `fla
 global selection changes the document root. a preview can use the same definitions without registration or persistence: own the selection and apply its variables to one container.
 
 <FlavorPicker pickerOnly flavors={previewFlavors} scope="local" bind:selected title="reading room" description="try a palette without changing the docs" />
-<div style={`${Object.entries(active.cssVariables).map(([key,value]) => `${key}: ${value}`).join(';')}; --loaf-card-background: var(--loaf-surface); color: var(--loaf-text)`}>
+<div style={`${Object.entries(active.cssVariables).map(([key,value]) => `${key}: ${value}`).join(';')}; --loaf-card-bg: var(--loaf-surface); color: var(--loaf-text)`}>
 	<Card title="Weekend reading"><p>one article to come back to.</p><button type="button" class="loaf-primary" aria-pressed={articleSaved} onclick={() => articleSaved = !articleSaved}>{articleSaved ? 'saved for later' : 'save for later'}</button></Card>
 </div>
 
@@ -96,12 +96,12 @@ global selection changes the document root. a preview can use the same definitio
 </script>
 
 <FlavorPicker pickerOnly flavors={previewFlavors} scope="local" bind:selected title="reading room" description="try a palette without changing the docs" />
-<div style={`${Object.entries(active.cssVariables).map(([key,value]) => `${key}: ${value}`).join(';')}; --loaf-card-background: var(--loaf-surface); color: var(--loaf-text)`}>
+<div style={`${Object.entries(active.cssVariables).map(([key,value]) => `${key}: ${value}`).join(';')}; --loaf-card-bg: var(--loaf-surface); color: var(--loaf-text)`}>
 	<Card title="Weekend reading"><p>one article to come back to.</p><button type="button" class="loaf-primary" aria-pressed={articleSaved} onclick={() => articleSaved = !articleSaved}>{articleSaved ? 'saved for later' : 'save for later'}</button></Card>
 </div>
 ```
 
-the local `--loaf-card-background` hook makes Card use this container's surface. derived custom properties inherited from the root don't automatically resolve again against a nested palette. this example applies only its own color pairs; a full app palette should also check secondary surfaces, navigation and status colors in the [token reference](/docs/foundations/tokens/).
+the local `--loaf-card-bg` hook makes Card use this container's surface. this example applies only its own color pairs; a full app palette should also check secondary surfaces, navigation and status colors in the [token reference](/docs/foundations/tokens/).
 
 ## selection and persistence
 

@@ -62,9 +62,6 @@
 						</strong>{/if}
 					{@render step.children()}
 
-					{#if step.completed || step.disabled}<p class="steps__state">
-							{step.completed ? 'Completed' : 'Unavailable'}
-						</p>{/if}
 				</Card>
 			</div>
 		</li>
@@ -83,37 +80,37 @@
 		position: relative;
 		display: grid;
 		grid-template-columns: 2.5rem minmax(0, 1fr);
-		column-gap: 0.5rem;
-		padding-bottom: 1rem;
+		column-gap: var(--loaf-spacing-xs);
+		padding-bottom: var(--loaf-spacing-lg);
 	}
 	.steps__item[hidden] {
 		display: none;
 	}
 
 	h3 {
-		padding-bottom: 0.25rem;
-		margin-bottom: 0.5rem;
-		border-bottom: 1px solid var(--loaf-surface-secondary);
+		padding-bottom: var(--loaf-spacing-xs);
+		margin-bottom: var(--loaf-spacing-sm);
+		border-bottom: var(--loaf-border-width) solid var(--loaf-border-color);
 	}
 	.steps__item:not(:last-child)::before {
 		content: '';
 		position: absolute;
-		left: calc(1.35rem);
+		left: 1.35rem;
 		top: 2.5rem;
 		bottom: 0;
-		width: 2px;
+		width: var(--loaf-border-width-strong);
 		background: var(--loaf-text);
 		opacity: 0.18;
 	}
 	.steps__marker {
 		width: 2.5rem;
 		height: 2.5rem;
-		border-radius: 50%;
+		border-radius: var(--loaf-radius-circle);
 		display: grid;
 		place-items: center;
 		background: var(--loaf-surface-secondary);
-		font-weight: 700;
-		font-size: 1.25em;
+		font-weight: var(--loaf-font-weight-bold);
+		font-size: var(--loaf-font-size-xl);
 	}
 
 	.steps__marker.hidden {
@@ -143,7 +140,7 @@
 	}
 	.steps__buttons button {
 		white-space: nowrap;
-		font-size: 0.8rem;
+		font-size: var(--loaf-font-size-xs);
 	}
 	.steps__buttons .active {
 		background: var(--loaf-accent);
@@ -161,12 +158,12 @@
 	}
 	.steps--horizontal {
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-		gap: 1rem;
+		gap: var(--loaf-spacing-lg);
 	}
 	.steps--horizontal .steps__item {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--loaf-spacing-sm);
 		padding: 0;
 	}
 

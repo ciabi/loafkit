@@ -34,7 +34,7 @@
 	.github-stars {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--loaf-spacing-sm);
 		max-width: 100%;
 		text-decoration: none;
 		overflow-wrap: anywhere;
@@ -47,6 +47,6 @@
 	.github-stars__count {
 		font-variant-numeric: tabular-nums;
 		border-left: 1px solid var(--loaf-border-color);
-		padding-left: 0.5rem;
+		padding-left: var(--loaf-spacing-sm);
 	}
 </style>

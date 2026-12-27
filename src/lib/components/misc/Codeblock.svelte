@@ -128,10 +128,10 @@
 	pre {
 		overflow-x: auto;
 		margin: 0;
-		padding: 1.5rem;
+		padding: var(--loaf-spacing-xl);
 		background: var(--loaf-code-bg);
 		color: var(--loaf-text);
-		border-radius: var(--loaf-radius-md);
+		border-radius: var(--loaf-container-radius);
 	}
 	pre code {
 		background: transparent;
@@ -144,9 +144,9 @@
 		position: relative;
 		overflow: hidden;
 		background: var(--loaf-surface-secondary);
-		border: 1px solid var(--loaf-border-color);
+		border: var(--loaf-border-width) solid var(--loaf-border-color);
 		padding: var(--loaf-spacing-xs);
-		border-radius: var(--loaf-radius-md);
+		border-radius: var(--loaf-container-radius);
 		display: flex;
 		flex-direction: column;
 	}
@@ -157,24 +157,24 @@
 		justify-content: space-between;
 		align-items: center;
 		padding: var(--loaf-spacing-xs) var(--loaf-spacing-md);
-		font-size: 0.875rem;
+		font-size: var(--loaf-font-size-sm);
 		color: var(--loaf-text);
 		background: var(--loaf-surface-secondary);
 	}
 
 	.copy-btn {
 		min-width: 4.75rem;
-		min-height: 2rem;
-		padding: 0.125rem 0.5rem;
-		font-size: 0.8rem;
-		z-index: 2;
+		min-height: var(--loaf-control-height-sm);
+		padding: var(--loaf-control-padding-y-sm) var(--loaf-control-padding-x-sm);
+		font-size: var(--loaf-font-size-xs);
+		z-index: var(--loaf-z-raised);
 	}
 
 	.copy-icon {
 		display: grid;
 		place-items: center;
-		width: 1.25rem;
-		height: 1.25rem;
+		width: var(--loaf-icon-size-md);
+		height: var(--loaf-icon-size-md);
 	}
 
 	.icon-slot {
@@ -199,12 +199,12 @@
 	.block-container :global(.shiki) {
 		background: var(--loaf-code-bg) !important;
 		margin: 0;
-		padding: 1.5rem;
+		padding: var(--loaf-spacing-xl);
 		color-scheme: dark;
-		font-size: 0.9rem;
+		font-size: var(--loaf-code-font-size);
 		line-height: inherit;
 		overflow-x: auto;
-		border-radius: var(--loaf-radius-md);
+		border-radius: var(--loaf-container-radius);
 	}
 
 	.block-container :global(.shiki code) {

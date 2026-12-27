@@ -28,6 +28,7 @@
 <style>
 	.field__label {
 		color: var(--loaf-text);
-		font-weight: bold;
+		font-size: var(--loaf-label-font-size);
+		font-weight: var(--loaf-label-font-weight);
 	}
 </style>

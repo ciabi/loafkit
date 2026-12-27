@@ -9,7 +9,7 @@
 import { Card } from '@ciabi/loafkit-ui';`;
 	const bannerOnly = $derived(page.url.pathname.startsWith('/banner'));
 	const hero = $derived(!bannerOnly);
-	
+
 	import Card from '$lib/components/misc/Card.svelte';
 	import Tags from '$lib/components/misc/Tags.svelte';
 	import Emoticon from '$lib/components/misc/Emoticon.svelte';
@@ -38,6 +38,8 @@ import { Card } from '@ciabi/loafkit-ui';`;
 	import wheat from '$lib/assets/pfps/wheat.jpg';
 	import GithubStars from '$components/nav/GithubStars.svelte';
 	import LoveNote from '$components/misc/LoveNote.svelte';
+	import { onMount } from 'svelte';
+	import Flavor from '$lib/components/layout/Flavor.svelte';
 	let playing = $state(false);
 	let position = $state(42);
 	let garden = $state(['water', 'herbs']);
@@ -58,13 +60,30 @@ import { Card } from '@ciabi/loafkit-ui';`;
 		'it’s christmas time! even though it’s been rainy for us lately, the snow is right on the horizon, just like this loafkit update.'
 	);
 	let bringing = $state('lemonade & an ice chest');
-	const tracks = ['shiki no uta'];
 	const elapsed = $derived(Math.round(position * 2));
-	function theme(name: string) {
-		return Object.entries(getFlavor(name)!.cssVariables)
-			.map(([key, value]) => `${key}:${value}`)
-			.join(';');
-	}
+	// the marquee scrolls the strip itself instead of transforming the track: a transformed
+	// ancestor would break the fixed-position popovers (ColorPicker) inside the cards
+	let strip = $state<HTMLElement | undefined>();
+	let cloneGroup = $state<HTMLElement | undefined>();
+	onMount(() => {
+		if (!strip || !cloneGroup) return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const speed = 40; // px per second
+		let frame = 0;
+		let last: number | undefined;
+		const step = (time: number) => {
+			const delta = last === undefined ? 0 : Math.min(time - last, 64);
+			last = time;
+			// pausing keeps the controls usable while the pointer or focus is inside
+			if (!strip.matches(':hover') && !strip.matches(':focus-within')) {
+				const cycle = strip.scrollWidth - cloneGroup.offsetWidth;
+				strip.scrollLeft = (strip.scrollLeft + (speed * delta) / 1000) % cycle;
+			}
+			frame = requestAnimationFrame(step);
+		};
+		frame = requestAnimationFrame(step);
+		return () => cancelAnimationFrame(frame);
+	});
 </script>
 
 <svelte:head>
@@ -94,339 +113,285 @@ import { Card } from '@ciabi/loafkit-ui';`;
 		data-flavor-type="light"
 		aria-label="loafkit component banner"
 	>
-		<div class="banner__grid">
-			<section
-				class="banner__theme banner__music"
-				data-flavor-type="dark"
-				style={theme('onigashima')}
-				aria-label="music player in onigashima"
-			>
-				<Card variant="elevated" padded={false} class="banner__card">
-					<div class="banner__scene">
-						<div class="banner__row">
-							<h2>on repeat</h2>
-							<Tags tags={[{ name: 'late afternoon' }]} />
-						</div>
-						<div class="banner__album">
-							<img src={albumArt} alt="onigashima album artwork" />
-							<div>
-								<h3>{tracks[track % tracks.length]}</h3>
-								<p>MINMI</p>
-								<Tags tags={[{ name: 'lo-fi' }, { name: 'j-pop' }]} />
-							</div>
-						</div>
-						<Slider aria-label="track position" min={0} max={100} step={1} bind:value={position} />
-						<div class="banner__row">
-							<span class="banner__small"
-								>{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')} / 3:20</span
-							>
-							<div class="banner__transport">
-								<button
-									type="button"
-									class="loaf-button"
-									aria-label="previous track"
-									onclick={() => {
-										track = (track + 2) % 3;
-										position = 0;
-									}}><PreviousIcon /></button
-								>
-								<button
-									type="button"
-									class="loaf-button loaf-primary"
-									aria-label={playing ? 'pause' : 'play'}
-									onclick={() => (playing = !playing)}
-									>{#if playing}<PauseIcon />{:else}<PlayIcon />{/if}</button
-								>
-								<button
-									type="button"
-									class="loaf-button"
-									aria-label="next track"
-									onclick={() => {
-										track = (track + 1) % 3;
-										position = 0;
-									}}><NextIcon /></button
-								>
-							</div>
-						</div>
-					</div>
-				</Card>
-			</section>
-
-			<section
-				class="banner__theme banner__palette"
-				data-flavor-type="light"
-				style={theme('skypiea')}
-				aria-label="palette workshop in skypiea"
-			>
-				<Card variant="elevated" padded={false} class="banner__card"
-					><div class="banner__scene">
-						<div class="banner__row">
-							<h2>a flavor of your own</h2>
-							<Emoticon emotion="happy" style="width: 38px; height: 38px;" />
-						</div>
-						<Selector
-							label="making colors for"
-							aria-label="palette project"
-							bind:selected={paletteUse}
-							options={[
-								{ value: 'journal', label: 'a one piece desktop' },
-								{ value: 'garden', label: 'my obsidian workspace' },
-								{ value: 'studio', label: 'blender studio' }
-							]}
-						/>
-						<div class="banner__colors">
-							<Field
-								><FieldLabel htmlFor="banner-accent">accent</FieldLabel><ColorPicker
-									id="banner-accent"
-									aria-label="palette accent"
-									bind:value={accent}
-								/></Field
-							>
-							<Field
-								><FieldLabel htmlFor="banner-secondary">secondary</FieldLabel><ColorPicker
-									id="banner-secondary"
-									aria-label="palette secondary"
-									bind:value={secondary}
-								/></Field
-							>
-						</div>
-					</div></Card
-				>
-			</section>
-
-			<section
-				class="banner__theme banner__garden"
-				data-flavor-type="light"
-				style={theme('elbaph')}
-				aria-label="garden checklist in elbaph"
-			>
-				<Card variant="elevated" padded={false} class="banner__card"
-					><div class="banner__scene">
-						<div class="banner__row">
-							<h2>japan trip</h2>
-							<LeafIcon width="26" height="26" />
-						</div>
-						<Checklist
-							legend="packing list"
-							summary
-							items={[
-								{ id: 'laptop', label: 'a laptop' },
-								{ id: 'credit', label: 'credit/debit cards and some cash' },
-								{
-									id: 'seeds',
-									label: 'photo ID and passport',
-									description: 'plus copies or digital backup'
-								}
-							]}
-							bind:value={garden}
-						/>
-					</div></Card
-				>
-			</section>
-
-			<section
-				class="banner__theme banner__note"
-				data-flavor-type="light"
-				style={theme('alabasta')}
-				aria-label="quick note in alabasta"
-			>
-				<Card variant="elevated" padded={false} class="banner__card"
-					><div class="banner__scene">
-						<div class="banner__row">
-							<h2>a notepad for later</h2>
-							<Emoticon emotion="strawhat" style="width: 50px; height: 50px;" />
-						</div>
-						<Field
-							><FieldLabel htmlFor="banner-note">sunday plans</FieldLabel><Input
-								id="banner-note"
-								multiline
-								rows={4}
-								bind:value={note}
-								aria-describedby="banner-note-help"
-							/><FieldDescription id="banner-note-help">made with love by ciabi</FieldDescription
-							></Field
-						>
-					</div></Card
-				>
-			</section>
-
-			<header
-				class="banner__brand banner__theme"
-				data-flavor-type="light"
-			>
-				<div class="banner__wordmark">
-					<img src="/favicon/favicon.svg" alt="ciabi" width="96" height="96" /><h1>loafkit</h1>
+		<header class="banner__brand banner__theme" data-flavor-type="light">
+			<div class="banner__wordmark">
+				<img src="/favicon/favicon.svg" alt="ciabi" width="96" height="96" />
+				<h1>loafkit</h1>
+			</div>
+			<p>the web in a cozy bread basket</p>
+			<nav class="home__links" aria-label="get started">
+				<a class="loaf-button loaf-primary" href="#examples">try the examples</a><a
+					class="loaf-button"
+					href={resolve('/docs/[...slug]', { slug: 'getting-started/installation' })}
+					>docs & installation</a
+				><GithubStars repository="ciabi/loafkit" />
+			</nav>
+		</header>
+		<div class="banner__strip" bind:this={strip}>
+			<div class="banner__track">
+				<div class="banner__group">{@render bannerCards()}</div>
+				<div class="banner__group banner__group--clone" bind:this={cloneGroup} aria-hidden="true" inert>
+					{@render bannerCards('-clone')}
 				</div>
-				<p>the web in a cozy bread basket</p>
-				<nav class="home__links" aria-label="get started">
-			<a class="loaf-button loaf-primary" href="#examples">try the examples</a><a
-				class="loaf-button"
-				href={resolve('/docs/[...slug]', { slug: 'getting-started/installation' })}
-				>docs & installation</a
-			><GithubStars repository="ciabi/loafkit" />
-		</nav>
-			</header>
-
-			<section
-				class="banner__theme banner__release"
-				data-flavor-type="light"
-				style={theme('alabasta')}
-				aria-label="release preview in alabasta"
-			>
-				<Card variant="elevated" padded={false} class="banner__card"
-					><div class="banner__scene">
-						<div class="banner__row">
-							<h2>ready when you are</h2>
-						</div>
-						<Codeblock title="little-garden / main" code="npm run build" language="sh" />
-						<Tags
-							tags={[
-								{
-									name: deployed ? 'preview is live' : 'checks passed',
-									color: 'var(--loaf-accent-secondary)'
-								},
-								{ name: 'built in 1.2s' }
-							]}
-						/>
-						<button
-							type="button"
-							class="loaf-button loaf-primary banner__action"
-							onclick={() => (deployed = !deployed)}
-							>{deployed ? 'back to preview' : 'publish preview'}<ArrowIcon
-								width="18"
-								height="18"
-							/></button
-						>
-					</div></Card
-				>
-			</section>
-
-			<section
-				class="banner__theme banner__chat"
-				data-flavor-type="light"
-				style={theme('romance dawn')}
-				aria-label="conversation in romance dawn"
-			>
-				<Card variant="elevated" padded={false} class="banner__card"
-					><div class="banner__scene">
-						<div class="banner__row">
-							<h2>ciabi.dev/egghead</h2>
-							<Tags tags={[{ name: '2 around' }]} />
-						</div>
-						<div class="banner__messages">
-							<ChatMessage author="sam" avatarSrc={happy} timestamp="14:02"
-								><p>what if the internet actually felt free again?</p></ChatMessage
-							>
-							<ChatMessage author="wheat" avatarSrc={wheat} timestamp="14:03"
-								><p>yeah<br />let's build that</p>
-								{#snippet actions()}<button
-										type="button"
-										class="loaf-button banner__reaction"
-										style=" background-color: color-mix(in srgb, var(--loaf-accent) 40%, transparent);"
-										aria-pressed={liked}
-										onclick={() => (liked = !liked)}>{liked ? '💖 3' : '💖 2'}</button
-									>{/snippet}
-							</ChatMessage>
-						</div>
-					</div></Card
-				>
-			</section>
-
-			<section
-				class="banner__theme banner__booking"
-				data-flavor-type="light"
-				style={theme('romance dawn')}
-				aria-label="picnic planning in romance dawn"
-			>
-				<Card
-					variant="elevated"
-					padded={false}
-					class="banner__card"
-					style={`background: linear-gradient(90deg, transparent -30%, var(--loaf-surface) 60%), url("${art}") center / cover;`}
-					><div class="banner__booking-layout">
-						<div class="banner__scene">
-							<div class="banner__row">
-								<h2>somewhere sunny</h2>
-								<Tags tags={[{ name: 'you’re invited' }]} />
-							</div>
-							<p>weekend at the beach</p>
-							<Switcher aria-label="picnic day" fullWidth
-								>{#each ['wed', 'thu', 'fri'] as option (option)}<button
-										type="button"
-										class:loaf-active={day === option}
-										aria-pressed={day === option}
-										onclick={() => (day = option)}>{option}</button
-									>{/each}</Switcher
-							>
-							<Field
-								><FieldLabel htmlFor="banner-bringing">i’m bringing</FieldLabel><Input
-									id="banner-bringing"
-									bind:value={bringing}
-								/></Field
-							>
-							<button
-								type="button"
-								class="loaf-button loaf-primary banner__action"
-								onclick={() => (joined = !joined)}
-								>{joined ? `see you on ${day}!` : 'save me a spot'}<ArrowIcon
-									width="18"
-									height="18"
-								/></button
-							>
-						</div>
-					</div></Card
-				>
-			</section>
-
-			<section
-				class="banner__theme banner__settings"
-				data-flavor-type="light"
-				style={theme('elbaph')}
-				aria-label="preferences in elbaph"
-			>
-				<Card variant="elevated" padded={false} class="banner__card"
-					><div class="banner__scene">
-						<div class="banner__row">
-							<h2>your kind of quiet</h2>
-							<MoonIcon width="24" height="24" />
-						</div>
-						<Toggle
-							label="do not disturb"
-							checked={quiet}
-							fullWidth
-							onclick={() => {
-								quiet = !quiet;
-							}}
-						/>
-						<Selector
-							label="soundscape"
-							aria-label="ambient soundscape"
-							bind:selected={soundscape}
-							options={[
-								{ value: 'snow', label: 'snowing in elbaph' },
-								{ value: 'forest', label: 'a walk through the forest' },
-								{ value: 'cafe', label: 'the corner café' }
-							]}
-						/>
-						<div style="display: flex; flex-direction: row;">
-							<Slider label="campfire" min={0} max={100} step={1} bind:value={volume1} showInput />
-							<Slider label="wind" min={0} max={100} step={1} bind:value={volume2} showInput />
-						</div>
-						<Tags
-							tags={[
-								{
-									name: quiet ? 'a little time to yourself' : 'you’re open to company',
-									color: 'var(--loaf-surface-secondary)'
-								}
-							]}
-						/>
-					</div></Card
-				>
-			</section>
+			</div>
 		</div>
 	</section>
+	{#snippet bannerCards(suffix: string = '')}
+		<Flavor name="onigashima">
+		<section class="banner__theme banner__music" aria-label="music player in onigashima">
+			<Card variant="elevated" class="banner__card" title="favorites">
+				<Tags tags={[{ name: 'now playing' }]} />
+				<div class="banner__album">
+					<img src={albumArt} alt="onigashima album artwork" />
+					<div>
+						<h3>shiki no uta</h3>
+						<p>MINMI</p>
+						<Tags tags={[{ name: 'lo-fi' }, { name: 'j-pop' }]} />
+					</div>
+				</div>
+				<Slider aria-label="track position" min={0} max={100} step={1} bind:value={position} />
+				<div class="banner__row">
+					<span class="banner__small"
+						>{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')} / 3:20</span
+					>
+					<div class="banner__transport">
+						<button
+							type="button"
+							class="loaf-button"
+							aria-label="previous track"
+							onclick={() => {
+								track = (track + 2) % 3;
+								position = 0;
+							}}><PreviousIcon /></button
+						>
+						<button
+							type="button"
+							class="loaf-button loaf-primary"
+							aria-label={playing ? 'pause' : 'play'}
+							onclick={() => (playing = !playing)}
+							>{#if playing}<PauseIcon />{:else}<PlayIcon />{/if}</button
+						>
+						<button
+							type="button"
+							class="loaf-button"
+							aria-label="next track"
+							onclick={() => {
+								track = (track + 1) % 3;
+								position = 0;
+							}}><NextIcon /></button
+						>
+					</div>
+				</div>
+			</Card>
+		</section>
+		</Flavor>
+
+		<Flavor name="skypiea" colors={{ '--loaf-accent': accent, '--loaf-accent-secondary': secondary }}>
+		<section class="banner__theme banner__palette" aria-label="palette workshop in skypiea">
+			<Card variant="elevated" class="banner__card" title="a flavor of your own">
+				{#snippet icon()}
+					<Emoticon emotion="happy" style="width: 38px; height: 38px;" />
+				{/snippet}
+				<Selector
+					label="making colors for"
+					aria-label="palette project"
+					bind:selected={paletteUse}
+					options={[
+						{ value: 'journal', label: 'a one piece desktop' },
+						{ value: 'garden', label: 'my obsidian workspace' },
+						{ value: 'studio', label: 'blender studio' }
+					]}
+				/>
+				<div class="banner__colors">
+					<Field
+						><FieldLabel htmlFor="banner-accent">accent</FieldLabel><ColorPicker
+							id={`banner-accent${suffix}`}
+							aria-label="palette accent"
+							bind:value={accent}
+						/></Field
+					>
+					<Field
+						><FieldLabel htmlFor="banner-secondary">secondary</FieldLabel><ColorPicker
+							id={`banner-secondary${suffix}`}
+							aria-label="palette secondary"
+							bind:value={secondary}
+						/></Field
+					>
+				</div>
+			</Card>
+		</section>
+		</Flavor>
+
+		<Flavor name="elbaph">
+		<section class="banner__theme banner__garden" aria-label="garden checklist in elbaph">
+			<Card variant="elevated" class="banner__card" title="japan trip">
+				{#snippet icon()}
+					<LeafIcon width="26" height="26" />
+				{/snippet}
+				<Checklist
+					legend="packing list"
+					summary
+					items={[
+						{ id: 'laptop', label: 'a laptop' },
+						{ id: 'credit', label: 'credit/debit cards and some cash' },
+						{
+							id: 'seeds',
+							label: 'photo ID and passport',
+							description: 'plus copies or digital backup'
+						}
+					]}
+					bind:value={garden}
+				/>
+			</Card>
+		</section>
+		</Flavor>
+
+		<Flavor name="alabasta">
+		<section class="banner__theme banner__note" aria-label="quick note in alabasta">
+			<Card variant="elevated" class="banner__card" title="a notepad for later">
+				{#snippet icon()}
+					<Emoticon emotion="strawhat" style="width: 50px; height: 50px;" />
+				{/snippet}
+				<Field
+					><FieldLabel htmlFor="banner-note">sunday plans</FieldLabel><Input
+						id={`banner-note${suffix}`}
+						multiline
+						rows={4}
+						bind:value={note}
+						aria-describedby={`banner-note-help${suffix}`}
+					/><FieldDescription id={`banner-note-help${suffix}`}
+						>made with love by ciabi</FieldDescription
+					></Field
+				>
+			</Card>
+		</section>
+		</Flavor>
+
+		<Flavor name="alabasta">
+		<section class="banner__theme banner__release" aria-label="release preview in alabasta">
+			<Card variant="elevated" class="banner__card" title="ready when you are">
+				<Codeblock title="little-garden / main" code="npm run build" language="sh" />
+				<Tags
+					tags={[
+						{
+							name: deployed ? 'preview is live' : 'checks passed',
+							color: 'var(--loaf-accent-secondary)'
+						},
+						{ name: 'built in 1.2s' }
+					]}
+				/>
+				<button
+					type="button"
+					class="loaf-button loaf-primary banner__action"
+					onclick={() => (deployed = !deployed)}
+					>{deployed ? 'back to preview' : 'publish preview'}<ArrowIcon
+						width="18"
+						height="18"
+					/></button
+				>
+			</Card>
+		</section>
+		</Flavor>
+
+		<Flavor name="romance dawn">
+		<section class="banner__theme banner__chat" aria-label="conversation in romance dawn">
+			<Card variant="elevated" class="banner__card" title="ciabi.dev/egghead">
+				<Tags tags={[{ name: '2 around' }]} />
+				<div class="banner__messages">
+					<ChatMessage author="sam" avatarSrc={happy} timestamp="14:02"
+						><p>what if the internet actually felt free again?</p></ChatMessage
+					>
+					<ChatMessage author="wheat" avatarSrc={wheat} timestamp="14:03"
+						><p>yeah<br />let's build that</p>
+						{#snippet actions()}<button
+								type="button"
+								class="loaf-button banner__reaction"
+								style=" background-color: color-mix(in srgb, var(--loaf-accent) 40%, transparent);"
+								aria-pressed={liked}
+								onclick={() => (liked = !liked)}>{liked ? '💖 3' : '💖 2'}</button
+							>{/snippet}
+					</ChatMessage>
+				</div>
+			</Card>
+		</section>
+		</Flavor>
+
+		<Flavor name="romance dawn">
+		<section class="banner__theme banner__booking" aria-label="picnic planning in romance dawn">
+			<Card
+				variant="elevated"
+				class="banner__card"v , jnkmiu8	title="somewhere sunny"
+				style={`background: linear-gradient(90deg, transparent -30%, var(--loaf-surface) 60%), url("${art}") center / cover;`}
+			>
+				<Tags tags={[{ name: 'you’re invited' }]} />
+				<Switcher aria-label="picnic day" fullWidth
+					>{#each ['fri', 'sat', 'sun'] as option (option)}<button
+							type="button"
+							class:loaf-active={day === option}
+							aria-pressed={day === option}
+							onclick={() => (day = option)}>{option}</button
+						>{/each}</Switcher
+				>
+				<Field
+					><FieldLabel htmlFor="banner-bringing">i’m bringing</FieldLabel><Input
+						id={`banner-bringing${suffix}`}
+						bind:value={bringing}
+					/></Field
+				>
+				<button
+					type="button"
+					class="loaf-button loaf-primary banner__action"
+					onclick={() => (joined = !joined)}
+					>{joined ? `see you on ${day}!` : 'save me a spot'}<ArrowIcon
+						width="18"
+						height="18"
+					/></button
+				>
+			</Card>
+		</section>
+		</Flavor>
+
+		<Flavor name="elbaph">
+		<section class="banner__theme banner__settings" aria-label="preferences in elbaph">
+			<Card variant="elevated" class="banner__card" title="focus settings">
+				{#snippet icon()}
+					<MoonIcon width="24" height="24" />
+				{/snippet}
+				<Toggle
+					label="do not disturb"
+					checked={quiet}
+					fullWidth
+					onclick={() => {
+						quiet = !quiet;
+					}}
+				/>
+				<Selector
+					label="soundscape"
+					aria-label="ambient soundscape"
+					bind:selected={soundscape}
+					options={[
+						{ value: 'snow', label: 'snowing in elbaph' },
+						{ value: 'forest', label: 'a walk through the forest' },
+						{ value: 'cafe', label: 'the corner café' }
+					]}
+				/>
+				<div style="display: flex; flex-direction: row;">
+					<Slider label="campfire" min={0} max={100} step={1} bind:value={volume1} showInput />
+					<Slider label="wind" min={0} max={100} step={1} bind:value={volume2} showInput />
+				</div>
+				<Tags
+					tags={[
+						{
+							name: quiet ? 'a little time to yourself' : 'you’re open to company',
+							color: 'var(--loaf-surface-secondary)'
+						}
+					]}
+				/>
+			</Card>
+		</section>
+		</Flavor>
+	{/snippet}
 	{#if !bannerOnly}
-		
 		<div id="examples" use:reveal><HomeWorkshop /></div>
 		<section class="home__installation" aria-labelledby="installation-title" use:reveal>
 			<h2 id="installation-title">bring a little loafkit home</h2>
@@ -507,90 +472,113 @@ import { Card } from '@ciabi/loafkit-ui';`;
 		overflow: clip;
 	}
 
-	.banner--hero .banner__brand {
-		position: relative;
-		z-index: 1;
-	}
-
-	@media (max-width: 640px) {
-		.banner--hero .banner__grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-		.banner--hero .banner__grid > section {
-			display: none;
-		}
-		.banner--hero .banner__grid > .banner__palette,
-		.banner--hero .banner__grid > .banner__garden {
-			display: block;
-			grid-column: 1 / -1;
-		}
-		.banner--hero .banner__brand {
-			min-width: 0;
-		}
-	}
-
 	:global(html:has(.banner:not(.banner--hero))),
 	:global(body:has(.banner:not(.banner--hero))) {
 		height: auto;
 		overflow: auto;
 	}
 	.banner {
-		font-family: var(--loaf-text-font);
+		font-family: var(--loaf-font-family-text, var(--loaf-text-font));
 		min-height: 100svh;
 		padding: 28px;
-		display: grid;
-		place-items: center;
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
 	}
-	.banner__grid {
-		width: min(100%, 1544px);
-		display: grid;
-		grid-template-columns: repeat(12, minmax(0, 1fr));
+	/* auto margins center when there's room, but don't clip the top when there isn't */
+	.banner__brand {
+		margin-top: auto;
+	}
+	.banner__strip {
+		margin-bottom: auto;
+		overflow: hidden;
+		position: relative;
+		/* room so card shadows aren't clipped by the scroll container */
+		padding-block: 12px 24px;
+	}
+	/*
+	 * Edge fade as an overlay instead of mask-image: a mask clips the whole paint
+	 * tree, including fixed-position popovers (ColorPicker), which would get
+	 * faded out at the strip edges. The overlay paints under the popover's
+	 * z-index, so the picker floats over the fade.
+	 */
+	.banner__strip::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background:
+			linear-gradient(to right, var(--loaf-surface), transparent 4%),
+			linear-gradient(to left, var(--loaf-surface), transparent 4%);
+	}
+	/* two identical groups; the track shifts one group width, so the loop is seamless */
+	.banner__track {
+		display: flex;
+		width: max-content;
+	}
+	.banner__group {
+		display: flex;
 		gap: 16px;
+		padding-right: 16px;
+	}
+	.banner__group > section {
+		flex: 0 0 min(340px, 80vw);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.banner__strip {
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+		}
+		.banner__group--clone {
+			display: none;
+		}
+		.banner__group > section {
+			scroll-snap-align: center;
+		}
 	}
 	.banner__theme {
 		/* NOTE TO SELF: polish the style override system bc this is tedious asl */
 		--loaf-text-muted: color-mix(in srgb, var(--loaf-text) 50%, transparent);
 		--loaf-border-color: color-mix(in srgb, var(--loaf-text) 6%, transparent);
 		--loaf-button-stroke: var(--loaf-border-color);
-		--loaf-button-default-background: var(--loaf-surface-secondary);
-		--loaf-button-elevated-background: var(--loaf-button-default-background);
-		--loaf-card-background: var(--loaf-surface);
+		--loaf-button-bg: var(--loaf-surface-secondary);
+		--loaf-card-bg: var(--loaf-surface);
 		--loaf-card-stroke: var(--loaf-border-color);
 		--loaf-shadow-md: var(--loaf-shadow-color) 0 10px 28px 0;
-		--loaf-card-box-shadow: var(--loaf-shadow-md);
-		--loaf-button-box-shadow: var(--loaf-shadow-md);
+		--loaf-card-shadow: var(--loaf-shadow-md);
+		--loaf-button-shadow: var(--loaf-shadow-md);
 		--loaf-toggle-bg-enabled: var(--loaf-accent);
-		--loaf-input-focus-stroke: var(--loaf-text);
 		--loaf-focus-ring: var(--loaf-accent);
 		--loaf-code-bg: color-mix(in srgb, var(--loaf-surface-secondary) 18%, black);
 		color: var(--loaf-text);
 		min-width: 0;
 	}
-	.banner__theme[data-flavor-type='dark'] {
+	:global(.flavor[data-loaf-flavor='onigashima']) .banner__theme {
 		--loaf-code-bg: color-mix(in srgb, var(--loaf-surface-secondary) 60%, black);
 	}
 	.banner__theme :global(.banner__card) {
 		height: 100%;
 	}
-	.banner__scene {
-		padding: 20px;
+	.banner__theme :global(.banner__card .card-content) {
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
 		height: 100%;
 	}
-	.banner__scene h2 {
+
+	.banner__card :global(.card-text > h3) {
 		font-size: 19px;
 		line-height: 1.15;
 		letter-spacing: -0.025em;
 		padding: 0;
 		font-weight: 750;
 	}
-	.banner__scene h3 {
+	.banner__album h3 {
 		font-size: 18px;
 		line-height: 1.2;
+		margin: 0;
 	}
-	.banner__scene p {
+	.banner__card p {
 		font-size: 14px;
 		margin: 0;
 	}
@@ -605,20 +593,7 @@ import { Card } from '@ciabi/loafkit-ui';`;
 		color: var(--loaf-text-muted);
 		font-variant-numeric: tabular-nums;
 	}
-	.banner__music,
-	.banner__palette,
-	.banner__garden,
-	.banner__chat,
-	.banner__booking,
-	.banner__settings {
-		grid-column: span 4;
-	}
-	.banner__note,
-	.banner__release {
-		grid-column: span 3;
-	}
 	.banner__brand {
-		grid-column: span 6;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -694,9 +669,6 @@ import { Card } from '@ciabi/loafkit-ui';`;
 		width: 100%;
 		margin-top: auto;
 	}
-	.banner__release .banner__scene {
-		gap: 8px;
-	}
 	.banner__messages {
 		display: grid;
 	}
@@ -710,54 +682,24 @@ import { Card } from '@ciabi/loafkit-ui';`;
 	.banner__reaction span {
 		color: var(--loaf-text-muted);
 	}
-	.banner__booking-layout {
-		display: grid;
-		grid-template-columns: 92px minmax(0, 1fr);
-		height: 100%;
-	}
-	.banner__booking .banner__scene {
-		grid-column: 2;
-		padding: 18px 16px;
+	.banner__booking .banner__card :global(.card-content) {
 		gap: 10px;
 	}
 	.banner__booking .banner__row {
 		flex-wrap: wrap;
 		gap: 6px;
 	}
-	@media (min-width: 1200px) {
-		.banner__grid {
-			grid-template-rows: 254px 266px 286px;
-		}
-	}
 	@media (max-width: 1199px) {
 		.banner {
 			padding: 18px;
 		}
-		.banner__grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-		.banner__theme {
-			grid-column: span 1;
-		}
-		.banner__brand {
-			grid-column: 1 / -1;
-			grid-row: 1;
-			min-height: 240px;
-		}
 		.banner__brand h1 {
 			font-size: 96px;
-		}
-		.banner__scene {
-			min-height: 260px;
 		}
 	}
 	@media (max-width: 640px) {
 		.banner {
 			padding: 12px;
-		}
-		.banner__grid {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 12px;
 		}
 		.banner__brand h1 {
 			font-size: 76px;

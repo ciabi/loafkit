@@ -73,7 +73,7 @@ For supported accent and status controls, CSS chooses white below local OKLCH li
 
 ## Typography
 
-Bricolage Grotesque gives interface text its approachable character. Fira Mono distinguishes code and technical values. The font stacks in the frontmatter describe that pairing; the corresponding CSS roles are `--loaf-text-font` and `--loaf-code-font`.
+Bricolage Grotesque gives interface text its approachable character. Fira Mono distinguishes code and technical values. The font stacks in the frontmatter describe that pairing; the corresponding CSS roles are `--loaf-font-family-text` and `--loaf-font-family-code`.
 
 Size, weight and spacing establish hierarchy before extra decoration. Short interface headings have compact line heights and no prose-style heading ornament. Longer reading text has a more generous rhythm, using the readable line-height token rather than the density of a control label.
 

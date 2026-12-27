@@ -237,7 +237,7 @@
 						{#each visible.filter((item) => item.status === group.value) as item (item.id)}
 							<Card
 								variant="elevated"
-								style="--loaf-card-background: var(--loaf-surface); width: 300px;"
+								style="--loaf-card-bg: var(--loaf-surface); width: 300px;"
 								onclick={() => edit(item)}
 							>
 								<div class="tracker-item__title">{item.title}</div>

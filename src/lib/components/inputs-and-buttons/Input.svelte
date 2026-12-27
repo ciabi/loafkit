@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { untrack, type Component } from 'svelte';
+	import { untrack, type Component, type ComponentType } from 'svelte';
 	import type { HTMLInputAttributes, HTMLTextareaAttributes } from 'svelte/elements';
 	import { useField } from '../misc/field-context.js';
 
 	type Props = {
 		value?: string | number;
-		Icon?: Component | null;
+		Icon?: Component | ComponentType | null;
 		width?: string;
 		minWidth?: string;
 		style?: string;
@@ -113,26 +113,44 @@
 </div>
 
 <style>
+
+    .input--surface {
+	--loaf-input-bg: var(--loaf-surface);
+    }
 	.input-wrapper {
-		border: var(--loaf-border-color) 2px solid;
+	   --_loaf-input-bg: var(--loaf-input-bg, var(--loaf-surface-secondary));
+		border: var(--loaf-border-color) var(--loaf-border-width) solid;
 		border-radius: var(--loaf-radius-lg);
 		width: var(--width);
-		background: var(--loaf-surface-secondary);
+		background: var(--_loaf-input-bg);
 		box-shadow: var(--loaf-shadow-sm);
 		min-width: var(--min-width);
 		max-height: fit-content;
 		display: flex;
 		flex-direction: row;
-		gap: 0.3125rem;
-		padding: 0.75rem 1rem;
+		gap: var(--loaf-spacing-xs);
+		padding: var(--loaf-control-padding-y) var(--loaf-control-padding-x);
 
 		align-items: center;
-		transition: border-color 300ms cubic-bezier(1, 0, 0, 1), box-shadow 300ms cubic-bezier(1, 0, 0, 1);
+		transition:
+			border-color var(--loaf-duration-enter) var(--loaf-ease-out),
+			box-shadow var(--loaf-duration-enter) var(--loaf-ease-out);
+	}
+
+	.input-wrapper:has(input) {
+		min-block-size: max(var(--loaf-control-height), var(--loaf-touch-target));
+		border-radius: var(--loaf-control-radius);
+		padding-block: max(0px, calc(var(--loaf-control-padding-y) + var(--loaf-border-width) - var(--loaf-border-width)));
+	}
+
+	:where(input).input {
+		font-size: var(--loaf-control-font-size);
+		line-height: var(--loaf-control-line-height);
 	}
 
 	.input-wrapper:has(textarea) {
-		border-radius: var(--loaf-radius-lg);
-		padding: 1rem 1rem;
+		border-radius: var(--loaf-radius-md);
+		padding: var(--loaf-spacing-lg);
 
 	}
 
@@ -142,8 +160,8 @@
 	}
 
 	.input-wrapper.focused {
-		border: var(--loaf-accent) 2px solid;
-		box-shadow: 0px 0px 0px 3px color-mix(in srgb, var(--loaf-accent) 30%, transparent);
+		border-color: var(--loaf-focus-ring);
+		box-shadow: 0px 0px 0px 3px color-mix(in srgb, var(--loaf-focus-ring) 30%, transparent);
 	}
 
 	.input-wrapper:has(.input[aria-invalid='true']) {
@@ -152,7 +170,6 @@
 
 	.input {
 		min-width: 0;
-		font-size: 0.875rem;
 		width: 100%;
 		border: none;
 		overflow: auto;
@@ -162,22 +179,28 @@
 		color: var(--loaf-text);
 	}
 
+	:where(textarea).input {
+		font-size: var(--loaf-font-size-sm);
+	}
+
 	.input-wrapper--columns textarea.input {
 		width: auto;
 	}
 
 	@media (pointer: none), (pointer: coarse) {
-		.input {
-			font-size: 1rem;
+		.input-wrapper {
+			min-block-size: var(--loaf-touch-target);
 		}
-		input:focus {
-			font-size: 1rem;
+
+		.input {
+			/* Keep editable text at least 16px on touch devices. */
+			font-size: max(16px, var(--loaf-control-font-size));
 		}
 	}
 
 	.icon {
 		opacity: 0.5;
-		transition: opacity 300ms cubic-bezier(1, 0, 0, 1);
+		transition: opacity var(--loaf-duration-enter) var(--loaf-ease-out);
 	}
 
 	.input-wrapper.focused > .icon {

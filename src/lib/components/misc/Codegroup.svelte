@@ -102,9 +102,9 @@
 	}
 	.codegroup__tab {
 		flex: 0 0 auto;
-		min-height: 2rem;
-		padding: 0.25rem 0.75rem;
-		font-size: 0.875rem;
+		min-height: var(--loaf-control-height-sm);
+		padding: var(--loaf-control-padding-y-sm) var(--loaf-control-padding-x-md);
+		font-size: var(--loaf-font-size-sm);
 		white-space: nowrap;
 	}
 	.codegroup__tab[aria-selected='true'] {

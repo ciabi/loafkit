@@ -188,8 +188,8 @@
 </nav>
 <style>
 	.on-this-page {
-		font-size: 0.95rem;
-		line-height: 1.4;
+		font-size: var(--loaf-font-size-sm);
+		line-height: var(--loaf-line-height-compact);
 		display: flex;
 		flex-direction: column;
 		max-height: 100%;
@@ -198,8 +198,8 @@
 		position: relative;
 		display: flex;
 		overflow: clip;
-		gap: 0.5rem;
-		margin-top: 0.75rem;
+		gap: var(--loaf-spacing-sm);
+		margin-top: var(--loaf-spacing-md);
 		align-items: stretch;
 		min-height: 0;
 	}
@@ -248,8 +248,8 @@
 		transition: none;
 	}
 	.on-this-page__content:has(.on-this-page__progress:focus-visible) {
-		outline: 2px solid var(--loaf-focus-ring);
-		outline-offset: 2px;
+		outline: var(--loaf-focus-width) solid var(--loaf-focus-ring);
+		outline-offset: var(--loaf-focus-offset);
 	}
 	@media (pointer: coarse) {
 		.on-this-page__progress {
@@ -260,7 +260,7 @@
 			left: 1.25rem;
 		}
 		.on-this-page__list a {
-			min-height: 2.75rem;
+			min-height: var(--loaf-touch-target);
 		}
 	}
 	.on-this-page__list {
@@ -270,14 +270,14 @@
 		margin: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.125rem;
+		gap: var(--loaf-spacing-2xs);
 		min-width: 0;
 		flex: 1;
 		overflow-y: auto;
 	}
 	.on-this-page__list a {
 		display: block;
-		padding-block: 0.3rem;
+		padding-block: var(--loaf-spacing-xs);
 		text-decoration: none;
 		color: var(--loaf-text);
 		overflow-wrap: anywhere;
@@ -285,10 +285,13 @@
 	}
 	.on-this-page__list a:hover,
 	.on-this-page__list a:focus-visible {
-		background: var(--loaf-nav-hover-bg);
+		background: var(--loaf-hover-overlay);
+	}
+	.on-this-page__list a:active {
+		background: var(--loaf-press-overlay);
 	}
 	.on-this-page__nested {
-		margin-inline-start: 0.75rem;
+		margin-inline-start: var(--loaf-spacing-sm);
 	}
 
 	@media (prefers-reduced-motion: reduce) {

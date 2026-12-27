@@ -29,22 +29,22 @@
 		display: flex;
 		flex-direction: row;
 		vertical-align: middle;
-		gap: 0.625rem;
+		gap: var(--loaf-spacing-sm);
 	}
 
 	.lovenote-container--sticky {
 		position: fixed;
 		left: 0;
-		z-index: 50;
-		bottom: calc(var(--loaf-safe-area-bottom, 0px) + 0.625rem);
+		z-index: var(--loaf-z-overlay);
+		bottom: calc(var(--loaf-safe-area-bottom, 0px) + var(--loaf-spacing-sm));
 	}
 
 	:global(#basket:has(> .navbar[data-position='bottom']:not(.test))) .lovenote-container--sticky {
-		bottom: calc(var(--loaf-navbar-height) + 0.625rem);
+		bottom: calc(var(--loaf-navbar-height) + var(--loaf-spacing-sm));
 	}
 
 	.lovenote {
-		font-size: 0.8125rem;
+		font-size: var(--loaf-font-size-xs);
 	}
 
 	/* .lovenote::after {
@@ -58,13 +58,13 @@
     } */
 
 		.lovenote-container--sticky {
-			bottom: calc(var(--loaf-safe-area-bottom, 0px) + 0.9375rem);
+			bottom: calc(var(--loaf-safe-area-bottom, 0px) + var(--loaf-spacing-md));
 		}
 
 		:global(#basket:has(> .navbar[data-position='bottom']:not(.test))) .lovenote-container--sticky,
 		:global(#basket:has(> .navbar[data-position$='-bottom']:not(.test)))
 			.lovenote-container--sticky {
-			bottom: calc(var(--loaf-mobile-navbar-bottom-safe-height) + 0.9375rem);
+			bottom: calc(var(--loaf-navbar-safe-height-bottom-mobile, var(--loaf-mobile-navbar-bottom-safe-height)) + var(--loaf-spacing-md));
 		}
 	}
 </style>

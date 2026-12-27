@@ -88,7 +88,7 @@
 		frame?.contentWindow?.postMessage({ type: 'loafkit-preview-parent-ready' }, location.origin);
 	}
 	function selectWorkflow(event: MouseEvent) {
-		const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('.workshop__workflow a[role="tab"]');
+		const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('.workshop__workflow a[href^="#"]');
 		if (!link) return;
 		event.preventDefault();
 		preview = resolveExample(link.hash.slice(1));
