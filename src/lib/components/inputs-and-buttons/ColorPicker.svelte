@@ -598,7 +598,14 @@
 		white-space: nowrap;
 		border: 0;
 	}
-	:global(.popover-container.color-picker__popover) {
+	/*
+	 * Anchored to .color-picker so this outranks Popover's scoped
+	 * .popover-container { position: relative } no matter which stylesheet is
+	 * injected first. A collapsed popover must stay out of flow: if the tie is
+	 * lost while styles are still loading, the hidden panel sits in flow and
+	 * stretches the card (and every sibling card, via flex stretch).
+	 */
+	.color-picker :global(.popover-container.color-picker__popover) {
 		z-index: 1000;
 		box-sizing: border-box;
 		padding: var(--loaf-spacing-md);
