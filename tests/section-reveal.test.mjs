@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { reveal } from '../src/lib/site/reveal.ts';
+import { reveal } from '../src/lib/site/shell/reveal.ts';
 
 function fixture({ reduced = false, visible = false, observer = true } = {}) {
 	const dom = new JSDOM('<section><button>an action</button></section>');

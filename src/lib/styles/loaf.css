@@ -450,6 +450,14 @@ img {
 	font-weight: var(--loaf-body-font-weight);
 }
 
+.loaf-paragraph-text > :where(p) {
+	line-height: inherit;
+}
+
+.loaf-paragraph-text > * + :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, figure, table, hr) {
+	margin-block-start: var(--loaf-spacing-lg);
+}
+
 .loaf-paragraph-text ul,
 .loaf-paragraph-text ol {
 	padding-inline-start: 1.875rem;
@@ -459,10 +467,33 @@ img {
 	padding-left: 0.1875rem;
 }
 
+
+
+.loaf-paragraph-text > :where(h1) {
+	font-size: var(--loaf-font-size-3xl);
+}
+
+.loaf-paragraph-text > :where(h2) {
+	font-size: var(--loaf-font-size-2xl);
+}
+
+.loaf-paragraph-text > :where(h3) {
+	font-size: var(--loaf-font-size-xl);
+}
+
+.loaf-paragraph-text > :where(h4) {
+	font-size: var(--loaf-font-size-lg);
+}
+
+.loaf-paragraph-text > :where(h5, h6) {
+	font-size: var(--loaf-body-font-size);
+}
+
 .loaf-paragraph-text > h1,
 .loaf-paragraph-text > h2,
 .loaf-paragraph-text > h3 {
 	letter-spacing: 0;
+	padding-bottom: var(--loaf-spacing-xs);
 	border-bottom: 0.0938rem solid;
 	border-color: var(--loaf-border-color);
 }

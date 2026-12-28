@@ -25,7 +25,7 @@
 <style>
 	.flavor-picker-button {
 		pointer-events: all;
-		background: var(--loaf-surface);
+		background-color: var(--loaf-surface);
 		padding: 7px;
 		border-radius: var(--loaf-radius-pill);
 		box-shadow: var(--loaf-elevation-raised);
@@ -39,6 +39,8 @@
 	@media (hover: hover) {
 		.flavor-picker-button:hover {
 			transform: translateY(calc(-1 * var(--loaf-hover-lift)));
+			background-color: var(--loaf-surface);
+
 		}
 	}
 	.flavor-picker-button:active {

@@ -7,7 +7,7 @@
 	import Tags from '$lib/components/misc/Tags.svelte';
 	import ChevronDown from '$lib/components/icons/chevron-down.svelte';
 	import ChevronLeft from '$lib/components/icons/arrow-left.svelte';
-	import ChevronRight from '$lib/components/icons/arrow-right.svelte';
+	import Pagination from '$components/nav/Pagination.svelte';
 	import { documents, sectionLinks, sectionTitle } from '../../../docs';
 	import { onMount, tick } from 'svelte';
 	import OnThisPage from '$components/nav/OnThisPage.svelte';
@@ -129,23 +129,24 @@
 			>
 			<span>made with love by <a href="https://ciabi.dev">ciabi</a></span>
 		</footer>
-		<nav class="docs__pagination" aria-label="previous and next guides">
-			{#if data.previous}<a
-					class="loaf-button loaf-elevated"
-					href={resolve(data.previous.href.slice(1) as `docs/${string}`)}
-					rel="prev"
-					aria-label={`Previous guide: ${data.previous.title}`}
-					><ChevronLeft /><span>{data.previous.title}</span></a
-				>{/if}
-			<div class="docs__pagination-search"><DocsSearch entries={data.searchEntries} /></div>
-			{#if data.next}<a
-					class="loaf-button loaf-elevated docs__next"
-					href={resolve(data.next.href.slice(1) as `docs/${string}`)}
-					rel="next"
-					aria-label={`Next guide: ${data.next.title}`}
-					><span>{data.next.title}</span><ChevronRight /></a
-				>{/if}
-		</nav>
+		<Pagination
+			class="docs__pagination"
+			label="previous and next guides"
+			data-sveltekit-preload-data="hover"
+			sticky
+			previous={data.previous && {
+				href: resolve(data.previous.href.slice(1) as `docs/${string}`),
+				label: data.previous.title,
+				'aria-label': `Previous guide: ${data.previous.title}`
+			}}
+			next={data.next && {
+				href: resolve(data.next.href.slice(1) as `docs/${string}`),
+				label: data.next.title,
+				'aria-label': `Next guide: ${data.next.title}`
+			}}
+		>
+			<DocsSearch entries={data.searchEntries} />
+		</Pagination>
 	</div>
 	<aside class="docs__toc">
 		{@render contents()}
@@ -256,17 +257,6 @@
 	.docs__article :global(> h3[id]) {
 		margin-top: 1.25rem;
 	}
-	.docs__article :global(> h1[id] a),
-	.docs__article :global(> h2[id] a),
-	.docs__article :global(> h3[id] a) {
-		color: inherit;
-		text-decoration: none;
-	}
-	.docs__article :global(> h1[id] a:hover),
-	.docs__article :global(> h2[id] a:hover),
-	.docs__article :global(> h3[id] a:hover) {
-		text-decoration: underline;
-	}
 	.docs__article :global(> ul),
 	.docs__article :global(> ol) {
 		padding-inline-start: 1.875rem;
@@ -305,66 +295,14 @@
 		border-top: 1px solid var(--loaf-border-color);
 		padding-top: 1rem;
 	}
-	.docs__pagination {
-		position: sticky;
-		bottom: 1rem;
-		z-index: 2;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 0.5rem;
-		margin-top: 1.5rem;
-		padding: 0.5rem;
-		border-radius: var(--loaf-radius-lg);
-		background: var(--loaf-surface);
-		box-shadow: var(--loaf-shadow-lg);
-	}
-	.docs__pagination a {
-		min-width: 0;
-		max-width: 100%;
-	}
-	.docs__pagination a[rel='prev'] {
-		grid-column: 1;
-		justify-self: start;
-	}
-	.docs__pagination a[rel='next'] {
-		grid-column: 3;
-		justify-self: end;
-	}
-	.docs__pagination-search {
-		grid-column: 2;
-		min-width: 0;
-		flex: 1;
-	}
-	.docs__pagination-search > :global(button) {
-		max-width: 100%;
+	.docs__reading :global(.docs__pagination button[aria-haspopup='dialog']) {
 		width: 100%;
 		min-height: 2.75rem;
 		white-space: nowrap;
 	}
-	.docs__pagination span {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.docs__pagination :global(svg) {
-		flex-shrink: 0;
-	}
-	.docs__next {
-		margin-inline-start: 0;
-
-	}
 	@container docs-reading (max-width: 30rem) {
-		.docs__pagination > a {
+		.docs__reading :global(.docs__pagination > a) {
 			display: none;
-		}
-
-		.docs__pagination {
-		    justify-content: center;
-		}
-
-		.docs__pagination-search {
-		 flex: 1;
 		}
 	}
 	.docs__toc,
@@ -481,9 +419,6 @@
 			top: calc(100% + 0.5rem);
 			width: min(22rem, calc(100vw - 2rem));
 			max-height: 50dvh;
-		}
-		.docs__pagination {
-			bottom: max(0.5rem, var(--loaf-safe-area-bottom));
 		}
 	}
 	@media (max-width: 600px) {

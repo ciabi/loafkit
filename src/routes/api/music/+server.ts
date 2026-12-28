@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import type { MusicItem } from '$lib/site/music-sources';
+import type { MusicItem } from '$lib/site/examples/music-sources';
 import { readYoutubePlaylist } from '$lib/server/youtube-playlist';
 
 export const prerender = false;

@@ -1,0 +1,16 @@
+---
+title: "smoother sliders and clearer docs"
+date: "2026-12-05"
+---
+
+sliders are less laggy on touchscreens, and the flavor picker closes after you make a selection again.
+
+## component fixes
+
+- fixed toast placement so notifications show up where you put them.
+- added copy feedback to code blocks so you can tell when the code made it to your clipboard.
+
+## docs and site
+
+- cleaned up component examples and updated the installation guide.
+- refreshed the site's favicon and page transitions.

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '$lib/styles/app.css';
-  import '$lib/site/site-motion.css'
+	import '$lib/site/shell/markdown-headings.css';
+  import '$lib/site/shell/site-motion.css'
 	import Basket from '$components/layout/Basket.svelte';
 	import Loaf from '$components/layout/Loaf.svelte';
 	import Navbar from '$components/nav/Navbar.svelte';
@@ -13,9 +14,10 @@
 	import DocsIcon from '@iconify-svelte/hugeicons/book-open-01';
 	import PaletteIcon from '@iconify-svelte/hugeicons/paint-board';
 	import GalleryIcon from '@iconify-svelte/hugeicons/grid-view';
+	import UpdatesIcon from '@iconify-svelte/hugeicons/news-01';
 
 	import FlavorPicker from '$components/nav/FlavorPicker.svelte';
-	import SiteFlavorIcon from '$lib/site/SiteFlavorIcon.svelte';
+	import SiteFlavorIcon from '$lib/site/shell/SiteFlavorIcon.svelte';
 	import { registerFlavors } from '$lib/state/flavor-registry';
 	import { registerEmotions } from '$lib/state/emotion-registry';
 	import { initializeFlavors } from '$lib/state/flavors';
@@ -1294,7 +1296,7 @@
     }
   }
 ])
-	if (!page.url.pathname.startsWith('/workshop/preview')) {
+	if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/workshop/preview')) {
 		initializeFlavors({ defaultFlavor: 'skypiea', storageKey: 'flavor' });
 	}
 </script>
@@ -1346,6 +1348,12 @@
 					Icon={GalleryIcon}
 					href="/gallery/"
 					active={page.url.pathname.startsWith('/gallery')}
+				/>
+				<NavTab
+					label="updates"
+					Icon={UpdatesIcon}
+					href="/updates/"
+					active={page.route.id === '/updates/[[version]]'}
 				/>
 			</Navbar>
 		{/if}

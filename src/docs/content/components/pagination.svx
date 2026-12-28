@@ -1,0 +1,55 @@
+---
+title: Pagination
+description: link to the previous and next pages in a guide, release history, or other ordered collection.
+order: 11.5
+section: core-app-structure
+---
+
+<script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Codeblock, Pagination } from '$lib';
+
+	const props = [
+		{ name: 'label', type: 'string', default: '—', description: 'accessible name for the navigation landmark.', required: true },
+		{ name: 'previous', type: 'PaginationLink', default: 'undefined', description: 'link to the previous page.' },
+		{ name: 'next', type: 'PaginationLink', default: 'undefined', description: 'link to the next page.' },
+		{ name: 'sticky', type: 'boolean', default: 'false', description: 'keeps the bar near the bottom of its scrolling container.' },
+		{ name: 'children', type: 'Snippet', default: 'undefined', description: 'optional content between the links.' }
+	];
+	const linkProps = [
+		{ name: 'href', type: 'string', default: '—', description: 'destination for the native link.', required: true },
+		{ name: 'label', type: 'string', default: '—', description: 'visible text for the link.', required: true },
+		{ name: 'aria-label', type: 'string', default: 'undefined', description: 'accessible label override. include the visible text when you add context.' }
+	];
+</script>
+
+# Pagination
+
+use `Pagination` when readers move through a guide or release history one page at a time. **the bottom bar on your screen is the `Pagination` component in action!**
+<p class="loaf-subtext">Pagination does not calculate page state for you</p>
+
+
+## usage
+
+```svelte
+<script>
+	import { Pagination } from '@ciabi/loafkit-ui';
+</script>
+
+<Pagination
+	label="browse releases"
+	previous={{ href: '/updates/1.1.0/', label: 'newer 1.1.0' }}
+	next={{ href: '/updates/0.2.1/', label: 'older 0.2.1' }}
+>
+    <!-- add anything you want here (e.g a page number or search bar) -->
+</Pagination>
+```
+
+leave out `previous` or `next` at the ends of the sequence. Add `sticky` if the bar should stay near the bottom as readers scroll, like it does on [Updates](/updates/).
+
+## API reference
+
+other native `nav` attributes, including `class` and `style`, pass to the root element.
+
+<ApiReference id="pagination-props" title="Pagination" kind="Component" entries={props} />
+<ApiReference id="pagination-link" title="PaginationLink" kind="Type" entries={linkProps} />

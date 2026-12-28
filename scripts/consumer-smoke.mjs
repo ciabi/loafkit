@@ -291,8 +291,8 @@ try {
 		registerFlavor,
 		Selector,
 		Checklist, ColorPicker, PricingCards, GitHubStars, Codegroup, ChatMessage,
-		Slider, Steps, OnThisPage, Toasts, createToaster,
-		type FlavorDefinition
+		Slider, Steps, OnThisPage, Pagination, Toasts, createToaster,
+		type FlavorDefinition, type PaginationLink
 	} from '@ciabi/loafkit-ui';
 	import { Card as LegacyCard, type FlavorDefinition as LegacyFlavorDefinition } from '@ciabi/loaf-web';
 	const legacyFlavor: LegacyFlavorDefinition = {
@@ -311,6 +311,7 @@ try {
 	registerFlavor(smokeFlavor);
 	const registeredFlavor = getFlavor(smokeFlavor.name);
 	const flavorCount: number = listFlavors().length;
+	const nextPage: PaginationLink = { href: '#packed-heading', label: 'packed components' };
 	let selected = $state('one');
 	const notifications = createToaster({ autoMount: false });
 	onMount(() => {
@@ -340,6 +341,7 @@ try {
 		<Steps steps={[{ id: 'pack', title: 'pack', children: stepContent }]} />
 		<h2 id="packed-heading">packed components</h2>
 		<OnThisPage headings={[{ id: 'packed-heading', text: 'packed components' }]} />
+		<Pagination label="packed pagination" next={nextPage} />
 		<Toasts toaster={notifications} />
 	</Loaf>
 </Basket>

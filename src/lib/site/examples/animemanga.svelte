@@ -1,14 +1,14 @@
 <script lang="ts">
 	import './examples.css';
-	import Card from '../components/misc/Card.svelte';
-	import Input from '../components/inputs-and-buttons/Input.svelte';
-	import Selector from '../components/inputs-and-buttons/Selector.svelte';
-	import SubNav from '../components/nav/SubNav.svelte';
-	import Field from '../components/misc/field.svelte';
-	import FieldLabel from '../components/misc/field-label.svelte';
-	import DialogContainer from '../components/dialog/DialogContainer.svelte';
+	import Card from '../../components/misc/Card.svelte';
+	import Input from '../../components/inputs-and-buttons/Input.svelte';
+	import Selector from '../../components/inputs-and-buttons/Selector.svelte';
+	import SubNav from '../../components/nav/SubNav.svelte';
+	import Field from '../../components/misc/field.svelte';
+	import FieldLabel from '../../components/misc/field-label.svelte';
+	import DialogContainer from '../../components/dialog/DialogContainer.svelte';
 	import StarIcon from '@iconify-svelte/hugeicons/star';
-	import { createDialog } from '../state/dialogs';
+	import { createDialog } from '../../state/dialogs';
 	import {
 		validEntry,
 		type Entry,

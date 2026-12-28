@@ -9,7 +9,7 @@
 	import Toggle from '$lib/components/inputs-and-buttons/Toggle.svelte';
 	import Navbar from '$lib/components/nav/Navbar.svelte';
 	import NavTab from '$lib/components/nav/NavTab.svelte';
-	import { examplePages, resolveExample } from '$lib/site/example-pages';
+	import { examplePages, resolveExample } from '$lib/site/examples/example-pages';
 	import PlayIcon from '@iconify-svelte/hugeicons/play';
 	import DownloadIcon from '@iconify-svelte/hugeicons/download-01';
 	import TaskIcon from '@iconify-svelte/hugeicons/task-01';
@@ -19,7 +19,7 @@
 	import Steps from '$lib/components/misc/Steps.svelte';
 	import Codeblock from '$lib/components/misc/Codeblock.svelte';
 	import type { FlavorDefinition } from '$lib/types/flavor-definition';
-	import ExampleSource from '$lib/site/example-source.svelte';
+	import ExampleSource from '$lib/site/examples/example-source.svelte';
 	type SetupInstruction = { title: string; text: string; language: string; code: string };
 	const colors = [
 		['--loaf-surface', 'Page'],

@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import './examples.css';
-	import Card from '../components/misc/Card.svelte';
-	import Field from '../components/misc/field.svelte';
-	import FieldLabel from '../components/misc/field-label.svelte';
-	import FieldDescription from '../components/misc/field-description.svelte';
-	import Input from '../components/inputs-and-buttons/Input.svelte';
-	import Selector from '../components/inputs-and-buttons/Selector.svelte';
-	import Switcher from '../components/inputs-and-buttons/Switcher.svelte';
-	import Checklist from '../components/inputs-and-buttons/Checklist.svelte';
-	import Toggle from '../components/inputs-and-buttons/Toggle.svelte';
-	import Slider from '../components/inputs-and-buttons/Slider.svelte';
-	import ColorPicker from '../components/inputs-and-buttons/ColorPicker.svelte';
+	import Card from '../../components/misc/Card.svelte';
+	import Field from '../../components/misc/field.svelte';
+	import FieldLabel from '../../components/misc/field-label.svelte';
+	import FieldDescription from '../../components/misc/field-description.svelte';
+	import Input from '../../components/inputs-and-buttons/Input.svelte';
+	import Selector from '../../components/inputs-and-buttons/Selector.svelte';
+	import Switcher from '../../components/inputs-and-buttons/Switcher.svelte';
+	import Checklist from '../../components/inputs-and-buttons/Checklist.svelte';
+	import Toggle from '../../components/inputs-and-buttons/Toggle.svelte';
+	import Slider from '../../components/inputs-and-buttons/Slider.svelte';
+	import ColorPicker from '../../components/inputs-and-buttons/ColorPicker.svelte';
 	import Tags from '$components/misc/Tags.svelte';
 	import Link from '$components/misc/Link.svelte';
-	import { createToast } from '../state/toasts.js';
+	import { createToast } from '../../state/toasts.js';
 
 	let { compact = false }: { compact?: boolean } = $props();
 	const id = $props.id();

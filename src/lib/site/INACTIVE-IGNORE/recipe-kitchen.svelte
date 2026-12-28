@@ -1,5 +1,5 @@
 <script lang="ts">
-	import '../examples.css';
+	import '../examples/examples.css';
 	import Checklist from '../../components/inputs-and-buttons/Checklist.svelte';
 	import Selector from '../../components/inputs-and-buttons/Selector.svelte';
 	import Switcher from '../../components/inputs-and-buttons/Switcher.svelte';

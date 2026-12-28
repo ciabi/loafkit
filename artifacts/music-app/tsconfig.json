@@ -1,1 +1,1 @@
-{"extends":"../../tsconfig.json","include":["../../src/lib/site/music-library.svelte","../../src/lib/site/music-sources.ts","../../src/routes/api/music/+server.ts"]}
+{"extends":"../../tsconfig.json","include":["../../src/lib/site/examples/music-library.svelte","../../src/lib/site/examples/music-sources.ts","../../src/routes/api/music/+server.ts"]}

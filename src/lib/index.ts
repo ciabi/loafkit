@@ -2,6 +2,8 @@ export { default as Basket } from './components/layout/Basket.svelte';
 export { default as GitHubStars } from './components/nav/GithubStars.svelte';
 export { default as OnThisPage } from './components/nav/OnThisPage.svelte';
 export type { PageHeading } from './components/nav/OnThisPage.svelte';
+export { default as Pagination } from './components/nav/Pagination.svelte';
+export type { PaginationLink } from './components/nav/Pagination.svelte';
 export { default as Checklist } from './components/inputs-and-buttons/Checklist.svelte';
 export type { ChecklistItem } from './components/inputs-and-buttons/Checklist.svelte';
 export { default as PricingCards } from './components/inputs-and-buttons/PricingCards.svelte';

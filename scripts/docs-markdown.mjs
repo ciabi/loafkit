@@ -19,7 +19,14 @@ export function documentHeadings() {
 				const id = count ? `${base}-${count}` : base;
 				node.data = { ...node.data, hProperties: { id } };
 				headings.push({ id, text, depth: node.depth });
-				node.children = [{ type: 'link', url: `#${id}`, children: node.children }];
+				node.children = [
+					{
+						type: 'link',
+						url: `#${id}`,
+						data: { hProperties: { className: ['heading-permalink'] } },
+						children: node.children
+					}
+				];
 				return;
 			}
 			for (const child of node.children ?? []) walk(child);

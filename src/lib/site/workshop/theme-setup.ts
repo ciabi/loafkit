@@ -1,4 +1,4 @@
-import type { FlavorDefinition } from '../types/flavor-definition';
+import type { FlavorDefinition } from '../../types/flavor-definition';
 
 export function themeSetup(definition: FlavorDefinition, newProject: boolean, navbar: boolean) {
 	const name = JSON.stringify(definition.name).replace(/</g, '\\u003c');

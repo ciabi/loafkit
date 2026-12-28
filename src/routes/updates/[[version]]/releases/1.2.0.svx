@@ -1,0 +1,7 @@
+---
+title: "ui polish and design token overhaul"
+date: "2026-12-28"
+---
+
+
+- added Pagination for previous and next links, with optional sticky placement and room for a page label or search control.

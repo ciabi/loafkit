@@ -1,4 +1,4 @@
-import type { MusicItem, MusicPlaylist } from '../site/music-sources';
+import type { MusicItem, MusicPlaylist } from '../site/examples/music-sources';
 
 type Data = Record<string, unknown>;
 

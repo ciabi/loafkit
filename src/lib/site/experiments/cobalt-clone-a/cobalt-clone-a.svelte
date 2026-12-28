@@ -1,11 +1,11 @@
 <script lang="ts">
-	import Rail from './cobalt-clone-a/rail.svelte';
-	import SaveView from './cobalt-clone-a/save-view.svelte';
-	import SettingsView from './cobalt-clone-a/settings-view.svelte';
-	import AboutView from './cobalt-clone-a/about-view.svelte';
-	import UpdatesView from './cobalt-clone-a/updates-view.svelte';
-	import SecondaryView from './cobalt-clone-a/secondary-view.svelte';
-	import { DEFAULT_SETTINGS, type Route, type Settings } from './cobalt-clone-a/model';
+	import Rail from './rail.svelte';
+	import SaveView from './save-view.svelte';
+	import SettingsView from './settings-view.svelte';
+	import AboutView from './about-view.svelte';
+	import UpdatesView from './updates-view.svelte';
+	import SecondaryView from './secondary-view.svelte';
+	import { DEFAULT_SETTINGS, type Route, type Settings } from './model';
 
 	let route = $state<Route>('save');
 	let settings = $state<Settings>({ ...DEFAULT_SETTINGS });

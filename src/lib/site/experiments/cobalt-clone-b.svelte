@@ -4,16 +4,16 @@
 	import InformationCircleIcon from '@iconify-svelte/hugeicons/information-circle';
 	import Refresh01Icon from '@iconify-svelte/hugeicons/refresh-01';
 	import Settings01Icon from '@iconify-svelte/hugeicons/settings-01';
-	import Input from '../components/inputs-and-buttons/Input.svelte';
-	import Selector from '../components/inputs-and-buttons/Selector.svelte';
-	import Switcher from '../components/inputs-and-buttons/Switcher.svelte';
-	import Callout from '../components/misc/callout.svelte';
-	import FieldDescription from '../components/misc/field-description.svelte';
-	import Tags from '../components/misc/Tags.svelte';
-	import Navbar from '../components/nav/Navbar.svelte';
-	import NavTab from '../components/nav/NavTab.svelte';
-	import SubNav from '../components/nav/SubNav.svelte';
-	import { createToast } from '../state/toasts.js';
+	import Input from '../../components/inputs-and-buttons/Input.svelte';
+	import Selector from '../../components/inputs-and-buttons/Selector.svelte';
+	import Switcher from '../../components/inputs-and-buttons/Switcher.svelte';
+	import Callout from '../../components/misc/callout.svelte';
+	import FieldDescription from '../../components/misc/field-description.svelte';
+	import Tags from '../../components/misc/Tags.svelte';
+	import Navbar from '../../components/nav/Navbar.svelte';
+	import NavTab from '../../components/nav/NavTab.svelte';
+	import SubNav from '../../components/nav/SubNav.svelte';
+	import { createToast } from '../../state/toasts.js';
 
 	type ViewName = 'save' | 'remux' | 'settings' | 'about';
 	type DownloadMode = 'auto' | 'audio' | 'mute';

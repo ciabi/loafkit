@@ -1,7 +1,7 @@
 <script lang="ts">
-	import DialogContainer from '../components/dialog/DialogContainer.svelte';
-	import Codeblock from '../components/misc/Codeblock.svelte';
-	import type { FlavorDefinition } from '../types/flavor-definition';
+	import DialogContainer from '../../components/dialog/DialogContainer.svelte';
+	import Codeblock from '../../components/misc/Codeblock.svelte';
+	import type { FlavorDefinition } from '../../types/flavor-definition';
 
 	let { example, draft }: { example: string; draft: FlavorDefinition } = $props();
 	let open = $state(false);

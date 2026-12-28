@@ -1,0 +1,8 @@
+---
+title: "a new name for the library"
+date: "2026-09-23"
+---
+
+the component library is now Loafkit UI. use `@ciabi/loafkit-ui` for new installs and imports.
+
+if you already use `@ciabi/loaf-web`, you can keep it. both package names are published from the same build.

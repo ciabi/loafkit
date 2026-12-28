@@ -4,7 +4,7 @@
 	import ApiReference from '../../docs/presentation/api-reference.svelte';
 	import CompositionTree from '../../docs/presentation/composition-tree.svelte';
 	import { onMount } from 'svelte';
-	import { reveal } from '$lib/site/reveal';
+	import { reveal } from '$lib/site/shell/reveal';
 	import { get } from 'svelte/store';
 	import ChevronLeft from '$components/icons/arrow-left.svelte';
 	import DialogContainer from '$components/dialog/DialogContainer.svelte';
@@ -171,6 +171,11 @@
 			depth: 3
 		},
 		{
+			id: 'pagination',
+			text: 'Pagination',
+			depth: 3
+		},
+		{
 			id: 'on-this-page',
 			text: 'OnThisPage',
 			depth: 3
@@ -213,7 +218,7 @@
 	let tripName = $state('Weekend walk');
 	let sliderValue = $state(100);
 	let inlineFlavorSelection = $state('');
-	import EventForm from '$lib/site/plan-an-event.svelte';
+	import EventForm from '$lib/site/examples/plan-an-event.svelte';
 	import DownloadIcon from '@iconify-svelte/hugeicons/download-01';
 	import GalleryIcon from '@iconify-svelte/hugeicons/grid-view';
 	import { page } from '$app/state';
@@ -226,7 +231,7 @@
 	import Carousel from '$components/inputs-and-buttons/Carousel.svelte';
 	import Flavor from '$components/layout/Flavor.svelte';
 	import FlavorPicker from '$components/nav/FlavorPicker.svelte';
-	import SiteFlavorIcon from '$lib/site/SiteFlavorIcon.svelte';
+	import SiteFlavorIcon from '$lib/site/shell/SiteFlavorIcon.svelte';
 	import Input from '$components/inputs-and-buttons/Input.svelte';
 	import PricingCards from '$components/inputs-and-buttons/PricingCards.svelte';
 	import Selector from '$components/inputs-and-buttons/Selector.svelte';
@@ -238,10 +243,10 @@
 	import SubNav from '$components/nav/SubNav.svelte';
 	import Codeblock from '$components/misc/Codeblock.svelte';
 	import Codegroup from '$components/misc/Codegroup.svelte';
-	import ExampleView from '$lib/site/example-view.svelte';
-	import { examplePages } from '$lib/site/example-pages';
-	import { inactiveExamplePages } from '$lib/site/inactive-source/example-pages';
-	import InactiveExampleView from '$lib/site/inactive-source/example-view.svelte';
+	import ExampleView from '$lib/site/examples/example-view.svelte';
+	import { examplePages } from '$lib/site/examples/example-pages';
+	import { inactiveExamplePages } from '$lib/site/INACTIVE-IGNORE/example-pages';
+	import InactiveExampleView from '$lib/site/INACTIVE-IGNORE/example-view.svelte';
 	let regressionExample = $state('music');
 	import Contact from '$components/misc/Contact.svelte';
 	import Emoticon from '$components/misc/Emoticon.svelte';
@@ -257,10 +262,12 @@
 	import Navbar from '$components/nav/Navbar.svelte';
 	import NavbarLogo from '$components/nav/NavbarLogo.svelte';
 	import NavTab from '$components/nav/NavTab.svelte';
+	import Pagination from '$components/nav/Pagination.svelte';
 	import { createDialog } from '$lib/state/dialogs';
 	import { createToast, toaster, type ToastPosition, type ToastEntry } from '$lib/state/toasts';
 	import PinIcon from '@iconify-svelte/hugeicons/pin';
 	import PinOffIcon from '@iconify-svelte/hugeicons/pin-off';
+	import UpdatesIcon from '@iconify-svelte/hugeicons/news-01';
 	const toastSettings = toaster.settings;
 	let toastSpacing = $state(String(get(toastSettings).spacing ?? 8));
 	function editToastSpacing(event: Event) {
@@ -876,7 +883,13 @@
 					</Card>
 					<div class="loaf-paragraph-text">
 						<h3>make cards your own</h3>
-						<p>put whatever you want inside a card: images, videos, or even more cards.</p>
+						<p>a card can hold more than a title and description.</p>
+						<h4>what to put in a card</h4>
+						<ul>
+							<li>add an image to show what the card is about.</li>
+							<li>add a button if there’s a next step.</li>
+						</ul>
+						<p>the examples below show both.</p>
 					</div>
 					<Card variant="bordered" padded={false} onclick={() => { episodePlaying = !episodePlaying; }}>
 						<div class="episode-card">
@@ -1277,7 +1290,7 @@
 						<div class="scrollable-nav-preview">
 							<Navbar test position="bottom" style="border-radius: var(--loaf-radius-md);">
 								<NavTab label="gallery" Icon={GalleryIcon} href="/gallery/" active />
-								<NavTab label="test route" Icon={LinkIcon} iconColor="#d6453d" href="/test2" style="--loaf-nav-bg-hover: var(--loaf-hover-overlay)" />
+								<NavTab label="updates" Icon={UpdatesIcon} iconColor="#d6453d" href="/updates/" style="--loaf-nav-bg-hover: var(--loaf-hover-overlay)" />
 								<NavTab label="a very long test route" Icon={LinkIcon} href="/docs/introduction/" />
 							</Navbar>
 						</div>
@@ -1322,6 +1335,22 @@
 							<NavTab label="fourth" Icon={LinkIcon} href="/gallery/#content" />
 							<NavTab label="fifth" Icon={GridIcon} href="/gallery/#navigation" />
 						</Navbar>
+					</div>
+					<div>
+						<h3 id="pagination">Pagination · release navigation</h3>
+						<Pagination
+							label="browse releases"
+							previous={{
+								href: `${resolve('/updates/[[version]]', { version: '1.1.0' })}/`,
+								label: 'newer 1.1.0'
+							}}
+							next={{
+								href: `${resolve('/updates/[[version]]', { version: '0.2.1' })}/`,
+								label: 'older 0.2.1'
+							}}
+						>
+							<span>1.0.0</span>
+						</Pagination>
 					</div>
 					<h3 id="on-this-page">OnThisPage · independent scroll region</h3>
 					<div class="gallery-reading">

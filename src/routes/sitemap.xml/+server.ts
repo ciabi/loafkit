@@ -6,7 +6,14 @@ const escapeXml = (value: string) =>
 	value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
 export const GET: RequestHandler = ({ url }) => {
-	const paths = ['/', '/docs/', '/workshop/', '/gallery/', ...documents.map((doc) => doc.href)];
+	const paths = [
+		'/',
+		'/docs/',
+		'/workshop/',
+		'/gallery/',
+		'/updates/',
+		...documents.map((doc) => doc.href)
+	];
 	const entries = paths
 		.map((path) => `<url><loc>${escapeXml(url.origin + path)}</loc></url>`)
 		.join('');

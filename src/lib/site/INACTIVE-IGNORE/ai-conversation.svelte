@@ -1,5 +1,5 @@
 <script lang="ts">
-	import '../examples.css';
+	import '../examples/examples.css';
 	import SmallDialog from '../../components/dialog/SmallDialog.svelte';
 	const id = $props.id();
 	import Input from '../../components/inputs-and-buttons/Input.svelte';

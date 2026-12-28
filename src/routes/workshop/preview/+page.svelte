@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import ExampleView from '$lib/site/example-view.svelte';
+	import ExampleView from '$lib/site/examples/example-view.svelte';
 	import FlavorPicker from '$lib/components/nav/FlavorPicker.svelte';
-	import { resolveExample } from '$lib/site/example-pages';
+	import { resolveExample } from '$lib/site/examples/example-pages';
 	import type { FlavorDefinition } from '$lib/types/flavor-definition';
 
 	let preview = $state('music');

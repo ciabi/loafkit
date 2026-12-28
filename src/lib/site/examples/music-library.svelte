@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import Navbar from '../components/nav/Navbar.svelte';
-	import Card from '../components/misc/Card.svelte';
-	import Popover from '../components/misc/Popover.svelte';
-	import NavTab from '../components/nav/NavTab.svelte';
-	import Input from '../components/inputs-and-buttons/Input.svelte';
-	import Slider from '../components/inputs-and-buttons/Slider.svelte';
-	import Selector from '../components/inputs-and-buttons/Selector.svelte';
-	import Toggle from '../components/inputs-and-buttons/Toggle.svelte';
-	import Field from '../components/misc/field.svelte';
-	import FieldLabel from '../components/misc/field-label.svelte';
+	import Navbar from '../../components/nav/Navbar.svelte';
+	import Card from '../../components/misc/Card.svelte';
+	import Popover from '../../components/misc/Popover.svelte';
+	import NavTab from '../../components/nav/NavTab.svelte';
+	import Input from '../../components/inputs-and-buttons/Input.svelte';
+	import Slider from '../../components/inputs-and-buttons/Slider.svelte';
+	import Selector from '../../components/inputs-and-buttons/Selector.svelte';
+	import Toggle from '../../components/inputs-and-buttons/Toggle.svelte';
+	import Field from '../../components/misc/field.svelte';
+	import FieldLabel from '../../components/misc/field-label.svelte';
 	import Explore from '@iconify-svelte/hugeicons/compass';
 	import Playlist from '@iconify-svelte/hugeicons/playlist-01';
 	import Settings from '@iconify-svelte/hugeicons/settings-01';

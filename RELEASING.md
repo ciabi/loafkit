@@ -25,6 +25,11 @@ and reserve fixes for bugs that were already shipped. keep development and recov
 commit notes, and put unresolved work in a release checklist. for breaking changes, show how to
 move from the old usage to the new one.
 
+for the site, add `src/routes/updates/[[version]]/releases/<version>.svx` (no `v` prefix).
+set `title` and `date` (`YYYY-MM-DD`, in quotes) in the frontmatter, then write the notes in
+Markdown. `/updates/` picks the highest version automatically, and `/updates/<version>/` stays
+linked to that release. keep the root `CHANGELOG.md` for the packages.
+
 ## each release
 
 

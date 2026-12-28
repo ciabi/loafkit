@@ -1,5 +1,5 @@
 <script lang="ts">
-	import '../examples.css';
+	import '../examples/examples.css';
 	import Selector from '../../components/inputs-and-buttons/Selector.svelte';
 	import Tags from '../../components/misc/Tags.svelte';
 	import Card from '../../components/misc/Card.svelte';

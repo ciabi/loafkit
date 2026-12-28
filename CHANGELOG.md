@@ -3,7 +3,11 @@
 all notable changes to this project are documented here. the project follows Semantic Versioning;
 before 1.0, breaking changes may ship in a minor version.
 
-## 1.0.0 (unreleased)
+## 1.2.0 (unreleased)
+
+- add Pagination for previous and next links, with optional sticky placement and room for a page label or search control.
+
+## 1.0.0 
 
 this update changes public props and shared CSS names. see [the migration guide](./MIGRATING.md)
 before updating an existing app.

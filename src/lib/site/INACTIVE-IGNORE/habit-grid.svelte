@@ -1,5 +1,5 @@
 <script lang="ts">
-	import '../examples.css';
+	import '../examples/examples.css';
 	import Checklist from '../../components/inputs-and-buttons/Checklist.svelte';
 	let { compact = false }: { compact?: boolean } = $props();
 	const habits = [

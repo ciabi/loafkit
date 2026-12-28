@@ -13,9 +13,7 @@ export default defineConfig({
 			}
 		}
 	},
-	resolve: {
-		conditions: ['browser']
-	},
+	resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined,
 	plugins: [
 		sveltekit({
 			extensions: ['.svelte', '.svx'],

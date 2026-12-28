@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
-	import Card from '../components/misc/Card.svelte';
-	import Switcher from '../components/inputs-and-buttons/Switcher.svelte';
-	import { flavorDefinitions } from '../state/flavor-registry';
-	import { flavor } from '../state/flavors';
-	import { examplePages } from './example-pages';
-	import ExampleSource from './example-source.svelte';
+	import Card from '../../components/misc/Card.svelte';
+	import Switcher from '../../components/inputs-and-buttons/Switcher.svelte';
+	import { flavorDefinitions } from '../../state/flavor-registry';
+	import { flavor } from '../../state/flavors';
+	import { examplePages } from '../examples/example-pages';
+	import ExampleSource from '../examples/example-source.svelte';
 	let example = $state('music');
 	const flavorName = $derived($flavor);
 	let frame: HTMLIFrameElement;

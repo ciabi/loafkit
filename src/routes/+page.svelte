@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import HomeWorkshop from '$lib/site/home-workshop.svelte';
-	import { reveal } from '$lib/site/reveal';
+	import HomeWorkshop from '$lib/site/workshop/home-workshop.svelte';
+	import { reveal } from '$lib/site/shell/reveal';
 	import Steps from '$lib/components/misc/Steps.svelte';
 	import Codeblock from '$lib/components/misc/Codeblock.svelte';
 	const setupCode = `import '@ciabi/loafkit-ui/app.css';

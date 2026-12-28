@@ -1,5 +1,5 @@
 <script lang="ts">
-	import CobaltCloneA from '$lib/site/cobalt-clone-a.svelte';
+	import CobaltCloneA from '$lib/site/experiments/cobalt-clone-a/cobalt-clone-a.svelte';
 </script>
 
 <svelte:head>

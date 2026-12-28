@@ -1,5 +1,5 @@
 <script lang="ts">
-	import '../examples.css';
+	import '../examples/examples.css';
 	import Switcher from '../../components/inputs-and-buttons/Switcher.svelte';
 	import PricingCards from '../../components/inputs-and-buttons/PricingCards.svelte';
 	import DialogContainer from '../../components/dialog/DialogContainer.svelte';
