@@ -12,9 +12,9 @@
 		"--loaf-success": "#40d672",
 		"--loaf-warning": "#ffd63a",
 		"--loaf-error": "#f7374f",
-		"--loaf-nav-hover-bg": "#00000033",
+		"--loaf-nav-bg-hover": "#00000033",
 		"--loaf-nav-bg": "#f4f4f4",
 		"--loaf-nav-highlight": "#455fa8",
-		"--loaf-nav-active-highlight": "#ffffff"
+		"--loaf-nav-highlight-active": "#ffffff"
 	}
 }

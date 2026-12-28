@@ -332,7 +332,10 @@
 		}
 	});
 	const markdownExample =
-		'## markdown example\nthis component renders **formatted text**, links, and lists.\n- one\n- two\n- three\n\nspacing stays consistent after a list, too.';
+		'## reading shelf\n\nkeep a **short list** of what you want to read next.\n\n' +
+		'- a guide to growing herbs\n- an essay about old bookstores\n\n' +
+		'1. pick something to read.\n2. archive it when you’re done.\n\n' +
+		'need help formatting your own list? see the [Markdown docs](/docs/components/markdown/).';
 	let alternateCode = $state(false);
 	let downloadComplete = $state(false);
 	const codeExample =
@@ -1566,7 +1569,7 @@
 	@media (max-width: 600px) {
 		:global(#basket:has(> .navbar[data-position='bottom']:not(.test))) .gallery-page,
 		:global(#basket:has(> .navbar[data-position$='-bottom']:not(.test))) .gallery-page {
-			max-height: calc(100dvh - var(--loaf-navbar-safe-height-bottom-mobile, var(--loaf-mobile-navbar-bottom-safe-height)));
+			max-height: calc(100dvh - var(--loaf-navbar-safe-height-bottom-mobile));
 		}
 
 		:global(.popover-container.gallery-toc-panel) {
@@ -1884,7 +1887,7 @@
 	.effect-samples__item {
 		padding: 1rem;
 		border-radius: var(--loaf-radius-md);
-		background: var(--loaf-button-bg, var(--loaf-button-default-background));
+		background: var(--loaf-button-bg);
 	}
 
 	.effect-samples__item--border,
@@ -1894,7 +1897,7 @@
 
 	.effect-samples__item--shadow,
 	.effect-samples__item--both {
-		box-shadow: var(--loaf-button-shadow, var(--loaf-button-box-shadow));
+		box-shadow: var(--loaf-button-shadow);
 	}
 
 	.stack {

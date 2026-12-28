@@ -13,7 +13,7 @@ html {
 * {
 	-webkit-user-drag: none;
 	-webkit-tap-highlight-color: transparent;
-	font-family: var(--loaf-font-family-text, var(--loaf-text-font));
+	font-family: var(--loaf-font-family-text);
 }
 
 body {
@@ -90,7 +90,7 @@ img {
 
 code,
 pre {
-	font-family: var(--loaf-font-family-code, var(--loaf-code-font));
+	font-family: var(--loaf-font-family-code);
 }
 
 code {
@@ -129,7 +129,12 @@ h6 {
 }
 
 
+p {
+   line-height:	var(--loaf-line-height-normal); /* prose rhythm for readable text */
+
+}
+
 h1,h2,h3,h4,p,ul,ol,dl,dd,figure,blockquote {
     margin: 0;
-    padding: 0
+    padding: 0;
 }

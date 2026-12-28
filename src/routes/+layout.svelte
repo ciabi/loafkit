@@ -86,7 +86,7 @@
 				'--loaf-error': '#f7374f',
 				'--loaf-nav-bg': '#f4f4f4',
 				'--loaf-nav-highlight': '#455fa8',
-				'--loaf-nav-active-highlight': '#ffffff'
+				'--loaf-nav-highlight-active': '#ffffff'
 			}
 		},
 		{
@@ -106,7 +106,7 @@
 				'--loaf-error': '#dc2626',
 				'--loaf-nav-bg': '#ffffff',
 				'--loaf-nav-highlight': '#3773F7',
-				'--loaf-nav-active-highlight': '#ffffff'
+				'--loaf-nav-highlight-active': '#ffffff'
 			}
 		},
 		{
@@ -126,7 +126,7 @@
 				'--loaf-error': '#f7374f',
 				'--loaf-nav-bg': '#f4f4f4',
 				'--loaf-nav-highlight': '#000000',
-				'--loaf-nav-active-highlight': '#ffffff'
+				'--loaf-nav-highlight-active': '#ffffff'
 			}
 		},
 		{
@@ -146,7 +146,7 @@
 				'--loaf-error': '#d6453d',
 				'--loaf-nav-bg': '#442626',
 				'--loaf-nav-highlight': '#EDB308',
-				'--loaf-nav-active-highlight': '#000000'
+				'--loaf-nav-highlight-active': '#000000'
 			}
 		},
 		{
@@ -166,11 +166,11 @@
 				'--loaf-error': '#f7374f',
 				'--loaf-nav-bg': '#312216',
 				'--loaf-nav-highlight': '#ffffff',
-				'--loaf-nav-active-highlight': '#0000000'
+				'--loaf-nav-highlight-active': '#0000000'
 			}
 		}
 	]);
-	
+
 	// CATPPUCCIN FLAVORS
 	registerFlavors([
   {
@@ -188,9 +188,9 @@
       "--loaf-warning": "#df8e1d",
       "--loaf-error": "#d20f39",
       "--loaf-nav-bg": "#dce0e8",
-      "--loaf-nav-hover-bg": "#ccd0da",
+      "--loaf-nav-bg-hover": "#ccd0da",
       "--loaf-nav-highlight": "#4c4f69",
-      "--loaf-nav-active-highlight": "#dce0e8"
+      "--loaf-nav-highlight-active": "#dce0e8"
     }
   },
   {
@@ -208,9 +208,9 @@
       "--loaf-warning": "#df8e1d",
       "--loaf-error": "#d20f39",
       "--loaf-nav-bg": "#dce0e8",
-      "--loaf-nav-hover-bg": "#ccd0da",
+      "--loaf-nav-bg-hover": "#ccd0da",
       "--loaf-nav-highlight": "#4c4f69",
-      "--loaf-nav-active-highlight": "#dce0e8"
+      "--loaf-nav-highlight-active": "#dce0e8"
     }
   },
   {
@@ -228,9 +228,9 @@
       "--loaf-warning": "#df8e1d",
       "--loaf-error": "#d20f39",
       "--loaf-nav-bg": "#dce0e8",
-      "--loaf-nav-hover-bg": "#ccd0da",
+      "--loaf-nav-bg-hover": "#ccd0da",
       "--loaf-nav-highlight": "#4c4f69",
-      "--loaf-nav-active-highlight": "#dce0e8"
+      "--loaf-nav-highlight-active": "#dce0e8"
     }
   },
   {
@@ -248,9 +248,9 @@
       "--loaf-warning": "#df8e1d",
       "--loaf-error": "#d20f39",
       "--loaf-nav-bg": "#dce0e8",
-      "--loaf-nav-hover-bg": "#ccd0da",
+      "--loaf-nav-bg-hover": "#ccd0da",
       "--loaf-nav-highlight": "#4c4f69",
-      "--loaf-nav-active-highlight": "#dce0e8"
+      "--loaf-nav-highlight-active": "#dce0e8"
     }
   },
   {
@@ -268,9 +268,9 @@
       "--loaf-warning": "#df8e1d",
       "--loaf-error": "#d20f39",
       "--loaf-nav-bg": "#dce0e8",
-      "--loaf-nav-hover-bg": "#ccd0da",
+      "--loaf-nav-bg-hover": "#ccd0da",
       "--loaf-nav-highlight": "#4c4f69",
-      "--loaf-nav-active-highlight": "#dce0e8"
+      "--loaf-nav-highlight-active": "#dce0e8"
     }
   },
   {
@@ -288,9 +288,9 @@
       "--loaf-warning": "#df8e1d",
       "--loaf-error": "#d20f39",
       "--loaf-nav-bg": "#dce0e8",
-      "--loaf-nav-hover-bg": "#ccd0da",
+      "--loaf-nav-bg-hover": "#ccd0da",
       "--loaf-nav-highlight": "#4c4f69",
-      "--loaf-nav-active-highlight": "#dce0e8"
+      "--loaf-nav-highlight-active": "#dce0e8"
     }
   },
   {
@@ -308,9 +308,9 @@
       "--loaf-warning": "#df8e1d",
       "--loaf-error": "#d20f39",
       "--loaf-nav-bg": "#dce0e8",
-      "--loaf-nav-hover-bg": "#ccd0da",
+      "--loaf-nav-bg-hover": "#ccd0da",
       "--loaf-nav-highlight": "#4c4f69",
-      "--loaf-nav-active-highlight": "#dce0e8"
+      "--loaf-nav-highlight-active": "#dce0e8"
     }
   },
   {
@@ -328,9 +328,9 @@
       "--loaf-warning": "#df8e1d",
       "--loaf-error": "#d20f39",
       "--loaf-nav-bg": "#dce0e8",
-      "--loaf-nav-hover-bg": "#ccd0da",
+      "--loaf-nav-bg-hover": "#ccd0da",
       "--loaf-nav-highlight": "#4c4f69",
-      "--loaf-nav-active-highlight": "#dce0e8"
+      "--loaf-nav-highlight-active": "#dce0e8"
     }
   },
   {
@@ -348,9 +348,9 @@
       "--loaf-warning": "#df8e1d",
       "--loaf-error": "#d20f39",
       "--loaf-nav-bg": "#dce0e8",
-      "--loaf-nav-hover-bg": "#ccd0da",
+      "--loaf-nav-bg-hover": "#ccd0da",
       "--loaf-nav-highlight": "#4c4f69",
-      "--loaf-nav-active-highlight": "#dce0e8"
+      "--loaf-nav-highlight-active": "#dce0e8"
     }
   },
   {
@@ -368,9 +368,9 @@
       "--loaf-warning": "#df8e1d",
       "--loaf-error": "#d20f39",
       "--loaf-nav-bg": "#dce0e8",
-      "--loaf-nav-hover-bg": "#ccd0da",
+      "--loaf-nav-bg-hover": "#ccd0da",
       "--loaf-nav-highlight": "#4c4f69",
-      "--loaf-nav-active-highlight": "#dce0e8"
+      "--loaf-nav-highlight-active": "#dce0e8"
     }
   },
   {
@@ -388,9 +388,9 @@
       "--loaf-warning": "#df8e1d",
       "--loaf-error": "#d20f39",
       "--loaf-nav-bg": "#dce0e8",
-      "--loaf-nav-hover-bg": "#ccd0da",
+      "--loaf-nav-bg-hover": "#ccd0da",
       "--loaf-nav-highlight": "#4c4f69",
-      "--loaf-nav-active-highlight": "#dce0e8"
+      "--loaf-nav-highlight-active": "#dce0e8"
     }
   },
   {
@@ -408,9 +408,9 @@
       "--loaf-warning": "#df8e1d",
       "--loaf-error": "#d20f39",
       "--loaf-nav-bg": "#dce0e8",
-      "--loaf-nav-hover-bg": "#ccd0da",
+      "--loaf-nav-bg-hover": "#ccd0da",
       "--loaf-nav-highlight": "#4c4f69",
-      "--loaf-nav-active-highlight": "#dce0e8"
+      "--loaf-nav-highlight-active": "#dce0e8"
     }
   },
   {
@@ -428,9 +428,9 @@
       "--loaf-warning": "#df8e1d",
       "--loaf-error": "#d20f39",
       "--loaf-nav-bg": "#dce0e8",
-      "--loaf-nav-hover-bg": "#ccd0da",
+      "--loaf-nav-bg-hover": "#ccd0da",
       "--loaf-nav-highlight": "#4c4f69",
-      "--loaf-nav-active-highlight": "#dce0e8"
+      "--loaf-nav-highlight-active": "#dce0e8"
     }
   },
   {
@@ -448,9 +448,9 @@
       "--loaf-warning": "#df8e1d",
       "--loaf-error": "#d20f39",
       "--loaf-nav-bg": "#dce0e8",
-      "--loaf-nav-hover-bg": "#ccd0da",
+      "--loaf-nav-bg-hover": "#ccd0da",
       "--loaf-nav-highlight": "#4c4f69",
-      "--loaf-nav-active-highlight": "#dce0e8"
+      "--loaf-nav-highlight-active": "#dce0e8"
     }
   },
   {
@@ -468,9 +468,9 @@
       "--loaf-warning": "#e5c890",
       "--loaf-error": "#e78284",
       "--loaf-nav-bg": "#232634",
-      "--loaf-nav-hover-bg": "#414559",
+      "--loaf-nav-bg-hover": "#414559",
       "--loaf-nav-highlight": "#c6d0f5",
-      "--loaf-nav-active-highlight": "#232634"
+      "--loaf-nav-highlight-active": "#232634"
     }
   },
   {
@@ -488,9 +488,9 @@
       "--loaf-warning": "#e5c890",
       "--loaf-error": "#e78284",
       "--loaf-nav-bg": "#232634",
-      "--loaf-nav-hover-bg": "#414559",
+      "--loaf-nav-bg-hover": "#414559",
       "--loaf-nav-highlight": "#c6d0f5",
-      "--loaf-nav-active-highlight": "#232634"
+      "--loaf-nav-highlight-active": "#232634"
     }
   },
   {
@@ -508,9 +508,9 @@
       "--loaf-warning": "#e5c890",
       "--loaf-error": "#e78284",
       "--loaf-nav-bg": "#232634",
-      "--loaf-nav-hover-bg": "#414559",
+      "--loaf-nav-bg-hover": "#414559",
       "--loaf-nav-highlight": "#c6d0f5",
-      "--loaf-nav-active-highlight": "#232634"
+      "--loaf-nav-highlight-active": "#232634"
     }
   },
   {
@@ -528,9 +528,9 @@
       "--loaf-warning": "#e5c890",
       "--loaf-error": "#e78284",
       "--loaf-nav-bg": "#232634",
-      "--loaf-nav-hover-bg": "#414559",
+      "--loaf-nav-bg-hover": "#414559",
       "--loaf-nav-highlight": "#c6d0f5",
-      "--loaf-nav-active-highlight": "#232634"
+      "--loaf-nav-highlight-active": "#232634"
     }
   },
   {
@@ -548,9 +548,9 @@
       "--loaf-warning": "#e5c890",
       "--loaf-error": "#e78284",
       "--loaf-nav-bg": "#232634",
-      "--loaf-nav-hover-bg": "#414559",
+      "--loaf-nav-bg-hover": "#414559",
       "--loaf-nav-highlight": "#c6d0f5",
-      "--loaf-nav-active-highlight": "#232634"
+      "--loaf-nav-highlight-active": "#232634"
     }
   },
   {
@@ -568,9 +568,9 @@
       "--loaf-warning": "#e5c890",
       "--loaf-error": "#e78284",
       "--loaf-nav-bg": "#232634",
-      "--loaf-nav-hover-bg": "#414559",
+      "--loaf-nav-bg-hover": "#414559",
       "--loaf-nav-highlight": "#c6d0f5",
-      "--loaf-nav-active-highlight": "#232634"
+      "--loaf-nav-highlight-active": "#232634"
     }
   },
   {
@@ -588,9 +588,9 @@
       "--loaf-warning": "#e5c890",
       "--loaf-error": "#e78284",
       "--loaf-nav-bg": "#232634",
-      "--loaf-nav-hover-bg": "#414559",
+      "--loaf-nav-bg-hover": "#414559",
       "--loaf-nav-highlight": "#c6d0f5",
-      "--loaf-nav-active-highlight": "#232634"
+      "--loaf-nav-highlight-active": "#232634"
     }
   },
   {
@@ -608,9 +608,9 @@
       "--loaf-warning": "#e5c890",
       "--loaf-error": "#e78284",
       "--loaf-nav-bg": "#232634",
-      "--loaf-nav-hover-bg": "#414559",
+      "--loaf-nav-bg-hover": "#414559",
       "--loaf-nav-highlight": "#c6d0f5",
-      "--loaf-nav-active-highlight": "#232634"
+      "--loaf-nav-highlight-active": "#232634"
     }
   },
   {
@@ -628,9 +628,9 @@
       "--loaf-warning": "#e5c890",
       "--loaf-error": "#e78284",
       "--loaf-nav-bg": "#232634",
-      "--loaf-nav-hover-bg": "#414559",
+      "--loaf-nav-bg-hover": "#414559",
       "--loaf-nav-highlight": "#c6d0f5",
-      "--loaf-nav-active-highlight": "#232634"
+      "--loaf-nav-highlight-active": "#232634"
     }
   },
   {
@@ -648,9 +648,9 @@
       "--loaf-warning": "#e5c890",
       "--loaf-error": "#e78284",
       "--loaf-nav-bg": "#232634",
-      "--loaf-nav-hover-bg": "#414559",
+      "--loaf-nav-bg-hover": "#414559",
       "--loaf-nav-highlight": "#c6d0f5",
-      "--loaf-nav-active-highlight": "#232634"
+      "--loaf-nav-highlight-active": "#232634"
     }
   },
   {
@@ -668,9 +668,9 @@
       "--loaf-warning": "#e5c890",
       "--loaf-error": "#e78284",
       "--loaf-nav-bg": "#232634",
-      "--loaf-nav-hover-bg": "#414559",
+      "--loaf-nav-bg-hover": "#414559",
       "--loaf-nav-highlight": "#c6d0f5",
-      "--loaf-nav-active-highlight": "#232634"
+      "--loaf-nav-highlight-active": "#232634"
     }
   },
   {
@@ -688,9 +688,9 @@
       "--loaf-warning": "#e5c890",
       "--loaf-error": "#e78284",
       "--loaf-nav-bg": "#232634",
-      "--loaf-nav-hover-bg": "#414559",
+      "--loaf-nav-bg-hover": "#414559",
       "--loaf-nav-highlight": "#c6d0f5",
-      "--loaf-nav-active-highlight": "#232634"
+      "--loaf-nav-highlight-active": "#232634"
     }
   },
   {
@@ -708,9 +708,9 @@
       "--loaf-warning": "#e5c890",
       "--loaf-error": "#e78284",
       "--loaf-nav-bg": "#232634",
-      "--loaf-nav-hover-bg": "#414559",
+      "--loaf-nav-bg-hover": "#414559",
       "--loaf-nav-highlight": "#c6d0f5",
-      "--loaf-nav-active-highlight": "#232634"
+      "--loaf-nav-highlight-active": "#232634"
     }
   },
   {
@@ -728,9 +728,9 @@
       "--loaf-warning": "#e5c890",
       "--loaf-error": "#e78284",
       "--loaf-nav-bg": "#232634",
-      "--loaf-nav-hover-bg": "#414559",
+      "--loaf-nav-bg-hover": "#414559",
       "--loaf-nav-highlight": "#c6d0f5",
-      "--loaf-nav-active-highlight": "#232634"
+      "--loaf-nav-highlight-active": "#232634"
     }
   },
   {
@@ -748,9 +748,9 @@
       "--loaf-warning": "#eed49f",
       "--loaf-error": "#ed8796",
       "--loaf-nav-bg": "#181926",
-      "--loaf-nav-hover-bg": "#363a4f",
+      "--loaf-nav-bg-hover": "#363a4f",
       "--loaf-nav-highlight": "#cad3f5",
-      "--loaf-nav-active-highlight": "#181926"
+      "--loaf-nav-highlight-active": "#181926"
     }
   },
   {
@@ -768,9 +768,9 @@
       "--loaf-warning": "#eed49f",
       "--loaf-error": "#ed8796",
       "--loaf-nav-bg": "#181926",
-      "--loaf-nav-hover-bg": "#363a4f",
+      "--loaf-nav-bg-hover": "#363a4f",
       "--loaf-nav-highlight": "#cad3f5",
-      "--loaf-nav-active-highlight": "#181926"
+      "--loaf-nav-highlight-active": "#181926"
     }
   },
   {
@@ -788,9 +788,9 @@
       "--loaf-warning": "#eed49f",
       "--loaf-error": "#ed8796",
       "--loaf-nav-bg": "#181926",
-      "--loaf-nav-hover-bg": "#363a4f",
+      "--loaf-nav-bg-hover": "#363a4f",
       "--loaf-nav-highlight": "#cad3f5",
-      "--loaf-nav-active-highlight": "#181926"
+      "--loaf-nav-highlight-active": "#181926"
     }
   },
   {
@@ -808,9 +808,9 @@
       "--loaf-warning": "#eed49f",
       "--loaf-error": "#ed8796",
       "--loaf-nav-bg": "#181926",
-      "--loaf-nav-hover-bg": "#363a4f",
+      "--loaf-nav-bg-hover": "#363a4f",
       "--loaf-nav-highlight": "#cad3f5",
-      "--loaf-nav-active-highlight": "#181926"
+      "--loaf-nav-highlight-active": "#181926"
     }
   },
   {
@@ -828,9 +828,9 @@
       "--loaf-warning": "#eed49f",
       "--loaf-error": "#ed8796",
       "--loaf-nav-bg": "#181926",
-      "--loaf-nav-hover-bg": "#363a4f",
+      "--loaf-nav-bg-hover": "#363a4f",
       "--loaf-nav-highlight": "#cad3f5",
-      "--loaf-nav-active-highlight": "#181926"
+      "--loaf-nav-highlight-active": "#181926"
     }
   },
   {
@@ -848,9 +848,9 @@
       "--loaf-warning": "#eed49f",
       "--loaf-error": "#ed8796",
       "--loaf-nav-bg": "#181926",
-      "--loaf-nav-hover-bg": "#363a4f",
+      "--loaf-nav-bg-hover": "#363a4f",
       "--loaf-nav-highlight": "#cad3f5",
-      "--loaf-nav-active-highlight": "#181926"
+      "--loaf-nav-highlight-active": "#181926"
     }
   },
   {
@@ -868,9 +868,9 @@
       "--loaf-warning": "#eed49f",
       "--loaf-error": "#ed8796",
       "--loaf-nav-bg": "#181926",
-      "--loaf-nav-hover-bg": "#363a4f",
+      "--loaf-nav-bg-hover": "#363a4f",
       "--loaf-nav-highlight": "#cad3f5",
-      "--loaf-nav-active-highlight": "#181926"
+      "--loaf-nav-highlight-active": "#181926"
     }
   },
   {
@@ -888,9 +888,9 @@
       "--loaf-warning": "#eed49f",
       "--loaf-error": "#ed8796",
       "--loaf-nav-bg": "#181926",
-      "--loaf-nav-hover-bg": "#363a4f",
+      "--loaf-nav-bg-hover": "#363a4f",
       "--loaf-nav-highlight": "#cad3f5",
-      "--loaf-nav-active-highlight": "#181926"
+      "--loaf-nav-highlight-active": "#181926"
     }
   },
   {
@@ -908,9 +908,9 @@
       "--loaf-warning": "#eed49f",
       "--loaf-error": "#ed8796",
       "--loaf-nav-bg": "#181926",
-      "--loaf-nav-hover-bg": "#363a4f",
+      "--loaf-nav-bg-hover": "#363a4f",
       "--loaf-nav-highlight": "#cad3f5",
-      "--loaf-nav-active-highlight": "#181926"
+      "--loaf-nav-highlight-active": "#181926"
     }
   },
   {
@@ -928,9 +928,9 @@
       "--loaf-warning": "#eed49f",
       "--loaf-error": "#ed8796",
       "--loaf-nav-bg": "#181926",
-      "--loaf-nav-hover-bg": "#363a4f",
+      "--loaf-nav-bg-hover": "#363a4f",
       "--loaf-nav-highlight": "#cad3f5",
-      "--loaf-nav-active-highlight": "#181926"
+      "--loaf-nav-highlight-active": "#181926"
     }
   },
   {
@@ -948,9 +948,9 @@
       "--loaf-warning": "#eed49f",
       "--loaf-error": "#ed8796",
       "--loaf-nav-bg": "#181926",
-      "--loaf-nav-hover-bg": "#363a4f",
+      "--loaf-nav-bg-hover": "#363a4f",
       "--loaf-nav-highlight": "#cad3f5",
-      "--loaf-nav-active-highlight": "#181926"
+      "--loaf-nav-highlight-active": "#181926"
     }
   },
   {
@@ -968,9 +968,9 @@
       "--loaf-warning": "#eed49f",
       "--loaf-error": "#ed8796",
       "--loaf-nav-bg": "#181926",
-      "--loaf-nav-hover-bg": "#363a4f",
+      "--loaf-nav-bg-hover": "#363a4f",
       "--loaf-nav-highlight": "#cad3f5",
-      "--loaf-nav-active-highlight": "#181926"
+      "--loaf-nav-highlight-active": "#181926"
     }
   },
   {
@@ -988,9 +988,9 @@
       "--loaf-warning": "#eed49f",
       "--loaf-error": "#ed8796",
       "--loaf-nav-bg": "#181926",
-      "--loaf-nav-hover-bg": "#363a4f",
+      "--loaf-nav-bg-hover": "#363a4f",
       "--loaf-nav-highlight": "#cad3f5",
-      "--loaf-nav-active-highlight": "#181926"
+      "--loaf-nav-highlight-active": "#181926"
     }
   },
   {
@@ -1008,9 +1008,9 @@
       "--loaf-warning": "#eed49f",
       "--loaf-error": "#ed8796",
       "--loaf-nav-bg": "#181926",
-      "--loaf-nav-hover-bg": "#363a4f",
+      "--loaf-nav-bg-hover": "#363a4f",
       "--loaf-nav-highlight": "#cad3f5",
-      "--loaf-nav-active-highlight": "#181926"
+      "--loaf-nav-highlight-active": "#181926"
     }
   },
   {
@@ -1028,9 +1028,9 @@
       "--loaf-warning": "#f9e2af",
       "--loaf-error": "#f38ba8",
       "--loaf-nav-bg": "#11111b",
-      "--loaf-nav-hover-bg": "#313244",
+      "--loaf-nav-bg-hover": "#313244",
       "--loaf-nav-highlight": "#cdd6f4",
-      "--loaf-nav-active-highlight": "#11111b"
+      "--loaf-nav-highlight-active": "#11111b"
     }
   },
   {
@@ -1048,9 +1048,9 @@
       "--loaf-warning": "#f9e2af",
       "--loaf-error": "#f38ba8",
       "--loaf-nav-bg": "#11111b",
-      "--loaf-nav-hover-bg": "#313244",
+      "--loaf-nav-bg-hover": "#313244",
       "--loaf-nav-highlight": "#cdd6f4",
-      "--loaf-nav-active-highlight": "#11111b"
+      "--loaf-nav-highlight-active": "#11111b"
     }
   },
   {
@@ -1068,9 +1068,9 @@
       "--loaf-warning": "#f9e2af",
       "--loaf-error": "#f38ba8",
       "--loaf-nav-bg": "#11111b",
-      "--loaf-nav-hover-bg": "#313244",
+      "--loaf-nav-bg-hover": "#313244",
       "--loaf-nav-highlight": "#cdd6f4",
-      "--loaf-nav-active-highlight": "#11111b"
+      "--loaf-nav-highlight-active": "#11111b"
     }
   },
   {
@@ -1088,9 +1088,9 @@
       "--loaf-warning": "#f9e2af",
       "--loaf-error": "#f38ba8",
       "--loaf-nav-bg": "#11111b",
-      "--loaf-nav-hover-bg": "#313244",
+      "--loaf-nav-bg-hover": "#313244",
       "--loaf-nav-highlight": "#cdd6f4",
-      "--loaf-nav-active-highlight": "#11111b"
+      "--loaf-nav-highlight-active": "#11111b"
     }
   },
   {
@@ -1108,9 +1108,9 @@
       "--loaf-warning": "#f9e2af",
       "--loaf-error": "#f38ba8",
       "--loaf-nav-bg": "#11111b",
-      "--loaf-nav-hover-bg": "#313244",
+      "--loaf-nav-bg-hover": "#313244",
       "--loaf-nav-highlight": "#cdd6f4",
-      "--loaf-nav-active-highlight": "#11111b"
+      "--loaf-nav-highlight-active": "#11111b"
     }
   },
   {
@@ -1128,9 +1128,9 @@
       "--loaf-warning": "#f9e2af",
       "--loaf-error": "#f38ba8",
       "--loaf-nav-bg": "#11111b",
-      "--loaf-nav-hover-bg": "#313244",
+      "--loaf-nav-bg-hover": "#313244",
       "--loaf-nav-highlight": "#cdd6f4",
-      "--loaf-nav-active-highlight": "#11111b"
+      "--loaf-nav-highlight-active": "#11111b"
     }
   },
   {
@@ -1148,9 +1148,9 @@
       "--loaf-warning": "#f9e2af",
       "--loaf-error": "#f38ba8",
       "--loaf-nav-bg": "#11111b",
-      "--loaf-nav-hover-bg": "#313244",
+      "--loaf-nav-bg-hover": "#313244",
       "--loaf-nav-highlight": "#cdd6f4",
-      "--loaf-nav-active-highlight": "#11111b"
+      "--loaf-nav-highlight-active": "#11111b"
     }
   },
   {
@@ -1168,9 +1168,9 @@
       "--loaf-warning": "#f9e2af",
       "--loaf-error": "#f38ba8",
       "--loaf-nav-bg": "#11111b",
-      "--loaf-nav-hover-bg": "#313244",
+      "--loaf-nav-bg-hover": "#313244",
       "--loaf-nav-highlight": "#cdd6f4",
-      "--loaf-nav-active-highlight": "#11111b"
+      "--loaf-nav-highlight-active": "#11111b"
     }
   },
   {
@@ -1188,9 +1188,9 @@
       "--loaf-warning": "#f9e2af",
       "--loaf-error": "#f38ba8",
       "--loaf-nav-bg": "#11111b",
-      "--loaf-nav-hover-bg": "#313244",
+      "--loaf-nav-bg-hover": "#313244",
       "--loaf-nav-highlight": "#cdd6f4",
-      "--loaf-nav-active-highlight": "#11111b"
+      "--loaf-nav-highlight-active": "#11111b"
     }
   },
   {
@@ -1208,9 +1208,9 @@
       "--loaf-warning": "#f9e2af",
       "--loaf-error": "#f38ba8",
       "--loaf-nav-bg": "#11111b",
-      "--loaf-nav-hover-bg": "#313244",
+      "--loaf-nav-bg-hover": "#313244",
       "--loaf-nav-highlight": "#cdd6f4",
-      "--loaf-nav-active-highlight": "#11111b"
+      "--loaf-nav-highlight-active": "#11111b"
     }
   },
   {
@@ -1228,9 +1228,9 @@
       "--loaf-warning": "#f9e2af",
       "--loaf-error": "#f38ba8",
       "--loaf-nav-bg": "#11111b",
-      "--loaf-nav-hover-bg": "#313244",
+      "--loaf-nav-bg-hover": "#313244",
       "--loaf-nav-highlight": "#cdd6f4",
-      "--loaf-nav-active-highlight": "#11111b"
+      "--loaf-nav-highlight-active": "#11111b"
     }
   },
   {
@@ -1248,9 +1248,9 @@
       "--loaf-warning": "#f9e2af",
       "--loaf-error": "#f38ba8",
       "--loaf-nav-bg": "#11111b",
-      "--loaf-nav-hover-bg": "#313244",
+      "--loaf-nav-bg-hover": "#313244",
       "--loaf-nav-highlight": "#cdd6f4",
-      "--loaf-nav-active-highlight": "#11111b"
+      "--loaf-nav-highlight-active": "#11111b"
     }
   },
   {
@@ -1268,9 +1268,9 @@
       "--loaf-warning": "#f9e2af",
       "--loaf-error": "#f38ba8",
       "--loaf-nav-bg": "#11111b",
-      "--loaf-nav-hover-bg": "#313244",
+      "--loaf-nav-bg-hover": "#313244",
       "--loaf-nav-highlight": "#cdd6f4",
-      "--loaf-nav-active-highlight": "#11111b"
+      "--loaf-nav-highlight-active": "#11111b"
     }
   },
   {
@@ -1288,13 +1288,13 @@
       "--loaf-warning": "#f9e2af",
       "--loaf-error": "#f38ba8",
       "--loaf-nav-bg": "#11111b",
-      "--loaf-nav-hover-bg": "#313244",
+      "--loaf-nav-bg-hover": "#313244",
       "--loaf-nav-highlight": "#cdd6f4",
-      "--loaf-nav-active-highlight": "#11111b"
+      "--loaf-nav-highlight-active": "#11111b"
     }
   }
 ])
-	if (!page.url.pathname.startsWith('/try-it-out/preview')) {
+	if (!page.url.pathname.startsWith('/workshop/preview')) {
 		initializeFlavors({ defaultFlavor: 'skypiea', storageKey: 'flavor' });
 	}
 </script>
@@ -1312,7 +1312,7 @@
 </svelte:head>
 
 <!-- acts as a "body" tag that we have more control over. Example: when a mobile user reaches end of scroll. then the page starts scrolling to make typing and scrolling easier -->
-{#if page.url.pathname.startsWith('/try-it-out/preview') || /^\/banner\/?$/.test(page.url.pathname)}
+{#if page.url.pathname.startsWith('/workshop/preview') || /^\/banner\/?$/.test(page.url.pathname)}
 	{@render children()}
 {:else}
 	<Basket>
@@ -1338,8 +1338,8 @@
 				<NavTab
 					label="workshop"
 					Icon={PaletteIcon}
-					href="/try-it-out/"
-					active={page.url.pathname.startsWith('/try-it-out')}
+					href="/workshop/"
+					active={page.url.pathname.startsWith('/workshop')}
 				/>
 				<NavTab
 					label="gallery"

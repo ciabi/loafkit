@@ -183,7 +183,7 @@
 		flex: 1;
 	}
 	.checklist__description {
-		margin-top: -0.25rem;
+		margin-top: -0.125rem;
 
 	}
 	.checklist__state {

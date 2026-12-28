@@ -122,7 +122,7 @@
 	@media screen and (max-width: 600px) {
 		.navbar[data-position='top'],
 		.navbar[data-position='bottom'] {
-			height: var(--loaf-navbar-height-mobile, var(--loaf-mobile-navbar-height));
+			height: var(--loaf-navbar-height-mobile);
 		}
 
 		.navbar[data-position='top'] .navbar-tabs,
@@ -136,7 +136,7 @@
 			left: 0;
 			right: auto;
 			width: 100%;
-			height: var(--loaf-navbar-height-mobile, var(--loaf-mobile-navbar-height));
+			height: var(--loaf-navbar-height-mobile);
 		}
 
 		.navbar[data-position$='-top'] {
@@ -165,13 +165,13 @@
 
 		.navbar[data-position='top'],
 		.navbar[data-position$='-top'] {
-			height: var(--loaf-navbar-safe-height-top-mobile, var(--loaf-mobile-navbar-top-safe-height));
+			height: var(--loaf-navbar-safe-height-top-mobile);
 			padding-top: var(--loaf-safe-area-top);
 		}
 
 		.navbar[data-position='bottom'],
 		.navbar[data-position$='-bottom'] {
-			height: var(--loaf-navbar-safe-height-bottom-mobile, var(--loaf-mobile-navbar-bottom-safe-height));
+			height: var(--loaf-navbar-safe-height-bottom-mobile);
 			padding-bottom: var(--loaf-safe-area-bottom);
 		}
 	}
@@ -179,7 +179,7 @@
 	@media screen and (max-height: 500px) {
 		.navbar[data-position='top'],
 		.navbar[data-position='bottom'] {
-			height: var(--loaf-navbar-height-mobile, var(--loaf-mobile-navbar-height));
+			height: var(--loaf-navbar-height-mobile);
 		}
 	}
 </style>

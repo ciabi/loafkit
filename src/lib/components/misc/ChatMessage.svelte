@@ -44,7 +44,8 @@
 <style>
 	.chat-message {
 		display: flex;
-		gap: var(--loaf-spacing-sm);
+		gap: var(--loaf-gap-group);
+
 		max-width: 70ch;
 		padding-block: var(--loaf-spacing-sm);
 	}
@@ -83,7 +84,8 @@
 	}
 
 	/* :global so this also reaches Markdown-rendered and snippet paragraphs */
-	.chat-message__body :global(p) {
+	.chat-message__body {
 		margin-block: 0;
+		line-height: var(--loaf-line-height-normal);
 	}
 </style>

@@ -56,6 +56,7 @@ import { Card } from '@ciabi/loafkit-ui';`;
 	let paletteUse = $state('journal');
 	let accent = $state(getFlavor('skypiea')!.cssVariables['--loaf-accent']);
 	let secondary = $state(getFlavor('skypiea')!.cssVariables['--loaf-accent-secondary']);
+	let surface = $state(getFlavor('skypiea')!.cssVariables['--loaf-surface']);
 	let note = $state(
 		'it’s christmas time! even though it’s been rainy for us lately, the snow is right on the horizon, just like this loafkit update.'
 	);
@@ -113,7 +114,7 @@ import { Card } from '@ciabi/loafkit-ui';`;
 		data-flavor-type="light"
 		aria-label="loafkit component banner"
 	>
-		<header class="banner__brand banner__theme" data-flavor-type="light">
+		<header class="banner__brand" data-flavor-type="light">
 			<div class="banner__wordmark">
 				<img src="/favicon/favicon.svg" alt="ciabi" width="96" height="96" />
 				<h1>loafkit</h1>
@@ -127,18 +128,20 @@ import { Card } from '@ciabi/loafkit-ui';`;
 				><GithubStars repository="ciabi/loafkit" />
 			</nav>
 		</header>
-		<div class="banner__strip" bind:this={strip}>
-			<div class="banner__track">
-				<div class="banner__group">{@render bannerCards()}</div>
-				<div class="banner__group banner__group--clone" bind:this={cloneGroup} aria-hidden="true" inert>
-					{@render bannerCards('-clone')}
+		<div class="banner__strip-wrap">
+			<div class="banner__strip" bind:this={strip}>
+				<div class="banner__track">
+					<div class="banner__group">{@render bannerCards()}</div>
+					<div class="banner__group banner__group--clone" bind:this={cloneGroup} aria-hidden="true" inert>
+						{@render bannerCards('-clone')}
+					</div>
 				</div>
 			</div>
 		</div>
 	</section>
 	{#snippet bannerCards(suffix: string = '')}
 		<Flavor name="onigashima">
-		<section class="banner__theme banner__music" aria-label="music player in onigashima">
+		<section class="banner__section banner__music" aria-label="music player in onigashima">
 			<Card variant="elevated" class="banner__card" title="favorites">
 				<Tags tags={[{ name: 'now playing' }]} />
 				<div class="banner__album">
@@ -186,8 +189,8 @@ import { Card } from '@ciabi/loafkit-ui';`;
 		</section>
 		</Flavor>
 
-		<Flavor name="skypiea" colors={{ '--loaf-accent': accent, '--loaf-accent-secondary': secondary }}>
-		<section class="banner__theme banner__palette" aria-label="palette workshop in skypiea">
+		<Flavor name="skypiea" colors={{ '--loaf-accent': accent, '--loaf-accent-secondary': secondary, '--loaf-surface': surface}}>
+		<section class="banner__section banner__palette" aria-label="palette workshop in skypiea">
 			<Card variant="elevated" class="banner__card" title="a flavor of your own">
 				{#snippet icon()}
 					<Emoticon emotion="happy" style="width: 38px; height: 38px;" />
@@ -217,13 +220,20 @@ import { Card } from '@ciabi/loafkit-ui';`;
 							bind:value={secondary}
 						/></Field
 					>
+					<Field
+						><FieldLabel htmlFor="banner-surface">surface bg</FieldLabel><ColorPicker
+							id={`banner-surface{suffix}`}
+							aria-label="palette secondary"
+							bind:value={surface}
+						/></Field
+					>
 				</div>
 			</Card>
 		</section>
 		</Flavor>
 
 		<Flavor name="elbaph">
-		<section class="banner__theme banner__garden" aria-label="garden checklist in elbaph">
+		<section class="banner__section banner__garden" aria-label="garden checklist in elbaph">
 			<Card variant="elevated" class="banner__card" title="japan trip">
 				{#snippet icon()}
 					<LeafIcon width="26" height="26" />
@@ -247,7 +257,7 @@ import { Card } from '@ciabi/loafkit-ui';`;
 		</Flavor>
 
 		<Flavor name="alabasta">
-		<section class="banner__theme banner__note" aria-label="quick note in alabasta">
+		<section class="banner__section banner__note" aria-label="quick note in alabasta">
 			<Card variant="elevated" class="banner__card" title="a notepad for later">
 				{#snippet icon()}
 					<Emoticon emotion="strawhat" style="width: 50px; height: 50px;" />
@@ -268,7 +278,7 @@ import { Card } from '@ciabi/loafkit-ui';`;
 		</Flavor>
 
 		<Flavor name="alabasta">
-		<section class="banner__theme banner__release" aria-label="release preview in alabasta">
+		<section class="banner__section banner__release" aria-label="release preview in alabasta">
 			<Card variant="elevated" class="banner__card" title="ready when you are">
 				<Codeblock title="little-garden / main" code="npm run build" language="sh" />
 				<Tags
@@ -294,21 +304,23 @@ import { Card } from '@ciabi/loafkit-ui';`;
 		</Flavor>
 
 		<Flavor name="romance dawn">
-		<section class="banner__theme banner__chat" aria-label="conversation in romance dawn">
+		<section class="banner__section banner__chat" aria-label="conversation in romance dawn">
 			<Card variant="elevated" class="banner__card" title="ciabi.dev/egghead">
 				<Tags tags={[{ name: '2 around' }]} />
 				<div class="banner__messages">
-					<ChatMessage author="sam" avatarSrc={happy} timestamp="14:02"
-						><p>what if the internet actually felt free again?</p></ChatMessage
+					<ChatMessage author="wheat" avatarSrc={wheat} timestamp="14:02"
+						><p>Yo given current state of the game i doubt anyone will participate in festival this year
+</p></ChatMessage
 					>
-					<ChatMessage author="wheat" avatarSrc={wheat} timestamp="14:03"
-						><p>yeah<br />let's build that</p>
+					<ChatMessage author="sin" avatarSrc={happy} timestamp="14:03"
+						><p>ngl id have to agree tho
+<br />just wait for the new update</p>
 						{#snippet actions()}<button
 								type="button"
 								class="loaf-button banner__reaction"
-								style=" background-color: color-mix(in srgb, var(--loaf-accent) 40%, transparent);"
+								style="background-color: color-mix(in srgb, var(--loaf-accent) 0%, transparent); font-weight: var(--loaf-body-font-weight);"
 								aria-pressed={liked}
-								onclick={() => (liked = !liked)}>{liked ? '💖 3' : '💖 2'}</button
+								onclick={() => (liked = !liked)}>{liked ? '💔 3' : '💔 2'}</button
 							>{/snippet}
 					</ChatMessage>
 				</div>
@@ -317,10 +329,10 @@ import { Card } from '@ciabi/loafkit-ui';`;
 		</Flavor>
 
 		<Flavor name="romance dawn">
-		<section class="banner__theme banner__booking" aria-label="picnic planning in romance dawn">
+		<section class="banner__section banner__booking" aria-label="picnic planning in romance dawn">
 			<Card
 				variant="elevated"
-				class="banner__card"v , jnkmiu8	title="somewhere sunny"
+				class="banner__card" title="somewhere sunny"
 				style={`background: linear-gradient(90deg, transparent -30%, var(--loaf-surface) 60%), url("${art}") center / cover;`}
 			>
 				<Tags tags={[{ name: 'you’re invited' }]} />
@@ -352,7 +364,7 @@ import { Card } from '@ciabi/loafkit-ui';`;
 		</Flavor>
 
 		<Flavor name="elbaph">
-		<section class="banner__theme banner__settings" aria-label="preferences in elbaph">
+		<section class="banner__section banner__settings" aria-label="preferences in elbaph">
 			<Card variant="elevated" class="banner__card" title="focus settings">
 				{#snippet icon()}
 					<MoonIcon width="24" height="24" />
@@ -401,11 +413,13 @@ import { Card } from '@ciabi/loafkit-ui';`;
 					language="sh"
 					code="npm install @ciabi/loafkit-ui"
 				/>{/snippet}
-			{#snippet setup()}<p>
+			{#snippet setup()}
+			<div class="loaf-paragraph-text"><p>
 					import app.css once in your root layout or entry point. it includes the component styles,
 					reset and fonts.
 				</p>
-				<Codeblock title="inside your script" language="typescript" code={setupCode} />{/snippet}
+
+				<Codeblock title="inside your script" language="typescript" code={setupCode} /></div>{/snippet}
 			{#snippet use()}<Codeblock
 					title="your first component"
 					language="svelte"
@@ -413,13 +427,12 @@ import { Card } from '@ciabi/loafkit-ui';`;
 	<p>cards can contain anything you want </p>
 </Card>`}
 				/>
-				<p>
-					<a href={resolve('/docs/[...slug]', { slug: 'getting-started/installation' })}
+				<span class="loaf-subtext">
+					see <a href={resolve('/docs/[...slug]', { slug: 'getting-started/installation' })}
 						>installation & setup</a
 					>
-					has the individual style imports too. <a href={resolve('/try-it-out')}>the workshop</a> generates
-					setup for your flavor.
-				</p>{/snippet}
+				for individual style imports. build your own flavor in <a href={resolve('/workshop')}>the workshop</a>
+				</span>{/snippet}
 			<Steps
 				steps={[
 					{ id: 'install', title: 'installation', children: install },
@@ -478,7 +491,7 @@ import { Card } from '@ciabi/loafkit-ui';`;
 		overflow: auto;
 	}
 	.banner {
-		font-family: var(--loaf-font-family-text, var(--loaf-text-font));
+		font-family: var(--loaf-font-family-text);
 		min-height: 100svh;
 		padding: 28px;
 		display: flex;
@@ -489,27 +502,34 @@ import { Card } from '@ciabi/loafkit-ui';`;
 	.banner__brand {
 		margin-top: auto;
 	}
-	.banner__strip {
-		margin-bottom: auto;
-		overflow: hidden;
-		position: relative;
-		/* room so card shadows aren't clipped by the scroll container */
-		padding-block: 12px 24px;
-	}
 	/*
-	 * Edge fade as an overlay instead of mask-image: a mask clips the whole paint
-	 * tree, including fixed-position popovers (ColorPicker), which would get
-	 * faded out at the strip edges. The overlay paints under the popover's
-	 * z-index, so the picker floats over the fade.
+	 * The fade lives on this wrapper, not on .banner__strip: an absolutely
+	 * positioned child of a scroll container scrolls with the content, which
+	 * dragged the fade across the marquee as a hard band. The wrapper never
+	 * scrolls, so the fade stays pinned to the visible edges.
 	 */
-	.banner__strip::after {
+	.banner__strip-wrap {
+		position: relative;
+	}
+	.banner__strip-wrap::after {
 		content: '';
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
+		/*
+		 * Edge fade as an overlay instead of mask-image: a mask clips the whole paint
+		 * tree, including fixed-position popovers (ColorPicker), which would get
+		 * faded out at the strip edges. The overlay paints under the popover's
+		 * z-index, so the picker floats over the fade.
+		 */
 		background:
 			linear-gradient(to right, var(--loaf-surface), transparent 4%),
 			linear-gradient(to left, var(--loaf-surface), transparent 4%);
+	}
+	.banner__strip {
+		overflow: scroll;
+		/* room so card shadows aren't clipped by the scroll container */
+		padding-block: 12px 40px;
 	}
 	/* two identical groups; the track shifts one group width, so the loop is seamless */
 	.banner__track {
@@ -536,30 +556,20 @@ import { Card } from '@ciabi/loafkit-ui';`;
 			scroll-snap-align: center;
 		}
 	}
-	.banner__theme {
+	.banner__section {
 		/* NOTE TO SELF: polish the style override system bc this is tedious asl */
-		--loaf-text-muted: color-mix(in srgb, var(--loaf-text) 50%, transparent);
-		--loaf-border-color: color-mix(in srgb, var(--loaf-text) 6%, transparent);
-		--loaf-button-stroke: var(--loaf-border-color);
-		--loaf-button-bg: var(--loaf-surface-secondary);
 		--loaf-card-bg: var(--loaf-surface);
-		--loaf-card-stroke: var(--loaf-border-color);
-		--loaf-shadow-md: var(--loaf-shadow-color) 0 10px 28px 0;
-		--loaf-card-shadow: var(--loaf-shadow-md);
-		--loaf-button-shadow: var(--loaf-shadow-md);
-		--loaf-toggle-bg-enabled: var(--loaf-accent);
-		--loaf-focus-ring: var(--loaf-accent);
-		--loaf-code-bg: color-mix(in srgb, var(--loaf-surface-secondary) 18%, black);
 		color: var(--loaf-text);
-		min-width: 0;
-	}
-	:global(.flavor[data-loaf-flavor='onigashima']) .banner__theme {
+		width: 400px;
+			}
+	:global(.flavor[data-loaf-flavor='onigashima']) .banner__section {
 		--loaf-code-bg: color-mix(in srgb, var(--loaf-surface-secondary) 60%, black);
 	}
-	.banner__theme :global(.banner__card) {
+	.banner__section :global(.banner__card) {
 		height: 100%;
+		min-width: 25%;
 	}
-	.banner__theme :global(.banner__card .card-content) {
+	.banner__section :global(.banner__card .card-content) {
 		display: flex;
 		flex-direction: column;
 		gap: 12px;

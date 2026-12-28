@@ -567,7 +567,7 @@
 		text-align: start;
 	}
 	.color-picker__trigger-value {
-		font-family: var(--loaf-font-family-code, var(--loaf-code-font, 'Fira Mono', monospace));
+		font-family: var(--loaf-font-family-code, 'Fira Mono', monospace);
 		font-size: var(--loaf-font-size-sm);
 	}
 	.color-picker__trigger-action {
@@ -652,7 +652,7 @@
 		justify-content: space-between;
 	}
 	.color-picker__hue label span {
-		font-family: var(--loaf-font-family-code, var(--loaf-code-font, 'Fira Mono', monospace));
+		font-family: var(--loaf-font-family-code, 'Fira Mono', monospace);
 		font-size: var(--loaf-caption-font-size);
 		font-weight: var(--loaf-body-font-weight);
 		color: var(--loaf-text);
@@ -670,7 +670,7 @@
 	}
 
 	:global(.color-picker__hex-control input.input) {
-		font-family: var(--loaf-font-family-code, var(--loaf-code-font, 'Fira Mono', monospace));
+		font-family: var(--loaf-font-family-code, 'Fira Mono', monospace);
 		font-size: var(--loaf-font-size-sm);
 	}
 	.color-picker__channels {

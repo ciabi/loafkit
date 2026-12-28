@@ -68,7 +68,7 @@
 		overflow-x: hidden;
 		overflow-y: auto;
 		scrollbar-width: none;
-		line-height: var(--loaf-line-height-readable, var(--loaf-readable-line-height));
+		line-height: var(--loaf-line-height-readable);
 	}
 	.sub-nav::-webkit-scrollbar {
 		display: none;

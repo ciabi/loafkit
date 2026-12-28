@@ -354,7 +354,7 @@
 		border: 0.0625rem solid var(--loaf-border-color);
 		border-radius: var(--loaf-radius-lg);
 		overflow: hidden;
-		font-family: var(--loaf-font-family-code, var(--loaf-code-font));
+		font-family: var(--loaf-font-family-code);
 	}
 
 	.cobalt-b__nav {
@@ -433,7 +433,7 @@
 
 	.cobalt-b__text {
 		margin: 0;
-		line-height: var(--loaf-line-height-readable, var(--loaf-readable-line-height));
+		line-height: var(--loaf-line-height-readable);
 	}
 
 	.cobalt-b__list {
@@ -442,7 +442,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--loaf-spacing-sm);
-		line-height: var(--loaf-line-height-readable, var(--loaf-readable-line-height));
+		line-height: var(--loaf-line-height-readable);
 	}
 
 	.cobalt-b__paste-row {

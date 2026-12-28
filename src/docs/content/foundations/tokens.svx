@@ -79,9 +79,9 @@ Some useful exact names include `--loaf-surface-raised`, `--loaf-surface-inset`,
 
 ## renamed tokens
 
-use the new names for overrides. Loafkit checks the new name first, then the legacy name. this includes inherited values, so a new-name override on a parent takes priority over a legacy-name override on a child. use the new name on the child too if you need it to win. the stylesheet keeps the defaults on the legacy names so existing CSS reads and legacy-only overrides still work. to read a renamed token in your own CSS, use both names, for example `var(--loaf-card-bg, var(--loaf-card-background))`. existing flavor definitions can keep their keys.
+the legacy names are removed. use the new names for overrides and reads. the stylesheet keeps the defaults on the new names, so a local override on a parent or the element itself always wins. to read a renamed token in your own CSS, use the new name directly, for example `var(--loaf-card-bg)`. existing flavor definitions should move their keys to the new names.
 
-| legacy name | use instead |
+| previous name | use instead |
 | --- | --- |
 | `--loaf-card-background` | `--loaf-card-bg` |
 | `--loaf-button-default-background` | `--loaf-button-bg` |
@@ -97,7 +97,7 @@ use the new names for overrides. Loafkit checks the new name first, then the leg
 | `--loaf-card-box-shadow` | `--loaf-card-shadow` |
 | `--loaf-button-box-shadow` | `--loaf-button-shadow` |
 
-`--loaf-navbar-tab-padding-x` controls inline padding and the icon gap in a horizontal tab. a legacy `--loaf-navbar-tab-padding-horizontal` override still sets block padding too. when overriding mobile height on a wrapper rather than on `:root`, set the matching safe height there too, using `calc(var(--loaf-navbar-height-mobile) + var(--loaf-safe-area-bottom))` for a bottom navbar, or the top equivalents for a top navbar.
+`--loaf-navbar-tab-padding-x` controls the padding and the icon gap in a horizontal tab. when overriding mobile height on a wrapper rather than on `:root`, set the matching safe height there too, using `calc(var(--loaf-navbar-height-mobile) + var(--loaf-safe-area-bottom))` for a bottom navbar, or the top equivalents for a top navbar.
 
 button and Card hooks no longer change unrelated surfaces. for a shared change, set the palette, border or shadow role instead. for example, use `--loaf-surface-secondary` for the default fill of Card, Selector and Switcher, or `--loaf-shadow-md` for the depth shared by elevated Card, elevated buttons and Toasts.
 

@@ -95,7 +95,7 @@ and `app.css` keep their package paths; `app.css` combines the other three.
 
 keep using `--loaf-popup-padding` for dialogs and Popover, and `--loaf-switcher-padding` for Switcher. Selector no longer reads the Switcher token.
 
-see the [token reference](src/docs/content/foundations/tokens.svx) for compatible renames and how the two names interact. four unused tokens were removed:
+see the [token reference](src/docs/content/foundations/tokens.svx) for the rename table. the legacy alias names are removed; use the canonical names for overrides, reads and flavor keys. four unused tokens were removed:
 
 - use `--loaf-button-bg` instead of `--loaf-button-elevated-background`. if your own CSS read `--loaf-button-elevated-hover`, use a palette hover token such as `--loaf-surface-secondary-hover`.
 - use `--loaf-focus-ring` instead of `--loaf-input-focus-stroke`.

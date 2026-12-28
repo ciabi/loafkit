@@ -141,13 +141,13 @@
 	}
 
 	.card.flat {
-		background: var(--loaf-card-bg, var(--loaf-card-background));
+		background: var(--loaf-card-bg);
 		border: none;
 		box-shadow: none;
 	}
 
 	.card.bordered {
-		background: var(--loaf-card-bg, var(--loaf-card-background));
+		background: var(--loaf-card-bg);
 		border: var(--loaf-border-width-strong) solid var(--loaf-card-stroke);
 		box-shadow: var(--loaf-sheen)
 	}
@@ -180,9 +180,9 @@
 	}
 
 	.card.elevated {
-			background: var(--loaf-card-bg, var(--loaf-card-background));
+			background: var(--loaf-card-bg);
 			border: var(--loaf-border-width) solid var(--loaf-card-stroke);
-			box-shadow: var(--loaf-sheen), var(--loaf-card-shadow, var(--loaf-card-box-shadow));
+			box-shadow: var(--loaf-sheen), var(--loaf-card-shadow);
 		}
 
 		@media (hover: hover) {

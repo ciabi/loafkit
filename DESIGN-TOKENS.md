@@ -30,9 +30,9 @@ these are stylesheet defaults, not a promise that each component reads every rol
 
 give shared roles an explicit default in `loaf.css` and read the role directly. leave a public override unset when its absence is part of the behavior. for example, an unset `--loaf-text-on-accent` lets the consumer pick a foreground; defining it globally would take that choice away. an unset button filter hook lets browsers with the newer state-color path use a state fill.
 
-renamed hooks are another reason to leave the canonical name unset in shared CSS. use the canonical name for new overrides and keep the legacy default and fallback at the consumer. a canonical value inherited from a parent still wins over a legacy value on the element itself. to override it on the element, set the canonical name there too. don't move the fallback into a root alias: it would resolve before the consumer sees a local legacy override.
+renamed hooks now have only the canonical name; the legacy names are removed. give them an explicit default in loaf.css and read the role directly, like any other shared role. set the canonical name on the element or subtree you want to override.
 
-| use this name | legacy fallback |
+| canonical name | previous name |
 | --- | --- |
 | `--loaf-card-bg`, `--loaf-card-shadow` | `--loaf-card-background`, `--loaf-card-box-shadow` |
 | `--loaf-button-bg`, `--loaf-button-shadow` | `--loaf-button-default-background`, `--loaf-button-box-shadow` |
@@ -42,7 +42,7 @@ renamed hooks are another reason to leave the canonical name unset in shared CSS
 | `--loaf-navbar-safe-height-top-mobile`, `--loaf-navbar-safe-height-bottom-mobile` | `--loaf-mobile-navbar-top-safe-height`, `--loaf-mobile-navbar-bottom-safe-height` |
 | `--loaf-navbar-tab-padding-x` | `--loaf-navbar-tab-padding-horizontal` |
 
-for example, Card reads `var(--loaf-card-bg, var(--loaf-card-background))`. Card and button hooks aren't shared surface roles; use `--loaf-surface-secondary` for a shared fill change. a horizontal NavTab reads the canonical padding for inline padding and its icon gap, but still reads the legacy name for block padding.
+for example, Card reads `var(--loaf-card-bg)`. Card and button hooks aren't shared surface roles; use `--loaf-surface-secondary` for a shared fill change. a horizontal NavTab reads `--loaf-navbar-tab-padding-x` for its padding and icon gap.
 
 a custom property resolves its `var()` references where it's declared. if you change `--loaf-control-height-md` on a plain wrapper, the inherited `--loaf-control-height` is already resolved. set the role the consumer reads, as in the example below. likewise, if you override mobile navbar height locally, set the matching safe-height role there too: for bottom placement, use `calc(var(--loaf-navbar-height-mobile) + var(--loaf-safe-area-bottom))`. scope overrides to the intended subtree; nested instances inherit public hooks. use Card's own variant if you want one transparent Card without changing the Cards inside it.
 

@@ -220,9 +220,9 @@
 	}
 	.docs__reading,
 	.docs__article {
-		font-size: 1rem;
-		font-weight: 500;
-		line-height: var(--loaf-line-height-readable, var(--loaf-readable-line-height));
+		font-size: var(--loaf-body-font-size);
+		font-weight: var(--loaf-body-font-weight);
+		line-height: var(--loaf-line-height-readable);
 		min-width: 0;
 	}
 	.docs__article {

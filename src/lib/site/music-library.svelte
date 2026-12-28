@@ -1023,7 +1023,7 @@
 		width: 100%;
 		--loaf-navbar-width: 0px;
 		--loaf-navbar-font-size: 0.9rem;
-		--loaf-navbar-tab-padding-horizontal: 0.75rem;
+		--loaf-navbar-tab-padding-x: 0.75rem;
 	}
 	.music__nav :global(.navbar-tabs) {
 		padding-top: 1.1rem;

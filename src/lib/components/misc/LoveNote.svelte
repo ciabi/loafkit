@@ -64,7 +64,7 @@
 		:global(#basket:has(> .navbar[data-position='bottom']:not(.test))) .lovenote-container--sticky,
 		:global(#basket:has(> .navbar[data-position$='-bottom']:not(.test)))
 			.lovenote-container--sticky {
-			bottom: calc(var(--loaf-navbar-safe-height-bottom-mobile, var(--loaf-mobile-navbar-bottom-safe-height)) + var(--loaf-spacing-md));
+			bottom: calc(var(--loaf-navbar-safe-height-bottom-mobile) + var(--loaf-spacing-md));
 		}
 	}
 </style>

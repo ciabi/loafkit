@@ -72,7 +72,7 @@
 			<div class="home-workshop__actions">
 				{#if draft}<ExampleSource {example} {draft} />{/if}<a
 					class="loaf-button"
-					href={resolve(`/try-it-out?example=${example}&flavor=${encodeURIComponent(flavorName)}`)}
+					href={resolve(`/workshop?example=${example}&flavor=${encodeURIComponent(flavorName)}`)}
 					>open in workshop</a
 				>
 			</div>
@@ -80,7 +80,7 @@
 		<iframe
 			class="home-workshop__frame"
 			title={`${examplePages.find((item) => item.id === example)?.name} interactive example`}
-			src={loadPreview ? '/try-it-out/preview/' : undefined}
+			src={loadPreview ? '/workshop/preview/' : undefined}
 			bind:this={frame}
 			onload={notify}
 			style:height={`${height}px`}

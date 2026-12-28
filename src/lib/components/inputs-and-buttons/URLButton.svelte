@@ -91,7 +91,7 @@
 
 <style>
 	.url-text {
-		line-height: var(--loaf-line-height-readable, var(--loaf-readable-line-height));
+		line-height: var(--loaf-line-height-readable);
 		display: flex;
 		flex-direction: column;
 		justify-content: center;

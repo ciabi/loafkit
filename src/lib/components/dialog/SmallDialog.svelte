@@ -195,13 +195,13 @@
 	}
 
 	.warn-red :global(svg) {
-		stroke: var(--loaf-red);
+		stroke: var(--loaf-error);
 	}
 
 	.body-text {
 		font-size: var(--loaf-font-size-sm);
 		font-weight: var(--loaf-font-weight-medium);
-		line-height: var(--loaf-line-height-readable, var(--loaf-readable-line-height));
+		line-height: var(--loaf-line-height-readable);
 		color: var(--loaf-text-muted);
 		white-space: pre-wrap;
 		user-select: text;

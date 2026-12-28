@@ -156,9 +156,8 @@
 		flex-direction: row;
 		justify-content: flex-start;
 		height: auto;
-		padding: var(--loaf-navbar-tab-padding-horizontal);
-		padding-inline: var(--loaf-navbar-tab-padding-x, var(--loaf-navbar-tab-padding-horizontal));
-		column-gap: var(--loaf-navbar-tab-padding-x, var(--loaf-navbar-tab-padding-horizontal));
+		padding: var(--loaf-navbar-tab-padding-x);
+		column-gap: var(--loaf-navbar-tab-padding-x);
 	}
 
 	/* shrinks down for a little then scales back up once it gains the .active class */
@@ -168,11 +167,11 @@
 	}
 
 	.navbar-tab.active {
-		--active-icon-color: var(--loaf-nav-highlight-active, var(--loaf-nav-active-highlight));
+		--active-icon-color: var(--loaf-nav-highlight-active);
 		animation: 0.3s afterClick cubic-bezier(0.33, 1, 0.68, 1);
 		background: var(--loaf-accent-secondary);
-		color: var(--loaf-nav-highlight-active, var(--loaf-nav-active-highlight));
-		--icon-color: var(--loaf-nav-highlight-active, var(--loaf-nav-active-highlight));
+		color: var(--loaf-nav-highlight-active);
+		--icon-color: var(--loaf-nav-highlight-active);
 	}
 
 	.navbar-tab.active:active {
@@ -188,7 +187,7 @@
 
 	@media (hover: hover) {
 		.navbar-tab:hover:not(.active) {
-			background: var(--loaf-nav-bg-hover, var(--loaf-nav-hover-bg));
+			background: var(--loaf-nav-bg-hover);
 		}
 	}
 </style>
