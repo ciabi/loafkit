@@ -188,6 +188,11 @@
 		if (typeof window === 'undefined' || !trigger) return;
 		const panel = trigger.ownerDocument.getElementById(dialogId);
 		if (!panel) return;
+		// On narrow screens the panel becomes a full-width bottom sheet positioned by CSS.
+		if (window.matchMedia('(max-width: 37.5rem)').matches) {
+			panelStyle = '';
+			return;
+		}
 		const margin = 8;
 		const width = Math.max(1, Math.min(280, window.innerWidth - margin * 2));
 		const rect = trigger.getBoundingClientRect();
@@ -615,6 +620,32 @@
 		width: min(23rem, calc(100vw - 1rem));
 		max-height: calc(100dvh - 1rem);
 		overflow-y: auto;
+	}
+
+	/* Mobile: the picker slides up as a full-width sheet, mirroring the dialog's mobile behavior. */
+	@media screen and (max-width: 37.5rem) {
+		.color-picker :global(.popover-container.color-picker__popover) {
+			position: fixed;
+			inset-inline: 0;
+			top: auto;
+			bottom: 0;
+			width: 100%;
+			max-width: 100%;
+			max-height: 85dvh;
+			overflow-y: auto;
+			border-width: var(--loaf-border-width) 0 0;
+			border-radius: var(--loaf-overlay-radius) var(--loaf-overlay-radius) 0 0;
+			padding-bottom: max(var(--loaf-spacing-md), env(safe-area-inset-bottom));
+			transform-origin: center bottom;
+			transform: translateY(100%);
+			transition:
+				transform var(--loaf-duration-glide) var(--loaf-ease-fluid),
+				opacity var(--loaf-duration-enter) var(--loaf-ease-out);
+		}
+
+		.color-picker :global(.popover-container.color-picker__popover.expanded) {
+			transform: translateY(0);
+		}
 	}
 	.color-picker__dialog {
 		display: grid;

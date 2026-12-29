@@ -166,15 +166,17 @@
 	--loaf-duration-press: 100ms; /* keeps held-press feedback quick */
 	--loaf-duration-hover: 300ms; /* allows hover feedback to settle without delaying the action */
 	--loaf-duration-exit: 180ms; /* clears dismissed content sooner than new content enters */
-	--loaf-duration-enter: 250ms; /* gives new content time to come into view */
+	--loaf-duration-enter: 280ms; /* gives new content time to come into view */
 	--loaf-duration-glide: 350ms; /* longer timing for sliding or resizing a surface */
 	--loaf-duration-settle: 500ms; /* slow finish for larger changes that need more time */
 	--loaf-ease-linear: linear; /* constant speed for motion that shouldn't accelerate */
-	--loaf-ease-in: cubic-bezier(0.64, 0, 0.78, 0); /* starts gently and speeds up as the element leaves */
-	--loaf-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* softens both ends of travel between positions */
-	--loaf-ease-spring: cubic-bezier(0.68, -0.6, 0.32, 1.6); /* overshoots briefly before settling back */
-	--loaf-ease-fluid: cubic-bezier(0.32, 0.72, 0, 1); /* quick start with a long finish for gliding panels and page transitions */
-	--loaf-ease-out:cubic-bezier(.32, .72, 0, 1); /* decelerates as a control settles after interaction */
+	--loaf-ease-in: cubic-bezier(0.32, 0, 0.67, 0); /* smooth, frictionless acceleration as elements exit */
+	--loaf-ease-in-out: cubic-bezier(0.25, 0.1, 0.25, 1); /* Apple's native system default curve for smooth layout shifts */
+	--loaf-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* immediate forward launch with a subtle iOS-style bounce (no backward dip) */
+	--loaf-ease-fluid: cubic-bezier(0.32, 0.72, 0, 1); /* quick start with a long, silky finish for gliding sheets and panels */
+	--loaf-ease-out: var(--loaf-ease-fluid); /* alias idk */
+
+
 
 	--loaf-press-scale: 0.98; /* shrinks a control slightly while held */
 	--loaf-hover-lift: 2px; /* how far an item rises on hover */

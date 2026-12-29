@@ -79,7 +79,7 @@ Some useful exact names include `--loaf-surface-raised`, `--loaf-surface-inset`,
 
 ## renamed tokens
 
-the legacy names are removed. use the new names for overrides and reads. the stylesheet keeps the defaults on the new names, so a local override on a parent or the element itself always wins. to read a renamed token in your own CSS, use the new name directly, for example `var(--loaf-card-bg)`. existing flavor definitions should move their keys to the new names.
+the legacy names are removed. here's what you need to replace if you used the pre-2.0 names.
 
 | previous name | use instead |
 | --- | --- |

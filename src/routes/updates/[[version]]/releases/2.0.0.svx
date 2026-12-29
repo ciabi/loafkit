@@ -1,0 +1,94 @@
+---
+title: "2.0.0 -  design system overhaul, scoped flavors and better forms"
+date: "2026-12-28"
+---
+
+this update gives you more control over how Loafkit looks and behaves. you can now use multiple flavors on the same page, build forms with less setup, and customize components through a much more consistent set of CSS variables.
+
+## new components
+
+- added `Flavor` for applying a different flavor to part of your interface without changing the rest of your app. flavors can be nested, customized and changed at runtime.
+- added `Pagination` for previous and next links, with optional sticky placement and room for a page label or search control.
+- added 'Table' component (just a pretty wrapper to make your tables look more loafkit-style).
+
+## component improvements
+
+- mobile friendly design for Selector and Popover. Selector now slides in from the bottom as a full width panel on narrow screens,
+- Selector now supports searchable options, individual option icons and customizable opening origins with `origin="start"`, `"center"` or `"end"`.
+- Switcher can now manage its own selection through an `options` array and `bind:selected`, alongside the existing custom button layout.
+- Toggle now switches on its own without requiring an `onclick` handler.
+- FlavorPicker now supports local selection with `scope="local"`, so you can preview flavors without changing the user's saved preference.
+- Card now supports custom icons.
+- LoveNote can now be placed inline with `sticky={false}`.
+- Input now forwards more native HTML attributes and events.
+- added animations to Checklist when checking and unchecking items.
+
+## forms and state
+
+- added a consistent `onChange` callback across interactive controls. use bindings to keep track of the current value and `onChange` to respond to user changes.
+- improved native form submission, validation and reset support across controls.
+- expanded support for `required`, `readonly` and `disabled` states.
+- Field now supports labels, descriptions, error messages and automatic association with its controls.
+- deprecated FormField in favor of Field. existing FormField usage is still supported.
+
+## design system
+
+- overhauled Loafkit's CSS tokens with more consistent naming, sizing and customization.
+- expanded the typography, spacing, radius, elevation, icon, motion and layering scales.
+- added shared control sizing and spacing tokens to keep buttons, inputs and other controls aligned.
+- added calculated hover and pressed colors using CSS relative colors, so interacting with a button doesn't have to change the brightness of its text and icons.
+- added subtle fills, tinted borders, transparent interaction overlays and additional surface colors.
+- improved automatic foreground contrast across flavors and increased the default muted text opacity from 50% to 65%.
+- added `--loaf-sheen` for subtle inset highlights.
+- improved reduced motion support and touch target sizing.
+- removed automatic root font size shrinking on smaller screens.
+
+## layout and accessibility
+
+- importing Loafkit's styles no longer forces your entire website into a fullscreen, scroll-locked layout. Basket and Loaf handle that behavior instead.
+- Navbar now uses native navigation semantics and identifies the current page with `aria-current`.
+- improved keyboard navigation, focus indicators and accessible labels across components.
+- SubNav now hides its scrollbar while remaining scrollable.
+- improved the styling of disabled controls and links styled as buttons.
+
+## fixes
+
+- fixed derived colors inheriting the wrong palette inside locally themed components.
+- fixed ColorPicker taking up unnecessary space while closed.
+- fixed Carousel controls accidentally submitting forms.
+- fixed Slider allowing changes through keyboard and pointer interactions while read-only.
+- fixed disabled Selector and ColorPicker controls remaining open.
+- fixed incorrect countdown timing and repeated actions in dialog buttons.
+- improved selection handling when Carousel items or Steps change.
+- fixed duplicate IDs and several invalid HTML structures.
+- fixed PickerItem image fallbacks.
+- improved Codeblock styling isolation and deferred syntax highlighting initialization until needed.
+- fixed LoveNote reserving space for a bottom Navbar when there isn't one.
+
+## docs and website
+
+- added guides for forms and state, scoped flavors and design tokens.
+- updated component examples and API references.
+- redesigned the docs sidebar and added a bottom navigation bar with integrated search.
+- improved the component gallery with more interactive examples.
+- refreshed the homepage and interactive flavor previews.
+- reduced unnecessary loading of documentation, gallery and workshop resources.
+- added an updates page for browsing current and previous releases.
+
+## migration notes
+
+several CSS variables have been renamed to make the design system more consistent. if you've customized Loafkit through CSS variables or custom flavor definitions, update your token names before upgrading.
+
+some examples:
+
+| previous name | new name |
+|---|---|
+| `--loaf-card-background` | `--loaf-card-bg` |
+| `--loaf-button-default-background` | `--loaf-button-bg` |
+| `--loaf-text-font` | `--loaf-font-family-text` |
+| `--loaf-code-font` | `--loaf-font-family-code` |
+| `--loaf-card-box-shadow` | `--loaf-card-shadow` |
+| `--loaf-nav-hover-bg` | `--loaf-nav-bg-hover` |
+| `--loaf-readable-line-height` | `--loaf-line-height-readable` |
+
+see the [design token reference](https://loafkit.ciabi.dev/docs/foundations/tokens/) for the full rename table.

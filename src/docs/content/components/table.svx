@@ -1,0 +1,75 @@
+---
+title: Table
+description: display rows and columns of data in a frame that scrolls when the table is too wide.
+order: 30.5
+section: content
+---
+
+<script lang="ts">
+	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Table } from '$lib';
+
+	const props = [
+		{ name: 'children', type: 'Snippet', default: 'undefined', description: 'native table content, such as a caption, column headers and rows.' },
+		{ name: 'class', type: 'string', default: "''", description: 'extra classes on the outer frame.' },
+		{ name: 'style', type: 'string', default: 'undefined', description: 'inline styles on the outer frame.' }
+	];
+</script>
+
+# Table
+
+use `Table` to compare data by row and column. it keeps the native table markup and scrolls sideways inside the frame when the columns don't fit.
+
+<Table>
+	<caption>tool library loans</caption>
+	<thead>
+		<tr>
+			<th scope="col">tool</th>
+			<th scope="col">availability</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr>
+			<th scope="row">cordless drill</th>
+			<td>available</td>
+		</tr>
+		<tr>
+			<th scope="row">orbital sander</th>
+			<td>due back Friday</td>
+		</tr>
+	</tbody>
+</Table>
+
+## usage
+
+if you're converting an existing table, replace the outer `<table>` tag with `Table` and keep its caption, headers and rows inside. use `scope="row"` when a header names its row, like the tool names below.
+
+```svelte
+<script>
+	import { Table } from '@ciabi/loafkit-ui';
+</script>
+
+<Table>
+	<caption>tool library loans</caption>
+	<thead>
+		<tr>
+			<th scope="col">tool</th>
+			<th scope="col">availability</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr>
+			<th scope="row">cordless drill</th>
+			<td>available</td>
+		</tr>
+		<tr>
+			<th scope="row">orbital sander</th>
+			<td>due back Friday</td>
+		</tr>
+	</tbody>
+</Table>
+```
+
+## API reference
+
+<ApiReference id="table-props" title="Table" kind="Component" entries={props} />

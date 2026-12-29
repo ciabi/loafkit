@@ -9,6 +9,7 @@
 	import ChevronLeft from '$lib/components/icons/arrow-left.svelte';
 	import Pagination from '$components/nav/Pagination.svelte';
 	import { documents, sectionLinks, sectionTitle } from '../../../docs';
+	import { migrationHeadings, migrationOptions, migrationPath, migrationSlug } from '../../../docs/migration';
 	import { onMount, tick } from 'svelte';
 	import OnThisPage from '$components/nav/OnThisPage.svelte';
 	import { page } from '$app/state';
@@ -20,9 +21,13 @@
 	let reading = $state<HTMLDivElement>();
 	let scroller = $state<HTMLElement | null>(null);
 	const Content = $derived(data.Content);
-	const toc = $derived(
-		data.doc.headings.filter((heading) => heading.depth > 1 && heading.depth < 4)
-	);
+	const isMigration = $derived(data.doc.slug === migrationSlug);
+	const toc = $derived.by(() => {
+		const headings = data.doc.headings.filter((heading) => heading.depth > 1 && heading.depth < 4);
+		if (!isMigration) return headings;
+		const { newest, older } = migrationHeadings(headings);
+		return migrationPath(page.url) === migrationOptions[0].value ? newest : older;
+	});
 	const sectionEntry = $derived(documents.find((doc) => doc.section === data.doc.section));
 	function readingViewport() {
 		if (!scroller) return { top: 0, bottom: window.innerHeight };
@@ -119,12 +124,13 @@
 				</ol>
 			</nav>
 		</div>
-		<main id="guide-content" tabindex="-1" class="docs__article">
+		<main id="guide-content" tabindex="-1" class="docs__article" class:docs__article--migration={isMigration}>
 			{#key data.doc.slug}<Content />{/key}
 		</main>
 		<footer class="docs__footer">
 			<Link
-				href={`https://github.com/ciabi/loafkit/edit/main/src/docs/content/${data.doc.slug}.svx`}
+				href={'https://github.com/ciabi/loafkit/edit/main/' +
+					(isMigration ? 'MIGRATING.md' : `src/docs/content/${data.doc.slug}.svx`)}
 				>edit this page on github</Link
 			>
 			<span>made with love by <a href="https://ciabi.dev">ciabi</a></span>
@@ -245,6 +251,14 @@
 	}
 	.docs__article :global(.docs-table code) {
 		white-space: nowrap;
+	}
+	.docs__article--migration :global(> table) {
+		width: 100%;
+		table-layout: fixed;
+	}
+	.docs__article--migration :global(> table code) {
+		white-space: normal;
+		padding-inline: 0.125rem;
 	}
 	.docs__article :global(> h1[id]),
 	.docs__article :global(> h2[id]),

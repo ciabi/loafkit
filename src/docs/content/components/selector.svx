@@ -32,7 +32,7 @@ let submittedShelf = $state('');
 		{"name": "disabled", "type": "boolean", "default": "false", "description": "makes the control unavailable.", "required": false, "bindable": false},
 		{"name": "fullWidth", "type": "boolean", "default": "true", "description": "fills the available width.", "required": false, "bindable": false},
 		{"name": "searchable", "type": "boolean", "default": "false", "description": "adds a search box that filters by option label without matching case.", "required": false, "bindable": false},
-		{"name": "origin", "type": "'left' | 'middle' | 'right'", "default": "undefined", "description": "aligns the popup to that part of the trigger and scales it from that point. the popup stays within the viewport and opens above or below as space allows. leave this unset for the default trigger-width popup.", "required": false, "bindable": false},
+		{"name": "origin", "type": "'start' | 'center' | 'end'", "default": "undefined", "description": "aligns the popup to that part of the trigger and scales it from that point. the popup stays within the viewport and opens above or below as space allows. leave this unset for the default trigger-width popup.", "required": false, "bindable": false},
 		{"name": "selected", "type": "string", "default": "''", "description": "the selected option value.", "required": false, "bindable": true},
 		{"name": "onValueChange", "type": "(value: string) => void", "default": "undefined", "description": "receives the selected value when onChange is absent.", "required": false, "bindable": false},
 		{"name": "id", "type": "string", "default": "undefined", "description": "unique ID used by the component and its control relationships.", "required": false, "bindable": false},
@@ -53,7 +53,7 @@ let submittedShelf = $state('');
 
 Selector lets someone choose one string value from a dropdown. keep the selected value in your app and use the option labels for the words people see.
 
-<Selector label="save to shelf" searchable origin="left" fullWidth={false} {options} bind:selected={shelf} />
+<Selector label="save to shelf" searchable origin="start" fullWidth={false} {options} bind:selected={shelf} />
 <p>new articles will go to {options.find(option => option.value === shelf)?.label}.</p>
 
 ## usage
@@ -71,7 +71,7 @@ Selector lets someone choose one string value from a dropdown. keep the selected
 	];
 </script>
 
-<Selector label="save to shelf" searchable origin="left" fullWidth={false} {options} bind:selected={shelf} />
+<Selector label="save to shelf" searchable origin="start" fullWidth={false} {options} bind:selected={shelf} />
 <p>new articles will go to {options.find(option => option.value === shelf)?.label}.</p>
 ```
 

@@ -1,0 +1,37 @@
+---
+title: Migration
+description: Upgrade Loafkit from 1.1.0 or 0.2.x. Find the CSS, layout and state changes your app needs.
+order: 4
+section: getting-started
+---
+
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { Codeblock, Switcher } from '$lib';
+	import { migrationOptions, migrationPath } from '../migration';
+
+	const selected = $derived(migrationPath(page.url));
+
+	function choose(version: string) {
+		const url = new URL(page.url);
+		url.hash = '';
+		if (version === migrationOptions[0].value) url.searchParams.delete('from');
+		else url.searchParams.set('from', version);
+		void goto(url, { reset: false });
+	}
+</script>
+
+<!-- migration-intro -->
+
+<Switcher aria-label="upgrade path" fullWidth options={migrationOptions} {selected} onChange={choose} />
+
+{#if selected === migrationOptions[0].value}
+
+<!-- migration-newest -->
+
+{:else}
+
+<!-- migration-older -->
+
+{/if}

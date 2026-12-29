@@ -41,6 +41,7 @@ export { default as PageContainer } from './components/misc/PageContainer.svelte
 export { default as Popover } from './components/misc/Popover.svelte';
 export { default as Profile } from './components/misc/Profile.svelte';
 export { default as Tags } from './components/misc/Tags.svelte';
+export { default as Table } from './components/misc/Table.svelte';
 
 export { default as FlavorPicker } from './components/nav/FlavorPicker.svelte';
 export { default as Navbar } from './components/nav/Navbar.svelte';

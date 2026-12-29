@@ -6,10 +6,9 @@
 .heading-permalink::after {
 	content: '#' / '';
 	margin-inline-start: 0.35em;
-	color: var(--loaf-accent-secondary);
 	opacity: 0;
 }
 
 .heading-permalink:is(:hover, :focus-visible)::after {
-	opacity: 1;
+    opacity: 0.5;
 }

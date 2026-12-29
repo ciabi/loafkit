@@ -5,7 +5,7 @@
 	import Input from './Input.svelte';
 	const field = useField();
 	import ChevronDownIcon from '../icons/chevron-down.svelte';
-	import { scale } from 'svelte/transition';
+	import CancelIcon from '../icons/cancel-01.svelte';
 
 	interface SelectOption {
 		value: string;
@@ -19,7 +19,7 @@
 		disabled?: boolean;
 		fullWidth?: boolean;
 		searchable?: boolean;
-		origin?: 'left' | 'middle' | 'right';
+		origin?: 'start' | 'center' | 'end';
 		selected?: string;
 		onValueChange?: (value: string) => void;
 		id?: string;
@@ -70,21 +70,55 @@
 	});
 	let popoverOwnerId = $state('');
 	let menuInTopLayer = false;
+	let closing = $state(false);
+
+	function finalizeClose() {
+		// Guard against an already-hidden popover so a stale top-layer flag can't throw.
+		if (menuInTopLayer && optionsPopup?.matches(':popover-open')) optionsPopup.hidePopover();
+		menuInTopLayer = false;
+		isOpen = false;
+		closing = false;
+	}
+
+	function handlePopupTransitionEnd(event: TransitionEvent) {
+		// The exit transition unmounts the popup once it finishes leaving. Guard against
+		// bubbled events from children and the second transitioned property.
+		if (!closing || event.target !== optionsPopup) return;
+		finalizeClose();
+	}
 
 	function closeMenu(restoreFocus = false) {
-		isOpen = false;
+		if (closing || !isOpen) return;
 		query = '';
-		if (menuInTopLayer) optionsPopup?.hidePopover();
-		menuInTopLayer = false;
 		if (restoreFocus) trigger?.focus();
+		// Reduced motion removes the exit timing, so unmount immediately instead of waiting on an animation that never runs.
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			finalizeClose();
+			return;
+		}
+		// The entry animation overrides transform, which stops the exit transition from running and
+		// therefore transitionend from firing. A tap during entry would leave the menu stuck in the
+		// closing state, so finish the close immediately instead.
+		if (optionsPopup?.getAnimations().length) {
+			finalizeClose();
+			return;
+		}
+		closing = true;
 	}
 
 	async function openMenu(index = options.findIndex((option) => option.value === selected)) {
 		if (readonly || disabled || !options.length) return;
+		closing = false;
 		activeIndex = searchable ? index : Math.max(0, index);
 		isOpen = true;
 		await tick();
 		if (!isOpen) return;
+		// A tap landed while the menu was still opening and requested a close; honor it instead of
+		// mounting the popup into the closing state, where its exit transition never runs.
+		if (closing) {
+			finalizeClose();
+			return;
+		}
 		if (disabled || readonly || !options.length) {
 			closeMenu();
 			return;
@@ -173,6 +207,21 @@
 	function updateMenuPosition() {
 		if (!selectorWrapper || !optionsPopup || !optionsMenu) return;
 
+		// On narrow screens the popup becomes a full-width bottom sheet positioned by CSS.
+		if (window.matchMedia('(max-width: 37.5rem)').matches) {
+			const sheetStyle = optionsPopup.style;
+			sheetStyle.position = '';
+			sheetStyle.width = '';
+			sheetStyle.minWidth = '';
+			sheetStyle.maxWidth = '';
+			sheetStyle.left = '';
+			sheetStyle.top = '';
+			sheetStyle.bottom = '';
+			sheetStyle.maxHeight = '';
+			opensUpward = false;
+			return;
+		}
+
 		const wrapperRect = selectorWrapper.getBoundingClientRect();
 		const viewport = window.visualViewport;
 		const viewportHeight = viewport?.height ?? window.innerHeight;
@@ -193,8 +242,8 @@
 
 		const width = origin ? optionsPopup.offsetWidth : triggerWidth;
 		let alignedLeft = wrapperRect.left;
-		if (origin === 'right') alignedLeft = wrapperRect.right - width;
-		if (origin === 'middle') alignedLeft += (wrapperRect.width - width) / 2;
+		if (origin === 'end') alignedLeft = wrapperRect.right - width;
+		if (origin === 'center') alignedLeft += (wrapperRect.width - width) / 2;
 		const left = Math.max(
 			viewportLeft + gutter,
 			Math.min(alignedLeft, viewportLeft + viewportWidth - gutter - width)
@@ -285,7 +334,7 @@
 		aria-describedby={ariaDescribedBy}
 		data-invalid={invalid || undefined}
 		aria-haspopup="listbox"
-		aria-expanded={isOpen}
+		aria-expanded={isOpen && !closing}
 		aria-controls={isOpen ? listboxId : undefined}
 		onclick={toggleMenu}
 	>
@@ -297,7 +346,7 @@
 				{@render optionIcon(currentOption?.Icon)}
 				<span class="current-value__label">{currentOption?.label || 'Select...'}</span>
 			</span>
-			<span class="selector-chevron" class:open={isOpen}>
+			<span class="selector-chevron" class:open={isOpen && !closing}>
 				<ChevronDownIcon aria-hidden="true" />
 			</span>
 		</div>
@@ -313,9 +362,25 @@
 			data-popover-owners={popoverOwnerId || undefined}
 			class="options-popup"
 			class:options-popup--open-up={opensUpward}
-			style:--selector-origin-x={origin === 'middle' ? 'center' : origin}
-			transition:scale={{ duration: 160, start: 0.8 }}
+			class:closing={closing}
+			// transform-origin has no logical keywords, so map start/end to their physical sides.
+			style:--selector-origin-x={origin === 'start' ? 'left' : origin === 'end' ? 'right' : 'center'}
+			ontransitionend={handlePopupTransitionEnd}
 		>
+			<header class="options-sheet-header">
+				{#if label}
+					<h4 class="options-sheet-title">{label}</h4>
+				{/if}
+				<button
+					type="button"
+					class="options-sheet-close"
+					aria-label="Close"
+					style="padding: 0;"
+					onclick={() => closeMenu(true)}
+				>
+					<CancelIcon aria-hidden="true" />
+				</button>
+			</header>
 			{#if searchable}
 				<Input
 					type="text"
@@ -498,6 +563,7 @@
 		z-index: 100;
 		display: flex;
 		transform-origin: var(--selector-origin-x, center) top;
+		animation: options-pop-in var(--loaf-duration-enter) var(--loaf-ease-out);
 		flex-direction: column;
 		background: var(--loaf-surface-secondary);
 		border: var(--loaf-border-color) solid var(--loaf-border-width);
@@ -507,6 +573,61 @@
 		flex-direction: column;
 		box-shadow: var(--loaf-sheen), var(--loaf-elevation-floating);
 		gap: var(--loaf-spacing-sm);
+	}
+
+	/* Exit: glide back out with the ease-in token and stop intercepting pointer events while it leaves. */
+	.options-popup.closing {
+		transition: transform var(--loaf-duration-exit) var(--loaf-ease-in),
+			opacity var(--loaf-duration-exit) var(--loaf-ease-in);
+		transform: scale(0.8);
+		opacity: 0;
+		pointer-events: none;
+	}
+
+
+
+	/* The sheet header only exists on mobile; keep it out of the desktop popup entirely. */
+	.options-sheet-header {
+		display: none;
+	}
+
+	.options-sheet-title {
+		min-width: 0;
+		overflow: hidden;
+		font-weight: var(--loaf-label-font-weight);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: var(--loaf-text);
+	}
+
+	.options-sheet-close {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		margin-left: auto;
+		min-block-size: var(--loaf-touch-target);
+		min-inline-size: var(--loaf-touch-target);
+		border-radius: 50%;
+		color: var(--loaf-text-muted);
+		cursor: pointer;
+		transition: color var(--loaf-duration-exit) var(--loaf-ease-out),
+			background-color var(--loaf-duration-exit) var(--loaf-ease-out);
+	}
+
+	.options-sheet-close:hover {
+		color: var(--loaf-text);
+		background-color: var(--loaf-surface);
+	}
+
+	.options-sheet-close:focus-visible {
+		outline: var(--loaf-border-width-strong) solid var(--loaf-focus-ring);
+		outline-offset: calc(-1 * var(--loaf-focus-offset));
+	}
+
+	.options-sheet-close :global(svg) {
+		width: var(--loaf-icon-size-md);
+		height: var(--loaf-icon-size-md);
 	}
 
 	.options-menu {
@@ -583,4 +704,75 @@
 			min-block-size: var(--loaf-touch-target);
 		}
 	}
+
+	/* Mobile: the menu slides up as a full-width sheet, mirroring the dialog's mobile behavior. */
+	@media screen and (max-width: 37.5rem) {
+		.options-popup {
+			position: fixed;
+			inset-inline: 0;
+			top: auto;
+			bottom: 0;
+			width: 100%;
+			min-width: 0;
+			max-width: 100%;
+			max-height: min(25rem, 75dvh);
+			margin: 0;
+			border-width: var(--loaf-border-width) 0 0;
+			border-radius: var(--loaf-overlay-radius) var(--loaf-overlay-radius) 0 0;
+			padding: var(--loaf-control-padding-y-lg) var(--loaf-control-padding-x-md) ;
+
+			padding-bottom: max(var(--loaf-spacing-xl), env(safe-area-inset-bottom));
+			box-shadow: var(--loaf-sheen), var(--loaf-elevation-overlay);
+
+			animation: options-sheet-in var(--loaf-duration-glide) var(--loaf-ease-fluid);
+		}
+
+		.options-popup.closing {
+			transition: transform var(--loaf-duration-exit) var(--loaf-ease-in),
+				opacity var(--loaf-duration-exit) var(--loaf-ease-in);
+			transform: translateY(100%);
+			opacity: 0;
+		}
+
+		.options-popup--open-up {
+			top: auto;
+			bottom: 0;
+		}
+
+		.options-sheet-header {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			justify-content: center;
+			padding-left: var(--loaf-control-padding-x-sm);
+			padding-bottom: var(--loaf-control-padding-y-md);
+			padding-top: var(--loaf-control-padding-y-md);
+		}
+	}
+
+	@keyframes options-pop-in {
+		from {
+			transform: scale(0.8);
+			opacity: 0;
+		}
+		to {
+			transform: scale(1);
+			opacity: 1;
+		}
+	}
+
+	@keyframes options-sheet-in {
+		0% {
+			transform: translateY(100%);
+			opacity: 0;
+		}
+		35% {
+			opacity: 1;
+		}
+		100% {
+			transform: translateY(0);
+			opacity: 1;
+		}
+	}
+
 </style>

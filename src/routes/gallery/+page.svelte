@@ -162,6 +162,11 @@
 			depth: 3
 		},
 		{
+			id: 'table',
+			text: 'Table',
+			depth: 3
+		},
+		{
 			id: 'navigation',
 			text: 'Navigation and flavors'
 		},
@@ -259,6 +264,7 @@
 	import Popover from '$components/misc/Popover.svelte';
 	import Profile from '$components/misc/Profile.svelte';
 	import Tags from '$components/misc/Tags.svelte';
+	import Table from '$components/misc/Table.svelte';
 	import Navbar from '$components/nav/Navbar.svelte';
 	import NavbarLogo from '$components/nav/NavbarLogo.svelte';
 	import NavTab from '$components/nav/NavTab.svelte';
@@ -637,7 +643,7 @@
 									<Field>
 										<FieldLabel htmlFor="gallery-color">session accent</FieldLabel>
 										<ColorPicker id="gallery-color" name="accent" value="#7654CD" />
-										<FieldDescription>open the picker to change the accent or enter a color value.</FieldDescription>
+										<FieldDescription>open the picker to change the accent or enter a color value. on narrow screens it slides up as a full-width sheet.</FieldDescription>
 									</Field>
 								</div>
 							</section>
@@ -671,7 +677,7 @@
 								label="compact, searchable selector"
 								fullWidth={false}
 								searchable
-								origin="right"
+								origin="end"
 								options={[
 									{ value: 'grid', label: 'grid', Icon: GridIcon },
 									{ value: 'list', label: 'list' },
@@ -696,6 +702,7 @@
 								]}
 							/>
 						</div>
+						<p>on narrow screens, selector menus slide up as full-width sheets, just like dialogs.</p>
 						<div class="component-row">
 							<Field>
 								<FieldLabel htmlFor="gallery-toggle">bare toggle</FieldLabel>
@@ -1163,7 +1170,7 @@
 				<section use:reveal class="gallery-section">
 					<div class="section-heading loaf-paragraph-text">
 						<h2 id="content">content</h2>
-						<p>tags, markdown, code, images and carousel.</p>
+						<p>tags, markdown, table, code, images and carousel.</p>
 					</div>
 					<h3 id="tags">Tags · default and custom colors</h3>
 					<Tags
@@ -1274,6 +1281,34 @@
 							).join('\n')}
 						/>
 					</div>
+
+					<h3 id="table">Table · framed rows, row headers and hover</h3>
+					<Table style="max-width: 45rem">
+						<thead>
+							<tr>
+								<th scope="col">right-click a</th>
+								<th scope="col">options</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<th scope="row">message</th>
+								<td>
+									<strong>purge after this</strong>, <strong>generate script</strong>,
+									<strong>convert to gif</strong>, <strong>caption this message</strong>,
+									<strong>quote this message</strong>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row">member</th>
+								<td>
+									<strong>avatar</strong>, <strong>user info</strong>, <strong>kiss</strong>,
+									<strong>hug</strong>, <strong>moderate</strong>, <strong>history</strong>,
+									<strong>warn</strong>, <strong>roles</strong>
+								</td>
+							</tr>
+						</tbody>
+					</Table>
 				</section>
 
 				<section use:reveal class="gallery-section">

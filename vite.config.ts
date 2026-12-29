@@ -1,9 +1,13 @@
 import { sveltekit } from '@sveltejs/kit/vite';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import adapter from '@sveltejs/adapter-cloudflare';
 import { mdsvex } from 'mdsvex';
 import { documentHeadings, codeFence } from './scripts/docs-markdown.mjs';
 import { defineConfig } from 'vitest/config';
+
+const migrationFile = fileURLToPath(new URL('./MIGRATING.md', import.meta.url));
 
 export default defineConfig({
 	environments: {
@@ -19,6 +23,19 @@ export default defineConfig({
 			extensions: ['.svelte', '.svx'],
 			preprocess: [
 				vitePreprocess(),
+				{
+					markup({ content, filename }) {
+						if (!filename?.replaceAll('\\', '/').endsWith('/src/docs/content/migration.svx')) return;
+						const [intro, newest, older] = readFileSync(migrationFile, 'utf8').split(/(?=^## )/m);
+						return {
+							code: content
+								.replace('<!-- migration-intro -->', () => intro.trim())
+								.replace('<!-- migration-newest -->', () => newest.trim())
+								.replace('<!-- migration-older -->', () => older.trim()),
+							dependencies: [migrationFile]
+						};
+					}
+				},
 				mdsvex({
 					extensions: ['.svx'],
 					remarkPlugins: [documentHeadings],
