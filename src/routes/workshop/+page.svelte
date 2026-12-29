@@ -289,6 +289,7 @@
 					<iframe
 						class="workshop__preview"
 						class:workshop__preview--music={preview === 'music'}
+						class:workshop__preview--downloader={preview === 'downloader'}
 						class:workshop__preview--tracker={preview === 'media'}
 						style:visibility={previewVisible ? undefined : 'hidden'}
 						style:--preview-height={`${preview === 'conversation' ? 640 : previewHeight}px`}
@@ -515,8 +516,9 @@
 			height: calc(var(--preview-height, 640px) + 2px);
 			flex: none;
 		}
-		.workshop__preview--music {
-			/* The player measures its own viewport, so size the frame from the outer viewport. */
+		.workshop__preview--music,
+		.workshop__preview--downloader {
+			/* These examples fill the frame, so size it independently of their content. */
 			height: clamp(320px, 100dvh, 900px);
 		}
 		.workshop__preview--tracker {

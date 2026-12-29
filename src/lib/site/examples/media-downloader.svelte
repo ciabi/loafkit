@@ -6,6 +6,7 @@
 	import NavTab from '$components/nav/NavTab.svelte';
 	import FlavorPickerButton from '$components/nav/FlavorPickerButton.svelte';
 	import Input from '$components/inputs-and-buttons/Input.svelte';
+	import Card from '$components/misc/Card.svelte';
 	import Select from '$components/inputs-and-buttons/Selector.svelte';
 	import Switcher from '$components/inputs-and-buttons/Switcher.svelte';
 	import Toggle from '$components/inputs-and-buttons/Toggle.svelte';
@@ -398,20 +399,14 @@
 </script>
 
 <div class="media-downloader">
-       	<Navbar test ariaLabel="tabs panel" position="left">
-			<NavTab Icon={SaveIcon} href="#save" label="save" active={view === 'save'} />
-			<span class="downloader-tab-wrap">
-				<NavTab Icon={RemuxIcon} href="#remux" label="remux" active={view === 'remux'} />
-			</span>
-
-			<NavTab Icon={SettingsIcon} href="#settings" label="settings" active={view === 'settings'} />
-			<NavTab Icon={DonateIcon} href="#donate" label="donate" active={view === 'donate'} />
-			<NavTab Icon={UpdatesIcon} href="#updates" label="updates" active={view === 'updates'} />
-			<NavTab Icon={AboutIcon} href="#about" label="about" active={view === 'about'} />
+	<Navbar test class="media-downloader__nav" ariaLabel="downloader" position="left-bottom">
+		<NavTab Icon={SaveIcon} href="#save" label="save" active={view === 'save'} />
+		<NavTab Icon={RemuxIcon} href="#remux" label="remux" active={view === 'remux'} />
+		<NavTab Icon={SettingsIcon} href="#settings" label="settings" active={view === 'settings'} />
+		<NavTab Icon={DonateIcon} href="#donate" label="donate" active={view === 'donate'} />
+		<NavTab Icon={UpdatesIcon} href="#updates" label="updates" active={view === 'updates'} />
+		<NavTab Icon={AboutIcon} href="#about/whats-cobalt" label="about" active={view === 'about'} />
 	</Navbar>
-
-
-
 
 	<div class="downloader-content">
 		<div class="downloader-queue">
@@ -427,7 +422,7 @@
 				expanded={queueOpen}
 				onDismiss={() => (queueOpen = false)}
 				title="processing queue"
-				style=" left: 0; transform-origin: top left; width: max-content; max-width: min(18rem, calc(100vw - 2rem));"
+				style="position: absolute; top: calc(100% + var(--loaf-spacing-xs)); left: 0; transform-origin: top left; width: max-content; max-width: min(18rem, calc(100vw - 2rem)); max-height: none;"
 			>
 				<div class="downloader-queue-empty">
 					<Emoticon emotion="confused" alt="unamused emoticon shrugging at an empty demo queue" size="small" />
@@ -452,7 +447,7 @@
 				expanded={servicesOpen}
 				onDismiss={() => (servicesOpen = false)}
 				title="supported services"
-				style="position: absolute; top: 2.75rem; left: 50%; translate: -50% 0; transform-origin: top center; width: max-content; max-width: min(20rem, calc(100vw - 2rem)); max-height: none;"
+				style="position: absolute; top: calc(100% + var(--loaf-spacing-xs)); left: 50%; translate: -50% 0; transform-origin: top center; width: max-content; max-width: min(20rem, calc(100vw - 2rem)); max-height: none;"
 			>
 				<Tags tags={SERVICES} style="flex-wrap: wrap;" />
 			</Popover>
@@ -461,8 +456,11 @@
 		{#if view === 'save'}
 			<div class="downloader-view downloader-save">
 				<Emoticon emotion="hello" alt="cobalt mascot waving hello" style="width: 141px; height: 152px;" />
+
 				<div class="downloader-omnibox">
+				<p class="">this is a recreation of the <Link href="cobalt.tools">cobalt.tools</Link> media downloader in loafkit. <b>this demo is purely to show off loafkit's visual capabilities.</b> none of the settings in this demo alter real preferences, and nothing is downloaded.</p>
 					<div class="downloader-input-row">
+
 						<Input
 							bind:value={link}
 							Icon={LinkIcon}
@@ -491,9 +489,7 @@
 					</div>
 				</div>
 			</div>
-			<p class="loaf-subtext downloader-terms">
-			    note: this is just a demo to show loafkit's capabilities! please support the devs of cobalt at <Link href="https://cobalt.tools">cobalt.tools</Link>
-			</p>
+
 		{:else if view === 'remux'}
 			<div class="downloader-view downloader-remux">
 				<label class="downloader-dropzone">
@@ -532,7 +528,8 @@
 					<SubNav items={SETTINGS_ITEMS} currentPath={hash} label="settings sections" class="downloader-settings-nav" />
 					<div class="downloader-settings-sections">
 						{#if settingsSection === 'appearance'}
-							<section class="downloader-settings-card">
+							<Card variant="bordered" >
+								<div class="downloader-settings-card-body">
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">theme</span>
@@ -567,9 +564,11 @@
 									</div>
 								{/if}
 								<p class="loaf-subtext downloader-setting-note">some languages use community-sourced translations, they may be inaccurate or incomplete.</p>
-							</section>
+								</div>
+							</Card>
 						{:else if settingsSection === 'accessibility'}
-							<section class="downloader-settings-card">
+							<Card variant="bordered" >
+								<div class="downloader-settings-card-body">
 								<h3 class="downloader-settings-group-title">visual</h3>
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
@@ -599,9 +598,11 @@
 										<Toggle bind:checked={autoOpenQueue} />
 									</div>
 								</div>
-							</section>
+								</div>
+							</Card>
 						{:else if settingsSection === 'video'}
-							<section class="downloader-settings-card">
+							<Card variant="bordered" >
+								<div class="downloader-settings-card-body">
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">video quality</span>
@@ -648,9 +649,11 @@
 										<Toggle bind:checked={convertToGif} label="convert looping videos to GIF" />
 									</div>
 								</div>
-							</section>
+								</div>
+							</Card>
 						{:else if settingsSection === 'audio'}
-							<section class="downloader-settings-card">
+							<Card variant="bordered" >
+								<div class="downloader-settings-card-body">
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">audio format</span>
@@ -696,9 +699,11 @@
 										<Toggle bind:checked={downloadOriginalSound} label="download original sound" />
 									</div>
 								</div>
-							</section>
+								</div>
+							</Card>
 						{:else if settingsSection === 'metadata'}
-							<section class="downloader-settings-card">
+							<Card variant="bordered" >
+								<div class="downloader-settings-card-body">
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">filename style</span>
@@ -727,8 +732,7 @@
 										<span class="loaf-subtext">cobalt will add subtitles to the downloaded file in the preferred language if they're available.</span>
 									</div>
 									<div class="downloader-setting-control">
-										<span class="downloader-setting-label">preferred subtitle language</span>
-										<Select options={SUBTITLE_LANGUAGE_OPTIONS} bind:selected={subtitleLanguage} aria-label="preferred subtitle language" fullWidth={false} />
+										<Select options={SUBTITLE_LANGUAGE_OPTIONS} bind:selected={subtitleLanguage} searchable label="preferred subtitle language" aria-label="preferred subtitle language" fullWidth={false} />
 									</div>
 								</div>
 								<p class="loaf-subtext downloader-setting-note">some services don't have a language selection, and if that's the case, cobalt will add the only available subtitle track if you have any language selected.</p>
@@ -741,12 +745,16 @@
 										<Toggle bind:checked={disableMetadata} label="disable file metadata" />
 									</div>
 								</div>
-							</section>
+								</div>
+							</Card>
 						{:else if settingsSection === 'local'}
-							<section class="downloader-settings-card">
+							<Card variant="bordered" >
+								<div class="downloader-settings-card-body">
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
-										<span class="downloader-setting-title">local media processing <span class="downloader-beta-badge">BETA</span></span>
+										<Tags  tags = {[
+											{ name: 'BETA', color: 'var(--loaf-accent)' },
+										]} />
 										<span class="loaf-subtext">when downloading media, remuxing and transcoding will be done on-device instead of the cloud. you'll see detailed progress in the processing queue.</span>
 									</div>
 									<div class="downloader-setting-control">
@@ -755,9 +763,11 @@
 								</div>
 								<p class="loaf-subtext downloader-setting-note">disabled: local processing will not be used. preferred: media that requires extra processing will be downloaded through the processing queue, but the rest will be downloaded by your browser's download manager. forced: all media will always be proxied and downloaded through the processing queue.</p>
 								<p class="loaf-subtext downloader-setting-note">exclusive on-device features are not affected by this setting, they always run locally.</p>
-							</section>
+								</div>
+							</Card>
 						{:else if settingsSection === 'instances'}
-							<section class="downloader-settings-card">
+							<Card variant="bordered" >
+								<div class="downloader-settings-card-body">
 								<h3 class="downloader-settings-group-title">community instances</h3>
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
@@ -799,9 +809,11 @@
 										</div>
 									</div>
 								{/if}
-							</section>
+								</div>
+							</Card>
 						{:else if settingsSection === 'privacy'}
-							<section class="downloader-settings-card">
+							<Card variant="bordered" >
+								<div class="downloader-settings-card-body">
 								<h3 class="downloader-settings-group-title">tunneling</h3>
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
@@ -823,9 +835,11 @@
 									</div>
 								</div>
 								<p class="loaf-subtext downloader-setting-note">we use a self-hosted plausible instance that doesn't use cookies and is fully compliant with GDPR, CCPA, and PECR.</p>
-							</section>
+								</div>
+							</Card>
 						{:else}
-							<section class="downloader-settings-card">
+							<Card variant="bordered" >
+								<div class="downloader-settings-card-body">
 								<h3 class="downloader-settings-group-title">debug</h3>
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
@@ -851,7 +865,8 @@
 										clear cache
 									</button>
 								</div>
-							</section>
+								</div>
+							</Card>
 						{/if}
 					</div>
 				</div>
@@ -860,11 +875,12 @@
 			<div class="downloader-view downloader-donate">
 				<header class="downloader-donate-banner">
 					<div class="downloader-donate-banner-left">
-						<div class="downloader-donate-title">Support a safe and open Internet</div>
-						<div class="loaf-subtext">NOTE: this is only a demo! Please support cobalt at their <Link href="https://cobalt.tools">official site</Link></div>
+						<div class="downloader-donate-title">This is only a loafkit demo</div>
+						<div class="loaf-subtext"> Please support cobalt at their <Link href="https://cobalt.tools">official site</Link>!</div>
 					</div>
 					<div class="downloader-donate-banner-right" aria-hidden="true">
 						<Emoticon emotion="hello" alt="" size="small" />
+
 					</div>
 				</header>
 
@@ -945,11 +961,11 @@
 					</div>
 				</section>
 
-				<section class="downloader-donate-motivation loaf-paragraph-text">
+				<!-- <section class="downloader-donate-motivation loaf-paragraph-text">
 					<p>cobalt helps producers, educators, video makers, and many others to do what they love. it's a different kind of service that is made with love, not for profit.</p>
 					<p>we believe that the internet doesn't have to be scary, which is why cobalt will never have ads or other kinds of malicious content. it's a promise that we firmly stand by. everything we do is built with privacy, accessibility, and ease of use in mind, making cobalt available for everyone.</p>
 					<p>if you found cobalt useful, please consider supporting our work! you can help us by making a donation or sharing cobalt with a friend. every donation is highly appreciated and helps us keep working on cobalt and other projects.</p>
-				</section>
+				</section> -->
 
 				<section class="downloader-donate-crypto">
 					<h3>alternative ways to donate</h3>
@@ -982,7 +998,7 @@
 		{:else}
 			<div class="downloader-view downloader-about">
 				<h2>about</h2>
-				<SubNav items={ABOUT_ITEMS} currentPath={hash} label="about sections" class="downloader-about-nav" />
+				<SubNav items={ABOUT_ITEMS} currentPath={`#about/${aboutSection}`} label="about sections" class="downloader-about-nav" />
 				{#if aboutSection === 'whats-cobalt'}
 					<div class="downloader-prose loaf-paragraph-text">
 						<section>
@@ -1013,15 +1029,15 @@
 					<div class="downloader-about-community">
 						<div class="downloader-about-cards">
 							{#each COMMUNITY_CARDS as card (card.name)}
-								<a class="downloader-about-card" href={card.href} target="_blank" rel="noopener noreferrer">
-									<span class="downloader-about-card-header">
-										<span class="downloader-about-card-icon" style:background-color={card.color} style:box-shadow={`0 0 90px 10px ${card.color}40`}>
-											<card.Icon aria-hidden="true" />
-										</span>
-										<span class="downloader-donate-card-title">{card.name}</span>
+								<Card class="downloader-about-card" variant="bordered" style="background-color: {card.color}" description={card.description} href={card.href} title="{card.name}" target="_blank" rel="noopener noreferrer">
+
+
+									{#snippet icon()}
+									<span class="downloader-about-card-icon"  >
+										<card.Icon aria-hidden="true" />
 									</span>
-									<span class="loaf-subtext">{card.description}</span>
-								</a>
+									{/snippet}
+								</Card>
 							{/each}
 						</div>
 						<p class="loaf-subtext downloader-about-note">if you want to report a bug or some other recurring issue, please do it on github. use discord for any other questions. describe the issue properly in #cobalt-support or else no one will be able help you. all support is best effort and not guaranteed, a reply might take some time.</p>
@@ -1160,29 +1176,11 @@
 </div>
 
 <style>
-
-	.downloader-nav-group {
-		display: flex;
-		flex-direction: column;
-		gap: var(--loaf-spacing-xs);
-	}
-
-	.downloader-nav-spacer {
-		flex: 1;
-	}
-
-	.downloader-tab-wrap {
-		position: relative;
-		display: flex;
-	}
-
-	.downloader-beta {
-		position: absolute;
-		top: 0.375rem;
-		right: 0.375rem;
-		font-size: 0.5rem;
-		line-height: 1;
-		color: var(--loaf-text-muted);
+	.media-downloader {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-rows: minmax(0, 1fr);
+		min-height: 0;
 	}
 
 	.downloader-content {
@@ -1190,6 +1188,7 @@
 		display: flex;
 		flex-direction: column;
 		overflow: auto;
+		overflow-wrap: anywhere;
 	}
 
 	.downloader-services-button,
@@ -1238,7 +1237,7 @@
 		align-items: center;
 		justify-content: center;
 		gap: var(--loaf-spacing-lg);
-		padding: var(--loaf-spacing-md);
+		padding: var(--loaf-spacing-4xl) var(--loaf-spacing-md) var(--loaf-spacing-md);
 	}
 
 	.downloader-omnibox {
@@ -1248,16 +1247,14 @@
 		width: min(640px, 100%);
 	}
 
-	.downloader-input-row {
-	    display: flex;
-					flex-direction: row;
-					gap: 5px;
+	.downloader-input-row,
+	.downloader-input-actions {
+		display: flex;
+		gap: var(--loaf-spacing-xs);
 	}
 
 	.downloader-input-actions {
-
-		display: flex;
-		gap: var(--loaf-spacing-xs);
+		flex-shrink: 0;
 	}
 
 	.downloader-input-action {
@@ -1267,6 +1264,7 @@
 
 	.downloader-action-row {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--loaf-spacing-sm);
@@ -1285,10 +1283,9 @@
 	}
 
 	.downloader-terms {
-		position: absolute;
-		bottom: 0.75rem;
-		left: 50%;
-		translate: -50% 0;
+		margin: 0;
+		padding: 0 var(--loaf-spacing-md) var(--loaf-spacing-md);
+		text-align: center;
 	}
 
 	/* remux view */
@@ -1342,7 +1339,7 @@
 
 	.downloader-settings-body {
 		display: grid;
-		grid-template-columns: 14rem 1fr;
+		grid-template-columns: 14rem minmax(0, 1fr);
 		gap: var(--loaf-spacing-2xl);
 		align-items: start;
 	}
@@ -1354,14 +1351,11 @@
 		min-width: 0;
 	}
 
-	.downloader-settings-card {
+	.downloader-settings-card-body {
 		display: flex;
 		flex-direction: column;
 		gap: var(--loaf-spacing-xs);
 		padding: var(--loaf-spacing-lg) 1.25rem;
-		border: var(--loaf-border-width) solid var(--loaf-border-color);
-		border-radius: var(--loaf-radius-lg);
-		background: var(--loaf-surface, transparent);
 	}
 
 	.downloader-settings-group-title {
@@ -1394,7 +1388,7 @@
 		flex-direction: column;
 		gap: var(--loaf-spacing-xs);
 		flex: 1;
-		min-width: 12rem;
+		min-width: min(12rem, 100%);
 	}
 
 	.downloader-setting-title {
@@ -1406,14 +1400,21 @@
 		display: flex;
 		align-items: center;
 		gap: var(--loaf-spacing-sm);
-		flex-shrink: 0;
 		flex-wrap: wrap;
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	.downloader-setting-control > :global(*),
+	.downloader-action-row > :global(.switcher-parent),
+	.downloader-content :global(.switcher) {
+		min-width: 0;
+		max-width: 100%;
 	}
 
 	.downloader-setting-label {
 		font-size: var(--loaf-font-size-xs, 0.75rem);
 		color: var(--loaf-text-muted);
-		white-space: nowrap;
 	}
 
 	.downloader-setting-note {
@@ -1662,7 +1663,7 @@
 
 	.downloader-donate-wallets {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
 		gap: var(--loaf-spacing-sm);
 	}
 
@@ -1770,29 +1771,14 @@
 
 	.downloader-about-cards {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
 		gap: var(--loaf-spacing-md);
 	}
 
-	.downloader-about-card {
-		display: flex;
-		flex-direction: column;
-		gap: var(--loaf-spacing-sm);
-		padding: var(--loaf-spacing-lg);
-		border: var(--loaf-border-width) solid var(--loaf-border-color);
-		border-radius: var(--loaf-radius-lg);
-		background: var(--loaf-surface, transparent);
-
-		text-decoration: none;
-	}
 
 
 
-	.downloader-about-card-header {
-		display: flex;
-		align-items: center;
-		gap: 0.625rem;
-	}
+
 
 	.downloader-donate-options {
 		display: grid;
@@ -1800,21 +1786,9 @@
 		gap: var(--loaf-spacing-md);
 		width: 100%;
 	}
-	.downloader-about-card-icon {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 2.5rem;
-		height: 2.5rem;
-		border-radius: var(--loaf-radius-md);
-		color: #fff;
-		flex-shrink: 0;
-	}
 
-	.downloader-about-card-icon :global(svg) {
-		width: 1.25rem;
-		height: 1.25rem;
-	}
+
+
 
 	/* one authored motion moment: views settle in with the fluid ease */
 	@keyframes downloader-view-in {
@@ -1838,37 +1812,45 @@
 		}
 	}
 
-	/* narrow viewports: the rail becomes a bottom bar and the column stacks */
-	@media (max-width: 700px) {
+	@media (max-width: 600px) {
 		.media-downloader {
-			grid-template-columns: 1fr;
-			grid-template-rows: 1fr auto;
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: minmax(0, 1fr) auto;
 		}
 
-		:global(.media-downloader nav.navbar) {
-			order: 2;
-			width: 100%;
-			height: var(--loaf-navbar-height);
+		.media-downloader :global(.media-downloader__nav) {
+			order: 1;
+		}
+	}
+
+	@media (max-width: 760px) {
+		.downloader-settings-body,
+		.downloader-donate-options {
+			grid-template-columns: minmax(0, 1fr);
 		}
 
-		:global(.media-downloader nav.navbar .navbar-tabs) {
-			flex-direction: row;
-			align-items: center;
+		.downloader-content :global(.downloader-settings-nav > .sub-nav__list),
+		.downloader-content :global(.downloader-about-nav > .sub-nav__list) {
+			flex-flow: row wrap;
 		}
-
-		.downloader-nav-group,
-		.downloader-tab-wrap {
-			flex-direction: row;
-		}
-
-		.downloader-settings-body {
-			grid-template-columns: 1fr;
-		}
-
 
 		.downloader-donate-banner {
 			flex-direction: column;
 			text-align: center;
+		}
+	}
+
+	@media (max-width: 400px) {
+		.downloader-settings,
+		.downloader-about,
+		.downloader-donate,
+		.downloader-settings-card-body,
+		.downloader-donate-card {
+			padding-inline: var(--loaf-spacing-md);
+		}
+
+		.downloader-donate-types {
+			flex-direction: column;
 		}
 	}
 </style>

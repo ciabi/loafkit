@@ -147,6 +147,16 @@
 		max-width: 100%;
 		padding: 0;
 	}
+	.preview--downloader {
+		display: flex;
+		flex-direction: column;
+		height: 100dvh;
+	}
+
+	.preview--downloader > :global(.media-downloader) {
+		flex: 1;
+	}
+
 	.preview--embedded:not(.preview--music):not(.preview--downloader) {
 		padding: clamp(1rem, 2vw, 1.5rem);
 	}

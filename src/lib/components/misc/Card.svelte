@@ -1,6 +1,7 @@
 <script lang="ts">
 	import DOMPurify from 'dompurify';
 	import { onMount, type Snippet } from 'svelte';
+	import type { HTMLAnchorAttributes } from 'svelte/elements';
 	import URLButton from '../inputs-and-buttons/URLButton.svelte';
 
 	type CardVariant = 'flat' | 'bordered' | 'elevated' | 'ghost';
@@ -11,6 +12,8 @@
 		children?: Snippet;
 		icon?: Snippet | string;
 		href?: string;
+		target?: HTMLAnchorAttributes['target'];
+		rel?: HTMLAnchorAttributes['rel'];
 		displayUrl?: string;
 		title?: string;
 		description?: string;
@@ -29,6 +32,8 @@
 		children,
 		icon,
 		href,
+		target,
+		rel,
 		displayUrl,
 		title,
 		description,
@@ -99,7 +104,7 @@
 		{@render cardContents()}
 	</button>
 {:else if href}
-	<a class="card {variant} interactive {className}" {style} {href} aria-label={title}>
+	<a class="card {variant} interactive {className}" {style} {href} {target} {rel} aria-label={title}>
 		{@render cardContents()}
 	</a>
 {:else}
@@ -168,48 +173,41 @@
 		border: var(--loaf-border-width-strong) dashed color-mix(in srgb, var(--loaf-text) 28%, transparent);
 	}
 
+	.card.elevated {
+		background: var(--loaf-card-bg);
+		border: var(--loaf-border-width) solid var(--loaf-card-stroke);
+		box-shadow: var(--loaf-sheen), var(--loaf-card-shadow);
+	}
+
 	.card.interactive {
 		cursor: pointer;
 	}
 
-	.card.interactive:active {
-		filter: none;
-	}
-
 	@media (hover: hover) {
 		.card.interactive:hover {
+			background-image: linear-gradient(var(--loaf-hover-overlay), var(--loaf-hover-overlay));
 			filter: none;
 		}
+
 		.card.interactive:hover .banner {
 			transform: scale(1.08);
 		}
+
 		.card.interactive.elevated:hover {
-			box-shadow: var(--loaf-shadow-lg);
+			box-shadow: var(--loaf-sheen), var(--loaf-shadow-lg);
 		}
 	}
 
-	.card.elevated {
-			background: var(--loaf-card-bg);
-			border: var(--loaf-border-width) solid var(--loaf-card-stroke);
-			box-shadow: var(--loaf-sheen), var(--loaf-card-shadow);
-		}
-
-		@media (hover: hover) {
-			.card.interactive:hover {
-				filter: none;
-			}
-			.card.interactive:hover .banner {
-				transform: scale(1.08);
-			}
-			.card.interactive.elevated:hover {
-				box-shadow: var(--loaf-sheen), var(--loaf-shadow-lg);
-			}
-		}
+	.card.interactive:active {
+		background-image: linear-gradient(var(--loaf-press-overlay), var(--loaf-press-overlay));
+		filter: none;
+		transform: scale(var(--loaf-press-scale));
+	}
 
 	.card-header {
 		display: flex;
 		align-items: center;
-		gap: var(--loaf-spacing-xs);
+		gap: var(--loaf-gap-group);
 		margin-bottom: var(--loaf-spacing-sm);
 
 	}
@@ -241,7 +239,6 @@
 	}
 
 	.card-description {
-		margin-top: -5px;
 		font-size: var(--loaf-font-size-sm);
 	}
 

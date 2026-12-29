@@ -107,7 +107,7 @@
 	}
 
 	.popover-container {
-		padding: var(--loaf-spacing-md) var(--loaf-popup-padding);
+		padding: var(--loaf-spacing-lg) var(--loaf-popup-padding);
 		background: var(--loaf-popover-bg);
 		border-radius: var(--loaf-overlay-radius);
 		border: var(--loaf-border-color) solid var(--loaf-border-width);
@@ -116,7 +116,7 @@
 		filter: drop-shadow(0 0 0.5rem var(--loaf-popover-glow))
 			drop-shadow(0 0 0.625rem var(--loaf-popover-glow));
 		position: relative;
-		gap: var(--loaf-spacing-xs);
+		gap: var(--loaf-gap-stack);
 		top: var(--loaf-spacing-xs);
 		z-index: var(--loaf-z-popover);
 		opacity: 0;

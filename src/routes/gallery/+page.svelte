@@ -873,9 +873,12 @@
 					</Table>
 
 					<Card
-						title="styled card"
+						title="Card guide (opens in a new tab)"
+						variant="bordered"
 						icon={cardIcon}
-						description="A small project workspace."
+						href={`${resolve('/docs/[...slug]', { slug: 'components/card' })}/`}
+						target="_blank"
+						rel="noopener noreferrer"
 						style="--loaf-card-bg: var(--loaf-surface-secondary); max-width: 18rem"
 					/>
 					<Card variant="elevated" style="background: transparent; max-width: 28rem">

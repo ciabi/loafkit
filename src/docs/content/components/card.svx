@@ -22,6 +22,8 @@ let chosenCard = $state('none');
 		{"name": "children", "type": "Snippet", "default": "undefined", "description": "custom content inside the component.", "required": false, "bindable": false},
 		{"name": "icon", "type": "Snippet | string", "default": "undefined", "description": "icon beside the heading. strings are sanitized and rendered in the browser; use a snippet when the icon needs to render on the server.", "required": false, "bindable": false},
 		{"name": "href", "type": "string", "default": "undefined", "description": "makes the whole card a destination link when onclick is absent.", "required": false, "bindable": false},
+		{"name": "target", "type": "HTMLAnchorAttributes['target']", "default": "undefined", "description": "where the link opens. use '_blank' to open it in a new tab.", "required": false, "bindable": false},
+		{"name": "rel", "type": "HTMLAnchorAttributes['rel']", "default": "undefined", "description": "relationship tokens passed to the link, such as 'noopener noreferrer'.", "required": false, "bindable": false},
 		{"name": "displayUrl", "type": "string", "default": "undefined", "description": "short address for the internal URLButton when href and title are supplied.", "required": false, "bindable": false},
 		{"name": "title", "type": "string", "default": "undefined", "description": "the card heading, also used to name an interactive card.", "required": false, "bindable": false},
 		{"name": "description", "type": "string", "default": "undefined", "description": "supporting text below the heading.", "required": false, "bindable": false},
@@ -113,7 +115,12 @@ Card groups related content on one surface. they can have just about anything in
 
 <Card title="Weekend reading" onclick={() => chosenCard = 'weekend reading'}><p>choose this collection</p></Card>
 <p role="status">selected: {chosenCard}</p>
-<Card title="Learn about collections" href="/docs/components/card/"><p>open the Card guide</p></Card>
+<Card
+	title="Card guide (opens in a new tab)"
+	href="/docs/components/card/"
+	target="_blank"
+	rel="noopener noreferrer"
+/>
 
 ```svelte
 <script lang="ts">
@@ -123,7 +130,12 @@ let chosenCard = $state('none');
 
 <Card title="Weekend reading" onclick={() => chosenCard = 'weekend reading'}><p>choose this collection</p></Card>
 <p role="status">selected: {chosenCard}</p>
-<Card title="Learn about collections" href="/docs/components/card/"><p>open the Card guide</p></Card>
+<Card
+	title="Card guide (opens in a new tab)"
+	href="/docs/components/card/"
+	target="_blank"
+	rel="noopener noreferrer"
+/>
 ```
 
 `onclick` wins if both it and `href` are supplied. do not nest buttons or links inside these interactive cards. for several actions, use a passive Card like the first example. `href` with `displayUrl` and `title` also creates an internal URLButton, which can nest links; use a passive Card with a separate URLButton instead.

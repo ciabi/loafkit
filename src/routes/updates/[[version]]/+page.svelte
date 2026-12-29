@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import PageContainer from '$components/misc/PageContainer.svelte';
 	import Tags from '$components/misc/Tags.svelte';
 	import Pagination from '$components/nav/Pagination.svelte';
@@ -8,6 +9,7 @@
 
 	let { data }: PageProps = $props();
 	const Content = $derived(data.Content);
+	const embedQuery = $derived(page.url.searchParams.has('embed') ? page.url.search : '');
 	const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' });
 
 	afterNavigate(({ from, to }) => {
@@ -42,13 +44,13 @@
 		sticky
 		previous={data.newer
 			? {
-					href: `${resolve('/updates/[[version]]', { version: data.newer })}/`,
+					href: `${resolve('/updates/[[version]]', { version: data.newer })}/${embedQuery}`,
 					label: `newer ${data.newer}`
 				}
 			: undefined}
 		next={data.older
 			? {
-					href: `${resolve('/updates/[[version]]', { version: data.older })}/`,
+					href: `${resolve('/updates/[[version]]', { version: data.older })}/${embedQuery}`,
 					label: `older ${data.older}`
 				}
 			: undefined}
