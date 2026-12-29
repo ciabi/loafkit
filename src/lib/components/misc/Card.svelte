@@ -1,5 +1,6 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import DOMPurify from 'dompurify';
+	import { onMount, type Snippet } from 'svelte';
 	import URLButton from '../inputs-and-buttons/URLButton.svelte';
 
 	type CardVariant = 'flat' | 'bordered' | 'elevated' | 'ghost';
@@ -37,6 +38,11 @@
 		class: className = '',
 		style
 	}: Props = $props();
+
+	let mounted = $state(false);
+	onMount(() => {
+		mounted = true;
+	});
 </script>
 
 {#snippet cardContents()}
@@ -56,7 +62,10 @@
 				{#if icon}
 					<div class="card-icon">
 						{#if typeof icon === 'string'}
-							{@html icon}
+							{#if mounted}
+								<!-- eslint-disable-next-line svelte/no-at-html-tags -- DOMPurify sanitizes icon markup before rendering. -->
+								{@html DOMPurify.sanitize(icon)}
+							{/if}
 						{:else}
 							{@render icon()}
 						{/if}

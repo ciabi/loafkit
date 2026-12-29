@@ -67,7 +67,9 @@ import { Card } from '@ciabi/loafkit-ui';`;
 	let strip = $state<HTMLElement | undefined>();
 	let cloneGroup = $state<HTMLElement | undefined>();
 	onMount(() => {
-		if (!strip || !cloneGroup) return;
+		const marquee = strip;
+		const clone = cloneGroup;
+		if (!marquee || !clone) return;
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		const speed = 40; // px per second
 		let frame = 0;
@@ -76,9 +78,9 @@ import { Card } from '@ciabi/loafkit-ui';`;
 			const delta = last === undefined ? 0 : Math.min(time - last, 64);
 			last = time;
 			// pausing keeps the controls usable while the pointer or focus is inside
-			if (!strip.matches(':hover') && !strip.matches(':focus-within')) {
-				const cycle = strip.scrollWidth - cloneGroup.offsetWidth;
-				strip.scrollLeft = (strip.scrollLeft + (speed * delta) / 1000) % cycle;
+			if (!marquee.matches(':hover') && !marquee.matches(':focus-within')) {
+				const cycle = marquee.scrollWidth - clone.offsetWidth;
+				if (cycle > 0) marquee.scrollLeft = (marquee.scrollLeft + (speed * delta) / 1000) % cycle;
 			}
 			frame = requestAnimationFrame(step);
 		};

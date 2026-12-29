@@ -6,7 +6,7 @@ export const migrationOptions = [
 	{ value: '0.2.x', label: 'from 0.2.x to v1' }
 ];
 
-export function migrationPath(url: URL) {
+export function migrationPath(url: { searchParams: Pick<URLSearchParams, 'get'> }) {
 	return url.searchParams.get('from') === migrationOptions[1].value
 		? migrationOptions[1].value
 		: migrationOptions[0].value;

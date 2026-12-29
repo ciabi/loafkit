@@ -20,6 +20,7 @@ let chosenCard = $state('none');
 		{"name": "variant", "type": "'flat' | 'bordered' | 'elevated' | 'ghost'", "default": "'flat'", "description": "the surface emphasis.", "required": false, "bindable": false},
 		{"name": "onclick", "type": "(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) => void", "default": "undefined", "description": "makes the whole card a button; takes precedence over href.", "required": false, "bindable": false},
 		{"name": "children", "type": "Snippet", "default": "undefined", "description": "custom content inside the component.", "required": false, "bindable": false},
+		{"name": "icon", "type": "Snippet | string", "default": "undefined", "description": "icon beside the heading. strings are sanitized and rendered in the browser; use a snippet when the icon needs to render on the server.", "required": false, "bindable": false},
 		{"name": "href", "type": "string", "default": "undefined", "description": "makes the whole card a destination link when onclick is absent.", "required": false, "bindable": false},
 		{"name": "displayUrl", "type": "string", "default": "undefined", "description": "short address for the internal URLButton when href and title are supplied.", "required": false, "bindable": false},
 		{"name": "title", "type": "string", "default": "undefined", "description": "the card heading, also used to name an interactive card.", "required": false, "bindable": false},

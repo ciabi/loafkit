@@ -81,17 +81,15 @@
 			<div class="field">
 				<span class="label" id="container-label">youtube file container</span>
 				<Switcher aria-label="youtube file container">
-					{#snippet children()}
-						{#each containers as value (value)}
-							<button
-								type="button"
-								class:loaf-active={settings.container === value}
-								onclick={() => onChange({ container: value as Container })}
-							>
-								{value}
-							</button>
-						{/each}
-					{/snippet}
+					{#each containers as value (value)}
+						<button
+							type="button"
+							class:loaf-active={settings.container === value}
+							onclick={() => onChange({ container: value as Container })}
+						>
+							{value}
+						</button>
+					{/each}
 				</Switcher>
 				<p class="hint">
 					when “auto” is selected, the best container is picked depending on the selected codec: mp4 for h264,

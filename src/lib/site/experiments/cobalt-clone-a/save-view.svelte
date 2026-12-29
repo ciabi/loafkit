@@ -119,14 +119,12 @@
 				<ServicesIcon />
 				<span>supported services</span>
 			{/snippet}
-			{#snippet children()}
-				<p class="panel__title">supported services</p>
-				<p class="panel__list">{SERVICES.map((entry) => entry.label).join(', ')}</p>
-				<p class="panel__note">
-					support for a service does not imply affiliation, endorsement, or any form of support other than
-					technical compatibility.
-				</p>
-			{/snippet}
+			<p class="panel__title">supported services</p>
+			<p class="panel__list">{SERVICES.map((entry) => entry.label).join(', ')}</p>
+			<p class="panel__note">
+				support for a service does not imply affiliation, endorsement, or any form of support other than
+				technical compatibility.
+			</p>
 		</Popover>
 
 		<Popover
@@ -142,10 +140,8 @@
 				<QueueIcon />
 				<span class="sr-only">processing queue</span>
 			{/snippet}
-			{#snippet children()}
-				<p class="panel__title">processing queue</p>
-				<p class="panel__empty">nothing is queued. this example doesn’t start downloads, so there’s nothing to wait for.</p>
-			{/snippet}
+			<p class="panel__title">processing queue</p>
+			<p class="panel__empty">nothing is queued. this example doesn’t start downloads, so there’s nothing to wait for.</p>
 		</Popover>
 	</div>
 
@@ -167,29 +163,27 @@
 			<div class="save__row">
 				<div class="save__modes">
 					<Switcher>
-						{#snippet children()}
-							<button
-								type="button"
-								class:loaf-active={mode === 'auto'}
-								onclick={() => choose('auto')}
-							>
-								auto
-							</button>
-							<button
-								type="button"
-								class:loaf-active={mode === 'audio'}
-								onclick={() => choose('audio')}
-							>
-								audio
-							</button>
-							<button
-								type="button"
-								class:loaf-active={mode === 'mute'}
-								onclick={() => choose('mute')}
-							>
-								mute
-							</button>
-						{/snippet}
+						<button
+							type="button"
+							class:loaf-active={mode === 'auto'}
+							onclick={() => choose('auto')}
+						>
+							auto
+						</button>
+						<button
+							type="button"
+							class:loaf-active={mode === 'audio'}
+							onclick={() => choose('audio')}
+						>
+							audio
+						</button>
+						<button
+							type="button"
+							class:loaf-active={mode === 'mute'}
+							onclick={() => choose('mute')}
+						>
+							mute
+						</button>
 					</Switcher>
 				</div>
 

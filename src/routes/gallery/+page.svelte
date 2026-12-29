@@ -223,7 +223,8 @@
 	let tripName = $state('Weekend walk');
 	let sliderValue = $state(100);
 	let inlineFlavorSelection = $state('');
-	import EventForm from '$lib/site/examples/plan-an-event.svelte';
+	const cardIcon =
+		'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 6h16v12H4zM4 10h16" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 	import DownloadIcon from '@iconify-svelte/hugeicons/download-01';
 	import GalleryIcon from '@iconify-svelte/hugeicons/grid-view';
 	import { page } from '$app/state';
@@ -248,11 +249,6 @@
 	import SubNav from '$components/nav/SubNav.svelte';
 	import Codeblock from '$components/misc/Codeblock.svelte';
 	import Codegroup from '$components/misc/Codegroup.svelte';
-	import ExampleView from '$lib/site/examples/example-view.svelte';
-	import { examplePages } from '$lib/site/examples/example-pages';
-	import { inactiveExamplePages } from '$lib/site/INACTIVE-IGNORE/example-pages';
-	import InactiveExampleView from '$lib/site/INACTIVE-IGNORE/example-view.svelte';
-	let regressionExample = $state('music');
 	import Contact from '$components/misc/Contact.svelte';
 	import Emoticon from '$components/misc/Emoticon.svelte';
 	import Field from '$components/misc/field.svelte';
@@ -878,6 +874,7 @@
 
 					<Card
 						title="styled card"
+						icon={cardIcon}
 						description="A small project workspace."
 						style="--loaf-card-bg: var(--loaf-surface-secondary); max-width: 18rem"
 					/>

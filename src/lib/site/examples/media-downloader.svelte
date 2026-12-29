@@ -3,8 +3,6 @@
 	import { get } from 'svelte/store';
 	import Link from '$components/misc/Link.svelte'
 	import Navbar from '$components/nav/Navbar.svelte';
-	import Basket from '$components/layout/Basket.svelte';
-	import Loaf from '$components/layout/Loaf.svelte';
 	import NavTab from '$components/nav/NavTab.svelte';
 	import FlavorPickerButton from '$components/nav/FlavorPickerButton.svelte';
 	import Input from '$components/inputs-and-buttons/Input.svelte';
@@ -33,12 +31,10 @@
 	import DownloadIcon from '@iconify-svelte/hugeicons/download-01';
 	import UploadIcon from '@iconify-svelte/hugeicons/upload-01';
 	import CopyIcon from '@iconify-svelte/hugeicons/copy-link';
-	import StarIcon from '@iconify-svelte/hugeicons/star';
 	import TwitterIcon from '@iconify-svelte/hugeicons/twitter';
 	import GithubIcon from '@iconify-svelte/hugeicons/github';
 	import DiscordIcon from '@iconify-svelte/hugeicons/discord';
 	import BlueskyIcon from '@iconify-svelte/hugeicons/bluesky';
-	import QrIcon from '@iconify-svelte/hugeicons/qr-code';
 	import ShareIcon from '@iconify-svelte/hugeicons/share-01';
 	import EthereumIcon from '@iconify-svelte/hugeicons/ethereum';
 	import BitcoinIcon from '@iconify-svelte/hugeicons/bitcoin';
@@ -70,9 +66,6 @@
 	let customAmount = $state('');
 	let remuxFiles = $state<string[]>([]);
 	let reducedMotion = $state(false);
-	let advancedMode = $state(false);
-	let rememberHistory = $state(true);
-	let filenameTemplate = $state('{title} [{platform}]');
 	let videoQuality = $state('1080p');
 	let useOwnInstance = $state(false);
 	let instanceUrl = $state('');
@@ -498,7 +491,7 @@
 					</div>
 				</div>
 			</div>
-			<p class="downloader-terms">
+			<p class="loaf-subtext downloader-terms">
 			    note: this is just a demo to show loafkit's capabilities! please support the devs of cobalt at <Link href="https://cobalt.tools">cobalt.tools</Link>
 			</p>
 		{:else if view === 'remux'}
@@ -522,7 +515,7 @@
 					['what does remux do?', 'remux rewraps a file into a different container without re-encoding it. the streams stay exactly as they are, so quality never drops and the work finishes in seconds.'],
 					['how does it work?', 'your browser reads the file, swaps the container, and hands the result back to you as a download. nothing leaves your device.'],
 					['on-device processing', 'because remux runs locally, it works offline, supports private files, and never queues behind other users on a public instance.']
-				] as [heading, body]}
+				] as [heading, body] (heading)}
 					<section class="downloader-info loaf-paragraph-text">
 						<h3>{heading}</h3>
 						<p>{body}</p>
@@ -543,7 +536,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">theme</span>
-										<span class="downloader-setting-description">auto theme switches between light and dark themes depending on your device's display mode.</span>
+										<span class="loaf-subtext">auto theme switches between light and dark themes depending on your device's display mode.</span>
 									</div>
 									<div class="downloader-setting-control">
 										{#if usePreviewFlavor}
@@ -556,7 +549,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">language</span>
-										<span class="downloader-setting-description">cobalt will use your browser's default language if translation is available. if not, english will be used instead.</span>
+										<span class="loaf-subtext">cobalt will use your browser's default language if translation is available. if not, english will be used instead.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Toggle bind:checked={autoLanguage} label="automatic selection" />
@@ -566,14 +559,14 @@
 									<div class="downloader-setting-row">
 										<div class="downloader-setting-info">
 											<span class="downloader-setting-title">preferred language</span>
-											<span class="downloader-setting-description">this language will be used when automatic selection is disabled. any text that isn't translated will be displayed in english.</span>
+											<span class="loaf-subtext">this language will be used when automatic selection is disabled. any text that isn't translated will be displayed in english.</span>
 										</div>
 										<div class="downloader-setting-control">
 											<Select options={LANGUAGE_OPTIONS} bind:selected={preferredLanguage} aria-label="preferred language" fullWidth={false} />
 										</div>
 									</div>
 								{/if}
-								<p class="downloader-setting-note">some languages use community-sourced translations, they may be inaccurate or incomplete.</p>
+								<p class="loaf-subtext downloader-setting-note">some languages use community-sourced translations, they may be inaccurate or incomplete.</p>
 							</section>
 						{:else if settingsSection === 'accessibility'}
 							<section class="downloader-settings-card">
@@ -581,7 +574,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">reduce motion</span>
-										<span class="downloader-setting-description">animations and transitions will be disabled whenever possible.</span>
+										<span class="loaf-subtext">animations and transitions will be disabled whenever possible.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Toggle bind:checked={reducedMotion} />
@@ -590,7 +583,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">reduce visual transparency</span>
-										<span class="downloader-setting-description">transparency of surfaces will be reduced and all blur effects will be disabled. may also improve ui performance on less powerful devices.</span>
+										<span class="loaf-subtext">transparency of surfaces will be reduced and all blur effects will be disabled. may also improve ui performance on less powerful devices.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Toggle bind:checked={reduceTransparency} />
@@ -600,7 +593,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">don't open the queue automatically</span>
-										<span class="downloader-setting-description">the processing queue will not be opened automatically whenever a new item is added to it. progress will still be displayed and you will still be able to open it manually.</span>
+										<span class="loaf-subtext">the processing queue will not be opened automatically whenever a new item is added to it. progress will still be displayed and you will still be able to open it manually.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Toggle bind:checked={autoOpenQueue} />
@@ -612,7 +605,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">video quality</span>
-										<span class="downloader-setting-description">if preferred video quality isn't available, next best is picked instead.</span>
+										<span class="loaf-subtext">if preferred video quality isn't available, next best is picked instead.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Switcher options={VIDEO_QUALITY_OPTIONS} bind:selected={videoQuality} aria-label="video quality" />
@@ -621,17 +614,17 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">preferred youtube video codec</span>
-										<span class="downloader-setting-description">h264: best compatibility, average quality. max quality is 1080p. av1: best quality and efficiency. supports 8k &amp; HDR. vp9: same quality as av1, but file is ~2x bigger. supports 4k &amp; HDR.</span>
+										<span class="loaf-subtext">h264: best compatibility, average quality. max quality is 1080p. av1: best quality and efficiency. supports 8k &amp; HDR. vp9: same quality as av1, but file is ~2x bigger. supports 4k &amp; HDR.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Switcher options={YOUTUBE_CODEC_OPTIONS} bind:selected={youtubeCodec} aria-label="preferred youtube video codec" />
 									</div>
 								</div>
-								<p class="downloader-setting-note">av1 and vp9 aren't widely supported, you might have to use additional software to play/edit them. cobalt picks next best codec if preferred one isn't available.</p>
+								<p class="loaf-subtext downloader-setting-note">av1 and vp9 aren't widely supported, you might have to use additional software to play/edit them. cobalt picks next best codec if preferred one isn't available.</p>
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">youtube file container</span>
-										<span class="downloader-setting-description">when "auto" is selected, cobalt will pick the best container automatically depending on selected codec: mp4 for h264; webm for vp9/av1.</span>
+										<span class="loaf-subtext">when "auto" is selected, cobalt will pick the best container automatically depending on selected codec: mp4 for h264; webm for vp9/av1.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Switcher options={YOUTUBE_CONTAINER_OPTIONS} bind:selected={youtubeContainer} aria-label="youtube file container" />
@@ -640,7 +633,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">high efficiency video codec</span>
-										<span class="downloader-setting-description">allows downloading videos from platforms like tiktok in higher quality at cost of compatibility.</span>
+										<span class="loaf-subtext">allows downloading videos from platforms like tiktok in higher quality at cost of compatibility.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Toggle bind:checked={allowH265} label="allow h265 for videos" />
@@ -649,7 +642,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">twitter/x</span>
-										<span class="downloader-setting-description">GIF conversion is inefficient, converted file may be obnoxiously big and low quality.</span>
+										<span class="loaf-subtext">GIF conversion is inefficient, converted file may be obnoxiously big and low quality.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Toggle bind:checked={convertToGif} label="convert looping videos to GIF" />
@@ -661,7 +654,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">audio format</span>
-										<span class="downloader-setting-description">all formats but "best" are converted from the source format, there will be some quality loss. when "best" format is selected, the audio is kept in its original format whenever possible.</span>
+										<span class="loaf-subtext">all formats but "best" are converted from the source format, there will be some quality loss. when "best" format is selected, the audio is kept in its original format whenever possible.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Switcher options={AUDIO_FORMAT_OPTIONS} bind:selected={audioFormat} aria-label="audio format" />
@@ -670,7 +663,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">audio bitrate</span>
-										<span class="downloader-setting-description">bitrate is applied only when converting audio to a lossy format. cobalt can't improve the source audio quality, so choosing a bitrate over 128kbps may inflate the file size with no audible difference.</span>
+										<span class="loaf-subtext">bitrate is applied only when converting audio to a lossy format. cobalt can't improve the source audio quality, so choosing a bitrate over 128kbps may inflate the file size with no audible difference.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Switcher options={AUDIO_BITRATE_OPTIONS} bind:selected={audioBitrate} aria-label="audio bitrate" />
@@ -679,7 +672,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">youtube audio quality</span>
-										<span class="downloader-setting-description">cobalt will try to pick highest quality audio in audio mode. it may not be available depending on youtube's response, current traffic, and server status.</span>
+										<span class="loaf-subtext">cobalt will try to pick highest quality audio in audio mode. it may not be available depending on youtube's response, current traffic, and server status.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Toggle bind:checked={preferBetterQuality} label="prefer better quality" />
@@ -688,7 +681,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">youtube audio track</span>
-										<span class="downloader-setting-description">cobalt will use a dubbed audio track for selected language if it's available. if not, original will be used instead.</span>
+										<span class="loaf-subtext">cobalt will use a dubbed audio track for selected language if it's available. if not, original will be used instead.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Select options={DUB_LANGUAGE_OPTIONS} bind:selected={dubLanguage} label="preferred dub language" aria-label="preferred dub language" searchable fullWidth={false} />
@@ -697,7 +690,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">tiktok</span>
-										<span class="downloader-setting-description">cobalt will download the sound from the video without any changes by the post's author.</span>
+										<span class="loaf-subtext">cobalt will download the sound from the video without any changes by the post's author.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Toggle bind:checked={downloadOriginalSound} label="download original sound" />
@@ -709,7 +702,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">filename style</span>
-										<span class="downloader-setting-description">filename style will only be used for files tunneled by cobalt. some services don't support filename styles other than classic.</span>
+										<span class="loaf-subtext">filename style will only be used for files tunneled by cobalt. some services don't support filename styles other than classic.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Switcher options={FILENAME_STYLE_OPTIONS} bind:selected={filenameStyle} aria-label="filename style" />
@@ -722,7 +715,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">saving method</span>
-										<span class="downloader-setting-description">preferred way of saving the file or link from cobalt. if preferred method is unavailable or something goes wrong, cobalt will ask you what to do next.</span>
+										<span class="loaf-subtext">preferred way of saving the file or link from cobalt. if preferred method is unavailable or something goes wrong, cobalt will ask you what to do next.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Switcher options={SAVING_METHOD_OPTIONS} bind:selected={savingMethod} aria-label="saving method" />
@@ -731,18 +724,18 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">subtitles</span>
-										<span class="downloader-setting-description">cobalt will add subtitles to the downloaded file in the preferred language if they're available.</span>
+										<span class="loaf-subtext">cobalt will add subtitles to the downloaded file in the preferred language if they're available.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<span class="downloader-setting-label">preferred subtitle language</span>
 										<Select options={SUBTITLE_LANGUAGE_OPTIONS} bind:selected={subtitleLanguage} aria-label="preferred subtitle language" fullWidth={false} />
 									</div>
 								</div>
-								<p class="downloader-setting-note">some services don't have a language selection, and if that's the case, cobalt will add the only available subtitle track if you have any language selected.</p>
+								<p class="loaf-subtext downloader-setting-note">some services don't have a language selection, and if that's the case, cobalt will add the only available subtitle track if you have any language selected.</p>
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">file metadata</span>
-										<span class="downloader-setting-description">title, artist, and other info will not be added to the file.</span>
+										<span class="loaf-subtext">title, artist, and other info will not be added to the file.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Toggle bind:checked={disableMetadata} label="disable file metadata" />
@@ -754,14 +747,14 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">local media processing <span class="downloader-beta-badge">BETA</span></span>
-										<span class="downloader-setting-description">when downloading media, remuxing and transcoding will be done on-device instead of the cloud. you'll see detailed progress in the processing queue.</span>
+										<span class="loaf-subtext">when downloading media, remuxing and transcoding will be done on-device instead of the cloud. you'll see detailed progress in the processing queue.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Switcher options={LOCAL_PROCESSING_OPTIONS} bind:selected={localProcessing} aria-label="local media processing" />
 									</div>
 								</div>
-								<p class="downloader-setting-note">disabled: local processing will not be used. preferred: media that requires extra processing will be downloaded through the processing queue, but the rest will be downloaded by your browser's download manager. forced: all media will always be proxied and downloaded through the processing queue.</p>
-								<p class="downloader-setting-note">exclusive on-device features are not affected by this setting, they always run locally.</p>
+								<p class="loaf-subtext downloader-setting-note">disabled: local processing will not be used. preferred: media that requires extra processing will be downloaded through the processing queue, but the rest will be downloaded by your browser's download manager. forced: all media will always be proxied and downloaded through the processing queue.</p>
+								<p class="loaf-subtext downloader-setting-note">exclusive on-device features are not affected by this setting, they always run locally.</p>
 							</section>
 						{:else if settingsSection === 'instances'}
 							<section class="downloader-settings-card">
@@ -769,7 +762,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">use a custom processing server</span>
-										<span class="downloader-setting-description">cobalt will use a custom processing instance if you choose to. even though cobalt has some security measures in place, we are not responsible for any damages done via a community instance, as we have no control over them.</span>
+										<span class="loaf-subtext">cobalt will use a custom processing instance if you choose to. even though cobalt has some security measures in place, we are not responsible for any damages done via a community instance, as we have no control over them.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Toggle bind:checked={useOwnInstance} />
@@ -779,7 +772,7 @@
 									<div class="downloader-setting-row">
 										<div class="downloader-setting-info">
 											<span class="downloader-setting-title">instance url</span>
-											<span class="downloader-setting-description">please be mindful of what instances you use and make sure they're hosted by people you trust.</span>
+											<span class="loaf-subtext">please be mindful of what instances you use and make sure they're hosted by people you trust.</span>
 										</div>
 										<div class="downloader-setting-control">
 											<Input bind:value={instanceUrl} placeholder="https://instance.example" aria-label="instance url" width="16rem" />
@@ -790,7 +783,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">use an instance access key</span>
-										<span class="downloader-setting-description">cobalt will use this key to make requests to the processing instance instead of other authentication methods. make sure the instance supports api keys!</span>
+										<span class="loaf-subtext">cobalt will use this key to make requests to the processing instance instead of other authentication methods. make sure the instance supports api keys!</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Toggle bind:checked={useAccessKey} />
@@ -813,7 +806,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">always tunnel files</span>
-										<span class="downloader-setting-description">cobalt will hide your ip address, browser info, and bypass local network restrictions. when enabled, files will also have readable filenames that otherwise would be gibberish.</span>
+										<span class="loaf-subtext">cobalt will hide your ip address, browser info, and bypass local network restrictions. when enabled, files will also have readable filenames that otherwise would be gibberish.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Toggle bind:checked={alwaysTunnel} />
@@ -823,13 +816,13 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">don't contribute to analytics</span>
-										<span class="downloader-setting-description">anonymous traffic analytics are needed to get an approximate number of active cobalt users. no identifiable information about you is ever stored. all processed data is anonymized and aggregated.</span>
+										<span class="loaf-subtext">anonymous traffic analytics are needed to get an approximate number of active cobalt users. no identifiable information about you is ever stored. all processed data is anonymized and aggregated.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Toggle bind:checked={analyticsOptOut} />
 									</div>
 								</div>
-								<p class="downloader-setting-note">we use a self-hosted plausible instance that doesn't use cookies and is fully compliant with GDPR, CCPA, and PECR.</p>
+								<p class="loaf-subtext downloader-setting-note">we use a self-hosted plausible instance that doesn't use cookies and is fully compliant with GDPR, CCPA, and PECR.</p>
 							</section>
 						{:else}
 							<section class="downloader-settings-card">
@@ -837,7 +830,7 @@
 								<div class="downloader-setting-row">
 									<div class="downloader-setting-info">
 										<span class="downloader-setting-title">enable features for nerds</span>
-										<span class="downloader-setting-description">gives you easy access to app info that can be useful for debugging. enabling this does not affect functionality of cobalt in any way.</span>
+										<span class="loaf-subtext">gives you easy access to app info that can be useful for debugging. enabling this does not affect functionality of cobalt in any way.</span>
 									</div>
 									<div class="downloader-setting-control">
 										<Toggle bind:checked={nerdMode} />
@@ -868,7 +861,7 @@
 				<header class="downloader-donate-banner">
 					<div class="downloader-donate-banner-left">
 						<div class="downloader-donate-title">Support a safe and open Internet</div>
-						<div class="downloader-donate-subtitle">NOTE: this is only a demo! Please support cobalt at their <Link href="https://cobalt.tools">official site</Link></div>
+						<div class="loaf-subtext">NOTE: this is only a demo! Please support cobalt at their <Link href="https://cobalt.tools">official site</Link></div>
 					</div>
 					<div class="downloader-donate-banner-right" aria-hidden="true">
 						<Emoticon emotion="hello" alt="" size="small" />
@@ -889,7 +882,7 @@
 								>
 									<span class="downloader-donate-type-text">
 										<span class="downloader-donate-card-title">{type.title}</span>
-										<span class="downloader-donate-card-subtitle">{type.subtitle}</span>
+										<span class="loaf-subtext">{type.subtitle}</span>
 									</span>
 								</button>
 							{/each}
@@ -907,14 +900,13 @@
 										}}
 									>
 										<span class="downloader-donate-card-title">{amount.amount}</span>
-										<span class="downloader-donate-card-subtitle">{amount.note}</span>
+										<span class="loaf-subtext">{amount.note}</span>
 									</button>
 								{/each}
 							</div>
 						</div>
 						<div class="downloader-donate-custom">
-							<input
-								class="downloader-donate-custom-input"
+							<Input
 								type="number"
 								min="2"
 								max="10000"
@@ -922,6 +914,7 @@
 								bind:value={customAmount}
 								placeholder="custom amount (from $2)"
 								aria-label="custom donation amount"
+								style="flex: 1"
 							/>
 							<button class="downloader-donate-custom-submit" type="button" aria-label="donate custom amount" onclick={donate}>
 								<DonateIcon aria-hidden="true" />
@@ -948,7 +941,7 @@
 								</button>
 							</div>
 						</div>
-						<div class="downloader-donate-card-subtitle">cobalt.tools</div>
+						<div class="loaf-subtext">cobalt.tools</div>
 					</div>
 				</section>
 
@@ -1027,7 +1020,7 @@
 										</span>
 										<span class="downloader-donate-card-title">{card.name}</span>
 									</span>
-									<span class="downloader-about-card-description">{card.description}</span>
+									<span class="loaf-subtext">{card.description}</span>
 								</a>
 							{/each}
 						</div>
@@ -1222,7 +1215,6 @@
 	}
 
 	.downloader-queue-empty p {
-		margin: 0;
 		text-align: center;
 	}
 
@@ -1297,9 +1289,6 @@
 		bottom: 0.75rem;
 		left: 50%;
 		translate: -50% 0;
-		margin: 0;
-		font-size: 0.75rem;
-		color: var(--loaf-text-muted);
 	}
 
 	/* remux view */
@@ -1349,11 +1338,6 @@
 		display: flex;
 		align-items: baseline;
 		gap: var(--loaf-spacing-md);
-	}
-
-	.downloader-settings-header h2,
-	.downloader-about h2 {
-		margin: 0;
 	}
 
 	.downloader-settings-body {
@@ -1418,12 +1402,6 @@
 		font-size: var(--loaf-font-size-sm);
 	}
 
-	.downloader-setting-description {
-		font-size: var(--loaf-font-size-xs, 0.75rem);
-		color: var(--loaf-text-muted);
-		line-height: var(--loaf-line-height-readable);
-	}
-
 	.downloader-setting-control {
 		display: flex;
 		align-items: center;
@@ -1440,9 +1418,6 @@
 
 	.downloader-setting-note {
 		margin: var(--loaf-spacing-xs) 0 0;
-		font-size: var(--loaf-font-size-xs, 0.75rem);
-		color: var(--loaf-text-muted);
-		line-height: var(--loaf-line-height-readable);
 	}
 
 	.downloader-setting-actions {
@@ -1511,11 +1486,6 @@
 		text-wrap: balance;
 	}
 
-	.downloader-donate-subtitle {
-		font-size: var(--loaf-font-size-sm);
-		color: var(--loaf-text-muted);
-	}
-
 	.downloader-donate-banner-right :global(svg) {
 		width: 4rem;
 		height: 4rem;
@@ -1535,11 +1505,6 @@
 	.downloader-donate-card-title {
 		font-weight: var(--loaf-font-weight-bold);
 		font-size: var(--loaf-font-size-sm);
-	}
-
-	.downloader-donate-card-subtitle {
-		font-size: var(--loaf-font-size-xs, 0.75rem);
-		color: var(--loaf-text-muted);
 	}
 
 	.downloader-donate-types {
@@ -1611,21 +1576,6 @@
 		display: flex;
 		gap: var(--loaf-spacing-sm);
 		align-items: center;
-	}
-
-	.downloader-donate-custom-input {
-		flex: 1;
-		padding: var(--loaf-spacing-sm) var(--loaf-spacing-md);
-		border: var(--loaf-border-width) solid var(--loaf-border-color);
-		border-radius: var(--loaf-radius-md);
-		background: transparent;
-
-		font-size: var(--loaf-font-size-sm);
-	}
-
-	.downloader-donate-custom-input:focus {
-		outline: var(--loaf-focus-width) solid var(--loaf-focus-ring);
-		outline-offset: calc(-1 * var(--loaf-focus-width));
 	}
 
 	.downloader-donate-custom-submit {
@@ -1704,18 +1654,10 @@
 		gap: var(--loaf-spacing-md);
 	}
 
-	.downloader-donate-motivation p {
-		margin: 0;
-	}
-
 	.downloader-donate-crypto {
 		display: flex;
 		flex-direction: column;
 		gap: var(--loaf-spacing-md);
-	}
-
-	.downloader-donate-crypto h3 {
-		margin: 0;
 	}
 
 	.downloader-donate-wallets {
@@ -1815,16 +1757,7 @@
 		gap: var(--loaf-spacing-sm);
 	}
 
-	.downloader-prose h3 {
-		margin: 0;
-	}
-
-	.downloader-prose p {
-		margin: 0;
-	}
-
 	.downloader-prose ul {
-		margin: 0;
 		padding-inline-start: 1.25rem;
 	}
 
@@ -1881,16 +1814,6 @@
 	.downloader-about-card-icon :global(svg) {
 		width: 1.25rem;
 		height: 1.25rem;
-	}
-
-	.downloader-about-card-description {
-		font-size: var(--loaf-font-size-xs, 0.75rem);
-		color: var(--loaf-text-muted);
-		line-height: var(--loaf-line-height-readable);
-	}
-
-	.downloader-about-note {
-		margin: 0;
 	}
 
 	/* one authored motion moment: views settle in with the fluid ease */

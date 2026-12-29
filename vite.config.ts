@@ -5,7 +5,7 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import adapter from '@sveltejs/adapter-cloudflare';
 import { mdsvex } from 'mdsvex';
 import { documentHeadings, codeFence } from './scripts/docs-markdown.mjs';
-import { defineConfig } from 'vitest/config';
+import { defineConfig } from 'vite';
 
 const migrationFile = fileURLToPath(new URL('./MIGRATING.md', import.meta.url));
 
@@ -17,7 +17,6 @@ export default defineConfig({
 			}
 		}
 	},
-	resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined,
 	plugins: [
 		sveltekit({
 			extensions: ['.svelte', '.svx'],
@@ -54,12 +53,6 @@ export default defineConfig({
 			}
 		})
 	],
-	test: {
-		include: ['tests/**/*.test.ts'],
-		maxWorkers: 2,
-		environment: 'jsdom',
-		setupFiles: ['./tests/setup.ts']
-	},
 	server: {
 		allowedHosts: ['kitchen.loafkit.ciabi.dev'],
 		hmr: true // Disables hot module replacement completely

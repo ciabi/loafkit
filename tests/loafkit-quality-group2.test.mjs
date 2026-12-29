@@ -7,15 +7,14 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const loafCss = read('../src/lib/styles/loaf.css');
 
 test('Loafkit code contrast and shadow declarations use valid CSS forms', () => {
-	assert.match(loafCss, /code\s*\{[^}]*background-color:\s*var\(--loaf-code-bg\);[^}]*color:\s*white;/s);
+	assert.match(loafCss, /code\s*\{[^}]*background-color:\s*var\(--loaf-code-bg\);[^}]*color:\s*var\(--loaf-code-text,\s*white\);/s);
 	assert.match(loafCss, /--loaf-shadow-inner:\s*inset 0 2px 4px 0 color-mix\(in srgb, var\(--loaf-shadow-color\) 5%, transparent\);/);
 	assert.doesNotMatch(loafCss, /rgba\(\s*var\(--loaf-shadow-color\)/);
 });
 
 test('shared paragraph selector is unique and disabled buttons skip hover styling', () => {
 	assert.equal((loafCss.match(/^\.loaf-paragraph-text\s*\{/gm) ?? []).length, 1);
-	assert.match(loafCss, /button:hover:not\(:disabled, \.loaf-disabled\)/);
-	assert.match(loafCss, /\.loaf-button:hover:not\(:disabled, \.loaf-disabled\)/);
+	assert.match(loafCss, /:is\(button, \.loaf-button\):hover:not\(:disabled, \.loaf-disabled, \[aria-disabled='true'\]\)/);
 });
 
 test('PickerItem resets image status by source and ignores stale image events', () => {

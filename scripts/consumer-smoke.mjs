@@ -382,7 +382,7 @@ void legacyFlavor;
 	write('src/routes/+page.js', 'export const prerender = true;\n');
 	write('src/routes/legacy/+page.js', 'export const prerender = true;\n');
 	write('src/packed.test.ts', `import { expect, it, vi } from 'vitest';
-import { tick } from 'svelte';
+import { mount, tick, unmount } from 'svelte';
 import * as primary from '@ciabi/loafkit-ui';
 import * as legacy from '@ciabi/loaf-web';
 it.each([['loafkit-ui', primary], ['loaf-web', legacy]])('renders packed native Toast icons for %s', async (_name, library) => {
@@ -396,6 +396,18 @@ it.each([['loafkit-ui', primary], ['loaf-web', legacy]])('renders packed native 
 		expect(document.querySelectorAll('.toasts__icon svg path[d]')).toHaveLength(4);
 		expect(document.querySelector('.toasts__icon svg path[class]')).toBeNull();
 	} finally { notifications.destroy(); await tick(); document.body.replaceChildren(); vi.unstubAllGlobals(); }
+});
+it.each([['loafkit-ui', primary], ['loaf-web', legacy]])('sanitizes packed Card icon strings for %s', async (_name, library) => {
+	const target = document.createElement('div');
+	const card = mount(library.Card, { target, props: {
+		icon: '<svg viewBox="0 0 24 24" onclick=""><path d="M0 0h24v24H0z" /></svg>'
+	} });
+	try {
+		await tick();
+		const icon = target.querySelector('.card-icon svg');
+		expect(icon?.querySelector('path[d]')).toBeTruthy();
+		expect(icon?.hasAttribute('onclick')).toBe(false);
+	} finally { await unmount(card); }
 });\n`);
 	run('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts', '--fetch-retries=0', '--fetch-timeout=15000'], consumerRoot);
 	run('npm', ['run', 'check'], consumerRoot);
