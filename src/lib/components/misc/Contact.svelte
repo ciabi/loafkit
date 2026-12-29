@@ -15,8 +15,9 @@
 	flex-direction: row;
 	padding: 0.6rem;
 	border-radius: var(--loaf-control-radius);
-	background: transparent;
-	transition: background-color var(--loaf-duration-hover) var(--loaf-ease-out);
+	background-color: transparent;
+	--loaf-button-hover-tint: var(--loaf-hover-overlay);
+	--loaf-button-press-tint: var(--loaf-press-overlay);
 	max-width: fit-content;
 	box-shadow: var(--loaf-shadow-md);
 	user-select: none;
@@ -30,13 +31,6 @@
 		min-height: var(--loaf-touch-target);
 	}
  }
-
- @media (hover: hover) {
-	.contact:hover {
-		background: var(--loaf-hover-overlay);
-	}
- }
-
 
 
 </style>

@@ -104,18 +104,22 @@ button and Card hooks no longer change unrelated surfaces. for a shared change, 
 
 ## interaction states and browser fallback
 
-For solid fills, use the palette state tokens such as `--loaf-accent-hover` and `--loaf-accent-pressed`. Transparent controls can use `--loaf-hover-overlay` and `--loaf-press-overlay`. Button interactions also read duration, easing and press-scale tokens.
+native buttons and `.loaf-button` tint the fill on hover and press without replacing it. set `background-color` to use a custom fill and keep that feedback. the tint uses a `background-image` layer, so a custom `background-image` or `background` shorthand can replace it.
 
-Native buttons and `.loaf-button` support the existing `--loaf-button-hover-filter` and `--loaf-button-press-filter` overrides. For example, add these declarations to a button's style or a class that targets it:
+use `--loaf-button-hover-tint` and `--loaf-button-press-tint` to adjust the tint. set either to `transparent` to turn it off for that state. for a transparent control, you can use `--loaf-hover-overlay` and `--loaf-press-overlay` as the tint colors instead. other components can still use palette state tokens such as `--loaf-accent-hover` and `--loaf-accent-pressed`.
+
+if you use `--loaf-button-hover-filter` or `--loaf-button-press-filter`, the filter runs in addition to the tint. set the tint to `transparent` if you only want the filter:
 
 ```css
 .quiet-button {
+	--loaf-button-hover-tint: transparent;
+	--loaf-button-press-tint: transparent;
 	--loaf-button-hover-filter: brightness(1.04);
 	--loaf-button-press-filter: brightness(0.96);
 }
 ```
 
-When the browser supports the stylesheet's relative-color and style-query path, an explicit filter override keeps the button fill unchanged for that state. Without that support, the existing light/dark brightness filters provide button feedback; the override can still supply a filter. Don't layer a filter over your own hover or pressed fill unless both effects are intended.
+browsers that don't support custom property registration still show the tint, just without a transition.
 
 ## reduced motion
 

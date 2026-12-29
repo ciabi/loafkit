@@ -85,7 +85,7 @@
 >
 	<div id={id + '__header'} class="popover-header">
 		{#if title}
-			<h3>{title}</h3>
+			<h4>{title}</h4>
 		{/if}
 		{#if description}
 			<div class="popover-description">{description}</div>

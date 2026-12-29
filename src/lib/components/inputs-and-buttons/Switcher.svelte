@@ -221,13 +221,7 @@
 		background-color: transparent;
 	}
 
-	.switcher :global(button:not(.loaf-active)) {
-		/* Use the native fill/filter switch so overlays never stack with filters. */
-		--_loaf-native-button-background: transparent;
-		--_loaf-native-button-hover-color: var(--loaf-hover-overlay);
-		--_loaf-native-button-pressed-color: var(--loaf-press-overlay);
-		background-color: var(--_loaf-native-button-state, transparent);
-	}
+
 
 	.switcher :global(button:focus-visible) {
 		outline-offset: calc(-1 * var(--loaf-focus-offset));

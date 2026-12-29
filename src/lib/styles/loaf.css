@@ -202,6 +202,7 @@
 	/* Strengths inherit across flavor boundaries. */
 	--loaf-text-muted-strength: 65%; /* how much of the foreground stays visible in supporting text */
 	--loaf-text-subtle-strength: 50%; /* lower foreground share for quieter details */
+	--loaf-disabled-opacity: 0.5;
 	--loaf-hover-lightness: 0.035; /* lightness step for solid hover fills in relative OKLCH */
 	--loaf-press-lightness: 0.065; /* larger lightness step for solid fills during a held press */
 	--loaf-hover-strength: 8%; /* foreground share in the translucent hover layer, not the solid fill */
@@ -241,8 +242,6 @@
 	--loaf-toggle-bg: rgba(0, 0, 0, 0.12); /* neutral track fill when a toggle is off */
 	--loaf-popover-glow: rgba(0, 0, 0, 0.06); /* color of the soft shadow around a popover */
 	--loaf-dialog-backdrop: #ffffff4d; /* flavor-specific veil behind a dialog, separate from the shared scrim */
-	--_loaf-button-hover-filter-fallback: brightness(93%); /* set --loaf-button-hover-filter to use filter feedback instead of a hover fill */
-	--_loaf-button-press-filter-fallback: brightness(80%); /* set --loaf-button-press-filter to use filter feedback instead of a pressed fill */
 	--loaf-shadow-color: rgb(20 24 32 / 0.12); /* flavor-specific base for the shared shadow scale */
 	--loaf-code-surface-weight: 18%; /* share of the secondary surface in the code background mix */
 }
@@ -252,8 +251,6 @@
 	--loaf-toggle-bg: rgba(255, 255, 255, 0.12);
 	--loaf-popover-glow: rgba(135, 135, 135, 0.01);
 	--loaf-dialog-backdrop: #0000004d;
-	--_loaf-button-hover-filter-fallback: brightness(120%);
-	--_loaf-button-press-filter-fallback: brightness(120%);
 	--loaf-shadow-color: rgb(0 0 0 / 0.32);
 	--loaf-code-surface-weight: 60%;
 }
@@ -329,6 +326,8 @@
 	/* Button styles */
 	--loaf-button-stroke: var(--loaf-border-color); /* default button outline; override here instead of changing every border */
 	--loaf-button-bg: var(--loaf-surface-secondary); /* neutral button fill */
+	--loaf-button-hover-tint: rgb(113 113 113 / 12%); /* moves dark and light fills toward the same midpoint */
+	--loaf-button-press-tint: rgb(113 113 113 / 22%);
 	--loaf-button-shadow: var(--loaf-shadow-md); /* shadow for elevated buttons */
 
 	/* Dialog styles */
@@ -539,6 +538,11 @@ img {
 	height: 50%;
 }
 
+.loaf-disabled {
+    opacity: var(--loaf-disabled-opacity);
+    cursor: not-allowed;
+}
+
 @media only screen and (max-width: 600px) {
 	.loaf-two-column {
 		flex-direction: column;
@@ -565,15 +569,17 @@ img.loaf-full-width {
 		gap: 0.625rem;
 	}
 }
+@property --_loaf-native-button-tint {
+	syntax: '<color>';
+	inherits: false;
+	initial-value: transparent;
+}
+
 button,
 .loaf-button {
 	--_loaf-native-button-background: var(--loaf-button-bg);
-	--_loaf-native-button-hover-background: var(--_loaf-native-button-background);
-	--_loaf-native-button-pressed-background: var(--_loaf-native-button-background);
 	--_loaf-native-button-color: var(--loaf-text);
-	--_loaf-native-button-hover-filter: var(--_loaf-button-hover-filter-fallback);
-	--_loaf-native-button-pressed-filter: var(--_loaf-button-press-filter-fallback);
-	--_loaf-native-button-duration: var(--loaf-duration-press);
+	--_loaf-native-button-tint: transparent;
 
 	display: flex;
 	align-items: center;
@@ -584,6 +590,8 @@ button,
 	border: var(--loaf-border-width) solid var(--loaf-button-stroke);
 	border-radius: var(--loaf-control-radius);
 	background-color: var(--_loaf-native-button-background);
+	/* Paint the state above the fill and below the content without replacing either. */
+	background-image: linear-gradient(var(--_loaf-native-button-tint), var(--_loaf-native-button-tint));
 	color: var(--_loaf-native-button-color);
 	font-size: var(--loaf-control-font-size);
 	font-weight: var(--loaf-control-font-weight);
@@ -594,59 +602,42 @@ button,
 	cursor: pointer;
 	touch-action: manipulation;
 	transition:
-			transform var(--_loaf-native-button-duration) var(--loaf-ease-fluid),
-			background-color var(--_loaf-native-button-duration) var(--loaf-ease-fluid),
-			filter var(--_loaf-native-button-duration) var(--loaf-ease-fluid);
+		transform var(--loaf-duration-press) var(--loaf-ease-fluid),
+		background-color var(--loaf-duration-press) var(--loaf-ease-fluid),
+		filter var(--loaf-duration-press) var(--loaf-ease-fluid),
+		--_loaf-native-button-tint var(--loaf-duration-hover) var(--loaf-ease-fluid);
 }
 
 :is(button, .loaf-button):is(.loaf-primary, .loaf-active) {
 	--_loaf-native-button-background: var(--loaf-accent);
-	--_loaf-native-button-hover-background: var(--loaf-accent-hover);
-	--_loaf-native-button-pressed-background: var(--loaf-accent-pressed);
 	--_loaf-native-button-color: var(--loaf-text-on-accent, var(--_loaf-text-on-accent, #ffffff));
 }
 
 :is(button, .loaf-button).loaf-success {
 	--_loaf-native-button-background: var(--loaf-success);
-	--_loaf-native-button-hover-background: var(--loaf-success-hover);
-	--_loaf-native-button-pressed-background: var(--loaf-success-pressed);
 	--_loaf-native-button-color: var(--loaf-text-on-success, var(--_loaf-text-on-success, #111111));
 }
 
 :is(button, .loaf-button).loaf-danger {
 	--_loaf-native-button-background: var(--loaf-error);
-	--_loaf-native-button-hover-background: var(--loaf-error-hover);
-	--_loaf-native-button-pressed-background: var(--loaf-error-pressed);
 	--_loaf-native-button-color: var(--loaf-text-on-error, var(--_loaf-text-on-error, #ffffff));
 }
 
 :is(button, .loaf-button).loaf-warning {
 	--_loaf-native-button-background: var(--loaf-warning);
-	--_loaf-native-button-hover-background: var(--loaf-warning-hover);
-	--_loaf-native-button-pressed-background: var(--loaf-warning-pressed);
 	--_loaf-native-button-color: var(--loaf-text-on-warning, var(--_loaf-text-on-warning, #111111));
-}
-
-@supports (color: oklch(from white calc(l + sign(0.55 - l)) c h / alpha)) {
-	:is(button, .loaf-button) {
-		--_loaf-native-button-hover-background: oklch(from var(--_loaf-native-button-background) var(--_loaf-hover-l) c h / alpha);
-		--_loaf-native-button-pressed-background: oklch(from var(--_loaf-native-button-background) var(--_loaf-pressed-l) c h / alpha);
-		--_loaf-native-button-hover-filter: none;
-		--_loaf-native-button-pressed-filter: none;
-	}
 }
 
 @media (hover: hover) {
 	:is(button, .loaf-button):hover:not(:disabled, .loaf-disabled, [aria-disabled='true']) {
-		background-color: var(--_loaf-native-button-hover-background);
-		filter: var(--loaf-button-hover-filter, var(--_loaf-native-button-hover-filter));
+		--_loaf-native-button-tint: var(--loaf-button-hover-tint);
+		filter: var(--loaf-button-hover-filter, none);
 	}
 }
 
 :is(button, .loaf-button):active:not(:disabled, .loaf-disabled, [aria-disabled='true']) {
-	--_loaf-native-button-duration: var(--loaf-duration-press);
-	background-color: var(--_loaf-native-button-pressed-background);
-	filter: var(--loaf-button-press-filter, var(--_loaf-native-button-pressed-filter));
+	--_loaf-native-button-tint: var(--loaf-button-press-tint);
+	filter: var(--loaf-button-press-filter, none);
 	transform: scale(var(--loaf-press-scale));
 }
 

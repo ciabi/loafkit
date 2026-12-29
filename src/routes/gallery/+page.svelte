@@ -451,6 +451,7 @@
 			<div>
 				<h1>loafkit ui component gallery</h1>
 				<p>the web in a cozy bread basket</p>
+				<a class="loaf-button" href={resolve('lab/')}>open component lab</a>
 			</div>
 			<Tags tags={[{ name: 'svelte 5' }, { name: 'responsive' }, { name: 'interactive' }]} />
 		</header>
@@ -463,6 +464,7 @@
 					</div>
 					<div class="component-row">
 						<button>default</button>
+						<button style="background-color: #244963; color: white">custom fill</button>
 						<button class="loaf-primary">primary</button>
 						<button class="loaf-success">success</button>
 						<button class="loaf-warning">warning</button>
@@ -1322,6 +1324,7 @@
 							><input type="checkbox" bind:checked={galleryNavbarVisible} /> show app navbar (actual
 							basket/loaf layout)</label
 						>
+						<p>use the lab tab in the app navbar to open the component inspector.</p>
 						<div class="scrollable-nav-preview">
 							<Navbar test position="bottom" style="border-radius: var(--loaf-radius-md);">
 								<NavTab label="gallery" Icon={GalleryIcon} href="/gallery/" active />
@@ -1394,6 +1397,7 @@
 						>
 							<span>1.0.0</span>
 						</Pagination>
+						<p><a href={resolve('lab/#lab-props-heading')}>edit the previous and next link props in the lab</a>.</p>
 					</div>
 					<h3 id="on-this-page">OnThisPage · independent scroll region</h3>
 					<div class="gallery-reading">

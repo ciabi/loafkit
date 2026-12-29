@@ -127,7 +127,7 @@
 	aria-labelledby={ariaLabelledBy}
 	aria-label={ariaLabel}
 	onclose={() => {
-		if (!dialogParent.open) finishClose();
+		if (dialogParent && !dialogParent.open) finishClose();
 	}}
 	oncancel={(event) => {
 		event.preventDefault();

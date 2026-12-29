@@ -14,6 +14,7 @@
 	import DocsIcon from '@iconify-svelte/hugeicons/book-open-01';
 	import PaletteIcon from '@iconify-svelte/hugeicons/paint-board';
 	import GalleryIcon from '@iconify-svelte/hugeicons/grid-view';
+	import LabIcon from '@iconify-svelte/hugeicons/flask-conical';
 	import UpdatesIcon from '@iconify-svelte/hugeicons/news-01';
 
 	import Flavor from '$components/layout/Flavor.svelte';
@@ -1368,7 +1369,7 @@
 		</Loaf>
 
 		{#if showNavbar || !page.url.pathname.startsWith('/gallery')}
-			<Navbar position="left-bottom">
+			<Navbar position="left-bottom" class="site-navbar">
 				<NavTab label="home" Icon={HomeIcon} href="/" active={page.url.pathname === '/'} />
 				<NavTab
 					label="docs"
@@ -1388,6 +1389,7 @@
 					href="/gallery/"
 					active={page.url.pathname.startsWith('/gallery')}
 				/>
+				<NavTab label="lab" Icon={LabIcon} href="/lab/" active={page.route.id === '/lab'} />
 				<NavTab
 					label="updates"
 					Icon={UpdatesIcon}
@@ -1398,3 +1400,11 @@
 		{/if}
 	</Basket>
 {/if}
+
+<style>
+	@media (max-width: 600px) {
+		:global(.site-navbar) {
+			--loaf-navbar-width: var(--loaf-touch-target);
+		}
+	}
+</style>

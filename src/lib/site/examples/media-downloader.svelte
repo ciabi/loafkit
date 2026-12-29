@@ -409,51 +409,51 @@
 	</Navbar>
 
 	<div class="downloader-content">
-		<div class="downloader-queue">
-			<FlavorPickerButton
-				Icon={QueueArrowIcon}
-				aria-label="processing queue"
-				aria-controls="downloader-queue__popover"
-				aria-expanded={queueOpen}
-				onclick={() => (queueOpen = !queueOpen)}
-			/>
-			<Popover
-				id="downloader-queue"
-				expanded={queueOpen}
-				onDismiss={() => (queueOpen = false)}
-				title="processing queue"
-				style="position: absolute; top: calc(100% + var(--loaf-spacing-xs)); left: 0; transform-origin: top left; width: max-content; max-width: min(18rem, calc(100vw - 2rem)); max-height: none;"
-			>
-				<div class="downloader-queue-empty">
-					<Emoticon emotion="confused" alt="unamused emoticon shrugging at an empty demo queue" size="small" />
-					<p class="loaf-subtext">nothing in the queue — this is a demo</p>
-				</div>
-			</Popover>
-		</div>
-
-		<div class="downloader-services">
-			<button
-				class="loaf-button downloader-services-button"
-				type="button"
-				aria-controls="downloader-services__popover"
-				aria-expanded={servicesOpen}
-				onclick={() => (servicesOpen = !servicesOpen)}
-			>
-				<ServicesIcon aria-hidden="true" />
-				show supported services
-			</button>
-			<Popover
-				id="downloader-services"
-				expanded={servicesOpen}
-				onDismiss={() => (servicesOpen = false)}
-				title="supported services"
-				style="position: absolute; top: calc(100% + var(--loaf-spacing-xs)); left: 50%; translate: -50% 0; transform-origin: top center; width: max-content; max-width: min(20rem, calc(100vw - 2rem)); max-height: none;"
-			>
-				<Tags tags={SERVICES} style="flex-wrap: wrap;" />
-			</Popover>
-		</div>
-
 		{#if view === 'save'}
+			<div class="downloader-queue">
+				<FlavorPickerButton
+					Icon={QueueArrowIcon}
+					aria-label="processing queue"
+					aria-controls="downloader-queue__popover"
+					aria-expanded={queueOpen}
+					onclick={() => (queueOpen = !queueOpen)}
+				/>
+				<Popover
+					id="downloader-queue"
+					expanded={queueOpen}
+					onDismiss={() => (queueOpen = false)}
+					title="processing queue"
+					style="position: absolute; top: calc(100% + var(--loaf-spacing-xs)); left: 0; transform-origin: top left; width: max-content; max-width: min(18rem, calc(100vw - 2rem)); max-height: none;"
+				>
+					<div class="downloader-queue-empty">
+						<Emoticon emotion="confused" alt="unamused emoticon shrugging at an empty demo queue" size="small" />
+						<p class="loaf-subtext">nothing in the queue — this is a demo</p>
+					</div>
+				</Popover>
+			</div>
+
+			<div class="downloader-services">
+				<button
+					class="loaf-button downloader-services-button"
+					type="button"
+					aria-controls="downloader-services__popover"
+					aria-expanded={servicesOpen}
+					onclick={() => (servicesOpen = !servicesOpen)}
+				>
+					<ServicesIcon aria-hidden="true" />
+					show supported services
+				</button>
+				<Popover
+					id="downloader-services"
+					expanded={servicesOpen}
+					onDismiss={() => (servicesOpen = false)}
+					title="supported services"
+					style="position: absolute; top: calc(100% + var(--loaf-spacing-xs)); left: 50%; translate: -50% 0; transform-origin: top center; width: max-content; max-width: min(20rem, calc(100vw - 2rem)); max-height: none;"
+				>
+					<Tags tags={SERVICES} style="flex-wrap: wrap;" />
+				</Popover>
+			</div>
+
 			<div class="downloader-view downloader-save">
 				<Emoticon emotion="hello" alt="cobalt mascot waving hello" style="width: 141px; height: 152px;" />
 

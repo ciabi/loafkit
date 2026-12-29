@@ -23,17 +23,30 @@
 	const field = useField();
 	let isFocused = $state(false);
 	let {
-		value = $bindable(''), Icon, width = '100%', minWidth = '0',
-		inputMode, minLength, maxLength, onValueInput, onValueBlur, onChange,
-		class: className = '', style, ...rest
+		value = $bindable(''),
+		Icon,
+		width = '100%',
+		minWidth = '0',
+		inputMode,
+		minLength,
+		maxLength,
+		onValueInput,
+		onValueBlur,
+		onChange,
+		class: className = '',
+		style,
+		...rest
 	}: Props = $props();
+
 	const initial = untrack(() => value);
+	const interactable = $derived(Boolean(!rest.disabled && !rest.readonly));
 </script>
 
 <div
 	class="input-wrapper {className}"
 	class:input-wrapper--columns={rest.multiline && rest.cols !== undefined}
 	class:focused={isFocused}
+	class:loaf-disabled={!interactable}
 	style="--width: {width}; --min-width: {minWidth}; {style ?? ''}"
 >
 	{#if Icon}
@@ -52,8 +65,10 @@
 			minlength={minLength}
 			maxlength={maxLength}
 			{...rest}
-			rows={rest.rows ?? 4} class:long={true}
+			rows={rest.rows ?? 4}
 			class="input"
+			class:long={true}
+			class:loaf-disabled={!interactable}
 			defaultValue={initial}
 			bind:value
 			oninput={(event) => {
@@ -88,6 +103,7 @@
 			{...rest}
 			type={rest.type ?? 'text'}
 			class="input"
+			class:loaf-disabled={!interactable}
 			defaultValue={initial}
 			bind:value
 			oninput={(event) => {

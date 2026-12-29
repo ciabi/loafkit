@@ -126,6 +126,8 @@
 		transition:
 		    transform var(--loaf-duration-press) var(--loaf-ease-fluid),
 			background-color var(--loaf-duration-hover) var(--loaf-ease-out),
+			background-image var(--loaf-duration-hover) var(--loaf-ease-out),
+
 			border-color var(--loaf-duration-hover) var(--loaf-ease-out),
 			box-shadow var(--loaf-duration-hover) var(--loaf-ease-out);
 	}
@@ -184,10 +186,9 @@
 	}
 
 	@media (hover: hover) {
-		.card.interactive:hover {
-			background-image: linear-gradient(var(--loaf-hover-overlay), var(--loaf-hover-overlay));
-			filter: none;
-		}
+ .card.interactive:hover {
+    background-color: color-mix(in srgb, var(--loaf-card-bg), var(--loaf-hover-overlay));
+  }
 
 		.card.interactive:hover .banner {
 			transform: scale(1.08);
@@ -199,9 +200,8 @@
 	}
 
 	.card.interactive:active {
-		background-image: linear-gradient(var(--loaf-press-overlay), var(--loaf-press-overlay));
-		filter: none;
-		transform: scale(var(--loaf-press-scale));
+  background-color: color-mix(in srgb, var(--loaf-card-bg), var(--loaf-press-overlay));
+  transform: scale(var(--loaf-press-scale));
 	}
 
 	.card-header {
