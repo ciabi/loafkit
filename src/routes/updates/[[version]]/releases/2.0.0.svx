@@ -6,6 +6,9 @@ layout: tables
 
 this update gives you more control over how Loafkit looks and behaves. you can now use multiple flavors on the same page, build forms with less setup, and customize components through a much more consistent set of CSS variables.
 
+* *this release is SLIGHTLY incomplete. i still have a new component to add and mobile optimizations to work on, just publishing at 3 AM cause i wanna set a deadline for myself lol*
+
+
 ## new components
 
 - added `Flavor` for applying a different flavor to part of your interface without changing the rest of your app. flavors can be nested, customized and changed at runtime.
