@@ -1,12 +1,12 @@
 # migration
 
-start with the version your app uses. if you're on 0.2.x and going all the way to the next release, follow the 0.2.x guide first, then apply the changes from 1.1.0. both package names, `@ciabi/loafkit-ui` and `@ciabi/loaf-web`, use the same API and styles.
+upgrading to v2? if you're on v1, start below. if you're on 0.2.x, do the 0.2.x steps first, then the v1 steps. you don't need to switch between `@ciabi/loafkit-ui` and `@ciabi/loaf-web`; both use the same API and styles.
 
-## from 1.1.0 to the next release
+## from v1 to v2
 
 ### required: update renamed and removed tokens
 
-if your app overrides these tokens or reads them with `var()` or JavaScript, update those references. check `cssVariables` in custom flavor definitions too: registering a flavor doesn't translate old keys. you don't need to add any new colors to a flavor just to keep using it.
+replace old token names in CSS, JavaScript and custom flavor `cssVariables`. you don't need to add any new colors to existing flavors.
 
 | 1.1.0 token | use instead |
 | --- | --- |
@@ -34,40 +34,26 @@ if you override `--loaf-navbar-height-mobile` on a wrapper instead of `:root`, a
 ### required: update custom classes and nav queries
 
 - replace `hr.loaf-medium` with `hr.loaf-md`.
-- Navbar is still a `nav`, but there's no inner `tablist`. NavTab now renders a link with `aria-current="page"` when `active` is true. update CSS and tests that look for `#tab`, `role="tab"` or `aria-selected`. in tests, find the destination by link role and name, then assert `aria-current="page"` for the active link. keep deriving `active` from the current route.
+- Navbar no longer has a `tablist`. update CSS and tests that look for `#tab`, `role="tab"` or `aria-selected`: NavTab is a link and has `aria-current="page"` when `active` is true.
 
 ### behavior to check: overrides, scrolling and sizing
 
-- button and Card fills, outlines and shadows no longer double as styling hooks for unrelated components. to change the default fill of Card, Selector and Switcher together, set `--loaf-surface-secondary` on `:root` or in a `Flavor` scope. use `--loaf-border-color` for shared edges and `--loaf-shadow-md` for the depth shared by elevated Cards, elevated buttons and Toasts. on a plain wrapper, inherited aliases may already have resolved, so set the component hooks directly when you need a local override.
-- `--loaf-switcher-padding` only insets Switcher's choices; it doesn't size Toggle or Selector. to adjust those controls, use their shared sizing tokens, such as `--loaf-control-padding-y` on Toggle or `--loaf-control-height` on Selector. `--loaf-popup-padding` still controls dialog padding and Popover's inline padding.
-- `--loaf-button-hover-filter` and `--loaf-button-press-filter` are still supported as button overrides. leave them unset if you want the new hover and pressed fills where supported.
-- the reset no longer locks the document to the viewport or shrinks the root font size on small screens. if you want a normal scrolling page, no layout change is needed. if you relied on the reset for a fullscreen app, put your Navbar and Loaf inside Basket so Basket owns the viewport and Loaf owns scrolling, or set the height and overflow on your own app shell. check small-screen layouts and move any scroll listeners or restoration to the element that now scrolls.
-- SubNav still scrolls when constrained even though its scrollbar is hidden. check that you can reach the last link with touch and keyboard.
-- controls with a `name` can submit their values through native forms. check your submitted data if you already add a hidden input for the same control. resets restore the initial values without calling `onChange`; disabled controls and unchecked Toggles don't submit, while readonly values still submit.
+- **shared styles:** button and Card overrides no longer style unrelated components. use `--loaf-surface-secondary`, `--loaf-border-color` or `--loaf-shadow-md` for shared styling. for local overrides, see the [token guide](https://loafkit.ciabi.dev/docs/foundations/tokens/).
+- **control sizing:** `--loaf-switcher-padding` only insets Switcher's choices. use `--loaf-control-padding-y` for Toggle or `--loaf-control-height` for Selector instead.
+- **layout:** the reset no longer locks scrolling or shrinks the root font on small screens. if you relied on fullscreen layout, put Navbar and Loaf inside Basket or set height and overflow on your app shell. move scroll listeners and restoration to the element that now scrolls.
+- **forms:** named controls can now submit on their own, so remove any duplicate hidden inputs. disabled controls and unchecked Toggles don't submit; readonly values still do. form reset restores initial values without calling `onChange`.
 
 ### optional: use bindings and committed change callbacks
 
-use `bind:value` on Input, Slider, ColorPicker and Checklist, `bind:selected` on Selector, managed Switcher and FlavorPicker, and `bind:checked` on Toggle to read live values. Switcher can still render your own buttons with app-owned `loaf-active` state; use `options` if you want it to manage selection. FlavorPicker's `onSelect(definition)` still receives the full object, while `onChange(name)` receives the flavor name.
+keep your bindings for live state. use capital-C `onChange(value)` to react when the user commits a change. Selector, Checklist and ColorPicker still call `onValueChange` if you don't pass `onChange`. FlavorPicker's `onSelect` gets the full definition; `onChange` gets the flavor name.
 
-use capital-C `onChange(value)` when you need to react to a user commit rather than every live edit. Input's `onValueInput(event)` and `onValueBlur(event)` still receive native events, as do its lowercase event handlers. Selector, Checklist and ColorPicker still call `onValueChange(value)` if you don't supply `onChange`.
-
-Toggle is the exception if you pass `onclick`: the handler still owns the update and the control won't flip `checked` or call `onChange` for you. to let Toggle handle it, remove `onclick`, use `bind:checked` if you need the live value, and move any side effects to `onChange`. a Toggle without a handler now flips on its own.
+Toggle flips on its own unless you pass `onclick`. to let it own the update, remove `onclick`, use `bind:checked` if you need the value, and move side effects to `onChange`.
 
 ### optional: replace FormField with Field
 
-FormField is deprecated, not removed. use Field's `label`, `description` (instead of `hint`), `error` and `required` when you want Loafkit to connect those states to a supported control. you can still compose FieldLabel and FieldDescription yourself. with native controls, wire the label and description IDs explicitly. FormField's `long` only gives its child wrapper a minimum height. use Input's `multiline` for a textarea or your own CSS if you need that height.
+FormField still works. if you move to [Field](https://loafkit.ciabi.dev/docs/components/field/), use `description` instead of `hint`. replace FormField's `long` with CSS if you need the wrapper height, or use Input's `multiline` if you need a textarea.
 
-```svelte
-<script>
-	import { Field, Input } from '@ciabi/loafkit-ui';
-</script>
-
-<Field label="shelf name" description="shown on the cover" required>
-	<Input name="shelf" />
-</Field>
-```
-
-## from 0.2.x to 1.0.0
+## from 0.2.x to v1
 
 ### required: props and configuration
 
@@ -94,62 +80,17 @@ FormField is deprecated, not removed. use Field's `label`, `description` (instea
 | `text`, `url`, `thumb` | `label`, `imageSrc`, `thumbnailSrc` | dialog picker items |
 | `dismissable` | `dismissible` | dialogs |
 
-keep exact casing for component-valued props such as `Icon`, `Component`, `Illustration` and
-`ButtonIcon`. native ARIA attributes keep their hyphens. native event handlers use lowercase names.
+keep the casing of component props like `Icon` and `ButtonIcon`, the hyphens in ARIA attributes, and lowercase native event names.
 
-in 1.0.0, Toggle uses app-owned state. pass `checked` and update it in `onclick`; `bind:checked` isn't supported at this step. Selector uses `bind:selected` and passes the selected string to `onValueChange`. Input's `onValueInput` and `onValueBlur` receive native events.
-
-FormField still takes `hint` and the boolean `long` prop. `long` sets the child wrapper's minimum height; it isn't a textarea switch or a renamed `minHeight` prop. use Input's `multiline` for a textarea.
-
-```svelte
-<script>
-	import { Card, Selector, Toggle } from '@ciabi/loafkit-ui';
-	let shelf = $state('garden');
-	let quiet = $state(false);
-</script>
-
-<Card title="reading shelf" subtitle="choose where new notes go" padded>
-	<Selector
-		label="shelf"
-		options={[{ value: 'garden', label: 'garden notes' }, { value: 'books', label: 'book notes' }]}
-		bind:selected={shelf}
-	/>
-	<Toggle label="quiet reading" checked={quiet} onclick={() => { quiet = !quiet; }} />
-</Card>
-```
+in 1.0.0, update Toggle's `checked` in `onclick` instead of using `bind:checked`. Selector uses `bind:selected` and passes the selected string to `onValueChange`. Input's `onValueInput` and `onValueBlur` receive native events.
 
 ### required: dialogs
 
-remove the required `<DialogHolder />` setup when using `createDialog`. its compatibility export
-renders nothing. call the dialog API from a browser event or `onMount`, since creating a visible
-dialog during SSR throws. imports themselves remain intended for SSR use.
-
-```svelte
-<script>
-	import { createDialog } from '@ciabi/loafkit-ui';
-	function confirmShelf() {
-		createDialog({
-			id: 'confirm-shelf',
-			type: 'small',
-			title: 'use this shelf?',
-			bodyText: 'new notes will go here.',
-			dismissible: true,
-			buttons: [{ label: 'use shelf', main: true, action: () => {} }]
-		});
-	}
-</script>
-
-<button onclick={confirmShelf}>choose shelf</button>
-```
-
-pass `{ target: element }` as the second argument when a dialog should inherit a local theme.
-for direct DialogContainer, SmallDialogView or PickerDialogView composition, use `bind:open` to
-close and reopen the same view. `bind:close` remains available for imperative closing.
+`createDialog` mounts its own view, so remove `<DialogHolder />`. call it from a browser event or `onMount`, not during SSR. pass `{ target: element }` as the second argument to inherit a local flavor. for directly rendered dialogs, use `bind:open` to close and reopen the view; `bind:close` still works for imperative closing.
 
 ### required: shared styles
 
-continue importing the style entry points your app needs. `styles.css`, `reset.css`, `fonts.css`
-and `app.css` keep their package paths; `app.css` combines the other three.
+stylesheet import paths haven't changed.
 
 | previous token | current token |
 | --- | --- |
@@ -158,19 +99,10 @@ and `app.css` keep their package paths; `app.css` combines the other three.
 | `--loaf-button-default` | `--loaf-button-default-background` |
 | `--loaf-button-elevated` | `--loaf-button-elevated-background` |
 
-classes provided by `loaf.css` now use the `loaf-` prefix. for example, `primary`, `button`,
-`medium` and `paragraph-text` become `loaf-primary`, `loaf-button`, `loaf-medium` and
-`loaf-paragraph-text`. update Switcher child buttons from `class:active` to `class:loaf-active`.
-old shared-class aliases aren't retained. keep your own component classes and native selectors.
+prefix shared classes with `loaf-`: `primary` becomes `loaf-primary`, `paragraph-text` becomes `loaf-paragraph-text`, and `class:active` on custom Switcher buttons becomes `class:loaf-active`. leave your own classes and native selectors alone.
 
 ### behavior to check: registration and notifications
 
-register your flavors before calling `initializeFlavors({ defaultFlavor, storageKey })`. use a storage key when the app should restore its saved selection. register custom emotions with
-`registerEmotion` or `registerEmotions`, using an image `src` or Svelte `Component`.
-
-flavor application calculates foreground colors when a flavor doesn't supply them. keep explicit foreground tokens where your theme needs an override, and pair each foreground with its matching background.
-
-`createToast` mounts its default renderer on first use. show notifications from browser events
-or `onMount`, just like dialogs. use `createToaster({ autoMount: false })` with one `<Toasts>`
-renderer when your app owns placement or rendering. the built-in icons are included with the
-library; consumers don't need the Hugeicons catalog.
+- register flavors before calling `initializeFlavors({ defaultFlavor, storageKey })`. set `storageKey` to restore the saved selection. keep explicit foreground tokens if your flavor needs them; otherwise Loafkit calculates them.
+- register custom emotions with `registerEmotion` or `registerEmotions`, using an image `src` or a Svelte `Component`.
+- `createToast` mounts its own renderer. call it from a browser event or `onMount`. to keep your own renderer, use `createToaster({ autoMount: false })` with one `<Toasts>`.

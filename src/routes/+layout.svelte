@@ -16,6 +16,7 @@
 	import GalleryIcon from '@iconify-svelte/hugeicons/grid-view';
 	import UpdatesIcon from '@iconify-svelte/hugeicons/news-01';
 
+	import Flavor from '$components/layout/Flavor.svelte';
 	import FlavorPicker from '$components/nav/FlavorPicker.svelte';
 	import SiteFlavorIcon from '$lib/site/shell/SiteFlavorIcon.svelte';
 	import { registerFlavors } from '$lib/state/flavor-registry';
@@ -45,7 +46,43 @@
 				showNavbar = (event as CustomEvent<boolean>).detail;
 		};
 		window.addEventListener('loaf-gallery-navbar-toggle', updateGalleryNavbar);
-		return () => window.removeEventListener('loaf-gallery-navbar-toggle', updateGalleryNavbar);
+
+		// embedded frames inherit the flavor applied in the parent document (e.g. the
+		// workshop preview's custom draft), so framed pages match their host
+		let inheritParentFlavor: (() => void) | undefined;
+		if (page.url.searchParams.has('embed') && window.parent !== window) {
+			const parentRoot = (() => {
+				try {
+					return window.parent.document.documentElement;
+				} catch {
+					return null; // cross-origin parent; keep own flavor
+				}
+			})();
+			if (parentRoot) {
+				const copyFlavor = () => {
+					const style = parentRoot.style;
+					const variables: Record<string, string> = {};
+					for (let i = 0; i < style.length; i++) {
+						const key = style[i];
+						if (key.startsWith('--loaf-')) variables[key] = style.getPropertyValue(key);
+					}
+					if (Object.keys(variables).length === 0) return;
+					for (const [key, value] of Object.entries(variables))
+						document.documentElement.style.setProperty(key, value);
+					const type = parentRoot.getAttribute('data-flavor-type');
+					if (type) document.documentElement.setAttribute('data-flavor-type', type);
+				};
+				copyFlavor();
+				const observer = new MutationObserver(copyFlavor);
+				observer.observe(parentRoot, { attributes: true, attributeFilter: ['style', 'data-flavor-type'] });
+				inheritParentFlavor = () => observer.disconnect();
+			}
+		}
+
+		return () => {
+			window.removeEventListener('loaf-gallery-navbar-toggle', updateGalleryNavbar);
+			inheritParentFlavor?.();
+		};
 	});
 
 	const emotionImages = import.meta.glob<string>('../lib/assets/emotions/*.png', {
@@ -1314,8 +1351,10 @@
 </svelte:head>
 
 <!-- acts as a "body" tag that we have more control over. Example: when a mobile user reaches end of scroll. then the page starts scrolling to make typing and scrolling easier -->
-{#if page.url.pathname.startsWith('/workshop/preview') || /^\/banner\/?$/.test(page.url.pathname)}
-	{@render children()}
+{#if page.url.pathname.startsWith('/workshop/preview') || /^\/banner\/?$/.test(page.url.pathname) || page.url.searchParams.has('embed')}
+	<Flavor name={page.url.searchParams.get('flavor') ?? undefined}>
+		{@render children()}
+	</Flavor>
 {:else}
 	<Basket>
 		<FlavorPicker

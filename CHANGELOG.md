@@ -3,9 +3,17 @@
 all notable changes to this project are documented here. the project follows Semantic Versioning;
 before 1.0, breaking changes may ship in a minor version.
 
-## 1.2.0 (unreleased)
+## 2.0.0
 
-- add Pagination for previous and next links, with optional sticky placement and room for a page label or search control.
+if you've customized Loafkit's CSS or built your own flavors, check [the migration guide](./MIGRATING.md) before upgrading. this release renames shared CSS tokens and no longer locks page scrolling when you import the library styles.
+
+- use `Flavor` to apply a different palette to part of a page without changing the user's saved preference.
+- add Pagination for previous and next links, and Table for styled tables that scroll when the columns don't fit.
+- improve native form submission, validation and reset. use bindings for the current value and `onChange` to respond to user changes. use Field for new forms; FormField still works but is deprecated.
+- add search and option icons to Selector, and show its options in a bottom panel on narrow screens.
+- update the design tokens, focus indicators, touch targets and reduced motion support.
+
+see the [full release notes](https://loafkit.ciabi.dev/updates/2.0.0/) for more.
 
 ## 1.0.0 
 

@@ -38,6 +38,10 @@ export default defineConfig({
 				},
 				mdsvex({
 					extensions: ['.svx'],
+					layout: {
+						tables: fileURLToPath(new URL('./src/docs/presentation/markdown-layout.svelte', import.meta.url))
+					},
+					layoutPropForwarding: 'runes',
 					remarkPlugins: [documentHeadings],
 					highlight: { highlighter: codeFence }
 				})

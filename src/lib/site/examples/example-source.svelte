@@ -19,7 +19,6 @@
 	const source = $derived(open ? loadSource(example) : null);
 </script>
 
-<button class="loaf-button" onclick={() => (open = true)}>view code</button>
 {#if open}
 	<DialogContainer {id} aria-label={`${example} source in ${draft.name}`} bind:open>
 		<div class="dialog-body source">

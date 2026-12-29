@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import ExampleView from '$lib/site/examples/example-view.svelte';
 	import FlavorPicker from '$lib/components/nav/FlavorPicker.svelte';
 	import { resolveExample } from '$lib/site/examples/example-pages';
@@ -11,6 +11,7 @@
 	const draftChoices = $derived(draft ? [draft] : []);
 	let content: HTMLElement;
 	let embedded = $state(false);
+	let framed = $state(false);
 	let revision = $state(0);
 	onMount(() => {
 		function targetExternalLink(event: MouseEvent) {
@@ -42,9 +43,10 @@
 			}, 0);
 		}
 		window.addEventListener('click', targetExternalLink);
+		framed = parent !== window;
 		const requested = new URL(location.href).searchParams.get('example');
 		if (requested) preview = resolveExample(requested);
-		function receive(event: MessageEvent) {
+		async function receive(event: MessageEvent) {
 			if (event.origin !== location.origin || event.source !== parent) return;
 			if (event.data?.type === 'loafkit-preview-parent-ready') {
 				parent.postMessage({ type: 'loafkit-preview-ready' }, location.origin);
@@ -58,14 +60,27 @@
 			const incomingDraft = event.data.draft as FlavorDefinition;
 			if (!incomingDraft || typeof incomingDraft.name !== 'string' || !incomingDraft.cssVariables)
 				return;
+			const firstDraft = draft === null;
 			draft = incomingDraft;
 			embedded = event.data.embedded === true;
 			const root = document.documentElement;
 			for (const key of applied) root.style.removeProperty(key);
-			applied = Object.keys(incomingDraft.cssVariables).filter((key) => key.startsWith('--loaf-'));
-			for (const key of applied) root.style.setProperty(key, incomingDraft.cssVariables[key]);
+			const variables: Record<string, string> = {
+				'--loaf-nav-bg-hover': 'var(--loaf-hover-overlay)',
+				...incomingDraft.cssVariables
+			};
+			applied = Object.keys(variables).filter((key) => key.startsWith('--loaf-'));
+			for (const key of applied) root.style.setProperty(key, variables[key]);
 			root.setAttribute('data-flavor-type', incomingDraft.isDark ? 'dark' : 'light');
 			if (event.data.preview !== undefined) preview = resolveExample(event.data.preview);
+			if (firstDraft) {
+				// The ready message only means we can receive the draft, not that it is visible yet.
+				await tick();
+				parent.postMessage(
+					{ type: 'loafkit-preview-rendered', height: content.scrollHeight },
+					location.origin
+				);
+			}
 		}
 		window.addEventListener('message', receive);
 		const observer = new ResizeObserver(() =>
@@ -92,6 +107,7 @@
 	class="preview"
 	bind:this={content}
 	class:preview--music={preview === 'music'}
+	class:preview--downloader={preview === 'downloader'}
 	class:preview--embedded={embedded}
 	class:preview--conversation={preview === 'conversation'}
 	class:preview--media={preview === 'media'}
@@ -103,12 +119,9 @@
 			selected={draft?.name}
 			onSelect={() => {}}
 		/>{/if}
-	{#if preview !== 'media' && preview !== 'music' && !embedded}<p class="preview__notice">
-			local examples. tracker edits stay in this browser; other examples reset on reload. replies,
-			messages and checkout are simulated.
-		</p>{/if}
 
-	{#key `${preview}-${revision}`}<ExampleView example={preview} />{/key}
+
+	{#key `${preview}-${revision}`}<ExampleView example={preview} usePreviewFlavor={framed} />{/key}
 </main>
 
 <style>
@@ -129,11 +142,12 @@
 		max-width: 100%;
 	}
 	.preview--music,
+	.preview--downloader,
 	.preview--embedded {
 		max-width: 100%;
 		padding: 0;
 	}
-	.preview--embedded:not(.preview--music) {
+	.preview--embedded:not(.preview--music):not(.preview--downloader) {
 		padding: clamp(1rem, 2vw, 1.5rem);
 	}
 	.preview__notice {

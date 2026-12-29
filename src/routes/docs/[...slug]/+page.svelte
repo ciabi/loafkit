@@ -241,22 +241,10 @@
 	.docs__article :global(> *) {
 		margin-block: 0;
 	}
-	.docs__article :global(.docs-table) {
-		max-width: 100%;
-		overflow-x: auto;
-	}
-	.docs__article :global(.docs-table table) {
-		min-width: 36rem;
-		overflow-wrap: normal;
-	}
-	.docs__article :global(.docs-table code) {
-		white-space: nowrap;
-	}
-	.docs__article--migration :global(> table) {
-		width: 100%;
+	.docs__article--migration :global(table) {
 		table-layout: fixed;
 	}
-	.docs__article--migration :global(> table code) {
+	.docs__article--migration :global(table code) {
 		white-space: normal;
 		padding-inline: 0.125rem;
 	}

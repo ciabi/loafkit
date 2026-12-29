@@ -625,7 +625,7 @@
 			bind:this={navRoot}
 			aria-label="music navigation"
 		>
-			<Navbar test position="left" class="music__library-navbar">
+			<Navbar test position="left-bottom" class="music__library-navbar">
 				{#each navigation as item (item.kind)}<NavTab
 						label={item.label}
 						Icon={item.Icon}

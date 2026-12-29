@@ -48,6 +48,7 @@
 	let preview = $state('music');
 	let frame: HTMLIFrameElement;
 	let ready = $state(false);
+	let previewVisible = $state(false);
 	let hydrated = $state(false);
 	const storageKey = 'loafkit-workshop-v1';
 	let previewHeight = $state(640);
@@ -122,7 +123,7 @@
 						description: value.description.slice(0, 160),
 						iconSrc: value.iconSrc,
 						isDark: value.isDark,
-						cssVariables
+						cssVariables: { ...draft.cssVariables, ...cssVariables }
 					};
 				}
 				if (typeof saved.navbar === 'boolean') navbar = saved.navbar;
@@ -136,21 +137,19 @@
 		const requestedFlavor = new URL(location.href).searchParams.get('flavor');
 		if (requestedFlavor && $flavorDefinitions.some(item => item.name === requestedFlavor)) chooseBase(requestedFlavor);
 		const receive = (event: MessageEvent) => {
+			if (event.origin !== location.origin || event.source !== frame?.contentWindow) return;
+			const type = event.data?.type;
+			if (type === 'loafkit-preview-ready') ready = true;
+			if (type === 'loafkit-preview-rendered') previewVisible = true;
 			if (
-				event.origin === location.origin &&
-				event.source === frame?.contentWindow &&
-				event.data?.type === 'loafkit-preview-height' &&
+				previewVisible &&
+				(type === 'loafkit-preview-rendered' || type === 'loafkit-preview-height') &&
 				Number.isFinite(event.data.height)
 			)
 				previewHeight = Math.max(320, event.data.height);
-			if (
-				event.origin === location.origin &&
-				event.source === frame?.contentWindow &&
-				event.data?.type === 'loafkit-preview-ready'
-			)
-				ready = true;
 		};
 		window.addEventListener('message', receive);
+		notifyPreviewParent();
 		return () => window.removeEventListener('message', receive);
 	});
 	$effect(() => {
@@ -259,7 +258,19 @@
 					>
 				</div>
 				<div class="workshop__preview-shell">
-				<div class="workshop__workflow" style={`--loaf-nav-bg: ${draft.cssVariables['--loaf-nav-bg']}; --loaf-nav-highlight: ${draft.cssVariables['--loaf-nav-highlight']}; --loaf-nav-highlight-active: ${draft.cssVariables['--loaf-nav-highlight-active']}; --loaf-accent: ${draft.cssVariables['--loaf-accent']}; --loaf-accent-secondary: ${draft.cssVariables['--loaf-accent-secondary']};`} onclick={selectWorkflow}>
+					<div
+						class="workshop__workflow"
+						data-loaf-flavor
+						data-flavor-type={draft.isDark ? 'dark' : 'light'}
+						style:--loaf-text={draft.cssVariables['--loaf-text']}
+						style:--loaf-nav-bg={draft.cssVariables['--loaf-nav-bg']}
+						style:--loaf-nav-bg-hover={draft.cssVariables['--loaf-nav-bg-hover'] ?? 'var(--loaf-hover-overlay)'}
+						style:--loaf-nav-highlight={draft.cssVariables['--loaf-nav-highlight']}
+						style:--loaf-nav-highlight-active={draft.cssVariables['--loaf-nav-highlight-active']}
+						style:--loaf-accent={draft.cssVariables['--loaf-accent']}
+						style:--loaf-accent-secondary={draft.cssVariables['--loaf-accent-secondary']}
+						onclick={selectWorkflow}
+					>
 						<Navbar
 							test
 							position="top"
@@ -277,7 +288,9 @@
 					</div>
 					<iframe
 						class="workshop__preview"
+						class:workshop__preview--music={preview === 'music'}
 						class:workshop__preview--tracker={preview === 'media'}
+						style:visibility={previewVisible ? undefined : 'hidden'}
 						style:--preview-height={`${preview === 'conversation' ? 640 : previewHeight}px`}
 						title="interactive loafkit flavor preview"
 						src="/workshop/preview/"
@@ -501,6 +514,10 @@
 		.workshop__preview {
 			height: calc(var(--preview-height, 640px) + 2px);
 			flex: none;
+		}
+		.workshop__preview--music {
+			/* The player measures its own viewport, so size the frame from the outer viewport. */
+			height: clamp(320px, 100dvh, 900px);
 		}
 		.workshop__preview--tracker {
 			height: min(calc(var(--preview-height, 640px) + 2px), 65dvh);

@@ -1,6 +1,7 @@
 ---
 title: "2.0.0 -  design system overhaul, scoped flavors and better forms"
 date: "2026-12-28"
+layout: tables
 ---
 
 this update gives you more control over how Loafkit looks and behaves. you can now use multiple flavors on the same page, build forms with less setup, and customize components through a much more consistent set of CSS variables.
@@ -9,7 +10,7 @@ this update gives you more control over how Loafkit looks and behaves. you can n
 
 - added `Flavor` for applying a different flavor to part of your interface without changing the rest of your app. flavors can be nested, customized and changed at runtime.
 - added `Pagination` for previous and next links, with optional sticky placement and room for a page label or search control.
-- added 'Table' component (just a pretty wrapper to make your tables look more loafkit-style).
+- added [Table](/docs/components/table/) for styled tables that scroll when the columns don't fit. use `<Table>` instead of `<table>` and keep the rows and headers inside.
 
 ## component improvements
 

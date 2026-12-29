@@ -3,6 +3,7 @@ title: Design tokens
 description: Change colors, control sizes and motion across your app or in one section.
 order: 49
 section: customization
+layout: tables
 ---
 
 <script lang="ts">

@@ -12,6 +12,7 @@
 	let frame: HTMLIFrameElement;
 	let loadPreview = $state(false);
 	let ready = $state(false);
+	let previewVisible = $state(false);
 	let height = $state(850);
 	const draft = $derived($flavorDefinitions.find((item) => item.name === flavorName));
 	function notify() {
@@ -21,6 +22,7 @@
 		const receive = (event: MessageEvent) => {
 			if (event.origin !== location.origin || event.source !== frame?.contentWindow) return;
 			if (event.data?.type === 'loafkit-preview-ready') ready = true;
+			if (event.data?.type === 'loafkit-preview-rendered') previewVisible = true;
 		};
 		window.addEventListener('message', receive);
 		// Avoid starting a second SvelteKit app while the hero is hydrating.
@@ -73,7 +75,7 @@
 				{#if draft}<ExampleSource {example} {draft} />{/if}<a
 					class="loaf-button"
 					href={resolve(`/workshop?example=${example}&flavor=${encodeURIComponent(flavorName)}`)}
-					>open in workshop</a
+					>customize in workshop</a
 				>
 			</div>
 		</div>
@@ -83,6 +85,7 @@
 			src={loadPreview ? '/workshop/preview/' : undefined}
 			bind:this={frame}
 			onload={notify}
+			style:visibility={previewVisible ? undefined : 'hidden'}
 			style:height={`${height}px`}
 		></iframe>
 	</Card>

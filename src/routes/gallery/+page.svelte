@@ -862,7 +862,7 @@
 					<div class="section-heading loaf-paragraph-text">
 						<h3>flavor settings table</h3>
 					</div>
-					<table>
+					<Table>
 						<caption>example registered flavors</caption>
 						<thead>
 							<tr
@@ -874,7 +874,7 @@
 							<tr><td>catppuccin mocha blue</td><td>dark</td><td>blue</td></tr>
 							<tr><td>desert oasis</td><td>light</td><td>green</td></tr>
 						</tbody>
-					</table>
+					</Table>
 
 					<Card
 						title="styled card"
@@ -1282,8 +1282,8 @@
 						/>
 					</div>
 
-					<h3 id="table">Table · framed rows, row headers and hover</h3>
-					<Table style="max-width: 45rem">
+					<h3 id="table">Table · row headers and horizontal scrolling</h3>
+					<Table class="gallery-table-preview" style="max-width: 45rem">
 						<thead>
 							<tr>
 								<th scope="col">right-click a</th>
@@ -1371,6 +1371,14 @@
 							<NavTab label="fifth" Icon={GridIcon} href="/gallery/#navigation" />
 						</Navbar>
 					</div>
+					<p>
+						<Link href="/workshop/?example=music">open the workshop music example</Link> and resize
+						to a phone width. the preview should settle at one height.
+					</p>
+					<p>
+						<Link href="/workshop/?example=downloader&amp;flavor=romance%20dawn">open the downloader in romance dawn</Link>.
+						hover a tab in each navbar, then switch examples and come back. both navbars should still use romance dawn.
+					</p>
 					<div>
 						<h3 id="pagination">Pagination · release navigation</h3>
 						<Pagination
@@ -1771,6 +1779,10 @@
 
 	.inline-link-example {
 		margin: 0;
+	}
+
+	:global(.gallery-table-preview) :global(table) {
+		min-inline-size: 24rem;
 	}
 
 	.card-grid {

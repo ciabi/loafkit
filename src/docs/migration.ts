@@ -1,8 +1,9 @@
+
 export const migrationSlug = 'migration';
 
 export const migrationOptions = [
-	{ value: '1.1.0', label: 'from 1.1.0' },
-	{ value: '0.2.x', label: 'from 0.2.x' }
+	{ value: '1.1.0', label: 'from v1 to v2' },
+	{ value: '0.2.x', label: 'from 0.2.x to v1' }
 ];
 
 export function migrationPath(url: URL) {

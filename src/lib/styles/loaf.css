@@ -163,7 +163,7 @@
 
 	/* Motion */
 	--loaf-duration-instant: 0ms; /* applies a state change without a transition */
-	--loaf-duration-press: 100ms; /* keeps held-press feedback quick */
+	--loaf-duration-press: 280ms; /* keeps held-press feedback quick */
 	--loaf-duration-hover: 300ms; /* allows hover feedback to settle without delaying the action */
 	--loaf-duration-exit: 180ms; /* clears dismissed content sooner than new content enters */
 	--loaf-duration-enter: 280ms; /* gives new content time to come into view */
@@ -268,7 +268,7 @@
 	--loaf-surface-raised: color-mix(in srgb, var(--loaf-surface-secondary) 75%, var(--loaf-surface)); /* surface for content that should sit above the main canvas */
 	--loaf-surface-inset: color-mix(in srgb, var(--loaf-surface) 94%, var(--loaf-text)); /* slightly shaded well for content that sits inside the canvas */
 	--loaf-surface-glass: color-mix(in srgb, var(--loaf-surface) 82%, transparent); /* translucent canvas color for a surface that lets the backdrop through */
-	--loaf-surface-selected: color-mix(in srgb, var(--loaf-accent) 12%, var(--loaf-surface-secondary)); /* accent-tinted neutral that marks a choice beyond the press */
+	--loaf-surface-selected: color-mix(in srgb, var(--loaf-accent) 20%, var(--loaf-surface)); /* accent-tinted neutral that marks a choice beyond the press */
 	--loaf-surface-overlay: var(--loaf-surface-secondary); /* neutral fill for a layer above the surrounding content */
 	--loaf-skeleton: color-mix(in srgb, var(--loaf-text) 10%, transparent); /* low-contrast fill for loading placeholders */
 	--loaf-scrim: rgb(0 0 0 / 35%); /* neutral darkening layer behind foreground content */
@@ -595,8 +595,8 @@ button,
 	touch-action: manipulation;
 	transition:
 			transform var(--_loaf-native-button-duration) var(--loaf-ease-fluid),
-			background-color var(--loaf-duration-hover) var(--loaf-ease-fluid),
-			filter var(--loaf-duration-hover) var(--loaf-ease-fluid);
+			background-color var(--_loaf-native-button-duration) var(--loaf-ease-fluid),
+			filter var(--_loaf-native-button-duration) var(--loaf-ease-fluid);
 }
 
 :is(button, .loaf-button):is(.loaf-primary, .loaf-active) {

@@ -3,12 +3,14 @@ title: Migration
 description: Upgrade Loafkit from 1.1.0 or 0.2.x. Find the CSS, layout and state changes your app needs.
 order: 4
 section: getting-started
+layout: tables
 ---
 
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Codeblock, Switcher } from '$lib';
+
 	import { migrationOptions, migrationPath } from '../migration';
 
 	const selected = $derived(migrationPath(page.url));

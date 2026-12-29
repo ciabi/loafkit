@@ -7,9 +7,9 @@ section: content
 
 <script lang="ts">
 	import ApiReference from '../../presentation/api-reference.svelte';
-	import { Table } from '$lib';
+	import { Codeblock, Table } from '$lib';
 
-	const props = [
+	const tableProps = [
 		{ name: 'children', type: 'Snippet', default: 'undefined', description: 'native table content, such as a caption, column headers and rows.' },
 		{ name: 'class', type: 'string', default: "''", description: 'extra classes on the outer frame.' },
 		{ name: 'style', type: 'string', default: 'undefined', description: 'inline styles on the outer frame.' }
@@ -72,4 +72,4 @@ if you're converting an existing table, replace the outer `<table>` tag with `Ta
 
 ## API reference
 
-<ApiReference id="table-props" title="Table" kind="Component" entries={props} />
+<ApiReference id="table-props" title="Table" kind="Component" entries={tableProps} />

@@ -41,7 +41,7 @@
 	}
 
 	a {
-		background-color: var(--loaf-text);
+	    --loaf-button-bg: var(--loaf-text);
 		color: var(--loaf-surface);
 	}
 	.github-stars__count {

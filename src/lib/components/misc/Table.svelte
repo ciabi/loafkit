@@ -11,7 +11,8 @@
 </script>
 
 <div class="table-frame {className}" {style}>
-	<div class="table-scroll">
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard access to horizontal scrolling) -->
+	<div class="table-scroll" role="group" aria-label="table scroll area" tabindex="0">
 		<table>
 			{@render children?.()}
 		</table>
@@ -20,6 +21,7 @@
 
 <style>
 	.table-frame {
+		min-inline-size: 0;
 		padding: var(--loaf-spacing-sm);
 		border-radius: var(--loaf-panel-radius);
 		background: var(--loaf-surface-raised);
@@ -30,7 +32,7 @@
 		border-radius: var(--loaf-radius-md-lg);
 		background: var(--loaf-surface);
 		box-shadow: var(--loaf-sheen);
-		border: var(--loaf-border-width) solid var(--loaf-border-color);
+		border: var(--loaf-border-width) solid var(--loaf-border-strong);
 		overflow: auto;
 	}
 
@@ -47,6 +49,10 @@
 		line-height: var(--loaf-line-height-normal);
 	}
 
+	.table-scroll :global(caption) {
+		padding: var(--loaf-spacing-sm) var(--loaf-spacing-lg);
+	}
+
 	.table-frame :global(th),
 	.table-frame :global(td) {
 		padding: var(--loaf-spacing-md) var(--loaf-spacing-lg);
@@ -55,14 +61,13 @@
 	}
 
 	.table-frame :global(thead) {
-		background: color-mix(in srgb, var(--loaf-text) 6%, transparent);
-		padding: var(--loaf-spacing-md);
+		background: var(--loaf-surface-raised);
 	}
 
 	.table-frame :global(thead th) {
-		padding: var(--loaf-spacing-sm) var(--loaf-spacing-lg);
+		padding: var(--loaf-spacing-md) var(--loaf-spacing-lg);
 		color: var(--loaf-text-muted);
-		font-size: var(--loaf-font-size-xs);
+		font-size: var(--loaf-font-size-sm);
 		font-weight: var(--loaf-font-weight-medium);
 		white-space: nowrap;
 	}

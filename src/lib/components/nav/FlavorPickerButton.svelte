@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { Component } from 'svelte';
+	import type { Component, ComponentType } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import IceCream from '../icons/ice-cream.svelte';
-	let { Icon, iconSrc, ...rest }: HTMLButtonAttributes & { Icon?: Component; iconSrc?: string } = $props();
+	let { Icon, iconSrc, ...rest }: HTMLButtonAttributes & { Icon?: Component | ComponentType; iconSrc?: string } = $props();
 </script>
 
 <button
