@@ -1,8 +1,8 @@
 # Building Loafkit components
 
-This is for contributors and agents working on the component library. Read `DESIGN.md` for the visual direction and `AGENTS.md` for project rules. This file covers how to organize components, choose their boundaries and keep them useful outside this site's examples.
+Start here when you add or change a Loafkit component. [DESIGN.md](DESIGN.md) covers how the UI should look and feel. [AGENTS.md](AGENTS.md) covers how to work in this repo.
 
-These are contribution guidelines, not a claim that every existing component already meets them. Don't turn a small change into a migration of the whole library.
+Use these guidelines for what you're changing. If an older component does something differently, that doesn't mean you need to migrate it as part of a small fix.
 
 ## Shared CSS classes
 
@@ -12,16 +12,16 @@ Every class utility defined by `src/lib/styles/loaf.css` uses the `loaf-` prefix
 
 Before making a component, check whether native HTML and existing CSS already do the job. A normal `<button>` doesn't need a `Button.svelte` wrapper just to get button styling. Different text, an icon or a different color usually isn't enough reason either.
 
-A component earns its place when it provides something tangible:
+Make a component when it saves the caller real work, such as:
 
 - behavior or state that needs to be coordinated;
 - a meaningful reusable structure;
 - repeated markup or setup that callers would otherwise have to assemble correctly each time;
-- a clear content or interaction boundary.
+- a piece callers need to place or style on its own, such as a card heading.
 
 When you do need one, use appropriate native elements underneath. Navigation uses `nav` and links. Fields use the right input types, labels and form behavior. Independent selections can use checkboxes instead of rebuilding checkbox behavior with clickable divs.
 
-Choosing a component and choosing its HTML are separate decisions. An animated segmented control might need a Svelte component while still using native inputs. A complex highlight doesn't automatically rule those inputs out. Inspect the actual interaction before deciding.
+Using Svelte doesn't mean replacing HTML behavior. A segmented control can use Svelte to move its highlight while still using native radios for selection. Check what the browser already gives you before building the interaction yourself.
 
 Native elements have limits. If they genuinely don't fit, explain the specific mismatch and keep the relevant semantics, keyboard, focus and form behavior in the custom implementation. Don't force native markup into a role it doesn't support, but don't discard browser behavior just because custom markup looks easier.
 
@@ -29,14 +29,14 @@ This isn't permission to bypass a useful existing component. Check what Loafkit 
 
 ## Component families and naming
 
-Choose boundaries by responsibility, not by making a component for every HTML element or input type:
+Decide what the component should handle for the caller:
 
 - **Native styles** give standard HTML Loafkit's appearance without requiring a component wrapper.
 - **Controls** provide a distinct interaction and its state, such as Input, Checkbox or Slider. Related native input types can share a control when their interaction and structure fit; accepting a `type` attribute doesn't make Input a universal control.
 - **Field composition** connects a control with its label, description and errors. It should work with different controls rather than repeat that structure for every input type.
 - **Patterns** combine pieces into a reusable task, such as a plan selector or file uploader. Keep their task-specific behavior out of the underlying controls.
 
-Name components for what developers can expect them to do. Document their supported role, capabilities and limits. Give Loafkit-specific names a familiar description so newcomers don't have to guess their purpose. These are responsibility boundaries, not a requirement for new folders or a rigid inheritance hierarchy.
+Name components for what callers can do with them. If the name is specific to Loafkit, introduce it with a familiar description, like “Switcher is a segmented control for choosing one option.” These categories help you decide what code belongs together, not how many folders to make.
 
 Loafkit is a public library, not just a toolkit for this site's examples. Common consumer needs can justify a component before our own examples repeat it. Useful structure, consistent accessibility and an ergonomic API can be tangible value even without complex JavaScript. Design for established use cases beyond our demos; avoid speculative machinery, not ordinary capabilities consumers reasonably expect.
 
@@ -54,12 +54,13 @@ Loafkit is a public library, not just a toolkit for this site's examples. Common
 | `src/lib/styles/` | Shared styles, reset, fonts and semantic tokens. |
 | `src/lib/site/` | Site examples and their compositions. These aren't automatically library components. |
 | `src/lib/index.ts` | Intentional public exports. |
-| `src/routes/gallery/+page.svelte` | Visual coverage of component variants and user-facing capabilities. |
+| `src/routes/gallery/+page.svelte` | Working examples of variants and interactions. |
+| `src/routes/lab/` | Editable props and previews, grouped by component family. |
 | `src/docs/content/components/` | Current component usage and API guidance. |
 
 Use the closest existing family. Don't create a new directory, helper, store and type file for every component by default.
 
-Follow `AGENTS.md`: tabs, PascalCase component names, camelCase variables/functions and kebab-case new filenames. CSS classes follow BEM. Existing filenames have mixed casing; preserve imports and public names rather than renaming unrelated files during a feature or fix.
+Follow `AGENTS.md`: tabs, PascalCase component names, camelCase variables/functions and kebab-case new filenames. Use BEM for CSS classes, for example `card__title` for a part and `card--elevated` for a variant. Existing filenames have mixed casing; preserve imports and public names rather than renaming unrelated files during a feature or fix.
 
 ## Give each component a clear job
 
@@ -67,27 +68,61 @@ Keep components focused, but don't split them just to reduce line count. Split w
 
 A useful pattern for variable content is a container plus content or specialized views. A dialog container can own modal behavior, positioning and containment, while a view arranges its content. Don't make every possible dialog layout another mode in the container.
 
-Use Svelte snippets for flexible content. Keep common convenience props where they make ordinary use easier, without adding a prop for every possible child arrangement. A component shouldn't need to know the domain model of every app that uses it.
+Use children or named Svelte snippets when callers should supply their own markup. For example, let them put an icon and text inside a button instead of adding a prop for every way those two things could be arranged.
 
-The supplied Card example illustrates several good patterns:
+### Give callers parts they can style directly
 
-- typed props and readable defaults;
-- a small named variant union;
-- optional children for custom content;
-- a local snippet to share contents across different root elements;
-- native button, anchor or passive-container roots according to the interaction;
-- `class` and `style` customization;
-- semantic color, radius and shadow tokens.
+Composition means putting the smaller pieces in the caller's own markup. A part is public when it's exported from [`src/lib/index.ts`](src/lib/index.ts), so someone using Loafkit can import it from `@ciabi/loafkit-ui`. An internal wrapper that nobody needs to place or style on its own can stay inside the component.
 
-Those are patterns to learn from, not a requirement to copy the entire Card API into other components. A local snippet is often enough to avoid repeated markup; it doesn't need to become a separate file.
+Keep shorthand for common cases. A Card with a title and description doesn't need extra markup:
 
-Follow MOIST: modularize when there's a tangible shared use. Some repetition is cheaper and clearer than a speculative abstraction. Repeated fixes to the same shared behavior are a reason to revisit that boundary.
+```svelte
+<script>
+	import { Card } from '@ciabi/loafkit-ui';
+</script>
+
+<Card title="reading list" description="two books to come back to" />
+```
+
+Use the parts when you need more control. Here, the caller can change just the title's font size without looking up an internal selector or changing a token:
+
+```svelte
+<script>
+	import { Card, CardHeader, CardTitle, CardDescription } from '@ciabi/loafkit-ui';
+</script>
+
+<Card>
+	<CardHeader>
+		<CardTitle style="font-size: 1.25rem">reading list</CardTitle>
+		<CardDescription>two books to come back to</CardDescription>
+	</CardHeader>
+</Card>
+```
+
+For a control, keep the interaction in the parent. For example, `SwitcherItem` renders a real button and accepts content, `class`, `style`, and attributes like `aria-label`. Switcher still manages selection, arrow keys, the moving highlight, and form submission:
+
+```svelte
+<script>
+	import { Switcher, SwitcherItem } from '@ciabi/loafkit-ui';
+</script>
+
+<Switcher aria-label="layout" selected="list">
+	{#snippet items()}
+		<SwitcherItem value="list" style="padding-inline: 1.25rem">list</SwitcherItem>
+		<SwitcherItem value="grid">grid</SwitcherItem>
+	{/snippet}
+</Switcher>
+```
+
+Put `class` and `style` on the element the caller means to style. For `SwitcherItem` that's the button, not a wrapper around it. Keep defaults, including hover styles, easy to override with ordinary CSS. Use the same implementation for shorthand and composition when practical: Switcher already renders `SwitcherItem` when you pass `options`.
+
+Split out a part when it solves a real problem, not to match the number of elements in the DOM. A local snippet is enough for markup that's only reused inside one component. Show the public parts together in one gallery example, use the [usage tabs](DOCUMENTATION.md#usage-tabs-for-composable-components) in the component docs, and group the parts under the parent in [Lab](LAB.md).
 
 ## Props and types
 
 Make required props, defaults and callback behavior easy to find. Use names that explain what the caller is choosing, not names tied to one demo.
 
-- Use a variant union when choices are mutually exclusive. Avoid unrelated booleans that can produce contradictory combinations.
+- Use one prop when only one choice can apply. For example, Card uses `variant: 'flat' | 'bordered' | 'elevated' | 'ghost'` instead of separate `flat` and `elevated` flags that could both be true.
 - Define what happens when props overlap. A Card receiving both navigation and action props needs a clear contract, not surprising precedence.
 - Keep component-only types in the `.svelte` file. Don't extract a Props file just because the component uses TypeScript.
 - Create a shared type file when the contract is used by both Svelte and TypeScript files. The dialog definitions in `src/lib/types/dialog.ts`, used by dialog components and `src/lib/state/dialogs.ts`, are an existing example.
@@ -116,13 +151,13 @@ ARIA props use their native kebab-case names and target the actual focusable con
 
 ## Extensibility without guessing every future use
 
-Make components reasonably future-proof, extensible and customizable. Design for current use cases, but don't lock the API to the exact layout or content in our first example. Avoiding overengineering isn't a reason to leave out ordinary capabilities people expect from that kind of component.
+Support real use cases beyond the first example. A Selector should handle an option with a long label even if the demo only says “list” and “grid.” It doesn't need a setting for every possible layout.
 
 Before defining the API, check the relevant native HTML element's variants and behavior, and look at [shadcn/ui](https://ui.shadcn.com/) when it helps establish a useful component contract. Consider both sides: what developers need to configure or compose, and what users need to do. Use current authoritative documentation for specific behavior rather than assuming a reference screenshot shows the whole API. Keep this lookup targeted to the component, not a new library-wide research pass.
 
 - Preserve useful native capabilities where relevant: names and values, form participation, required/disabled/readonly states, validation, labels, keyboard behavior and standard attributes. Not every attribute applies to every component; forward or expose them deliberately.
 - Support realistic content, not just short strings. Children or named snippets can allow richer labels, icons, descriptions, actions and custom item rendering without a growing list of special-case props.
-- Let callers compose and customize through appropriate content boundaries, callbacks/bindings, native attributes, classes, styles and semantic tokens. Document what those hooks affect and keep them working across supported variants.
+- Give callers a direct way to make common changes. For example, a custom option needs room for an icon and text, while an icon-only button needs an accessible name. Document where content and attributes go.
 - Don't require consumers to copy the component, reach into private DOM structure or override fragile descendant selectors for a normal use case. If the same workaround appears across callers, reconsider the public contract.
 - Make state ownership and event behavior predictable so components can fit into a larger application. A convenient default shouldn't prevent a caller from coordinating the state when the use case calls for it.
 - Keep defaults useful and ordinary usage simple. Add flexibility at meaningful boundaries, not through dozens of speculative switches, arbitrary configuration objects or an abstraction for every possible future element.
@@ -131,7 +166,7 @@ The goal is room to grow without a rewrite, not a promise to support every featu
 
 ## State ownership and lifecycle
 
-Decide who owns the value. If the consumer controls it, use a clear binding/callback contract. Don't maintain a second internal copy that can drift out of sync.
+Decide where the current value lives. For example, a parent can use `bind:selected` on Switcher to read or change the selected value. Don't keep a separate copy in each item that can get out of sync with Switcher.
 
 Keep state local unless something outside the component actually needs to own it. A global store isn't a shortcut for avoiding a couple of props. Shared registries and managed dialogs have different needs from an input's open state.
 
@@ -139,7 +174,7 @@ Keep state local unless something outside the component actually needs to own it
 - Don't mutate caller-owned data unexpectedly.
 - Keep instance state independent. Two rendered copies shouldn't fight over IDs, focus, timers or selection.
 - Clean up listeners, observers, timers and subscriptions when their owner goes away.
-- Keep browser-only work out of server rendering. Access to the DOM, storage and clipboard belongs behind an appropriate lifecycle or event boundary.
+- Only access the DOM, storage, or clipboard in the browser. For example, measure a highlight in `onMount` and copy text in response to a button click, not while rendering on the server.
 - Treat storage as unavailable or invalid when necessary. Don't make the whole component fail because a saved value is malformed.
 - Don't put per-user/request state into an accidental server-wide singleton. Shared definitions and consumer state aren't the same thing.
 
@@ -177,7 +212,7 @@ Keep responsibilities clear:
 
 Default sizing should cooperate with ordinary width/max-width, flex and grid layouts. Don't force callers to undo a minimum width just to place a field beside a button.
 
-Expose useful `class`, `style` or supported token customization where appropriate. Make it clear which element they affect. An outer transparent Card shouldn't make every nested Card transparent through an inherited variable.
+Use `class` or `style` for a one-off change and tokens for defaults shared across a theme. Say which element a styling prop affects. For example, set a Card's `background-color` directly to make only that card transparent; changing an inherited token could affect cards nested inside it.
 
 Keep content flexible: long labels, empty content, narrow containers, errors and expanded states should fit. Clip media where it needs cropping, not the whole content tree by default. Check child shadows, focus rings, menus and scroll boundaries before using `overflow: hidden`.
 
@@ -193,7 +228,7 @@ use a [shared semantic token](src/lib/styles/loaf.css) when its role matches. us
 - use `rem` for type and scalable control sizes, `em` for things that follow nearby text, and `px` for fixed strokes and the existing spacing and radius scales. `--loaf-radius-md-lg` fills the 16px gap without changing `--loaf-radius-lg` (24px).
 - use the `-hover` and `-pressed` colors for solid palette fills and `--loaf-hover-overlay` / `--loaf-press-overlay` for transparent controls. if a component owns a different fill, derive its states from that fill at the point of use. `--loaf-text-on-*` tokens are optional overrides, so keep a foreground fallback and check contrast at rest, on hover and while pressed. don't stack a legacy filter over a state color.
 - define shared defaults in `loaf.css` and read the token directly for both styling and any geometry that depends on it. leave an override hook unset only when its absence matters, such as when the component needs to choose a foreground for the current fill. keep existing rename fallbacks at the consuming element so legacy overrides still work.
-- palette-derived tokens recalculate at `:root` and `[data-loaf-flavor]`. for a local size or layout change, override the semantic token the component actually reads. an inherited alias has already resolved its references; if you change a foundation value below that point, set the dependent token there too.
+- palette-derived tokens recalculate at `:root` and `[data-loaf-flavor]`. changing a spacing token on one card won't change a padding token that already inherited its value from the root. for a local change, set `padding` directly on the part or override the padding token the component actually reads.
 - read motion durations and distances where you use them so the reduced-motion defaults take effect. size the interactive hit area with `--loaf-touch-target`, not the icon that sits inside it.
 
 ### Icons
@@ -216,7 +251,7 @@ Use judgment about scope. A small thoughtful improvement is welcome; an unrelate
 
 ## Public API and package boundaries
 
-A file under `src/lib/components` isn't automatically a public API. Add intended exports through `src/lib/index.ts`; leave internal supporting pieces internal unless consumers have a real reason to use them.
+Only export pieces you intend callers to use and rely on. Keep helpers that exist just to share code inside the library out of `src/lib/index.ts`.
 
 Library code must work in a consumer project, not just inside this SvelteKit site. Don't depend on site routes, example state, private app aliases or app-owned artwork being present. Follow existing relative import and explicit `.js` specifier conventions where used by the TypeScript/package files.
 
@@ -231,14 +266,13 @@ The repo already has packaging, quality and consumer-smoke scripts. Use those fo
 These have different jobs:
 
 - **Gallery shows capabilities.** Add or extend a focused example in the existing page when a component, prop, variant, interaction or responsive behavior changes. Don't duplicate a variant already covered. Keep useful labels and interaction instructions; leave out implementation narration, obvious visual descriptions and bug-fix history.
-- **Docs teach current usage.** Follow the canonical recipe in [DOCUMENTATION.md](DOCUMENTATION.md).
+- **Docs teach current usage.** Follow the recipe in [DOCUMENTATION.md](DOCUMENTATION.md).
+- **Lab lets people edit props.** For a family like Card, keep the parent and all its parts in one preview rather than listing each part as a separate example. See [LAB.md](LAB.md).
 - **Tests verify contracts.** Focus on observable behavior, not private implementation details that make harmless changes expensive.
 
 ### Documentation
 
-Read [DOCUMENTATION.md](DOCUMENTATION.md) before docs, README, reference or example-copy work. It owns the practical recipe: purposeful live examples with complete matching code, canonical family pages, shared reference/composition helpers, personal voice and deletion of redundant narration. Follow that guide rather than maintaining a second docs template here.
-
-Match verification to the risk:
+Match verification to what changed:
 
 | Change | Useful checks |
 | --- | --- |

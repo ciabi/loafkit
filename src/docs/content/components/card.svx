@@ -8,7 +8,7 @@ section: content
 <script lang="ts">
 	import CompositionTree from '../../presentation/composition-tree.svelte';
 	import ApiReference from '../../presentation/api-reference.svelte';
-	import { Codeblock } from '$lib';
+	import { Codeblock, Codegroup } from '$lib';
 	import { Card, Input, Field, FieldLabel } from '$lib';
 	let note = $state('flashcard content');
 	let saved = $state('');
@@ -55,31 +55,73 @@ Card groups related content on one surface. they can have just about anything in
 
 ## usage
 
-```svelte
+```svelte shorthand
 <script>
 	import { Card, Input, Field, FieldLabel } from '@ciabi/loafkit-ui';
-	let note = $state('Check the balcony garden before Saturday.');
+	let note = $state('flashcard content');
 	let saved = $state('');
 </script>
 
 <Card title="create a flashcard" description="active recall">
 	<Field>
-		<FieldLabel htmlFor="card-note">front</FieldLabel>
-		<Input id="card-note" bind:value={note} />
+		<FieldLabel htmlFor="card-front">front</FieldLabel>
+		<Input id="card-front" bind:value={note} />
 	</Field>
 	<Field>
-		<FieldLabel htmlFor="card-note">back</FieldLabel>
-		<Input id="card-note" multiline bind:value={note} />
+		<FieldLabel htmlFor="card-back">back</FieldLabel>
+		<Input id="card-back" multiline bind:value={note} />
 	</Field>
 	{#if saved}<p role="status">saved: {saved}</p>{/if}
 </Card>
+<button type="button" onclick={() => saved = note}>save flashcard</button>
+```
+
+```svelte composed
+<script>
+	import { Card, CardHeader, CardTitle, CardDescription, CardContent, Input, Field, FieldLabel } from '@ciabi/loafkit-ui';
+	let note = $state('flashcard content');
+	let saved = $state('');
+</script>
+
+<Card>
+	<CardHeader>
+		<CardTitle>create a flashcard</CardTitle>
+		<CardDescription>active recall</CardDescription>
+	</CardHeader>
+	<CardContent>
+		<Field>
+			<FieldLabel htmlFor="card-front">front</FieldLabel>
+			<Input id="card-front" bind:value={note} />
+		</Field>
+		<Field>
+			<FieldLabel htmlFor="card-back">back</FieldLabel>
+			<Input id="card-back" multiline bind:value={note} />
+		</Field>
+		{#if saved}<p role="status">saved: {saved}</p>{/if}
+	</CardContent>
+</Card>
+<button type="button" onclick={() => saved = note}>save flashcard</button>
 ```
 
 
 ## composition
 
 
-<CompositionTree pieces={[{"name": "Card", "children": [{"name": "children", "optional": true}]}]} />
+<CompositionTree pieces={[{
+	name: 'Card',
+	children: [
+		{ name: 'CardHeader', optional: true, children: [
+			{ name: 'CardTitle', optional: true },
+			{ name: 'CardDescription', optional: true }
+		] },
+		{ name: 'CardContent', optional: true },
+		{ name: 'CardFooter', optional: true }
+	]
+}]} />
+
+use `title` and `description` for the short version, or put the parts you want to style inside Card. each part forwards `class` and `style` to its own element. `CardTitle` renders an `h3` by default; set `level` to match the headings around it.
+
+see the [reading list example in the gallery](/gallery/#card-composition).
 
 
 ## card types
@@ -138,7 +180,7 @@ let chosenCard = $state('none');
 />
 ```
 
-`onclick` wins if both it and `href` are supplied. do not nest buttons or links inside these interactive cards. for several actions, use a passive Card like the first example. `href` with `displayUrl` and `title` also creates an internal URLButton, which can nest links; use a passive Card with a separate URLButton instead.
+`onclick` wins if both it and `href` are supplied. do not nest buttons or links inside these interactive cards. for actions inside the card, use a passive Card like the reading list example. `href` with `displayUrl` and `title` also creates an internal URLButton, which can nest links; use a passive Card with a separate URLButton instead.
 
 ## API reference
 

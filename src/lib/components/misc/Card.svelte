@@ -3,6 +3,8 @@
 	import { onMount, type Snippet } from 'svelte';
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
 	import URLButton from '../inputs-and-buttons/URLButton.svelte';
+	import CardTitle from './CardTitle.svelte';
+	import CardDescription from './CardDescription.svelte';
 
 	type CardVariant = 'flat' | 'bordered' | 'elevated' | 'ghost';
 
@@ -79,9 +81,9 @@
 
 				{#if title || subtitle || description}
 					<div class="card-text">
-						{#if title}<h3>{title}</h3>{/if}
+						{#if title}<CardTitle>{title}</CardTitle>{/if}
 						{#if subtitle}<div class="loaf-subtext">{subtitle}</div>{/if}
-						{#if description}<div class="card-description">{description}</div>{/if}
+						{#if description}<CardDescription>{description}</CardDescription>{/if}
 					</div>
 				{/if}
 			</div>
@@ -233,13 +235,5 @@
 		gap: var(--loaf-spacing-xs);
 	}
 
-	.card-text > h3 {
-		margin: 0;
-		font-size: var(--loaf-font-size-md);
-	}
-
-	.card-description {
-		font-size: var(--loaf-font-size-sm);
-	}
 
 </style>

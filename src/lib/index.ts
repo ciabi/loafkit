@@ -19,10 +19,16 @@ export { default as Slider } from './components/inputs-and-buttons/Slider.svelte
 export { default as ColorPicker } from './components/inputs-and-buttons/ColorPicker.svelte';
 export { default as Selector } from './components/inputs-and-buttons/Selector.svelte';
 export { default as Switcher } from './components/inputs-and-buttons/Switcher.svelte';
+export { default as SwitcherItem } from './components/inputs-and-buttons/SwitcherItem.svelte';
 export { default as Toggle } from './components/inputs-and-buttons/Toggle.svelte';
 export { default as URLButton } from './components/inputs-and-buttons/URLButton.svelte';
 
 export { default as Card } from './components/misc/Card.svelte';
+export { default as CardHeader } from './components/misc/CardHeader.svelte';
+export { default as CardTitle } from './components/misc/CardTitle.svelte';
+export { default as CardDescription } from './components/misc/CardDescription.svelte';
+export { default as CardContent } from './components/misc/CardContent.svelte';
+export { default as CardFooter } from './components/misc/CardFooter.svelte';
 export { default as Callout } from './components/misc/callout.svelte';
 export { default as SubNav } from './components/nav/SubNav.svelte';
 export { default as Codeblock } from './components/misc/Codeblock.svelte';

@@ -244,10 +244,10 @@
 	import Input from '$components/inputs-and-buttons/Input.svelte';
 	import PricingCards from '$components/inputs-and-buttons/PricingCards.svelte';
 	import Selector from '$components/inputs-and-buttons/Selector.svelte';
-	import Switcher from '$components/inputs-and-buttons/Switcher.svelte';
+	import { Switcher, SwitcherItem } from '$lib';
 	import Toggle from '$components/inputs-and-buttons/Toggle.svelte';
 	import URLButton from '$components/inputs-and-buttons/URLButton.svelte';
-	import Card from '$components/misc/Card.svelte';
+	import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '$lib';
 	import Callout from '$components/misc/callout.svelte';
 	import SubNav from '$components/nav/SubNav.svelte';
 	import Codeblock from '$components/misc/Codeblock.svelte';
@@ -324,14 +324,14 @@
 	let inputFormResult = $state<'idle' | 'invalid' | 'submitted'>('idle');
 	let longInput = $state('Bring a **favorite passage** to share.');
 	let activeSegment = $state('');
-	let fullActiveSegment = $state(0);
+	let quietView = $state('list');
 	let selectedOption = $state('');
 	let popoverVisible = $state(false);
 	let composedDialogVisible = $state(false);
 	let customPickerVisible = $state(false);
 	let dialogInput = $state('');
 	let galleryEmotionAdded = $state(false);
-	let cardClicks = $state(0);
+	let readingListSaved = $state(false);
 	let pricingActionMessage = $state('Choose an option to preview a consumer action.');
 	let episodePlaying = $state(false);
 	let selectedPickerItem = $state('None');
@@ -669,10 +669,11 @@
 
 					<div class="gallery-inputs__group">
 						<h3>more input states</h3>
-						<Switcher fullWidth description="full-width switcher with custom buttons">
-							<button type="button" class:loaf-active={fullActiveSegment === 0} onclick={() => (fullActiveSegment = 0)}>alpha</button>
-							<button type="button" class:loaf-active={fullActiveSegment === 1} onclick={() => (fullActiveSegment = 1)}>beta</button>
-							<button type="button" class:loaf-active={fullActiveSegment === 2} onclick={() => (fullActiveSegment = 2)}>gamma</button>
+						<Switcher fullWidth bind:selected={quietView} aria-label="layout" description="custom segments without hover styling">
+							{#snippet items()}
+								<SwitcherItem value="list" class="quiet-segment">list</SwitcherItem>
+								<SwitcherItem value="grid" class="quiet-segment"><GridIcon aria-hidden="true" /> grid</SwitcherItem>
+							{/snippet}
 						</Switcher>
 						<Switcher
 							disabled
@@ -854,54 +855,12 @@
 				</section>
 				<hr class="loaf-lg" style="opacity: 0;" />
 				<section use:reveal class="gallery-section">
-					<div class="section-heading loaf-paragraph-text">
-						<h2 id="cards">Card examples</h2>
-						<p>variants, interactions, and custom slotted content.</p>
-						<p>this section reveals once as it enters view. reduced motion skips the entrance.</p>
-					</div>
-
-					<div class="card-grid">
-						{#each [{ name: 'rain', surface: '#ffffff', text: '#282828' }, { name: 'catppuccin mocha blue', surface: '#1e1e2e', text: '#cdd6f4' }] as sample (sample.name)}
-							<div
-								style={`padding: 1rem; border-radius: var(--loaf-radius-lg); background: ${sample.surface}; --loaf-text: ${sample.text}`}
-							>
-								<Card variant="ghost"
-									><strong>{sample.name}: Ghost Card</strong>
-									<p>weekend reading list.</p></Card
-								>
-							</div>
-						{/each}
-					</div>
+					<h2 id="cards">Card examples</h2>
 					<div class="card-grid">
 						{#each cardVariants as card (card.variant)}
-							<Card
-								variant={card.variant}
-								title={`${card.variant[0].toUpperCase()}${card.variant.slice(1)} card`}
-								description={card.description}
-								subtitle="click me"
-								onclick={() => (cardClicks += 1)}
-								bannerSrc="/"
-							>
-								<span class="loaf-subtext">clicked {cardClicks} times</span>
-							</Card>
+							<Card variant={card.variant} title={`${card.variant} card`} description={card.description} />
 						{/each}
 					</div>
-					<div class="section-heading loaf-paragraph-text">
-						<h3>flavor settings table</h3>
-					</div>
-					<Table>
-						<caption>example registered flavors</caption>
-						<thead>
-							<tr
-								><th scope="col">flavor</th><th scope="col">mode</th><th scope="col">accent</th></tr
-							>
-						</thead>
-						<tbody>
-							<tr><td>rain</td><td>light</td><td>blue</td></tr>
-							<tr><td>catppuccin mocha blue</td><td>dark</td><td>blue</td></tr>
-							<tr><td>desert oasis</td><td>light</td><td>green</td></tr>
-						</tbody>
-					</Table>
 
 					<Card
 						title="Card guide (opens in a new tab)"
@@ -912,23 +871,27 @@
 						rel="noopener noreferrer"
 						style="--loaf-card-bg: var(--loaf-surface-secondary); max-width: 18rem"
 					/>
-					<Card variant="elevated" style="background: transparent; max-width: 28rem">
-						<p>weekend plans</p>
-						<Card variant="elevated"
-							><p>choose your next read.</p>
-							<button>secondary action</button></Card
-						>
+					<h3 id="card-composition">compose a card</h3>
+					<Card variant="bordered" style="max-inline-size: 28rem">
+						<CardHeader>
+							<CardTitle level={4} class="reading-card__title">weekend reading list</CardTitle>
+							<CardDescription>two short reads for a slow sunday.</CardDescription>
+						</CardHeader>
+						<CardContent>
+							<ul class="reading-card__list">
+								<li>how to keep a reading journal</li>
+								<li>a walk through the neighborhood bookshop</li>
+							</ul>
+						</CardContent>
+						<CardFooter class="reading-card__footer">
+							<span class="loaf-subtext" aria-live="polite">
+								{readingListSaved ? 'saved for later' : 'not saved yet'}
+							</span>
+							<button type="button" onclick={() => (readingListSaved = !readingListSaved)}>
+								{readingListSaved ? 'remove from saved' : 'save for later'}
+							</button>
+						</CardFooter>
 					</Card>
-					<div class="loaf-paragraph-text">
-						<h3>make cards your own</h3>
-						<p>a card can hold more than a title and description.</p>
-						<h4>what to put in a card</h4>
-						<ul>
-							<li>add an image to show what the card is about.</li>
-							<li>add a button if there’s a next step.</li>
-						</ul>
-						<p>the examples below show both.</p>
-					</div>
 					<Card variant="bordered" padded={false} onclick={() => { episodePlaying = !episodePlaying; }}>
 						<div class="episode-card">
 							<img
@@ -962,18 +925,11 @@
 
 					<Card
 						variant="elevated"
-						title="link card with a bannersrc"
+						title="Loafkit on GitHub"
 						href="https://github.com/ciabi/loafkit"
-						displayUrl="github.com/ciabi/loafkit"
-						description="Source and project details."
-						imageSrc="/favicon/favicon-96x96.png"
+						description="source and project details."
 						bannerSrc="/illustrations/wallpapersden.com_one-piece-4k-elbaf-arc-keyart_3840x2400.jpg"
-					>
-						<div class="loaf-actions">
-							<button class="loaf-button loaf-primary">primary action</button>
-							<button>secondary action</button>
-						</div>
-					</Card>
+					/>
 
 					<div class="section-heading loaf-paragraph-text">
 						<h3>native dividers</h3>
@@ -987,7 +943,6 @@
 				<section use:reveal class="gallery-section">
 					<h2 id="pricing">PricingCards</h2>
 					<div class="section-heading loaf-paragraph-text">
-						<h3>PricingCards</h3>
 						<p>checkmarked plan features, optional content, and consumer supplied actions.</p>
 					</div>
 					{#snippet pricingDetails()}
@@ -1843,6 +1798,21 @@
 		gap: 1rem;
 	}
 
+	:global(.reading-card__title) {
+		font-size: var(--loaf-font-size-lg);
+	}
+
+	.reading-card__list {
+		margin: 0;
+		padding-inline-start: 1.25rem;
+	}
+
+	:global(.reading-card__footer) {
+		justify-content: space-between;
+		border-block-start: var(--loaf-border-width) solid var(--loaf-border-color);
+		padding-block-start: var(--loaf-spacing-sm);
+	}
+
 	.episode-card {
 		position: relative;
 		display: block;
@@ -1965,6 +1935,15 @@
 	}
 
 	.gallery-inputs__form,
+	:global(.quiet-segment),
+	:global(.quiet-segment:hover) {
+		font-weight: 500;
+	}
+
+	:global(.quiet-segment:hover:not(:active)) {
+		background-image: none;
+	}
+
 	.gallery-inputs__form .gallery-inputs__group {
 		display: flex;
 		flex-direction: column;

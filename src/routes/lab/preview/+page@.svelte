@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '$lib/styles/app.css';
 	import { onMount } from 'svelte';
-	import { createToaster, Input } from '$lib/index.js';
+	import { CardHeader, CardTitle, CardDescription, CardContent, CardFooter, SwitcherItem, createToaster, Input } from '$lib/index.js';
 	import LinkIcon from '$components/icons/link.svelte';
 	import { defaultComponent, exampleDefaults, getComponent } from '../catalog.js';
 
@@ -54,6 +54,8 @@
 		delete rest.children;
 		if (name === 'Table') return { ...rest, children: table };
 		if (name === 'Navbar') return { ...rest, children: nav };
+		if (name === 'Card') return { ...rest, children: composedCard };
+		if (name === 'Switcher') return { ...rest, items: switcherItems };
 		if (name === 'Field') return { ...rest, children: composedField };
 		if (name === 'FormField') return { ...rest, children: field };
 		if (name === 'Flavor') return { ...rest, children: flavorButton };
@@ -82,6 +84,25 @@
 {#snippet textContent()}{content}{/snippet}
 {#snippet stepContent()}take a moment to finish this step.{/snippet}
 {#snippet field()}<Input placeholder="a short story" />{/snippet}
+{#snippet switcherItems()}
+	{@const { children, value, ...itemProps } = parts.SwitcherItem ?? {}}
+	<SwitcherItem {...itemProps} value={typeof value === 'string' ? value : 'paper'}>{children}</SwitcherItem>
+	<SwitcherItem value="hardcover">hardcover</SwitcherItem>
+{/snippet}
+{#snippet composedCard()}
+	{@const { children: header, ...headerProps } = parts.CardHeader ?? {}}
+	{@const { children: title, ...titleProps } = parts.CardTitle ?? {}}
+	{@const { children: description, ...descriptionProps } = parts.CardDescription ?? {}}
+	{@const { children: body, ...bodyProps } = parts.CardContent ?? {}}
+	{@const { children: footer, ...footerProps } = parts.CardFooter ?? {}}
+	<CardHeader {...headerProps}>
+		{#if !values.title}<CardTitle {...titleProps}>{title}</CardTitle>{/if}
+		{#if !values.description}<CardDescription {...descriptionProps}>{description}</CardDescription>{/if}
+		{header}
+	</CardHeader>
+	<CardContent {...bodyProps}>{body}</CardContent>
+	<CardFooter {...footerProps}>{footer}</CardFooter>
+{/snippet}
 {#snippet composedField()}
 	{@const { children: label, ...labelProps } = parts.FieldLabel ?? {}}
 	{@const { children: description, ...descriptionProps } = parts.FieldDescription ?? {}}

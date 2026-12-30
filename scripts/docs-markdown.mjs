@@ -43,6 +43,24 @@ const expression = (value) =>
 		.replace(/\{/g, '\\u007b')
 		.replace(/\}/g, '\\u007d');
 
+export function usageCodegroups() {
+	return (tree) => {
+		const isFence = (node, label) => node?.type === 'code' && node.lang === 'svelte' && node.meta === label;
+		for (let index = 0; index < tree.children.length - 1; index++) {
+			const [shorthand, composed] = tree.children.slice(index, index + 2);
+			if (!isFence(shorthand, 'shorthand') || !isFence(composed, 'composed')) continue;
+
+			const entries = [shorthand, composed].map(({ meta, lang, value }) =>
+				`{"label":${expression(meta)},"language":${expression(lang)},"code":${expression(value)}}`
+			);
+			tree.children.splice(index, 2, {
+				type: 'html',
+				value: `<Codegroup entries={[${entries.join(',')}]} aria-label="Usage examples" />`
+			});
+		}
+	};
+}
+
 /** @param {string} code @param {string | null} [language] */
 export function codeFence(code, language = 'plaintext') {
 	language ||= 'plaintext';

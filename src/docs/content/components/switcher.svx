@@ -8,7 +8,7 @@ section: forms-and-choices
 <script lang="ts">
 	import CompositionTree from '../../presentation/composition-tree.svelte';
 	import ApiReference from '../../presentation/api-reference.svelte';
-	import { Codeblock } from '$lib';
+	import { Codegroup } from '$lib';
 	import { Switcher } from '$lib';
 	let mode = $state('compact');
 
@@ -18,8 +18,9 @@ section: forms-and-choices
 		{"name":"readonly","type":"boolean","default":"false","description":"blocks edits but keeps the value in the form.","required":false,"bindable":false},
 		{"name":"disabled","type":"boolean","default":"false","description":"blocks edits and skips submission.","required":false,"bindable":false},
 		{"name":"required","type":"boolean","default":"false","description":"require a value before submission.","required":false,"bindable":false},
-		{"name":"options","type":"{ label: string; value: string; disabled?: boolean }[]","default":"undefined","description":"render a radio group instead of custom children.","required":false,"bindable":false},
+		{"name":"options","type":"{ label: string; value: string; disabled?: boolean }[]","default":"undefined","description":"render a radio group from data. takes precedence over items and children.","required":false,"bindable":false},
 		{"name":"selected","type":"string","default":"''","description":"selected option value.","required":false,"bindable":true},
+		{"name":"items","type":"Snippet","default":"undefined","description":"direct SwitcherItem children for a custom radio group.","required":false,"bindable":false},
 
 		{"name": "children", "type": "Snippet", "default": "undefined", "description": "buttons whose handlers own selection; mark the selected button loaf-active.", "required": false, "bindable": false},
 		{"name": "fullWidth", "type": "boolean", "default": "false", "description": "fills the available width.", "required": false, "bindable": false},
@@ -36,7 +37,7 @@ section: forms-and-choices
 
 # Switcher
 
-pass `options` for a radio group with arrow-key navigation. use child buttons and `loaf-active` instead when your app handles selection.
+pass `options` or compose `SwitcherItem` buttons for a radio group with arrow-key navigation. use plain child buttons and `loaf-active` instead when your app handles selection.
 
 <Switcher aria-label="layout" options={[{ label: "list", value: "list" }, { label: "grid", value: "grid" }]} selected="list" />
 <Switcher aria-label="Reading density">
@@ -57,34 +58,41 @@ pass `options` for a radio group with arrow-key navigation. use child buttons an
 
 ## usage
 
-```svelte
+```svelte shorthand
 <script>
 	import { Switcher } from '@ciabi/loafkit-ui';
-	let mode = $state('comfortable');
 </script>
 
-// option 1: use native switcher options
-<Switcher aria-label="layout" options={[{ label: "list", value: "list" }, { label: "grid", value: "grid" }]} selected="list" />
-
-// option 2: use a button element for each option:
-<Switcher aria-label="Reading density">
-	<button type="button" class:loaf-active={mode === 'comfortable'}
-		aria-pressed={mode === 'comfortable'} onclick={() => mode = 'comfortable'}>Comfortable</button>
-	<button type="button" class:loaf-active={mode === 'compact'}
-		aria-pressed={mode === 'compact'} onclick={() => mode = 'compact'}>Compact</button>
-</Switcher>
-<ul>
-	<li><strong>the balcony garden</strong>{#if mode === 'comfortable'}<p>herbs that do well in a small space.</p>{/if}</li>
-	<li><strong>a quieter weekend</strong>{#if mode === 'comfortable'}<p>one good article, without the backlog.</p>{/if}</li>
-</ul>
+<Switcher
+	aria-label="layout"
+	options={[
+		{ label: 'list', value: 'list' },
+		{ label: 'grid', value: 'grid' }
+	]}
+	selected="list"
+/>
 ```
 
-the buttons use `aria-pressed` because they choose a display mode. this isn't a tab interface, so it doesn't pretend to provide tab keyboard behavior.
+```svelte composed
+<script>
+	import { Switcher, SwitcherItem } from '@ciabi/loafkit-ui';
+</script>
+
+<Switcher aria-label="layout" selected="list">
+	{#snippet items()}
+		<SwitcherItem value="list">list</SwitcherItem>
+		<SwitcherItem value="grid">grid</SwitcherItem>
+	{/snippet}
+</Switcher>
+```
+
+the reading density example above uses plain buttons with `aria-pressed` because the app handles that display mode.
 
 ## composition
 
-<CompositionTree pieces={[{"name": "Switcher", "children": [{"name": "button (app-owned state and handler)"}]}]} />
+<CompositionTree pieces={[{ name: 'Switcher', children: [{ name: 'items', children: [{ name: 'SwitcherItem' }] }] }]} />
 
+use the `items` snippet instead of `options` when you want to style individual buttons or add your own content. give each item a unique `value`. `class`, `style`, and native button attributes such as `aria-label` go on the button itself. Switcher still handles selection, arrow keys, and form submission.
 
 ## props and layout
 

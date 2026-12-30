@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import adapter from '@sveltejs/adapter-cloudflare';
 import { mdsvex } from 'mdsvex';
-import { documentHeadings, codeFence } from './scripts/docs-markdown.mjs';
+import { documentHeadings, codeFence, usageCodegroups } from './scripts/docs-markdown.mjs';
 import { defineConfig, normalizePath } from 'vite';
 import { labComponents } from './scripts/lab-components.mjs';
 
@@ -43,7 +43,7 @@ export default defineConfig({
 						tables: fileURLToPath(new URL('./src/docs/presentation/markdown-layout.svelte', import.meta.url))
 					},
 					layoutPropForwarding: 'runes',
-					remarkPlugins: [documentHeadings],
+					remarkPlugins: [documentHeadings, usageCodegroups],
 					highlight: { highlighter: codeFence }
 				})
 			],

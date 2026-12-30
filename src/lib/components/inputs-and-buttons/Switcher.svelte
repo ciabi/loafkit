@@ -1,14 +1,15 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onMount, untrack, type Snippet } from 'svelte';
 	import { useField, resetWithForm } from '../misc/field-context.js';
 	import FormValue from '../misc/FormValue.svelte';
+	import SwitcherItem from './SwitcherItem.svelte';
+	import { provideSwitcher } from './switcher-context.js';
+
 	const field = useField();
-	import { onMount } from 'svelte';
-	import type { Snippet } from 'svelte';
 
 	let {
 		options, selected = $bindable(''), disabled = false,
-		children,
+		items, children,
 		fullWidth = false,
 		description = '',
 		name, required = field.required, readonly = false,
@@ -24,6 +25,7 @@
 		options?: { label: string; value: string; disabled?: boolean }[];
 		selected?: string;
 		disabled?: boolean;
+		items?: Snippet;
 		children?: Snippet;
 		fullWidth?: boolean;
 		description?: string;
@@ -49,13 +51,27 @@
 		[ariaDescribedBy, description ? descriptionId : undefined].filter(Boolean).join(' ') || undefined
 	);
 
+	const managed = $derived(options !== undefined || items !== undefined);
+	let itemValues = $state<string[]>();
+	const enabled = $derived(options?.filter(option => !option.disabled).map(option => option.value) ?? itemValues ?? []);
+	const active = $derived(!options && items && !itemValues ? selected || undefined : enabled.find(value => value === selected));
+	const tabStop = $derived(active ?? enabled[0]);
+
+	provideSwitcher({
+		get selected() { return selected; },
+		get disabled() { return disabled; },
+		get tabStop() { return tabStop; },
+		choose,
+		navigate
+	});
+
 	onMount(() => {
 		let frame = 0;
 
 		const updateHighlight = () => {
 			cancelAnimationFrame(frame);
 			frame = requestAnimationFrame(() => {
-				const activeButton = switcherElement.querySelector('button.loaf-active');
+				const activeButton = switcherElement.querySelector(managed ? ':scope > button.loaf-active' : 'button.loaf-active');
 
 				if (!activeButton) {
 					highlightElement.hidden = true;
@@ -72,18 +88,40 @@
 			});
 		};
 
-		const mutationObserver = new MutationObserver(updateHighlight);
+		const resizeObserver = new ResizeObserver(updateHighlight);
+		const observedButtons = new Set<HTMLButtonElement>();
+		resizeObserver.observe(switcherElement);
+
+		function syncItems() {
+			const buttons = Array.from(switcherElement.querySelectorAll<HTMLButtonElement>(':scope > button'));
+			for (const button of observedButtons) {
+				if (buttons.includes(button)) continue;
+				resizeObserver.unobserve(button);
+				observedButtons.delete(button);
+			}
+			for (const button of buttons) {
+				if (observedButtons.has(button)) continue;
+				resizeObserver.observe(button);
+				observedButtons.add(button);
+			}
+			if (!options && items) {
+				const values = buttons.filter(button => button.matches('[data-switcher-item]:not([data-switcher-disabled])')).map(button => button.value);
+				if (!itemValues || values.length !== itemValues.length || values.some((value, index) => value !== itemValues?.[index])) {
+					itemValues = values;
+				}
+			}
+			updateHighlight();
+		}
+
+		const mutationObserver = new MutationObserver(syncItems);
 		mutationObserver.observe(switcherElement, {
 			attributes: true,
-			attributeFilter: ['class'],
+			attributeFilter: ['class', 'value', 'data-switcher-disabled'],
 			childList: true,
 			subtree: true
 		});
-
-		const resizeObserver = new ResizeObserver(updateHighlight);
-		resizeObserver.observe(switcherElement);
 		switcherElement.addEventListener('scroll', updateHighlight);
-		updateHighlight();
+		syncItems();
 
 		return () => {
 			cancelAnimationFrame(frame);
@@ -92,19 +130,16 @@
 			switcherElement.removeEventListener('scroll', updateHighlight);
 		};
 	});
-	const enabled = $derived(options?.filter(option => !option.disabled) ?? []);
-	const active = $derived(enabled.find(option => option.value === selected));
-	const tabStop = $derived(active ?? enabled[0]);
 
 	function choose(value: string) {
-		if (disabled || readonly || value === selected || !enabled.some(option => option.value === value)) return;
+		if (disabled || readonly || value === selected || !enabled.includes(value)) return;
 		selected = value;
 		onChange?.(value);
 	}
 
 	function navigate(event: KeyboardEvent, value: string) {
 		if (disabled || readonly || !enabled.length) return;
-		const index = enabled.findIndex(option => option.value === value);
+		const index = enabled.indexOf(value);
 		if (index < 0) return;
 		let next: number;
 		switch (event.key) {
@@ -115,8 +150,8 @@
 			default: return;
 		}
 		event.preventDefault();
-		choose(enabled[next].value);
-		switcherElement.querySelectorAll<HTMLButtonElement>('[role=radio]:enabled')[next]?.focus();
+		choose(enabled[next]);
+		switcherElement.querySelectorAll<HTMLButtonElement>(':scope > [data-switcher-item]:enabled')[next]?.focus();
 	}
 
 	const initial = untrack(() => selected);
@@ -129,11 +164,11 @@
 		{style}
 		class:full={fullWidth}
 		class:loaf-disabled={disabled}
-		use:resetWithForm={() => { if (options) selected = initial; }}
-		aria-required={options ? required : undefined}
-		aria-readonly={options ? readonly : undefined}
+		use:resetWithForm={() => { if (managed) selected = initial; }}
+		aria-required={managed ? required : undefined}
+		aria-readonly={managed ? readonly : undefined}
 		aria-invalid={invalid}
-		role={options ? 'radiogroup' : ariaLabel || ariaLabelledBy ? 'group' : undefined}
+		role={managed ? 'radiogroup' : ariaLabel || ariaLabelledBy ? 'group' : undefined}
 		aria-label={ariaLabel}
 		aria-labelledby={ariaLabelledBy ?? (ariaLabel ? undefined : field.labelId)}
 		aria-describedby={describedBy}
@@ -143,19 +178,16 @@
 		<div class="highlight" hidden bind:this={highlightElement} aria-hidden="true"></div>
 		{#if options}
 			{#each options as option (option.value)}
-				<button type="button" role="radio" class="loaf-button"
-					class:loaf-active={option === active}
-					class:loaf-disabled={disabled || option.disabled}
-					aria-checked={option === active}
-					tabindex={option === tabStop ? 0 : -1}
-					disabled={disabled || option.disabled}
-					onkeydown={(event) => navigate(event, option.value)}
-					onclick={() => choose(option.value)}>{option.label}</button>
+				<SwitcherItem value={option.value} disabled={option.disabled}>{option.label}</SwitcherItem>
 			{/each}
-			<FormValue {name} {required} {readonly} {disabled} value={active?.value ?? ''}
-				focus={() => switcherElement.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus()} />
+		{:else if items}
+			{@render items()}
 		{:else if children}
 			{@render children()}
+		{/if}
+		{#if managed}
+			<FormValue {name} {required} {readonly} {disabled} value={active ?? ''}
+				focus={() => switcherElement.querySelector<HTMLButtonElement>(':scope > [data-switcher-item][tabindex="0"]')?.focus()} />
 		{/if}
 	</div>
 	{#if description}
@@ -187,12 +219,7 @@
 		max-width: 100%;
 	}
 
-	.switcher :global(button) {
-		white-space: nowrap;
-	}
-
 	.switcher {
-
 		background: var(--loaf-surface-secondary);
 		border: var(--loaf-border-color) solid var(--loaf-border-width);
 		box-shadow: var(--loaf-shadow-md);
@@ -204,14 +231,15 @@
 		border-color: var(--loaf-error);
 	}
 
-	.switcher :global(button.loaf-active) {
+	:where(.switcher) :global(:is(button, .loaf-button):where(button.loaf-active)) {
 		pointer-events: none;
 		background-color: transparent;
 		color: var(--loaf-text-on-accent, var(--loaf-text));
 	}
 
-	.switcher :global(button) {
+	:where(.switcher) :global(:is(button, .loaf-button):where(button)) {
 		width: 100%;
+		white-space: nowrap;
 		/* Keep the inner segments compact on fine pointers. */
 		padding-block: var(--loaf-control-padding-y-sm);
 		min-block-size: max(var(--loaf-control-height-sm), calc(2.5rem - var(--loaf-switcher-padding) * 2));
@@ -225,35 +253,35 @@
 
 
 
-	.switcher :global(button:focus-visible) {
+	:where(.switcher) :global(:is(button, .loaf-button):where(button:focus-visible)) {
 		outline-offset: calc(-1 * var(--loaf-focus-offset));
 	}
 
-	.switcher :global(button.loaf-active:focus-visible) {
+	:where(.switcher) :global(:is(button, .loaf-button):where(button.loaf-active:focus-visible)) {
 		outline-color: currentColor;
 	}
 
 	@media (pointer: coarse) {
-		.switcher :global(button) {
+		:where(.switcher) :global(:is(button, .loaf-button):where(button)) {
 			min-block-size: var(--loaf-touch-target);
 		}
 	}
 
 	@media (hover: hover) {
-		.switcher :global(button.loaf-active:hover) {
+		:where(.switcher) :global(:is(button, .loaf-button):where(button.loaf-active:hover)) {
 			filter: none;
 		}
 
-		.switcher :global(button:not(.loaf-active):hover) {
+		:where(.switcher) :global(:is(button, .loaf-button):where(button:not(.loaf-active):hover)) {
 			font-weight: var(--loaf-font-weight-semibold);
 		}
 	}
 
-	.switcher :global(button:active:not(.loaf-active)) {
+	:where(.switcher) :global(:is(button, .loaf-button):where(button:active:not(.loaf-active))) {
 		border-color: var(--loaf-border-color);
 	}
 
-	.highlight[hidden] ~ :global(button.loaf-active) {
+	:where(.highlight[hidden]) ~ :global(:is(button, .loaf-button):where(button.loaf-active)) {
 		background-color: var(--loaf-accent);
 	}
 
@@ -271,7 +299,7 @@
 			height var(--loaf-duration-enter) var(--loaf-ease-out);
 	}
 	@supports (color: oklch(from white clamp(0, sign(0.7 - l), 1) 0 0 / 1)) {
-		.switcher :global(button.loaf-active) {
+		:where(.switcher) :global(:is(button, .loaf-button):where(button.loaf-active)) {
 			color: var(--loaf-text-on-accent, oklch(from var(--loaf-accent) clamp(0, sign(0.7 - l), 1) 0 0 / 1));
 		}
 	}

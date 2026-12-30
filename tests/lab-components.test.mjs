@@ -54,6 +54,9 @@ test('lab finds choices without a curated list and leaves unrestricted props alo
 	assert.deepEqual(components.Selector.origin.options, ['start', 'center', 'end']);
 	assert.equal(components.Selector.label.kind, 'string');
 	assert.equal(components.FieldLabel.children.kind, 'code');
+	assert.equal(components.Switcher.items.kind, 'code');
+	assert.deepEqual(components.SwitcherItem.value, { kind: 'string', optional: false });
+	assert.equal(components.SwitcherItem.children.kind, 'code');
 	assert.deepEqual(components.Checklist.items.item.fields.description, { kind: 'string', optional: true });
 	assert.deepEqual(components.Checklist.items.item.fields.disabled, { kind: 'boolean', optional: true });
 });

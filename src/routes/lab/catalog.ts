@@ -20,6 +20,8 @@ const componentNames = Object.keys(schemas);
 // List only the pieces that belong to these compositions. Input is also useful on its own.
 const families: Record<string, string[]> = {
 	Navbar: ['NavbarLogo', 'NavTab'],
+	Card: ['CardHeader', 'CardTitle', 'CardDescription', 'CardContent', 'CardFooter'],
+	Switcher: ['SwitcherItem'],
 	Field: ['FieldLabel', 'FieldDescription', 'Input']
 };
 const sharedParts = new Set(['Input']);
@@ -58,7 +60,12 @@ const dialog = { id: 'lab-dialog', open: true, dismissible: true };
 // These are starting values, not an inclusion list. New exports appear with the extra props editor.
 export const samples: Record<string, Props> = {
 	Basket: { children: 'a space for your reading list' },
-	Card: { title: 'reading list', description: 'a few books to come back to', subtitle: 'saved for later', variant: 'bordered', padded: true },
+	Card: { variant: 'bordered', padded: true },
+	CardHeader: { children: '' },
+	CardTitle: { children: 'reading list', level: 3 },
+	CardDescription: { children: 'a few books to come back to' },
+	CardContent: { children: 'a short story and a book of poems' },
+	CardFooter: { children: 'saved for later' },
 	Callout: { title: 'before you start', variant: 'tip', children: 'save a copy so you can come back later.' },
 	Carousel: { id: 'lab-carousel', defaultSelected: 0, visibleItems: 2, items: [{ title: 'first edition', description: 'a small collection', imageSrc: sampleImage }, { title: 'second edition', description: 'new stories' }, { title: 'third edition', description: 'more to read' }] },
 	ChatMessage: { author: 'wheat', timestamp: '14:03', datetime: '14:03', text: 'i added a few books to the **reading list**.' },
@@ -95,7 +102,8 @@ export const samples: Record<string, Props> = {
 	SmallDialogView: { ...dialog, title: 'save reading list?', bodyText: 'you can come back to it later.', leftAligned: false, buttons: [{ label: 'save', main: true }] },
 	Steps: { steps: [{ id: 'draft', title: 'draft the list' }, { id: 'save', title: 'save it' }], variant: 'list', showStepButtons: true },
 	SubNav: { label: 'reading room', items: [link], currentPath: '#reading-list' },
-	Switcher: { options, selected: 'paper', description: 'pick an edition', fullWidth: false, disabled: false },
+	Switcher: { selected: 'paper', description: 'pick an edition', 'aria-label': 'edition', fullWidth: false, disabled: false },
+	SwitcherItem: { value: 'paper', children: 'paper', disabled: false },
 	Table: { caption: 'reading list', headings: ['book', 'status'], rows: [['a short story', 'reading'], ['a book of poems', 'saved']] },
 	Tags: { tags: [{ name: 'fiction' }, { name: 'saved for later' }] },
 	Toggle: { label: 'remind me to read', checked: false, disabled: false, readonly: false, fullWidth: false },

@@ -33,10 +33,26 @@ example UI copy can be as simple as `shelf name`, `garden-notes`, `save note` an
 use this reading order:
 
 1. **name, short purpose and main live example.** start with a representative use, not a prop inventory.
-2. **usage.** make it easy to see how to use the component at a glance. prefer direct markup and sample data over complex loops or nested logic. for example, write out a few variants instead of generating them from a configuration object. keep the live UI realistic and interactive. simplify the implementation, not the demo. the copyable code must match the preview exactly, including imports, setup, state, snippets and callbacks. don't repeat the same large demo under another heading.
+2. **usage.** show complete, copyable code for the main live example. when both shorthand and composed APIs work for that example, put them in one Codegroup (see below). keep the same content, initial state, and behavior in both tabs. prefer direct markup and sample data, and don't repeat the same demo under another heading.
 3. **composition, when useful.** show public pieces, snippets or slots as a simple indented tree in a card. mark optional pieces. say when a flexible arrangement is only one possibility. don't diagram internal DOM or add an empty composition section.
 4. **named capability examples.** show distinct supported features, variants or interactions with a live preview and matching complete code. use names such as “hint and error together”, “custom items and confirmation” or “tick destinations and a numeric editor”. don't manufacture a demo for every native passthrough attribute or small spacing choice.
 5. **bottom API reference.** use named groups for the component, supporting public pieces and relevant nested object types.
+
+### usage tabs for composable components
+
+keep one live example above `## usage`. import `Codegroup` from `$lib` in the `.svx` script, then write two adjacent fences in this order:
+
+````text
+```svelte shorthand
+[complete version using convenience props]
+```
+
+```svelte composed
+[complete version using named parts]
+```
+````
+
+the docs render these as **shorthand** and **composed** tabs. each tab should work on its own when copied, including any imports, state, snippets, and handlers. use one ordinary fence when there's only one way to write the example. don't add a second live preview or move a different capability into a tab just to fill it.
 
 ### outline example, not runnable Svelte
 
@@ -48,7 +64,7 @@ this is a page outline. bracketed lines describe authoring work; they are not co
 [main live label/control/hint example]
 
 ## usage
-[complete code for that same example]
+[complete code for that same example, in usage tabs if both APIs apply]
 
 ## composition
 [one possible public arrangement in CompositionTree]
