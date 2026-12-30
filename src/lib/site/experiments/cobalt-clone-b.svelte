@@ -8,7 +8,7 @@
 	import Selector from '../../components/inputs-and-buttons/Selector.svelte';
 	import Switcher from '../../components/inputs-and-buttons/Switcher.svelte';
 	import Callout from '../../components/misc/callout.svelte';
-	import FieldDescription from '../../components/misc/field-description.svelte';
+	import FieldDescription from '../../components/misc/FieldDescription.svelte';
 	import Tags from '../../components/misc/Tags.svelte';
 	import Navbar from '../../components/nav/Navbar.svelte';
 	import NavTab from '../../components/nav/NavTab.svelte';

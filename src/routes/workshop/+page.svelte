@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import PageContainer from '$lib/components/misc/PageContainer.svelte';
-	import Field from '$lib/components/misc/field.svelte';
-	import FieldLabel from '$lib/components/misc/field-label.svelte';
+	import Field from '$lib/components/misc/Field.svelte';
+	import FieldLabel from '$lib/components/misc/FieldLabel.svelte';
 	import Input from '$lib/components/inputs-and-buttons/Input.svelte';
 	import FlavorPicker from '$components/nav/FlavorPicker.svelte';
 	import ColorPicker from '$lib/components/inputs-and-buttons/ColorPicker.svelte';

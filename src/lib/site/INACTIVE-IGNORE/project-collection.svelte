@@ -2,8 +2,8 @@
 	import FolderAddIcon from '@iconify-svelte/hugeicons/folder-add';
 	import Card from '../../components/misc/Card.svelte';
 	import Tags from '../../components/misc/Tags.svelte';
-	import Field from '../../components/misc/field.svelte';
-	import FieldLabel from '../../components/misc/field-label.svelte';
+	import Field from '../../components/misc/Field.svelte';
+	import FieldLabel from '../../components/misc/FieldLabel.svelte';
 	import Input from '../../components/inputs-and-buttons/Input.svelte';
 	import DialogContainer from '../../components/dialog/DialogContainer.svelte';
 

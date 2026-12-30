@@ -254,9 +254,9 @@
 	import Codegroup from '$components/misc/Codegroup.svelte';
 	import Contact from '$components/misc/Contact.svelte';
 	import Emoticon from '$components/misc/Emoticon.svelte';
-	import Field from '$components/misc/field.svelte';
-	import FieldLabel from '$components/misc/field-label.svelte';
-	import FieldDescription from '$components/misc/field-description.svelte';
+	import Field from '$components/misc/Field.svelte';
+	import FieldLabel from '$components/misc/FieldLabel.svelte';
+	import FieldDescription from '$components/misc/FieldDescription.svelte';
 	import ChatMessage from '$components/misc/ChatMessage.svelte';
 	import Markdown from '$components/misc/Markdown.svelte';
 	import PageContainer from '$components/misc/PageContainer.svelte';

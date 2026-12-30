@@ -3,9 +3,9 @@
 	import { flavor } from '$lib/state/flavors';
 	import { getFlavor, registerFlavor } from '$lib/state/flavor-registry';
 	import SmallDialogView from '$lib/components/dialog/SmallDialog.svelte';
-	import Field from '$lib/components/misc/field.svelte';
-	import FieldLabel from '$lib/components/misc/field-label.svelte';
-	import FieldDescription from '$lib/components/misc/field-description.svelte';
+	import Field from '$lib/components/misc/Field.svelte';
+	import FieldLabel from '$lib/components/misc/FieldLabel.svelte';
+	import FieldDescription from '$lib/components/misc/FieldDescription.svelte';
 	import Input from '$lib/components/inputs-and-buttons/Input.svelte';
 
 	let visible = $state(false);

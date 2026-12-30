@@ -8,8 +8,8 @@
 	import Slider from '../../components/inputs-and-buttons/Slider.svelte';
 	import Selector from '../../components/inputs-and-buttons/Selector.svelte';
 	import Toggle from '../../components/inputs-and-buttons/Toggle.svelte';
-	import Field from '../../components/misc/field.svelte';
-	import FieldLabel from '../../components/misc/field-label.svelte';
+	import Field from '../../components/misc/Field.svelte';
+	import FieldLabel from '../../components/misc/FieldLabel.svelte';
 	import Explore from '@iconify-svelte/hugeicons/compass';
 	import Playlist from '@iconify-svelte/hugeicons/playlist-01';
 	import Settings from '@iconify-svelte/hugeicons/settings-01';

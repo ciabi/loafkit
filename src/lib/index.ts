@@ -32,9 +32,9 @@ export { default as Contact } from './components/misc/Contact.svelte';
 export { default as Emoticon } from './components/misc/Emoticon.svelte';
 /** @deprecated Use Field with description instead of hint. */
 export { default as FormField } from './components/misc/FormField.svelte';
-export { default as Field } from './components/misc/field.svelte';
-export { default as FieldLabel } from './components/misc/field-label.svelte';
-export { default as FieldDescription } from './components/misc/field-description.svelte';
+export { default as Field } from './components/misc/Field.svelte';
+export { default as FieldLabel } from './components/misc/FieldLabel.svelte';
+export { default as FieldDescription } from './components/misc/FieldDescription.svelte';
 export { default as ChatMessage } from './components/misc/ChatMessage.svelte';
 export { default as Markdown } from './components/misc/Markdown.svelte';
 export { default as PageContainer } from './components/misc/PageContainer.svelte';

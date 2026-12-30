@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import Field from './field.svelte';
-	import FieldLabel from './field-label.svelte';
-	import FieldDescription from './field-description.svelte';
+	import Field from './Field.svelte';
+	import FieldLabel from './FieldLabel.svelte';
+	import FieldDescription from './FieldDescription.svelte';
 
 	/** @deprecated Use Field with description instead of hint. */
 	interface Props {

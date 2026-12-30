@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import FieldLabel from './field-label.svelte';
-	import FieldDescription from './field-description.svelte';
+	import FieldLabel from './FieldLabel.svelte';
+	import FieldDescription from './FieldDescription.svelte';
 	import { provideField } from './field-context.js';
 
 	let { children, id, label, description, error, required, class: className = '', style }: {
