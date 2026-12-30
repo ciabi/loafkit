@@ -28,35 +28,40 @@
 	}: Props = $props();
 	let link!: HTMLAnchorElement;
 
-	const scrollToTab = (ele: HTMLElement) => {
-		const tabList = ele.parentElement;
+	import { tick } from 'svelte';
 
+	// ...inside NavTab.svelte...
+
+	const scrollToTab = async (ele: HTMLElement) => {
+		await tick();
+		const tabList = ele.parentElement;
 		if (!tabList) return;
-		const tabBounds = ele.getBoundingClientRect();
-		const listBounds = tabList.getBoundingClientRect();
-		const left = tabBounds.left < listBounds.left
-			? tabList.scrollLeft + tabBounds.left - listBounds.left
-			: tabBounds.right > listBounds.right
-				? tabList.scrollLeft + tabBounds.right - listBounds.right
-				: tabList.scrollLeft;
-		const top = tabBounds.top < listBounds.top
-			? tabList.scrollTop + tabBounds.top - listBounds.top
-			: tabBounds.bottom > listBounds.bottom
-				? tabList.scrollTop + tabBounds.bottom - listBounds.bottom
-				: tabList.scrollTop;
-		if (left !== tabList.scrollLeft || top !== tabList.scrollTop)
-			tabList.scrollTo({
-				left,
-				top,
-				behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-			});
+
+		const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+			? 'instant'
+			: 'smooth';
+
+		// Only scroll horizontally if the container overflows horizontally
+		if (tabList.scrollWidth > tabList.clientWidth) {
+			const left = ele.offsetLeft - tabList.clientWidth / 2 + ele.offsetWidth / 2;
+			tabList.scrollTo({ left, behavior });
+		}
+
+		// Only scroll vertically if the container overflows vertically (e.g. left/right sidebar)
+		if (tabList.scrollHeight > tabList.clientHeight) {
+			const top = ele.offsetTop - tabList.clientHeight / 2 + ele.offsetHeight / 2;
+			tabList.scrollTo({ top, behavior });
+		}
 	};
 
 	$effect(() => {
 		if (active && link) {
-			scrollToTab(link);
+			const id = setTimeout(() => scrollToTab(link), 50);
+			return () => clearTimeout(id);
 		}
 	});
+
+
 </script>
 
 <a
@@ -66,7 +71,8 @@
 	{href}
 	{target}
 	{rel}
-	onclick={() => scrollToTab(link)}
+	onmousedown={(e) => e.preventDefault()}
+
 	aria-label={label}
 	aria-current={active ? 'page' : undefined}
 	class:horizontal={layout === 'horizontal'}
