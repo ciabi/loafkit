@@ -127,6 +127,8 @@
 		-webkit-user-select: none; /* Safari / iOS */
 		-ms-user-select: none;
 		border-radius: var(--loaf-radius-md);
+		flex-shrink: 0;
+		min-width: var(--loaf-navbar-width);
 	}
 
 	.navbar-tab:focus-visible {
@@ -142,13 +144,15 @@
 	}
 
 	@media screen and (max-width: 600px) {
-		:global(.navbar[data-position='top']) .navbar-tab,
+	:global(.navbar[data-position='top']) .navbar-tab,
 		:global(.navbar[data-position='bottom']) .navbar-tab,
 		:global(.navbar[data-position$='-top']) .navbar-tab,
 		:global(.navbar[data-position$='-bottom']) .navbar-tab {
+			flex: 1 0 auto;
+			min-width: 4.75rem; /* ~76px: gives "Lab" plenty of breathing room */
 			height: fit-content;
-			padding-left: var(--loaf-spacing-xs);
-			padding-right: var(--loaf-spacing-xs);
+			padding-left: var(--loaf-control-padding-x-md);
+			padding-right: var(--loaf-control-padding-x-md);
 		}
 	}
 

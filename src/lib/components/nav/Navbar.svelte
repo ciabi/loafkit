@@ -174,9 +174,20 @@
 			height: var(--loaf-navbar-safe-height-bottom-mobile);
 			padding-bottom: var(--loaf-safe-area-bottom);
 		}
+		.navbar[data-position='top'] .navbar-tabs,
+			.navbar[data-position='bottom'] .navbar-tabs,
+			.navbar[data-position$='-top'] .navbar-tabs,
+			.navbar[data-position$='-bottom'] .navbar-tabs {
+				/* Prevents left-edge clipping when scrolled all the way left */
+				justify-content: flex-start;
+				gap: var(--loaf-spacing-xs);
+				width: fit-content; /* Centers via parent .navbar when tabs fit */
+						max-width: 100%;    /* Triggers horizontal scroll when tabs overflow */
+
+			}
 	}
 
-	@media screen and (max-height: 500px) {
+	@media screen and (max-height: 600px) {
 		.navbar[data-position='top'],
 		.navbar[data-position='bottom'] {
 			height: var(--loaf-navbar-height-mobile);
