@@ -128,6 +128,7 @@
 		class="switcher {className}"
 		{style}
 		class:full={fullWidth}
+		class:loaf-disabled={disabled}
 		use:resetWithForm={() => { if (options) selected = initial; }}
 		aria-required={options ? required : undefined}
 		aria-readonly={options ? readonly : undefined}
@@ -144,6 +145,7 @@
 			{#each options as option (option.value)}
 				<button type="button" role="radio" class="loaf-button"
 					class:loaf-active={option === active}
+					class:loaf-disabled={disabled || option.disabled}
 					aria-checked={option === active}
 					tabindex={option === tabStop ? 0 : -1}
 					disabled={disabled || option.disabled}

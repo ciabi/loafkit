@@ -62,19 +62,16 @@
 
 	.table-frame :global(thead) {
 		background: var(--loaf-surface-raised);
+		color: var(--)
 	}
 
 	.table-frame :global(thead th) {
 		padding: var(--loaf-spacing-md) var(--loaf-spacing-lg);
-		color: var(--loaf-text-muted);
 		font-size: var(--loaf-font-size-sm);
 		font-weight: var(--loaf-font-weight-medium);
 		white-space: nowrap;
 	}
 
-	.table-frame :global(tbody td) {
-		color: var(--loaf-text-muted);
-	}
 
 	/* A row header names its row, so it stays readable and hugs its content. */
 	.table-frame :global(tbody th) {

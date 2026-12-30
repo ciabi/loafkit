@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
 	import GithubIcon from '../icons/github.svelte';
-	interface Props extends Omit<HTMLAnchorAttributes, 'href' | 'children'> {
+	interface Props {
 		repository: string;
 		count?: number | null;
 	}

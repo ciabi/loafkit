@@ -180,7 +180,7 @@
 	class="slider {className}"
 	class:slider--labelled={!!label || showInput}
 	class:slider--bulky={variant === 'bulky'}
-	class:slider--disabled={!!rest.disabled}
+	class:loaf-disabled={!!rest.disabled}
 	class:slider--dragging={dragging}
 	style="--progress: {progress}; --slider-motion: var(--loaf-duration-enter) var(--loaf-ease-out); --slider-track-background: {background ?? 'var(--loaf-surface-secondary)'}; --slider-progress-background: {background ? 'transparent' : 'var(--loaf-accent)'}; {style ?? ''}"
 >
@@ -492,11 +492,8 @@
     outline-offset: var(--loaf-focus-offset);
 }
 
-.slider--disabled {
-    opacity: 0.5;
-}
-
-.slider--disabled input[type='range'] {
+/* The range input sets its own cursor, so the global class cursor needs a scoped override. */
+.slider.loaf-disabled input[type='range'] {
     cursor: not-allowed;
 }
 

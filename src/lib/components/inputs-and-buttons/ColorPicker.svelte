@@ -372,6 +372,7 @@
 		id={triggerId}
 		type="button"
 		class="color-picker__trigger loaf-button"
+		class:loaf-disabled={disabled}
 		aria-label={ariaLabel}
 		aria-labelledby={ariaLabel ? undefined : field.labelId}
 		aria-invalid={invalid}

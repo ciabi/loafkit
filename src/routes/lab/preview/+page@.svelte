@@ -1,17 +1,22 @@
 <script lang="ts">
 	import '$lib/styles/app.css';
 	import { onMount } from 'svelte';
-	import { createToaster, NavTab, Input } from '$lib/index.js';
+	import { createToaster, Input } from '$lib/index.js';
 	import LinkIcon from '$components/icons/link.svelte';
-	import { defaultComponent, getComponent, samples, type Props } from '../catalog.js';
+	import { defaultComponent, exampleDefaults, getComponent } from '../catalog.js';
 
 	let name = $state(defaultComponent);
-	let values = $state<Props>(samples[defaultComponent] ?? {});
+	let parts = $state(exampleDefaults(defaultComponent));
+	const values = $derived(parts[name] ?? {});
 	let revision = $state(0);
 	let linkStatus = $state('');
 	let closed = $state(false);
 	let dismissed = $state(false);
 	const Selected = $derived(getComponent(name));
+	const NavbarLogo = getComponent('NavbarLogo');
+	const NavTab = getComponent('NavTab');
+	const FieldLabel = getComponent('FieldLabel');
+	const FieldDescription = getComponent('FieldDescription');
 	const toaster = createToaster();
 
 	function ready() {
@@ -31,7 +36,7 @@
 			linkStatus = '';
 		}
 		name = update.name;
-		values = update.props;
+		parts = update.props;
 		revision = update.reset;
 	}
 
@@ -49,7 +54,8 @@
 		delete rest.children;
 		if (name === 'Table') return { ...rest, children: table };
 		if (name === 'Navbar') return { ...rest, children: nav };
-		if (name === 'Field' || name === 'FormField') return { ...rest, children: field };
+		if (name === 'Field') return { ...rest, children: composedField };
+		if (name === 'FormField') return { ...rest, children: field };
 		if (name === 'Flavor') return { ...rest, children: flavorButton };
 		if (name === 'Contact') return { ...rest, Icon: LinkIcon };
 		if (name === 'Toasts') return { ...rest, toaster };
@@ -76,8 +82,25 @@
 {#snippet textContent()}{content}{/snippet}
 {#snippet stepContent()}take a moment to finish this step.{/snippet}
 {#snippet field()}<Input placeholder="a short story" />{/snippet}
+{#snippet composedField()}
+	{@const { children: label, ...labelProps } = parts.FieldLabel ?? {}}
+	{@const { children: description, ...descriptionProps } = parts.FieldDescription ?? {}}
+	{#if FieldLabel && !values.label}
+		<FieldLabel {...labelProps}>{label}{values.required ? ' *' : ''}</FieldLabel>
+	{/if}
+	{#if FieldDescription && !values.description}
+		<FieldDescription {...descriptionProps}>{description}</FieldDescription>
+	{/if}
+	<Input {...parts.Input} />
+{/snippet}
 {#snippet flavorButton()}<button type="button" class="loaf-button loaf-accent">{content}</button>{/snippet}
-{#snippet nav()}<NavTab label="reading list" href="#reading-list" active /><NavTab label="notes" href="#notes" />{/snippet}
+{#snippet nav()}
+	{#if NavbarLogo}<NavbarLogo {...parts.NavbarLogo} />{/if}
+	{#if NavTab}
+		<NavTab {...parts.NavTab} />
+		<NavTab label="notes" href="#notes" layout={parts.NavTab?.layout} active={parts.NavTab?.active === false} />
+	{/if}
+{/snippet}
 {#snippet table()}
 	{#if typeof values.caption === 'string'}<caption>{values.caption}</caption>{/if}
 	{#if Array.isArray(values.headings)}<thead><tr>{#each values.headings as heading, index (index)}<th scope="col">{heading}</th>{/each}</tr></thead>{/if}

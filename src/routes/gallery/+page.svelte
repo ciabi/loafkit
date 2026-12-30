@@ -9,6 +9,7 @@
 	import ChevronLeft from '$components/icons/arrow-left.svelte';
 	import DialogContainer from '$components/dialog/DialogContainer.svelte';
 	import skypieaArt from '$lib/assets/flavorartwork/skypiea.gif';
+	import strawhat from '$lib/assets/emotions/strawhat.png';
 	let containerVisible = $state(false);
 	let closeContainer = $state<() => void>(() => {});
 	let galleryScrollElement = $state<HTMLElement | null>(null);
@@ -220,6 +221,8 @@
 	let packed = $state(['water']);
 	let packingStep = $state('pack');
 	let shortCarousel = $state(false);
+	let carouselVisibleItems = $state(3);
+	let carouselSelection = $state('');
 	let tripName = $state('Weekend walk');
 	let sliderValue = $state(100);
 	let inlineFlavorSelection = $state('');
@@ -477,7 +480,7 @@
 							<button class="loaf-primary" style="--loaf-text-on-accent: rebeccapurple">white accent · explicit override</button>
 						</Flavor>
 						<button class="loaf-elevated">elevated</button>
-						<button disabled>disabled</button>
+						<button class="loaf-disabled" disabled>disabled</button>
 					</div>
 					<div class="effect-samples">
 						<div class="effect-samples__item effect-samples__item--border">border only</div>
@@ -655,6 +658,7 @@
 										{ id: 'accepted2', label: 'extra checklist items', description: 'because i dont know what else to write here', required: true },
 									]}
 								/>
+								<p>try adding an item description to Checklist in the <a href={resolve('lab/')}>component lab</a>.</p>
 								<div class="gallery-inputs__actions">
 									<button class="loaf-button loaf-primary" type="submit" onclick={() => inputFormResult === 'submitted' ? createToast.success("saved successfully!") : createToast.error("more stuff to fill out first")}>submit session</button>
 
@@ -670,6 +674,14 @@
 							<button type="button" class:loaf-active={fullActiveSegment === 1} onclick={() => (fullActiveSegment = 1)}>beta</button>
 							<button type="button" class:loaf-active={fullActiveSegment === 2} onclick={() => (fullActiveSegment = 2)}>gamma</button>
 						</Switcher>
+						<Switcher
+							disabled
+							aria-label="disabled switcher"
+							options={[
+								{ label: 'alpha', value: 'alpha' },
+								{ label: 'beta', value: 'beta' }
+							]}
+						/>
 						<div class="gallery-inputs__grid">
 							<Selector
 								label="compact, searchable selector"
@@ -697,6 +709,14 @@
 									{ value: 'conversational', label: 'conversational' },
 									{ value: 'concise-summary', label: 'concise summary' },
 									{ value: 'deep-dive', label: 'deep dive' }
+								]}
+							/>
+							<Selector
+								label="disabled selector"
+								disabled
+								options={[
+									{ value: 'grid', label: 'grid' },
+									{ value: 'list', label: 'list' }
 								]}
 							/>
 						</div>
@@ -735,6 +755,15 @@
 								min={0}
 								max={100}
 								step={5}
+								value={50}
+							/>
+							<Slider
+								id="gallery-slider-disabled"
+								label="disabled slider"
+								disabled
+								showInput
+								min={0}
+								max={100}
 								value={50}
 							/>
 						</div>
@@ -1324,9 +1353,10 @@
 							><input type="checkbox" bind:checked={galleryNavbarVisible} /> show app navbar (actual
 							basket/loaf layout)</label
 						>
-						<p>use the lab tab in the app navbar to open the component inspector.</p>
+						<p>choose Navbar in the <a href={resolve('lab/')}>component lab</a> to edit the bar, logo, and tab in separate prop cards while they share one preview.</p>
 						<div class="scrollable-nav-preview">
 							<Navbar test position="bottom" style="border-radius: var(--loaf-radius-md);">
+								<NavbarLogo src={strawhat} alt="straw hat" />
 								<NavTab label="gallery" Icon={GalleryIcon} href="/gallery/" active />
 								<NavTab label="updates" Icon={UpdatesIcon} iconColor="#d6453d" href="/updates/" style="--loaf-nav-bg-hover: var(--loaf-hover-overlay)" />
 								<NavTab label="a very long test route" Icon={LinkIcon} href="/docs/introduction/" />
@@ -1449,11 +1479,29 @@
 
 					<p><a href={resolve('docs/introduction/')}>open the guide</a> to try its contents navigation.</p>
 					<h3 id="carousel">Carousel</h3>
-
-					<button type="button" onclick={() => (shortCarousel = !shortCarousel)}>
-						{shortCarousel ? 'Show all flavors' : 'Keep only the first flavor'}
+					<p>change the visible count or keep just one flavor to see the carousel resize. use the arrows or drag to change the selection. the first three slides show an image, custom content, and a text-only card.</p>
+					{#snippet carouselNote(active: boolean)}
+						<Card title="flavor notes" variant={active ? 'bordered' : 'flat'}>
+							<p>compare the next two flavors before you pick one.</p>
+						</Card>
+					{/snippet}
+					<Slider label="visible items" min={1} max={4} step={1} showInput bind:value={carouselVisibleItems} />
+					<button type="button" onclick={() => { shortCarousel = !shortCarousel; carouselSelection = ''; }}>
+						{shortCarousel ? 'show all flavors' : 'keep only the first flavor'}
 					</button>
-					<Carousel id="gallery-carousel" items={shortCarousel ? flavorItems.slice(0, 1) : flavorItems} />
+					<Carousel
+						id="gallery-carousel"
+						aria-label="flavors"
+						visibleItems={carouselVisibleItems}
+						items={shortCarousel ? flavorItems.slice(0, 1) : [
+							...flavorItems.slice(0, 1),
+							{ title: 'flavor notes', children: carouselNote },
+							{ title: 'try a flavor', description: 'keep browsing to find one you like.' },
+							...flavorItems.slice(1)
+						]}
+						onSelect={(item) => (carouselSelection = item.title ?? '')}
+					/>
+					<p role="status">selected: {carouselSelection || flavorItems[0]?.title}</p>
 
 					<h3 id="gallery-flavor-picker">FlavorPicker</h3>
 					<p>use the site flavor button to open the picker, then choose it again to close it without changing your selection.</p>

@@ -39,9 +39,10 @@ test('Steps keeps its navigation within list-item content and carousel/tab anima
 	const steps = read('../src/lib/components/misc/Steps.svelte');
 	compile(steps, { filename: 'Steps.svelte' });
 	assert.match(steps, /<li[\s\S]*?<div class="steps__body">[\s\S]*?<nav class="steps__buttons"/);
-	const carousel = read('../src/lib/components/inputs-and-buttons/CarouselItem.svelte');
-	assert.match(carousel, /prefers-reduced-motion: reduce/);
-	assert.match(carousel, /matches \? 'auto' : 'smooth'/);
+	const carousel = read('../src/lib/components/inputs-and-buttons/Carousel.svelte');
+	assert.match(carousel, /transition: transform var\(--loaf-duration-glide\) var\(--loaf-ease-fluid\)/);
+	assert.match(carousel, /prefers-reduced-motion: reduce[\s\S]*\.carousel__track\s*\{\s*transition: none/);
+	assert.match(carousel, /prefers-reduced-motion: reduce[\s\S]*\.carousel__slide--active\s*\{\s*animation: none/);
 	const navTab = read('../src/lib/components/nav/NavTab.svelte');
 	assert.match(navTab, /prefers-reduced-motion: reduce/);
 	assert.match(navTab, /matches \? 'instant' : 'smooth'/);

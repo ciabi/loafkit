@@ -44,6 +44,7 @@
 								type="button"
 								class:active={choice.id === activeId}
 								class:loaf-active={choice.id === activeId}
+								class:loaf-disabled={choice.disabled}
 								aria-current={choice.id === activeId ? 'step' : undefined}
 								disabled={choice.disabled}
 								onclick={() => (currentStep = choice.id)}

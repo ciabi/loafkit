@@ -5,6 +5,7 @@
 	import Basket from '$components/layout/Basket.svelte';
 	import Loaf from '$components/layout/Loaf.svelte';
 	import Navbar from '$components/nav/Navbar.svelte';
+	import NavbarLogo from '$components/nav/NavbarLogo.svelte';
 	import type { Snippet } from 'svelte';
 	let { children }: { children: Snippet } = $props();
 	import NavTab from '$components/nav/NavTab.svelte';
@@ -25,6 +26,46 @@
 	import { initializeFlavors } from '$lib/state/flavors';
 	import { onMount } from 'svelte';
 	let showNavbar = $state(true);
+
+	// The navbar fill follows the selected flavor, and some flavors pair a dark fill
+	// with light metadata, so the logo is picked from the fill's actual luminance.
+	const logoOnLight = '/logo/logo-black-outline.png';
+	const logoOnDark = '/logo/logo-white-outline.png';
+	let navbarLogoSrc = $state(logoOnLight);
+
+	function updateNavbarLogo() {
+		const navbar = document.querySelector<HTMLElement>('.site-navbar');
+		if (!navbar) return;
+		const channels = getComputedStyle(navbar).backgroundColor.match(
+			/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/
+		);
+		if (!channels) return; // fill in an unrecognized format; keep the current logo
+		const toLinear = (value: string) => {
+			const channel = Number(value) / 255;
+			return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+		};
+		const luminance =
+			0.2126 * toLinear(channels[1]) + 0.7152 * toLinear(channels[2]) + 0.0722 * toLinear(channels[3]);
+		// 0.18 is where the black and white outlines have equal contrast on the fill.
+		navbarLogoSrc = luminance > 0.18 ? logoOnLight : logoOnDark;
+	}
+
+	$effect(() => {
+		// the gallery can hide the navbar; re-check when it comes back
+		if (showNavbar) updateNavbarLogo();
+	});
+
+	onMount(() => {
+		updateNavbarLogo();
+		// flavors rewrite documentElement's inline variables and data attributes
+		const observer = new MutationObserver(updateNavbarLogo);
+		observer.observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ['style', 'data-flavor', 'data-flavor-type']
+		});
+		return () => observer.disconnect();
+	});
+
 	afterNavigate(({ from, to, type }) => {
 		if (type === 'enter') return;
 		if (
@@ -1370,6 +1411,7 @@
 
 		{#if showNavbar || !page.url.pathname.startsWith('/gallery')}
 			<Navbar position="left-bottom" class="site-navbar">
+				<NavbarLogo src={navbarLogoSrc} alt="loafkit" />
 				<NavTab label="home" Icon={HomeIcon} href="/" active={page.url.pathname === '/'} />
 				<NavTab
 					label="docs"

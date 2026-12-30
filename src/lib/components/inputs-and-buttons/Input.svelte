@@ -39,14 +39,14 @@
 	}: Props = $props();
 
 	const initial = untrack(() => value);
-	const interactable = $derived(Boolean(!rest.disabled && !rest.readonly));
+	const isDisabled = $derived(Boolean(rest.disabled));
 </script>
 
 <div
 	class="input-wrapper {className}"
 	class:input-wrapper--columns={rest.multiline && rest.cols !== undefined}
 	class:focused={isFocused}
-	class:loaf-disabled={!interactable}
+	class:loaf-disabled={isDisabled}
 	style="--width: {width}; --min-width: {minWidth}; {style ?? ''}"
 >
 	{#if Icon}
@@ -68,7 +68,7 @@
 			rows={rest.rows ?? 4}
 			class="input"
 			class:long={true}
-			class:loaf-disabled={!interactable}
+			class:loaf-disabled={isDisabled}
 			defaultValue={initial}
 			bind:value
 			oninput={(event) => {
@@ -103,7 +103,7 @@
 			{...rest}
 			type={rest.type ?? 'text'}
 			class="input"
-			class:loaf-disabled={!interactable}
+			class:loaf-disabled={isDisabled}
 			defaultValue={initial}
 			bind:value
 			oninput={(event) => {

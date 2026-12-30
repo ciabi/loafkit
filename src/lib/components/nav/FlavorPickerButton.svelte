@@ -7,6 +7,7 @@
 
 <button
 	class="flavor-picker-button"
+	class:loaf-disabled={!!rest.disabled}
 	type="button"
 	aria-label="choose a flavor"
 	{...rest}

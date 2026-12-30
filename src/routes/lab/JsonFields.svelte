@@ -1,15 +1,18 @@
 <script lang="ts">
 	import { Field, Input, Toggle, Card } from '$lib/index.js';
-	import type { JsonGroup, JsonValue } from './catalog.js';
+	import type { JsonGroup, JsonValue, PropSchema } from './catalog.js';
+	import PropField from './PropField.svelte';
 	let {
 		label,
 		description,
 		value,
+		schema,
 		onChange
 	}: {
 		label: string;
 		description?: string;
 		value: JsonGroup;
+		schema?: PropSchema;
 		onChange: (value: JsonGroup) => void;
 	} = $props();
 
@@ -37,40 +40,36 @@
 		error = '';
 		onChange(next);
 	}
+
+	function clearValues(group: JsonGroup): JsonGroup {
+		const clear = (entry: JsonValue) => entry !== null && typeof entry === 'object' ? clearValues(entry) : null;
+		return Array.isArray(group) ? group.map(clear) : Object.fromEntries(
+			Object.entries(group).map(([key, entry]) => [key, clear(entry)])
+		);
+	}
 </script>
 
-{#snippet fields(group: JsonGroup, update: (next: JsonGroup) => void)}
+{#snippet fields(group: JsonGroup, spec: PropSchema | undefined, update: (next: JsonGroup) => void)}
 	{@const array = Array.isArray(group)}
+	{@const keys = array ? Object.keys(group) : [...new Set([...Object.keys(spec?.fields ?? {}), ...Object.keys(group)])]}
 	<div class="json-fields__entries">
-		{#each Object.entries(group) as [key, item] (key)}
+		{#each keys as key (key)}
 			{@const name = array ? `item ${Number(key) + 1}` : key || '(empty key)'}
-			{@const change = (next: JsonValue) => update(array
-				? group.map((entry, index) => index === Number(key) ? next : entry)
-				: { ...group, [key]: next })}
-			{#if item !== null && typeof item === 'object'}
+			{@const item = array ? group[Number(key)] : Object.hasOwn(group, key) ? group[key] : undefined}
+			{@const child = array ? spec?.item : spec?.fields?.[key]}
+			{@const change = (next: JsonValue | undefined) => {
+				const replacement = next ?? null;
+				update(array
+					? group.map((entry, index) => index === Number(key) ? replacement : entry)
+					: { ...group, [key]: replacement });
+			}}
+			{#if (item !== null && typeof item === 'object') || (item === undefined && (child?.kind === 'object' || child?.kind === 'array'))}
 				<details class="json-fields__nested">
 					<summary>{name}</summary>
-					{@render fields(item, change)}
+					{@render fields((item as JsonGroup | undefined) ?? (child?.kind === 'array' ? [] : {}), child, change)}
 				</details>
-			{:else if typeof item === 'boolean'}
-				<Toggle label={name} fullWidth checked={item} onChange={change} />
-			{:else if typeof item === 'number'}
-				<Field label={name}>
-					<Input class="lab-input" multiline={false} type="number" step="any" value={item} oninput={(event) => {
-						const number = event.currentTarget.valueAsNumber;
-						if (Number.isFinite(number)) change(number);
-					}} />
-				</Field>
-			{:else if typeof item === 'string'}
-				<Field label={name}>
-					{#if item.includes('\n')}
-						<Input class="lab-input" multiline rows={3} value={item} oninput={(event) => change(event.currentTarget.value)} />
-					{:else}
-						<Input class="lab-input" multiline={false} value={item} oninput={(event) => change(event.currentTarget.value)} />
-					{/if}
-				</Field>
 			{:else}
-				<p class="json-fields__note">{name}: <code>null</code></p>
+				<PropField label={name} schema={child} value={item} allowUnset={false} onChange={change} />
 			{/if}
 		{:else}
 			<p class="json-fields__note">empty {array ? 'array' : 'object'}. use raw JSON to add values.</p>
@@ -82,12 +81,15 @@
 <fieldset class="json-fields">
 	{#if description}<p class="json-fields__note">{description}</p>{/if}
 	<Toggle label="raw JSON" aria-label={`${label}: raw JSON`} bind:checked={raw} />
+	{#if Object.keys(value).length}
+		<button type="button" class="loaf-button transparent json-fields__clear" aria-label={`clear values in ${label}`} onclick={() => editFields(clearValues(value))}>clear values</button>
+	{/if}
 	{#if raw}
 		<Field label={`${label} JSON`} {error}>
 			<Input class="lab-input" multiline rows={6} spellcheck={false} value={draft ?? JSON.stringify(value, null, 2)} oninput={(event) => editRaw(event.currentTarget.value)} />
 		</Field>
 	{:else}
-		{@render fields(value, editFields)}
+		{@render fields(value, schema, editFields)}
 	{/if}
 </fieldset>
 </Card>
@@ -99,4 +101,5 @@
 		border: none;
 	}
 
+	.json-fields__clear { justify-self: start; }
 </style>

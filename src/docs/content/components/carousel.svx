@@ -1,75 +1,90 @@
 ---
 title: Carousel
-description: offer illustrated choices in a horizontally scrolling row and handle item selection.
+description: browse a row of choices with arrows, dragging, and custom slides.
 order: 22
 section: forms-and-choices
 ---
 
 <script lang="ts">
 	import ApiReference from '../../presentation/api-reference.svelte';
+	import { Card, Carousel } from '$lib';
+	let selected = $state('weekend reads');
 	import { Codeblock } from '$lib';
-	import { Carousel } from '$lib';
-	import alabastaArt from '$lib/assets/flavorartwork/alabasta.jpg';
-	import romanceDawnArt from '$lib/assets/flavorartwork/romance-dawn.webp';
-	import elbaphArt from '$lib/assets/flavorartwork/elbaph.jpg';
-	const items = [
-		{ title: 'alabasta', description: 'the desert kingdom', imageSrc: alabastaArt },
-		{ title: 'romance dawn', description: 'the beginning of the adventure', imageSrc: romanceDawnArt },
-		{ title: 'elbaph', description: 'the land of the giants', imageSrc: elbaphArt }
-	];
-	let selected = $state('field notes');
 
-	const reference0 = [
-		{"name": "id", "type": "string", "default": "—", "description": "unique carousel ID.", "required": true, "bindable": false},
-		{"name": "items", "type": "CarouselItemType[]", "default": "[]", "description": "illustrated choices in the scrolling row.", "required": false, "bindable": false},
-		{"name": "onSelect", "type": "(item: CarouselItemType) => void", "default": "undefined", "description": "called with the item when a choice is selected.", "required": false, "bindable": false},
-		{"name": "defaultSelected", "type": "number", "default": "0", "description": "the initial selected item index.", "required": false, "bindable": false},
-		{"name": "class", "type": "string", "default": "''", "description": "extra classes on the outer carousel.", "required": false, "bindable": false},
-		{"name": "style", "type": "string", "default": "undefined", "description": "inline styles on the outer carousel.", "required": false, "bindable": false},
+	const carouselProps = [
+		{ name: 'id', type: 'string', default: '—', description: 'unique carousel ID.', required: true },
+		{ name: 'items', type: 'CarouselItemType[]', default: '[]', description: 'the slides to display.' },
+		{ name: 'visibleItems', type: 'number', default: '3', description: 'number of slides to show at once. it is clamped to at least one and at most the number of items.' },
+		{ name: 'onSelect', type: '(item: CarouselItemType) => void', default: 'undefined', description: 'called when an arrow or drag changes the active item, or when a default slide is clicked.' },
+		{ name: 'defaultSelected', type: 'number', default: '0', description: 'starting active item index.' },
+		{ name: 'aria-label', type: 'string', default: 'items', description: 'accessible name for the carousel.' },
+		{ name: 'class', type: 'string', default: "''", description: 'extra classes on the outer carousel.' },
+		{ name: 'style', type: 'string', default: 'undefined', description: 'inline styles on the outer carousel.' }
 	];
-	const reference1 = [
-		{"name": "title", "type": "string", "default": "—", "description": "the visible choice title.", "required": true, "bindable": false},
-		{"name": "description", "type": "string", "default": "—", "description": "supporting text for the choice.", "required": true, "bindable": false},
-		{"name": "imageSrc", "type": "string", "default": "undefined", "description": "optional choice image.", "required": false, "bindable": false},
+	const itemProps = [
+		{ name: 'title', type: 'string', default: '—', description: 'title of the default slide or accessible announcement for a custom slide. required when children is not provided.' },
+		{ name: 'description', type: 'string', default: '—', description: 'supporting text. required when children is not provided.' },
+		{ name: 'imageSrc', type: 'string', default: 'undefined', description: 'optional image for the default slide.' },
+		{ name: 'children', type: 'Snippet<[active: boolean]>', default: 'undefined', description: 'renders instead of the default button and its content. receives whether the slide is active.' }
 	];
 </script>
 
 # Carousel
 
-Carousel puts illustrated choices in a horizontally scrolling row. use selection to update your app, then let the arrows move through choices that don't fit on screen.
+show a few choices at a time. the arrows select the previous or next slide, and dragging with a mouse or touch snaps to the nearest slide. items without an image use a centered, elevated Card unless you pass a `children` snippet.
 
-<Carousel id="collection-topics" defaultSelected={1} {items} onSelect={item => selected = item.title} />
-<p role="status">Selected flavor: {selected}</p>
+the carousel takes up only as much width as its visible slides and arrows need. for wider custom slides, set `--loaf-carousel-item-width` in `style`, for example `style="--loaf-carousel-item-width: 14rem"`. the slides still shrink to fit narrow containers.
+
+{#snippet readingNote(active)}
+	<Card title="field notes" variant={active ? 'bordered' : 'flat'}>
+		<p>small details worth keeping from this week's reading.</p>
+	</Card>
+{/snippet}
+
+<Carousel
+	id="reading-shelf"
+	aria-label="reading shelf"
+	visibleItems={2}
+	items={[
+		{ title: 'weekend reads', description: 'a few things to come back to' },
+		{ title: 'field notes', children: readingNote },
+		{ title: 'new arrivals', description: 'fresh additions to the shelf' }
+	]}
+	onSelect={(item) => (selected = item.title ?? 'untitled')}
+/>
+<p role="status">selected: {selected}</p>
 
 ## usage
 
 ```svelte
-<script>
-	import { Carousel } from '@ciabi/loafkit-ui';
-	import alabastaArt from '$lib/assets/flavorartwork/alabasta.jpg';
-	import romanceDawnArt from '$lib/assets/flavorartwork/romance-dawn.webp';
-	import elbaphArt from '$lib/assets/flavorartwork/elbaph.jpg';
-	const items = [
-		{ title: 'weekend reads', description: 'a few things to come back to', imageSrc: alabastaArt },
-		{ title: 'field notes', description: 'small details worth keeping', imageSrc: romanceDawnArt },
-		{ title: 'new arrivals', description: 'fresh additions to the shelf', imageSrc: elbaphArt }
-	];
-	let selected = $state('field notes');
+<script lang="ts">
+	import { Card, Carousel } from '@ciabi/loafkit-ui';
+	let selected = $state('weekend reads');
 </script>
 
-<Carousel id="collection-topics" defaultSelected={1} {items} onSelect={item => selected = item.title} />
-<p role="status">Selected flavor: {selected}</p>
+{#snippet readingNote(active: boolean)}
+	<Card title="field notes" variant={active ? 'bordered' : 'flat'}>
+		<p>small details worth keeping from this week's reading.</p>
+	</Card>
+{/snippet}
+
+<Carousel
+	id="reading-shelf"
+	aria-label="reading shelf"
+	visibleItems={2}
+	items={[
+		{ title: 'weekend reads', description: 'a few things to come back to' },
+		{ title: 'field notes', children: readingNote },
+		{ title: 'new arrivals', description: 'fresh additions to the shelf' }
+	]}
+	onSelect={(item) => (selected = item.title ?? 'untitled')}
+/>
+<p role="status">selected: {selected}</p>
 ```
 
 
-## items and selection
-
-choose an item to change the active choice. scrolling alone keeps the current selection.
-
-this isn't a bindable selected-value API. keep a separate app value when the chosen item affects something else. use a stable items array and a valid starting index.
 
 ## API reference
 
-
-<ApiReference id="carousel-props" title="Carousel" kind="Component" entries={reference0} />
-<ApiReference id="carousel-item-type" title="CarouselItemType" kind="Type" description="one item in Carousel.items." entries={reference1} />
+<ApiReference id="carousel-props" title="Carousel" kind="Component" entries={carouselProps} />
+<ApiReference id="carousel-item-type" title="CarouselItemType" kind="Type" description="one item in Carousel.items." entries={itemProps} />

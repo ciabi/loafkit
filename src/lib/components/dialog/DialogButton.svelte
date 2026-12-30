@@ -72,7 +72,7 @@
 	<a
 		class="loaf-button link {button.class ?? ''}"
 		class:loaf-active={button.main}
-		class:disabled={isDisabled}
+		class:loaf-disabled={isDisabled}
 		aria-disabled={isDisabled}
 		tabindex={isDisabled ? -1 : undefined}
 		href={isDisabled ? undefined : button.href}
@@ -86,6 +86,7 @@
 		type="button"
 		class="loaf-button {button.color === 'red' ? 'loaf-danger' : ''} {button.class ?? ''}"
 		class:loaf-active={button.main}
+		class:loaf-disabled={isDisabled}
 		style={button.style}
 		disabled={isDisabled}
 		onclick={async () => {

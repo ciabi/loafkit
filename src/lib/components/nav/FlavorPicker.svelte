@@ -146,6 +146,7 @@
 				<button
 					type="button" {disabled} aria-disabled={readonly}
 					class="flavor-picker__row"
+					class:loaf-disabled={disabled}
 					class:flavor-picker__row--expanded={preview === definition.name ||
 						selectedName === definition.name}
 					style={paletteStyle(definition)}

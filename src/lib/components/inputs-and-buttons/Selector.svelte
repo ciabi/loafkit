@@ -41,7 +41,7 @@
 		disabled = false,
 		fullWidth = true,
 		searchable = false,
-		origin,
+		origin = "start",
 		selected = $bindable(''),
 		onValueChange,
 		name, required = field.required, readonly = false,
@@ -328,7 +328,7 @@
 		{id}
 		type="button"
 		class="selector-button"
-		class:locked={disabled}
+		class:loaf-disabled={disabled}
 		disabled={disabled}
 		aria-label={ariaLabel}
 		aria-describedby={ariaDescribedBy}

@@ -1,17 +1,48 @@
 import type { Component } from 'svelte';
 import * as library from '$lib/index.js';
-import entrypoint from '$lib/index.ts?raw';
-import sampleImage from '$lib/assets/emotions/hello.png';
+import schemas from 'virtual:loaf-lab-components';
+export { schemas };
+import sampleImage from '$lib/assets/emotions/strawhat.png';
 
 export type JsonValue = string | number | boolean | null | JsonGroup;
 export type JsonGroup = { [key: string]: JsonValue } | JsonValue[];
 export type Props = { [key: string]: JsonValue };
+export type PropSchema = {
+	kind: 'string' | 'number' | 'boolean' | 'array' | 'object' | 'json' | 'code';
+	optional?: boolean;
+	options?: string[];
+	item?: PropSchema;
+	fields?: Record<string, PropSchema>;
+};
 
-// Follow the public entry point's Svelte re-exports, not every file or function in the package.
-export const componentNames = Array.from(
-	entrypoint.matchAll(/export\s*\{\s*default\s+as\s+(\w+)\s*\}\s*from\s*['"][^'"]+\.svelte['"]/g),
-	([, name]) => name
-).sort();
+const componentNames = Object.keys(schemas);
+
+// List only the pieces that belong to these compositions. Input is also useful on its own.
+const families: Record<string, string[]> = {
+	Navbar: ['NavbarLogo', 'NavTab'],
+	Field: ['FieldLabel', 'FieldDescription', 'Input']
+};
+const sharedParts = new Set(['Input']);
+const supporting = new Set(Object.values(families).flat().filter((part) => !sharedParts.has(part)));
+export const exampleNames = componentNames.filter((name) => !supporting.has(name));
+
+export function exampleParts(name: string) {
+	return [name, ...(families[name] ?? []).filter((part) => componentNames.includes(part))];
+}
+
+export const exampleOptions = exampleNames.map((name) => {
+	const parts = exampleParts(name).slice(1);
+	return { value: name, label: parts.length ? `${name} (${parts.join(', ')})` : name };
+});
+
+export function exampleDefaults(name: string): Record<string, Props> {
+	const props = Object.fromEntries(exampleParts(name).map((part) => [part, structuredClone(samples[part] ?? {})]));
+	if (name === 'Field' && props.Input) {
+		delete props.Input['aria-label'];
+		delete props.Input.required;
+	}
+	return props;
+}
 
 export function getComponent(name: string) {
 	return componentNames.includes(name)
@@ -29,7 +60,7 @@ export const samples: Record<string, Props> = {
 	Basket: { children: 'a space for your reading list' },
 	Card: { title: 'reading list', description: 'a few books to come back to', subtitle: 'saved for later', variant: 'bordered', padded: true },
 	Callout: { title: 'before you start', variant: 'tip', children: 'save a copy so you can come back later.' },
-	Carousel: { id: 'lab-carousel', defaultSelected: 0, items: [{ title: 'first edition', description: 'a small collection', imageSrc: sampleImage }, { title: 'second edition', description: 'new stories' }] },
+	Carousel: { id: 'lab-carousel', defaultSelected: 0, visibleItems: 2, items: [{ title: 'first edition', description: 'a small collection', imageSrc: sampleImage }, { title: 'second edition', description: 'new stories' }, { title: 'third edition', description: 'more to read' }] },
 	ChatMessage: { author: 'wheat', timestamp: '14:03', datetime: '14:03', text: 'i added a few books to the **reading list**.' },
 	Checklist: { legend: 'reading notes', items, value: ['read'], summary: true, disabled: false, required: false, readonly: false },
 	Codeblock: { title: 'hello.ts', code: 'const book = "a short story";', language: 'typescript' },
@@ -38,7 +69,7 @@ export const samples: Record<string, Props> = {
 	Contact: { href: '#reading-list', 'aria-label': 'reading list' },
 	DialogContainer: { ...dialog, 'aria-label': 'reading list', children: 'this is the dialog content.' },
 	Emoticon: { src: sampleImage, size: 'medium', alt: 'a friendly wave' },
-	Field: { label: 'book title', description: 'you can change this later', error: '', required: false },
+	Field: { error: '', required: false },
 	FieldDescription: { children: 'you can change the title later.' },
 	FieldLabel: { children: 'book title' },
 	Flavor: { colors: { '--loaf-accent': '#a54a63' }, children: 'a button with a local accent' },
@@ -51,7 +82,7 @@ export const samples: Record<string, Props> = {
 	Markdown: { source: '### reading notes\n\n- a short story\n- a book of poems' },
 	Navbar: { position: 'top' },
 	NavbarLogo: { src: sampleImage, alt: 'reading room' },
-	NavTab: { ...link, layout: 'horizontal', active: true },
+	NavTab: { ...link,  active: true },
 	OnThisPage: { title: 'on this page', headings: [{ id: 'reading-list', text: 'reading list', depth: 2 }, { id: 'notes', text: 'notes', depth: 2 }] },
 	PageContainer: { pageId: 'lab-reading-list', maxWidth: '32rem', children: 'your reading list lives here.' },
 	Pagination: { label: 'reading list pages', previous: { label: 'chapter 1', href: '#chapter-1' }, next: { label: 'chapter 3', href: '#chapter-3' }, sticky: false, children: 'chapter 2 of 3' },
@@ -71,14 +102,4 @@ export const samples: Record<string, Props> = {
 	URLButton: { label: 'Loafkit', displayUrl: 'github.com/ciabi/loafkit', href: 'https://github.com/ciabi/loafkit', imageSrc: sampleImage }
 };
 
-export const choices: Record<string, Record<string, string[]>> = {
-	Card: { variant: ['flat', 'bordered', 'elevated', 'ghost'] },
-	Callout: { variant: ['info', 'tip', 'warning', 'danger'] },
-	Emoticon: { size: ['small', 'medium', 'large'] },
-	Navbar: { position: ['top', 'bottom', 'left', 'right', 'left-top', 'left-bottom', 'right-top', 'right-bottom'] },
-	NavTab: { layout: ['horizontal', 'vertical'] },
-	Slider: { variant: ['default', 'bulky'] },
-	Steps: { variant: ['focused', 'list', 'horizontal'] }
-};
-
-export const defaultComponent = componentNames.includes('Pagination') ? 'Pagination' : componentNames[0];
+export const defaultComponent = exampleNames.includes('Pagination') ? 'Pagination' : exampleNames[0];

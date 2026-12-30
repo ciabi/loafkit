@@ -5,7 +5,8 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import adapter from '@sveltejs/adapter-cloudflare';
 import { mdsvex } from 'mdsvex';
 import { documentHeadings, codeFence } from './scripts/docs-markdown.mjs';
-import { defineConfig } from 'vite';
+import { defineConfig, normalizePath } from 'vite';
+import { labComponents } from './scripts/lab-components.mjs';
 
 const migrationFile = fileURLToPath(new URL('./MIGRATING.md', import.meta.url));
 
@@ -18,6 +19,7 @@ export default defineConfig({
 		}
 	},
 	plugins: [
+		labComponents(normalizePath),
 		sveltekit({
 			extensions: ['.svelte', '.svx'],
 			preprocess: [

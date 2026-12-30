@@ -202,7 +202,7 @@
 	/* Strengths inherit across flavor boundaries. */
 	--loaf-text-muted-strength: 65%; /* how much of the foreground stays visible in supporting text */
 	--loaf-text-subtle-strength: 50%; /* lower foreground share for quieter details */
-	--loaf-disabled-opacity: 0.5;
+	--loaf-disabled-opacity: 75%;
 	--loaf-hover-lightness: 0.035; /* lightness step for solid hover fills in relative OKLCH */
 	--loaf-press-lightness: 0.065; /* larger lightness step for solid fills during a held press */
 	--loaf-hover-strength: 8%; /* foreground share in the translucent hover layer, not the solid fill */
@@ -538,11 +538,6 @@ img {
 	height: 50%;
 }
 
-.loaf-disabled {
-    opacity: var(--loaf-disabled-opacity);
-    cursor: not-allowed;
-}
-
 @media only screen and (max-width: 600px) {
 	.loaf-two-column {
 		flex-direction: column;
@@ -639,6 +634,12 @@ button,
 	--_loaf-native-button-tint: var(--loaf-button-press-tint);
 	filter: var(--loaf-button-press-filter, none);
 	transform: scale(var(--loaf-press-scale));
+}
+
+/* After the button rules so its cursor wins the equal-specificity tie with .loaf-button's cursor:pointer. */
+.loaf-disabled {
+	opacity: var(--loaf-disabled-opacity);
+	cursor: not-allowed;
 }
 
 button:focus-visible,

@@ -60,7 +60,7 @@
 			<label
 				class="checklist__item"
 				class:checklist__item--checked={value.includes(item.id)}
-				class:checklist__item--disabled={rest.disabled || item.disabled}
+				class:loaf-disabled={rest.disabled || item.disabled}
 			>
 				<input
 					type="checkbox"
@@ -119,11 +119,11 @@
 			transform var(--loaf-duration-press) var(--loaf-ease-out);
 	}
 	@media (hover: hover) {
-		.checklist__item:hover:not(.checklist__item--disabled) {
+		.checklist__item:hover:not(.loaf-disabled) {
 			background-color: var(--loaf-hover-overlay);
 		}
 	}
-	.checklist__item:active:not(.checklist__item--disabled) {
+	.checklist__item:active:not(.loaf-disabled) {
 		transform: scale(0.99);
 	}
 	.checklist__item input {
@@ -174,8 +174,8 @@
 		outline: var(--loaf-focus-width) solid var(--loaf-focus-ring);
 		outline-offset: var(--loaf-focus-offset);
 	}
-	.checklist__item--disabled {
-		opacity: 0.6;
+	/* The scoped cursor:pointer on .checklist__item would otherwise win over the global class. */
+	.checklist__item.loaf-disabled {
 		cursor: not-allowed;
 	}
 	.checklist__content {

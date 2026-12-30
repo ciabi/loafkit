@@ -22,9 +22,14 @@
 	}
 
 	.biology-logo {
-		width: 50px;
+		/* Horizontal bars stretch the logo wrapper; fit the image inside its padding. */
+		block-size: 50px;
+		max-block-size: 100%;
+		min-block-size: 0;
+		inline-size: auto;
+		max-inline-size: 50px;
+		aspect-ratio: 1;
 		object-fit: cover;
-		height: 50px;
 		user-select: none;
 		-webkit-user-select: none; /* Safari / iOS */
 		-ms-user-select: none;

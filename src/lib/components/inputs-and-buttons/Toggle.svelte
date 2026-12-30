@@ -68,7 +68,7 @@
 		onChange?.(checked);
 	}}
 	class:full={fullWidth}
-	class:locked={disabled}
+	class:loaf-disabled={disabled}
 >
 	{#if label}
 		<h4 class="toggle-title">{label}</h4>
